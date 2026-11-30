@@ -20,7 +20,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layou
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Renderer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Post;
 use WP_Screen;
@@ -202,12 +202,13 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 		int $post_id,
 		?array $local_data = null
 	): void {
-		$source    = new Source();
 		$unique_id = $layout_settings->get_unique_id();
+		$user_id   = get_current_user_id();
 
-		$source->set_id( $post_id );
-		$source->set_is_block( true );
-		$source->set_user_id( get_current_user_id() );
+		$source           = new Layout_Source();
+		$source->id       = $post_id;
+		$source->is_block = true;
+		$source->user_ids = array_filter( array( $user_id ) );
 
 		$html = $this->layout_renderer->render(
 			$layout_settings,
@@ -624,33 +625,50 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 	}
 
 	protected function create_invalid_markup_link( Layout_Settings $layout_settings ): ?string {
+		$error         = $this->get_markup_error( $layout_settings );
+		$is_with_error = strlen( $error ) > 0;
+
+		if ( $is_with_error ) {
+			$link_nodes = $this->compose_invalid_markup_link( $layout_settings );
+
+			return $this->html_renderer->render_html( ...$link_nodes );
+		}
+
+		return null;
+	}
+
+	protected function get_markup_error( Layout_Settings $layout_settings ): string {
 		$custom_markup = trim( $layout_settings->custom_markup );
 		$is_filled     = strlen( $custom_markup ) > 0;
 
 		if ( $is_filled ) {
-			$unique_id     = $layout_settings->get_unique_id();
-			$view          = $this->layout_factory->create_layout( new Source(), $unique_id, 0 );
-			$error         = $view->get_markup_validation_error();
-			$is_with_error = strlen( $error ) > 0;
+			$unique_id = $layout_settings->get_unique_id();
+			$view      = $this->layout_factory->create_layout(
+				new Layout_Source(),
+				$unique_id,
+				0
+			);
 
-			if ( $is_with_error ) {
-				$edit_link = $layout_settings->get_edit_post_link();
-
-				$link_tag = tag( 'a' )
-					->attributes(
-						array(
-							'target' => '_blank',
-							'href'   => $edit_link,
-						)
-					)
-					->content(
-						$layout_settings->title
-					);
-
-				return $this->html_renderer->render_html( $link_tag );
-			}
+			return $view->get_markup_validation_error();
 		}
 
-		return null;
+		return '';
+	}
+
+	/**
+	 * @return Html_Node[]
+	 */
+	protected function compose_invalid_markup_link( Layout_Settings $layout_settings ): array {
+		$edit_link = $layout_settings->get_edit_post_link();
+		$attrs     = array(
+			'target' => '_blank',
+			'href'   => $edit_link,
+		);
+
+		$link_tag = tag( 'a' )
+			->attributes( $attrs )
+			->content( $layout_settings->title );
+
+		return array( $link_tag );
 	}
 }

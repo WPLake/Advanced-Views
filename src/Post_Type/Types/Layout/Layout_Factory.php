@@ -53,7 +53,7 @@ class Layout_Factory extends Instance_Factory {
 	 * @param mixed[]|null $local_data
 	 */
 	public function create_layout(
-		Source $source,
+		Layout_Source $source,
 		string $unique_view_id,
 		int $page_id,
 		?Layout_Settings $layout_settings = null,
@@ -96,7 +96,7 @@ class Layout_Factory extends Instance_Factory {
 	protected function create_flat_layout_instance( string $unique_id ): Layout_Instance {
 		$settings = $this->layouts_settings_storage->get( $unique_id );
 
-		$source = new Source();
+		$source = new Layout_Source();
 
 		return $this->create_layout_instance(
 			$source,
@@ -110,7 +110,7 @@ class Layout_Factory extends Instance_Factory {
 	 * @param mixed[]|null $local_data
 	 */
 	protected function create_layout_instance(
-		Source $source,
+		Layout_Source $source,
 		Layout_Settings $settings,
 		string $markup,
 		string $classes,
@@ -130,8 +130,12 @@ class Layout_Factory extends Instance_Factory {
 	}
 
 	protected function get_template_variables_for_validation( string $unique_id ): array {
-		$source = new Source();
-		$layout = $this->create_layout( $source, $unique_id, 0 );
+		$source = new Layout_Source();
+		$layout = $this->create_layout(
+			$source,
+			$unique_id,
+			0
+		);
 
 		return $layout->get_template_variables_for_validation();
 	}

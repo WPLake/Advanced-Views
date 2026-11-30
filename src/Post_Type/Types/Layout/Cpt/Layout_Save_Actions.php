@@ -17,7 +17,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Markup_Provider;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
 
@@ -57,32 +57,25 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 	}
 
 	public function update_markup( Cpt_Settings $cpt_settings ): void {
-		if ( ! ( $cpt_settings instanceof Layout_Settings ) ) {
-			return;
+		if ( $cpt_settings instanceof Layout_Settings ) {
+			ob_start();
+			// pageId 0, so without CSS, also skipCache and customMarkup.
+			$this->markup_provider->print_markup(
+				$cpt_settings,
+				0,
+				'',
+				true,
+				true
+			);
+			$view_markup = (string) ob_get_clean();
+
+			$cpt_settings->markup = $view_markup;
 		}
-
-		ob_start();
-		// pageId 0, so without CSS, also skipCache and customMarkup.
-		$this->markup_provider->print_markup( $cpt_settings, 0, '', true, true );
-		$view_markup = (string) ob_get_clean();
-
-		$cpt_settings->markup = $view_markup;
 	}
 
 	// public for tests.
 	public function get_unique_field_id( Layout_Settings $layout_settings, Item_Settings $item_settings, string $name ): string {
-		$is_unique = true;
-
-		foreach ( $layout_settings->items as $item ) {
-			$is_other_item = $item !== $item_settings;
-			$is_same_id    = $item->field->id === $name;
-			$is_duplicate  = $is_other_item && $is_same_id;
-
-			if ( $is_duplicate ) {
-				$is_unique = false;
-				break;
-			}
-		}
+		$is_unique = self::is_unique_field_id( $layout_settings, $item_settings, $name );
 
 		if ( $is_unique ) {
 			return $name;
@@ -90,7 +83,11 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 
 		$next_name = sprintf( '%s2', $name );
 
-		return $this->get_unique_field_id( $layout_settings, $item_settings, $next_name );
+		return $this->get_unique_field_id(
+			$layout_settings,
+			$item_settings,
+			$next_name
+		);
 	}
 
 	public function perform_save_actions( $post_id, bool $is_skip_save = false ): ?Layout_Settings {
@@ -114,7 +111,12 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 		$view_post      = get_post( $post_id );
 		$view_unique_id = $view_post->post_name ?? '';
 
-		return $this->layout_factory->create_layout( new Source(), $view_unique_id, 0, $this->layout_settings );
+		return $this->layout_factory->create_layout(
+			new Layout_Source(),
+			$view_unique_id,
+			0,
+			$this->layout_settings
+		);
 	}
 
 	protected function update_identifiers( Layout_Settings $layout_settings ): void {
@@ -134,7 +136,11 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 			$field_id;
 
 		$is_id_filled = strlen( $field_id ) > 0;
-		$unique_id    = $this->get_unique_field_id( $layout_settings, $item, $field_id );
+		$unique_id    = $this->get_unique_field_id(
+			$layout_settings,
+			$item,
+			$field_id
+		);
 		$is_id_kept   = $is_id_filled && $field_id === $unique_id;
 
 		if ( $is_id_kept ) {
@@ -146,7 +152,11 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 		if ( $field_meta->is_field_exist() ) {
 			$safe_id = self::get_safe_field_id( $field_meta->get_name() );
 
-			return $this->get_unique_field_id( $layout_settings, $item, $safe_id );
+			return $this->get_unique_field_id(
+				$layout_settings,
+				$item,
+				$safe_id
+			);
 		}
 
 		return $field_id;
@@ -161,8 +171,7 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 
 		// not just check on null, but also on the type, for IDE.
 		if ( $view_data instanceof Layout_Settings ) {
-			$this->update_identifiers( $view_data );
-			$this->update_markup( $view_data );
+			$this->update_layout_settings( $view_data );
 
 			if ( ! $is_skip_save ) {
 				// it'll also update post fields, like 'comment_count'.
@@ -173,6 +182,25 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 		}
 
 		return null;
+	}
+
+	protected function update_layout_settings( Layout_Settings $layout_settings ): void {
+		$this->update_identifiers( $layout_settings );
+		$this->update_markup( $layout_settings );
+	}
+
+	protected static function is_unique_field_id( Layout_Settings $layout_settings, Item_Settings $item_settings, string $name ): bool {
+		foreach ( $layout_settings->items as $item ) {
+			$is_other_item = $item !== $item_settings;
+			$is_same_id    = $item->field->id === $name;
+			$is_duplicate  = $is_other_item && $is_same_id;
+
+			if ( $is_duplicate ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	protected static function get_safe_field_id( string $name ): string {

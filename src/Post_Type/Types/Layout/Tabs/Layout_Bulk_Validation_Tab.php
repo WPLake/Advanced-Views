@@ -11,7 +11,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Row_Title_Printer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,12 +25,21 @@ final class Layout_Bulk_Validation_Tab extends Bulk_Validation_Tab {
 		Layout_Factory $layout_factory,
 		Row_Title_Printer $row_title_printer
 	) {
-		parent::__construct( $cpt_table, $cpt_settings_storage, $fs_only_tab, $row_title_printer );
+		parent::__construct(
+			$cpt_table,
+			$cpt_settings_storage,
+			$fs_only_tab,
+			$row_title_printer
+		);
 
 		$this->layout_factory = $layout_factory;
 	}
 
 	protected function make_validation_instance( string $unique_id ): Instance {
-		return $this->layout_factory->create_layout( new Source(), $unique_id, 0 );
+		return $this->layout_factory->create_layout(
+			new Layout_Source(),
+			$unique_id,
+			0
+		);
 	}
 }

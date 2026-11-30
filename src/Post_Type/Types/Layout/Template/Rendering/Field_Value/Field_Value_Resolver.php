@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Instance;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 
@@ -23,7 +23,7 @@ final class Field_Value_Resolver {
 	public function resolve_value(
 		Field_Context $field_context,
 		Layout_Instance $layout,
-		Source $source,
+		Layout_Source $source,
 		$value,
 		bool $is_for_validation = false,
 		$formatted_value = null
@@ -41,14 +41,20 @@ final class Field_Value_Resolver {
 			$field_value->set_formatted_value( $formatted_value );
 		}
 
-		$field_data = ! $is_for_validation ?
-			$field_context->get_markup_field()->get_template_variables( $field_value ) :
-			$field_context->get_markup_field()->get_validation_template_variables( $field_value );
+		$markup_field = $field_context->get_markup_field();
+		$field_data   = $is_for_validation ?
+			$markup_field->get_validation_template_variables( $field_value ) :
+			$markup_field->get_template_variables( $field_value );
 
 		$layout_settings = $field_context->get_layout_settings();
 		$short_unique_id = $layout_settings->get_unique_id( true );
+		$field_meta      = $field_context->get_field_meta();
 
-		return $this->apply_field_data_filter( $field_data, $field_context->get_field_meta(), $short_unique_id );
+		return self::apply_field_data_filter(
+			$field_data,
+			$field_meta,
+			$short_unique_id
+		);
 	}
 
 	/**
@@ -56,7 +62,7 @@ final class Field_Value_Resolver {
 	 *
 	 * @return array<string|int,mixed>
 	 */
-	protected function apply_field_data_filter(
+	protected static function apply_field_data_filter(
 		array $field_data,
 		Field_Meta $field_meta,
 		string $short_unique_view_id

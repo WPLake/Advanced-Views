@@ -44,7 +44,7 @@ final class Layout_Renderer {
 	 */
 	public function render(
 		Layout_Settings $layout_settings,
-		Source $source,
+		Layout_Source $source,
 		int $page_id,
 		string $classes = '',
 		array $custom_arguments = array(),
@@ -65,7 +65,7 @@ final class Layout_Renderer {
 		}
 
 		// recursionKey must consist from both. It's allowed to use the same View for a post_object field, but with another id.
-		$recursion_key    = sprintf( '%s-%s', $layout_settings->get_unique_id(), $source->get_id() );
+		$recursion_key    = sprintf( '%s-%s', $layout_settings->get_unique_id(), $source->id );
 		$is_first_display = ! isset( $this->displaying_views[ $recursion_key ] );
 
 		/**

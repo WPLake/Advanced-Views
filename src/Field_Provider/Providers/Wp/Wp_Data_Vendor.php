@@ -56,7 +56,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Field
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_First_Name_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Last_Name_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Website_Field;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 
 final class Wp_Data_Vendor extends Field_Provider_Base {
@@ -147,7 +147,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	public function get_field_value(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
-		Source $source,
+		Layout_Source $source,
 		?Item_Settings $item_settings = null,
 		bool $is_formatted = false,
 		?array $local_data = null
@@ -176,20 +176,20 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		$is_id_used  = ! $is_options && $is_id_group;
 
 		if ( $is_id_used ) {
-			return $source->get_id();
+			return $source->id;
 		}
 
 		if ( $is_user_group ) {
-			return $source->get_user_id();
+			return $source->get_user_id() ?? 0;
 		}
 
 		if ( $is_term_group ||
 			$is_menu_group ) {
-			return $source->get_term_id();
+			return $source->get_term_id() ?? 0;
 		}
 
 		if ( $is_comment_group ) {
-			return $source->get_comment_id();
+			return $source->get_comment_id() ?? 0;
 		}
 
 		return null;

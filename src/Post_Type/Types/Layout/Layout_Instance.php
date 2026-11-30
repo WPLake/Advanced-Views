@@ -28,7 +28,7 @@ class Layout_Instance extends Instance {
 	private Field_Provider_Cluster $provider_cluster;
 	private Variable_Builder $variables_builder;
 	private Template_Renderer $template_renderer;
-	private Source $source;
+	private Layout_Source $source;
 	/**
 	 * Used e.g. for inner Views or Pods Blocks
 	 *
@@ -45,12 +45,17 @@ class Layout_Instance extends Instance {
 		Template_Renderer $template_renderer,
 		string $twig_template,
 		Layout_Settings $layout_settings,
-		Source $source,
+		Layout_Source $source,
 		Html_Renderer $html_renderer,
 		string $classes = '',
 		?array $local_data = null
 	) {
-		parent::__construct( $layout_settings, $twig_template, $html_renderer, $classes );
+		parent::__construct(
+			$layout_settings,
+			$twig_template,
+			$html_renderer,
+			$classes
+		);
 
 		$this->layout_settings   = $layout_settings;
 		$this->provider_cluster  = $provider_cluster;
@@ -101,11 +106,11 @@ class Layout_Instance extends Instance {
 		return $this->provider_cluster->convert_string_to_date_time( $field_meta, $value );
 	}
 
-	public function get_source(): Source {
+	public function get_source(): Layout_Source {
 		return $this->source;
 	}
 
-	public function with_source( Source $source ): self {
+	public function with_source( Layout_Source $source ): self {
 		$instance         = clone $this;
 		$instance->source = $source;
 
@@ -151,28 +156,52 @@ class Layout_Instance extends Instance {
 		array $variables,
 		bool $is_for_validation = false
 	): bool {
-		$items_count = count( $this->get_item_ids() );
+		$is_empty_render = $this->is_render_empty( $variables, $is_for_validation );
 
+		if ( ! $is_empty_render ) {
+			$this->print_template( $template, $variables, $is_for_validation );
+
+			return true;
+		}
+
+		// do not render, as Twig saves template in cache
+		// so if it's first, then it'll use the empty one for all next calls of this view.
+		return false;
+	}
+
+	/**
+	 * @param array<string,mixed> $variables
+	 */
+	protected function is_render_empty( array $variables, bool $is_for_validation ): bool {
 		// the validation renders fake data, it must never be skipped.
-		$is_empty_render = ! $is_for_validation && $this->template_renderer->is_empty_render(
+		if ( $is_for_validation ) {
+			return false;
+		}
+
+		$item_ids    = $this->get_item_ids();
+		$items_count = count( $item_ids );
+
+		return $this->template_renderer->is_empty_render(
 			$this->layout_settings,
 			$variables,
 			$items_count
 		);
+	}
 
-		// do not render, as Twig saves template in cache
-		// so if it's first, then it'll use the empty one for all next calls of this view.
-		if ( $is_empty_render ) {
-			return false;
-		}
-
-		$is_printed = $this->template_renderer->print( $this->layout_settings, $template, $variables, $is_for_validation );
+	/**
+	 * @param array<string,mixed> $variables
+	 */
+	protected function print_template( string $template, array $variables, bool $is_for_validation ): void {
+		$is_printed = $this->template_renderer->print(
+			$this->layout_settings,
+			$template,
+			$variables,
+			$is_for_validation
+		);
 
 		if ( ! $is_printed ) {
 			$this->print_template_engine_is_not_loaded_message();
 		}
-
-		return true;
 	}
 
 	/**
@@ -187,9 +216,20 @@ class Layout_Instance extends Instance {
 		$classes   = $this->get_classes();
 		$container = $this->get_container();
 
-		return $is_for_validation ?
-			$this->variables_builder->build_for_validation( $this, $classes, $container ) :
-			$this->variables_builder->build( $this, $classes, $custom_arguments, $container );
+		if ( $is_for_validation ) {
+			return $this->variables_builder->build_for_validation(
+				$this,
+				$classes,
+				$container
+			);
+		}
+
+		return $this->variables_builder->build(
+			$this,
+			$classes,
+			$custom_arguments,
+			$container
+		);
 	}
 
 	/**

@@ -41,7 +41,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layou
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
 
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\boolExtended;
@@ -288,15 +288,15 @@ class Acf_Data_Vendor extends Field_Provider_Base {
 	public function get_field_value(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
-		Source $source,
+		Layout_Source $source,
 		?Item_Settings $item_settings = null,
 		bool $is_formatted = false,
 		?array $local_data = null
 	) {
 		if ( function_exists( 'get_field' ) ) {
 			$field_id  = $field_meta->get_field_id();
-			$source_id = $source->get_id();
-			$is_block  = $source->is_block();
+			$source_id = $source->id;
+			$is_block  = $source->is_block;
 
 			if ( is_array( $local_data ) ) {
 				return self::get_local_field_value( $local_data, $field_id, $source_id, $is_formatted );
