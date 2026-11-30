@@ -6,10 +6,10 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Loader\Source_Loader_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Gutenberg\Shortcode_Gutenberg_Block;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Loader\Source_Loader_Base;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
 use WP_Comment;
 use WP_Post;
 use WP_Term;
@@ -60,6 +60,21 @@ final class Custom_Source_Loader extends Source_Loader_Base {
 
 	public function load_multi_source( array $attrs, Common_Arguments $common_arguments ): ?Layout_Source {
 		return null;
+	}
+
+	public function load_item_source( int $item_id ): Layout_Source {
+		$source = new Layout_Source();
+
+		$source->id = (string) $item_id;
+
+		return $source;
+	}
+
+	/**
+	 * @return int[]
+	 */
+	public function get_item_ids( Layout_Source $source ): array {
+		return array();
 	}
 
 	/**

@@ -11,7 +11,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Row_Title_Printer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
 
 defined( 'ABSPATH' ) || exit;
 

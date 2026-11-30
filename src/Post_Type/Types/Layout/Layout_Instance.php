@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
 use DateTime;
 use Org\Wplake\Advanced_Views\Bridge\Controllers\Request_Controller;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
@@ -14,6 +15,8 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Source_Mapper;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Source_Mapper_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Template_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variable_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
@@ -28,6 +31,7 @@ class Layout_Instance extends Instance {
 	private Field_Provider_Cluster $provider_cluster;
 	private Variable_Builder $variables_builder;
 	private Template_Renderer $template_renderer;
+	private Source_Mapper_Provider $source_mapper_provider;
 	private Layout_Source $source;
 	/**
 	 * Used e.g. for inner Views or Pods Blocks
@@ -43,6 +47,7 @@ class Layout_Instance extends Instance {
 		Field_Provider_Cluster $provider_cluster,
 		Variable_Builder $variables_builder,
 		Template_Renderer $template_renderer,
+		Source_Mapper_Provider $source_mapper_provider,
 		string $twig_template,
 		Layout_Settings $layout_settings,
 		Layout_Source $source,
@@ -57,12 +62,13 @@ class Layout_Instance extends Instance {
 			$classes
 		);
 
-		$this->layout_settings   = $layout_settings;
-		$this->provider_cluster  = $provider_cluster;
-		$this->variables_builder = $variables_builder;
-		$this->template_renderer = $template_renderer;
-		$this->source            = $source;
-		$this->local_data        = $local_data;
+		$this->layout_settings        = $layout_settings;
+		$this->provider_cluster       = $provider_cluster;
+		$this->variables_builder      = $variables_builder;
+		$this->template_renderer      = $template_renderer;
+		$this->source_mapper_provider = $source_mapper_provider;
+		$this->source                 = $source;
+		$this->local_data             = $local_data;
 	}
 
 	/**
@@ -145,7 +151,11 @@ class Layout_Instance extends Instance {
 	 * @return int[]
 	 */
 	public function get_item_ids(): array {
-		return $this->source->get_item_ids( $this->layout_settings->item_type );
+		$source_mapper = $this->source_mapper_provider->resolve_source_mapper( $this->layout_settings->item_type );
+
+		return $source_mapper instanceof Source_Mapper ?
+			$source_mapper->get_item_ids( $this->source ) :
+			array();
 	}
 
 	/**

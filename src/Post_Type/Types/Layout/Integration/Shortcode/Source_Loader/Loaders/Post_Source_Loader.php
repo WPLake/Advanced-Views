@@ -6,13 +6,12 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Query\Core\Context\Query_Context;
+use Org\Wplake\Advanced_Views\Post_Query\Provider\Post_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Gutenberg\Shortcode_Gutenberg_Block;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Loader\Source_Loader_Base;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
-use Org\Wplake\Advanced_Views\Post_Query\Core\Context\Query_Context;
-use Org\Wplake\Advanced_Views\Post_Query\Provider\Post_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
 use WP_Post;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
 
@@ -38,7 +37,7 @@ final class Post_Source_Loader extends Source_Loader_Base {
 			$this->get_context_post_id();
 
 		if ( is_int( $post_id ) ) {
-			return Layout_Source::make_item( Layout_Settings::ITEM_TYPE_POST, $post_id );
+			return $this->load_item_source( $post_id );
 		}
 
 		return null;
@@ -50,7 +49,26 @@ final class Post_Source_Loader extends Source_Loader_Base {
 
 		$post_ids = $this->get_multi_post_ids( $selection_ids, $posts, $common_arguments );
 
-		return Layout_Source::make_items( Layout_Settings::ITEM_TYPE_POST, $post_ids );
+		$source = new Layout_Source();
+
+		$source->post_ids = $post_ids;
+
+		return $source;
+	}
+
+	public function load_item_source( int $item_id ): Layout_Source {
+		$source = new Layout_Source();
+
+		$source->id = (string) $item_id;
+
+		return $source;
+	}
+
+	/**
+	 * @return int[]
+	 */
+	public function get_item_ids( Layout_Source $source ): array {
+		return $source->post_ids;
 	}
 
 	/**

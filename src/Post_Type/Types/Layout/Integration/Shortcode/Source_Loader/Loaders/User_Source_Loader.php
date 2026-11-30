@@ -6,10 +6,9 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Loader\Source_Loader_Base;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
 use WP_User;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
 
@@ -27,14 +26,34 @@ final class User_Source_Loader extends Source_Loader_Base {
 			get_current_user_id();
 		$user_id  = $valid_id ?? 0;
 
-		return Layout_Source::make_item( Layout_Settings::ITEM_TYPE_USER, $user_id );
+		return $this->load_item_source( $user_id );
 	}
 
 	public function load_multi_source( array $attrs, Common_Arguments $common_arguments ): Layout_Source {
 		$ids      = self::get_list( $attrs, 'users' );
 		$user_ids = $this->validate_ids( $ids );
 
-		return Layout_Source::make_items( Layout_Settings::ITEM_TYPE_USER, $user_ids );
+		$source = new Layout_Source();
+
+		$source->user_ids = $user_ids;
+
+		return $source;
+	}
+
+	public function load_item_source( int $item_id ): Layout_Source {
+		$source = new Layout_Source();
+
+		$source->id       = 'user_' . $item_id;
+		$source->user_ids = array( $item_id );
+
+		return $source;
+	}
+
+	/**
+	 * @return int[]
+	 */
+	public function get_item_ids( Layout_Source $source ): array {
+		return $source->user_ids;
 	}
 
 	/**

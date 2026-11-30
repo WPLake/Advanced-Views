@@ -7,9 +7,10 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Source_Mapper;
 
-interface Source_Loader {
+interface Source_Loader extends Source_Mapper {
 	/**
 	 * @param array<string,mixed> $attrs
 	 *
