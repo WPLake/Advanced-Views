@@ -49,9 +49,9 @@ final class Argument_Parser {
 	/**
 	 * @param array<string,mixed> $attrs
 	 *
-	 * @throws Argument_Exception If the items can't be resolved.
+	 * @return Layout_Source|null Null if the source can't be resolved.
 	 */
-	public function resolve_source( Layout_Settings $layout_settings, array $attrs, Common_Arguments $common_arguments ): Layout_Source {
+	public function resolve_source( Layout_Settings $layout_settings, array $attrs, Common_Arguments $common_arguments ): ?Layout_Source {
 		$loader_classes = self::loader_classes();
 		$item_type      = $layout_settings->item_type;
 
@@ -61,17 +61,15 @@ final class Argument_Parser {
 			return self::load_source( $source_loader, $layout_settings, $attrs, $common_arguments );
 		}
 
-		$error_message = __( 'The Layout has an unknown item type', 'acf-views' );
-
-		throw new Argument_Exception( $error_message );
+		return null;
 	}
 
 	/**
 	 * @param array<string,mixed> $attrs
 	 *
-	 * @throws Argument_Exception If the source can't be loaded.
+	 * @return Layout_Source|null Null if the source can't be loaded.
 	 */
-	protected static function load_source( Source_Loader $source_loader, Layout_Settings $layout_settings, array $attrs, Common_Arguments $common_arguments ): Layout_Source {
+	protected static function load_source( Source_Loader $source_loader, Layout_Settings $layout_settings, array $attrs, Common_Arguments $common_arguments ): ?Layout_Source {
 		return $layout_settings->is_multiple() ?
 			$source_loader->load_multi_source( $attrs, $common_arguments ) :
 			$source_loader->load_single_source( $attrs );

@@ -8,7 +8,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Gutenberg\Shortcode_Gutenberg_Block;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Argument_Exception;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Loader\Source_Loader_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
@@ -29,7 +28,7 @@ final class Post_Source_Loader extends Source_Loader_Base {
 		$this->post_provider   = $post_provider;
 	}
 
-	public function load_single_source( array $attrs ): Layout_Source {
+	public function load_single_source( array $attrs ): ?Layout_Source {
 		$first_id   = self::get_first_item( $attrs, 'posts' );
 		$is_present = strlen( $first_id ) > 0;
 
@@ -42,37 +41,23 @@ final class Post_Source_Loader extends Source_Loader_Base {
 			return Layout_Source::make_item( Layout_Settings::ITEM_TYPE_POST, $post_id );
 		}
 
-		// translators: %s is an argument name.
-		$error_template = __( '%s argument contains the wrong value', 'acf-views' );
-		$error_message  = sprintf( $error_template, 'posts' );
-
-		throw new Argument_Exception( $error_message );
+		return null;
 	}
 
 	public function load_multi_source( array $attrs, Common_Arguments $common_arguments ): Layout_Source {
 		$selection_ids = self::get_list( $attrs, 'post-selections' );
 		$posts         = self::get_list( $attrs, 'posts' );
 
-		$has_selections = count( $selection_ids ) > 0;
-		$has_posts      = count( $posts ) > 0;
-		$is_allowed     = ! $has_selections || ! $has_posts;
+		$post_ids = $this->get_multi_post_ids( $selection_ids, $posts, $common_arguments );
 
-		if ( $is_allowed ) {
-			$post_ids = $this->get_multi_post_ids( $selection_ids, $posts, $common_arguments );
-
-			return Layout_Source::make_items( Layout_Settings::ITEM_TYPE_POST, $post_ids );
-		}
-
-		$error_message = __( "'posts' and 'post-selections' arguments can't be used together", 'acf-views' );
-
-		throw new Argument_Exception( $error_message );
+		return Layout_Source::make_items( Layout_Settings::ITEM_TYPE_POST, $post_ids );
 	}
 
 	/**
 	 * @param string[] $selection_ids
 	 * @param string[] $posts
 	 *
-	 * @return int[]
+	 * @return int[] The selections have the priority over the posts.
 	 */
 	protected function get_multi_post_ids( array $selection_ids, array $posts, Common_Arguments $common_arguments ): array {
 		$has_selections = count( $selection_ids ) > 0;

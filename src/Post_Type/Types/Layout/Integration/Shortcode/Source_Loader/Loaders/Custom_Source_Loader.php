@@ -8,7 +8,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Loader\Source_Loader_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Gutenberg\Shortcode_Gutenberg_Block;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Argument_Exception;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Source;
 use WP_Comment;
@@ -29,7 +28,7 @@ final class Custom_Source_Loader extends Source_Loader_Base {
 		$this->shortcode_block = $shortcode_block;
 	}
 
-	public function load_single_source( array $attrs ): Layout_Source {
+	public function load_single_source( array $attrs ): ?Layout_Source {
 		$object_id = $this->resolve_object_id( $attrs );
 		$post_slug = string( $attrs, 'post-slug' );
 
@@ -56,17 +55,11 @@ final class Custom_Source_Loader extends Source_Loader_Base {
 			return self::create_source( $data_post_id, $user_id, $term_id, $comment_id );
 		}
 
-		// translators: %s is an argument name.
-		$error_template = __( '%s argument contains the wrong value', 'acf-views' );
-		$error_message  = sprintf( $error_template, 'object-id' );
-
-		throw new Argument_Exception( $error_message );
+		return null;
 	}
 
-	public function load_multi_source( array $attrs, Common_Arguments $common_arguments ): Layout_Source {
-		$error_message = __( "A custom-data Layout can't have multiple items", 'acf-views' );
-
-		throw new Argument_Exception( $error_message );
+	public function load_multi_source( array $attrs, Common_Arguments $common_arguments ): ?Layout_Source {
+		return null;
 	}
 
 	/**

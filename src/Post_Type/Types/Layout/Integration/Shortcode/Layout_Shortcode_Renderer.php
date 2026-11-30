@@ -11,7 +11,6 @@ use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Integration\Editor\Core\Shortcode\Shortcode_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Argument_Exception;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Argument_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
@@ -105,24 +104,25 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 		$layout_settings  = $this->layouts_settings_storage->get( $unique_id );
 		$common_arguments = $this->argument_parser->parse_common_arguments( $attrs );
 
-		try {
-			$source = $this->argument_parser->resolve_source( $layout_settings, $attrs, $common_arguments );
-		} catch ( Argument_Exception $exception ) {
-			$shortcode_name = $this->get_shortcode_name();
+		$source = $this->argument_parser->resolve_source( $layout_settings, $attrs, $common_arguments );
 
-			return $this->get_error_markup(
-				$shortcode_name,
-				$attrs,
-				$exception->getMessage()
+		if ( $source instanceof Layout_Source ) {
+			return $this->render_resolved_layout(
+				$unique_id,
+				$layout_settings,
+				$source,
+				$common_arguments,
+				$attrs
 			);
 		}
 
-		return $this->render_resolved_layout(
-			$unique_id,
-			$layout_settings,
-			$source,
-			$common_arguments,
-			$attrs
+		$message        = __( 'The Layout arguments contain a wrong value', 'acf-views' );
+		$shortcode_name = $this->get_shortcode_name();
+
+		return $this->get_error_markup(
+			$shortcode_name,
+			$attrs,
+			$message
 		);
 	}
 
