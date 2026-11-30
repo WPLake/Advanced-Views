@@ -33,14 +33,12 @@ final class Argument_Parser {
 	 * @param array<string,mixed> $attrs
 	 */
 	public function parse_common_arguments( array $attrs ): Common_Arguments {
-		$queried_object_id = get_queried_object_id();
-		$classes           = string( $attrs, 'class' );
-		$custom_arguments  = self::parse_custom_arguments( $attrs );
+		$classes          = string( $attrs, 'class' );
+		$custom_arguments = self::parse_custom_arguments( $attrs );
 		// for inner Views.
 		$local_data = arrayOrNull( $attrs, 'local-data' );
 
 		return ( new Common_Arguments() )
-			->set_queried_object_id( $queried_object_id )
 			->set_classes( $classes )
 			->set_custom_arguments( $custom_arguments )
 			->set_local_data( $local_data );

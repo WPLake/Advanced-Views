@@ -81,7 +81,7 @@ final class Post_Source_Loader extends Source_Loader_Base {
 	 */
 	protected function get_selection_post_ids( array $selection_ids, Common_Arguments $common_arguments ): array {
 		$query_context = Query_Context::new_instance()
-			->set_post_id( $common_arguments->queried_object_id )
+			->set_post_id( get_queried_object_id() )
 			->set_custom_arguments( $common_arguments->custom_arguments );
 
 		$post_ids = array();

@@ -139,7 +139,7 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 		$html        = $this->layout_renderer->render(
 			$layout_settings,
 			$source,
-			$common_arguments->queried_object_id,
+			get_queried_object_id(),
 			$common_arguments->classes,
 			$common_arguments->custom_arguments,
 			$common_arguments->local_data

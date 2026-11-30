@@ -10,7 +10,6 @@ defined( 'ABSPATH' ) || exit;
  * The shortcode arguments common for any Layout, regardless of its items.
  */
 final class Common_Arguments {
-	public int $queried_object_id;
 	public string $classes;
 	/**
 	 * @var mixed[]
@@ -22,16 +21,9 @@ final class Common_Arguments {
 	public ?array $local_data;
 
 	public function __construct() {
-		$this->queried_object_id = 0;
-		$this->classes           = '';
-		$this->custom_arguments  = array();
-		$this->local_data        = null;
-	}
-
-	public function set_queried_object_id( int $queried_object_id ): self {
-		$this->queried_object_id = $queried_object_id;
-
-		return $this;
+		$this->classes          = '';
+		$this->custom_arguments = array();
+		$this->local_data       = null;
 	}
 
 	public function set_classes( string $classes ): self {
