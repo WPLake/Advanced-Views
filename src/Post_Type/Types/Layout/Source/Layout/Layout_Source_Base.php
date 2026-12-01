@@ -34,6 +34,6 @@ abstract class Layout_Source_Base implements Layout_Source {
 	protected function get_type_name(): string {
 		$name_parts = explode( '\\', static::class );
 
-		return (string) end( $name_parts );
+		return end( $name_parts );
 	}
 }

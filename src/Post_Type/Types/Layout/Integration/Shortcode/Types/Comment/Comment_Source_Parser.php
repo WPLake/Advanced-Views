@@ -44,9 +44,8 @@ final class Comment_Source_Parser implements Source_Type_Parser {
 		$items = List_Parser::get_list( $args, array( self::COMMENTS_ARG, self::COMMENT_ID_ARG ) );
 		$item  = stringOrNull( $items, 0 );
 
-		// an invalid argument is not replaced with the context item, only an absent one is.
 		return is_string( $item ) ?
 			Comment_Resolver::validate_item( $item ) :
-			Comment_Resolver::get_context_id();
+			null;
 	}
 }

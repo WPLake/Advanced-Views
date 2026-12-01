@@ -11,7 +11,7 @@ use WP_Comment;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
 
 /**
- * Validates the comment items and gives the context one.
+ * Validates the comment items.
  */
 final class Comment_Resolver extends Resolver_Base {
 	public static function validate_item( string $item ): ?int {
@@ -23,9 +23,5 @@ final class Comment_Resolver extends Resolver_Base {
 		return $comment instanceof WP_Comment ?
 			$comment_id :
 			null;
-	}
-
-	public static function get_context_id(): ?int {
-		return null;
 	}
 }

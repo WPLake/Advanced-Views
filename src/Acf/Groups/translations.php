@@ -292,7 +292,7 @@ __("Taxonomy term", "acf-views");
 __("Comment", "acf-views");
 __("Menu", "acf-views");
 __("Options page", "acf-views");
-__("Custom (legacy)", "acf-views");
+__("Mixed (legacy)", "acf-views");
 __("Single item", "acf-views");
 __("Multiple items (loop)", "acf-views");
 __("Off", "acf-views");
