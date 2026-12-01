@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Post_Selection_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Web_Component\Cpt_Component_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Web_Component\Cpt_Component_Renderer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Post\Post_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
@@ -298,8 +299,8 @@ class Selection_Markup {
 			->set_attributes(
 				array_merge(
 					array(
-						'id'        => $id_var,
-						'object-id' => $post_id_var,
+						'id'                          => $id_var,
+						Post_Source_Parser::POSTS_ARG => $post_id_var,
 					),
 					$asset_attrs
 				)

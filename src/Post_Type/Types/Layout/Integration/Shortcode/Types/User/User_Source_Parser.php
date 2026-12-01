@@ -17,6 +17,9 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\stringOrNull;
  * The 'users' argument; a single-user Layout falls back to the current user.
  */
 final class User_Source_Parser implements Source_Type_Parser {
+	const USERS_ARG   = 'users';
+	const USER_ID_ARG = 'user-id';
+
 	public function parse_single_source( array $args ): ?Layout_Source {
 		$item_id = self::get_single_item_id( $args );
 
@@ -28,7 +31,7 @@ final class User_Source_Parser implements Source_Type_Parser {
 	}
 
 	public function parse_multi_source( array $args, Common_Arguments $common_arguments ): Layout_Source {
-		$items    = List_Parser::get_list( $args, 'users' );
+		$items    = List_Parser::get_list( $args, self::USERS_ARG );
 		$item_ids = User_Resolver::validate_items( $items );
 
 		return new User_Source( $item_ids );
@@ -38,7 +41,7 @@ final class User_Source_Parser implements Source_Type_Parser {
 	 * @param array<string,mixed> $args
 	 */
 	protected static function get_single_item_id( array $args ): ?int {
-		$items = List_Parser::get_list( $args, 'users', 'user-id' );
+		$items = List_Parser::get_list( $args, self::USERS_ARG, self::USER_ID_ARG );
 		$item  = stringOrNull( $items, 0 );
 
 		// an invalid argument is not replaced with the context item, only an absent one is.

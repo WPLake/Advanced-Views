@@ -17,6 +17,9 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\stringOrNull;
  * The 'menus' argument (menu slugs); the items are the menus' terms. A single-menu Layout falls back to the queried term.
  */
 final class Menu_Source_Parser implements Source_Type_Parser {
+	const MENUS_ARG     = 'menus';
+	const MENU_SLUG_ARG = 'menu-slug';
+
 	public function parse_single_source( array $args ): ?Layout_Source {
 		$item_id = self::get_single_item_id( $args );
 
@@ -28,7 +31,7 @@ final class Menu_Source_Parser implements Source_Type_Parser {
 	}
 
 	public function parse_multi_source( array $args, Common_Arguments $common_arguments ): Layout_Source {
-		$items    = List_Parser::get_list( $args, 'menus' );
+		$items    = List_Parser::get_list( $args, self::MENUS_ARG );
 		$item_ids = Menu_Resolver::validate_items( $items );
 
 		return new Menu_Source( $item_ids );
@@ -38,7 +41,7 @@ final class Menu_Source_Parser implements Source_Type_Parser {
 	 * @param array<string,mixed> $args
 	 */
 	protected static function get_single_item_id( array $args ): ?int {
-		$items = List_Parser::get_list( $args, 'menus', 'menu-slug' );
+		$items = List_Parser::get_list( $args, self::MENUS_ARG, self::MENU_SLUG_ARG );
 		$item  = stringOrNull( $items, 0 );
 
 		// an invalid argument is not replaced with the context item, only an absent one is.

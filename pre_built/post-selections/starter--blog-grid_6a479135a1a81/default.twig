@@ -3,7 +3,7 @@
 	{% if _selection.post_ids %}
 		<div class="avf-selection__items">
 			{% for post_id in _selection.post_ids %}
-				[avf-layout id="{{ _selection.layout_id }}" object-id="{{ post_id }}"]
+				[avf-layout id="{{ _selection.layout_id }}" posts="{{ post_id }}"]
 			{% endfor %}
 		</div>
 	{% else %}

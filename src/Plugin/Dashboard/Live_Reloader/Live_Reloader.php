@@ -15,6 +15,7 @@ use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layout_Shortcode_Renderer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Post\Post_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Integration\Post_Selection_Shortcode;
 use WP_REST_Request;
@@ -159,8 +160,9 @@ class Live_Reloader extends Actor_Base implements Actor {
 			// so must define it obviously if it's missing,
 			// but only if it's set (e.g. post_id is 0 for archive pages).
 			if ( ! key_exists( 'object-id', $shortcode_arguments ) &&
+				! key_exists( Post_Source_Parser::POSTS_ARG, $shortcode_arguments ) &&
 				0 !== $this->request_post_id ) {
-				$shortcode_arguments['object-id'] = $this->request_post_id;
+				$shortcode_arguments[ Post_Source_Parser::POSTS_ARG ] = $this->request_post_id;
 			}
 
 			$response['html'] = $renderer->render_shortcode( $shortcode_arguments );

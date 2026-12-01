@@ -16,7 +16,8 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
  * The 'options-page' argument, or the legacy 'object-id' one: 'options' or a slug of an options page; the value isn't validated.
  */
 final class Options_Source_Parser implements Source_Type_Parser {
-	const DEFAULT_PAGE = 'options';
+	const DEFAULT_PAGE     = 'options';
+	const OPTIONS_PAGE_ARG = 'options-page';
 
 	public function parse_single_source( array $args ): Layout_Source {
 		$page = self::get_page( $args );
@@ -32,7 +33,7 @@ final class Options_Source_Parser implements Source_Type_Parser {
 	 * @param array<string,mixed> $args
 	 */
 	protected static function get_page( array $args ): string {
-		$raw_options_page = string( $args, 'options-page' );
+		$raw_options_page = string( $args, self::OPTIONS_PAGE_ARG );
 		$raw_object_id    = string( $args, 'object-id' );
 
 		$options_page = trim( $raw_options_page );

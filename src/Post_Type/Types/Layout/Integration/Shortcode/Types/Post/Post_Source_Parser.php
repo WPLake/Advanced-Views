@@ -21,6 +21,10 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\stringOrNull;
  * The 'posts' and 'post-selections' arguments; a single-post Layout falls back to the request context post.
  */
 final class Post_Source_Parser implements Source_Type_Parser {
+	const POSTS_ARG           = 'posts';
+	const POST_SELECTIONS_ARG = 'post-selections';
+	const POST_SLUG_ARG       = 'post-slug';
+
 	private Shortcode_Gutenberg_Block $shortcode_block;
 	private Post_Provider $post_provider;
 
@@ -43,8 +47,8 @@ final class Post_Source_Parser implements Source_Type_Parser {
 	}
 
 	public function parse_multi_source( array $args, Common_Arguments $common_arguments ): Layout_Source {
-		$selection_ids = List_Parser::get_list( $args, 'post-selections' );
-		$posts         = List_Parser::get_list( $args, 'posts' );
+		$selection_ids = List_Parser::get_list( $args, self::POST_SELECTIONS_ARG );
+		$posts         = List_Parser::get_list( $args, self::POSTS_ARG );
 
 		$has_selections = count( $selection_ids ) > 0;
 		$has_posts      = count( $posts ) > 0;
@@ -86,7 +90,7 @@ final class Post_Source_Parser implements Source_Type_Parser {
 	 * @return string[]
 	 */
 	protected static function get_post_items( array $args ): array {
-		$items = List_Parser::get_list( $args, 'posts' );
+		$items = List_Parser::get_list( $args, self::POSTS_ARG );
 
 		$has_items = count( $items ) > 0;
 
@@ -105,7 +109,7 @@ final class Post_Source_Parser implements Source_Type_Parser {
 	 * @return string[]
 	 */
 	protected static function get_legacy_items( array $args ): array {
-		$raw_slug      = string( $args, 'post-slug' );
+		$raw_slug      = string( $args, self::POST_SLUG_ARG );
 		$raw_object_id = string( $args, 'object-id' );
 
 		$slug      = trim( $raw_slug );

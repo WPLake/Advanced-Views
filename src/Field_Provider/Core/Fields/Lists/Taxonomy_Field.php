@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link_Field;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Term\Term_Source_Parser;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
@@ -130,7 +131,7 @@ class Taxonomy_Field extends List_Field {
 	 * @return Html_Node[]
 	 */
 	protected function compose_external_item_layout( string $field_id, string $item_id, Template_Field_Meta $markup_field_data ): array {
-		return $this->compose_external_layout_shortcode( $field_id, $markup_field_data, 'term' );
+		return $this->compose_external_layout_shortcode( $field_id, $markup_field_data, Term_Source_Parser::TERMS_ARG );
 	}
 
 	/**

@@ -3,7 +3,7 @@
 	{% if _card.post_ids %}
 		<div class="latest-articles__items">
 			{% for post_id in _card.post_ids %}
-				[acf_views view-id="{{ _card.view_id }}" object-id="{{ post_id }}"]
+				[acf_views view-id="{{ _card.view_id }}" posts="{{ post_id }}"]
 			{% endfor %}
 		</div>
 	{% else %}

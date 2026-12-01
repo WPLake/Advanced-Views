@@ -11,6 +11,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Post\Post_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Template_Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
@@ -267,7 +268,7 @@ abstract class List_Field implements Markup_Field {
 	protected function compose_external_layout_shortcode(
 		string $field_id,
 		Template_Field_Meta $markup_field_data,
-		string $object_type = ''
+		string $argument = Post_Source_Parser::POSTS_ARG
 	): array {
 		$token_factory    = $markup_field_data->get_token_factory();
 		$object_id_source = $markup_field_data->get_context()->get_field_meta()->is_multiple() ?
@@ -282,22 +283,16 @@ abstract class List_Field implements Markup_Field {
 			->variable( $object_id_source )
 			->add_item_path( self::VALUE );
 
-		$typed_id_key = sprintf( '%s-id', $object_type );
-		$cpt_name     = Hard_Layout_Cpt::cpt_name();
-		$attributes   = '' === $object_type ?
-			array(
-				'id'        => $id_var,
-				'object-id' => $object_id_var,
-			) :
-			array(
-				'id'          => $id_var,
-				'object-id'   => $object_type,
-				$typed_id_key => $object_id_var,
-			);
+		$cpt_name = Hard_Layout_Cpt::cpt_name();
 
 		$shortcode = $token_factory
 			->shortcode( $cpt_name )
-			->set_attributes( $attributes );
+			->set_attributes(
+				array(
+					'id'      => $id_var,
+					$argument => $object_id_var,
+				)
+			);
 
 		return array( $shortcode );
 	}

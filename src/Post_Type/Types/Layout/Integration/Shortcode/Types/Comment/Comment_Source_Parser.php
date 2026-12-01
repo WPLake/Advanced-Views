@@ -17,6 +17,9 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\stringOrNull;
  * The 'comments' argument; there is no request context default.
  */
 final class Comment_Source_Parser implements Source_Type_Parser {
+	const COMMENTS_ARG   = 'comments';
+	const COMMENT_ID_ARG = 'comment-id';
+
 	public function parse_single_source( array $args ): ?Layout_Source {
 		$item_id = self::get_single_item_id( $args );
 
@@ -28,7 +31,7 @@ final class Comment_Source_Parser implements Source_Type_Parser {
 	}
 
 	public function parse_multi_source( array $args, Common_Arguments $common_arguments ): Layout_Source {
-		$items    = List_Parser::get_list( $args, 'comments' );
+		$items    = List_Parser::get_list( $args, self::COMMENTS_ARG );
 		$item_ids = Comment_Resolver::validate_items( $items );
 
 		return new Comment_Source( $item_ids );
@@ -38,7 +41,7 @@ final class Comment_Source_Parser implements Source_Type_Parser {
 	 * @param array<string,mixed> $args
 	 */
 	protected static function get_single_item_id( array $args ): ?int {
-		$items = List_Parser::get_list( $args, 'comments', 'comment-id' );
+		$items = List_Parser::get_list( $args, self::COMMENTS_ARG, self::COMMENT_ID_ARG );
 		$item  = stringOrNull( $items, 0 );
 
 		// an invalid argument is not replaced with the context item, only an absent one is.
