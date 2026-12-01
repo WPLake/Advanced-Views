@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Instance;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Field_Value_Resolver;
 
@@ -32,26 +33,34 @@ final class Field_Variable_Builder {
 	 * @return array<string,mixed>
 	 */
 	public function get_fields_variables( Layout_Instance $layout, array &$field_values ): array {
-		$twig_variables = array();
+		$fields_variables = array();
 
 		$items = $layout->get_view_data()->items;
 
 		foreach ( $items as $item ) {
 			$field_meta  = $item->field->get_field_meta();
-			$field_value = $layout->get_field_value( $item->field, $field_meta, $item );
+			$field_value = $layout->get_field_value(
+				$item->field,
+				$field_meta,
+				$item
+			);
+			$field_value = self::apply_default_values( $field_value, $item, $field_meta );
 
-			$field_variables = $this->get_field_variables(
+			$field_values[ $item->field->id ] = $field_value;
+
+			$field_arguments = $this->resolve_field_arguments(
 				$layout,
 				$item,
 				$field_meta,
 				$field_value,
-				false,
-				$field_values
+				false
 			);
-			$twig_variables  = array_merge( $twig_variables, $field_variables );
+			$field_variables = self::compose_field_variables( $item, $field_arguments );
+
+			$fields_variables = array_merge( $fields_variables, $field_variables );
 		}
 
-		return $twig_variables;
+		return $fields_variables;
 	}
 
 	/**
@@ -60,84 +69,84 @@ final class Field_Variable_Builder {
 	 * @return array<string,mixed>
 	 */
 	public function get_validation_fields_variables( Layout_Instance $layout, array &$field_values ): array {
-		$twig_variables = array();
+		$fields_variables = array();
 
 		$items = $layout->get_view_data()->items;
 
 		foreach ( $items as $item ) {
-			$field_meta = $item->field->get_field_meta();
+			$field_meta  = $item->field->get_field_meta();
+			$field_value = self::apply_default_values( null, $item, $field_meta );
 
-			$field_variables = $this->get_field_variables(
+			$field_values[ $item->field->id ] = $field_value;
+
+			$field_arguments = $this->resolve_field_arguments(
 				$layout,
 				$item,
 				$field_meta,
-				null,
-				true,
-				$field_values
+				$field_value,
+				true
 			);
-			$twig_variables  = array_merge( $twig_variables, $field_variables );
+			$field_variables = self::compose_field_variables( $item, $field_arguments );
+
+			$fields_variables = array_merge( $fields_variables, $field_variables );
 		}
 
-		return $twig_variables;
+		return $fields_variables;
 	}
 
 	/**
 	 * @param mixed $field_value
-	 * @param array<string,mixed> $field_values Filled with the field value (with the defaults applied)
 	 *
 	 * @return array<string,mixed>
 	 */
-	protected function get_field_variables(
+	protected function resolve_field_arguments(
 		Layout_Instance $layout,
 		Item_Settings $item,
 		Field_Meta $field_meta,
 		$field_value,
-		bool $is_for_validation,
-		array &$field_values
+		bool $is_for_validation
 	): array {
-		$field_value = self::apply_default_values( $field_value, $item, $field_meta );
+		$field_context = $this->get_field_context( $layout, $item, $field_meta );
 
-		$field_values[ $item->field->id ] = $field_value;
+		if ( $field_context instanceof Field_Context ) {
+			$item_source = $layout->get_item_source();
 
-		return $this->get_template_args_for_variable( $layout, $item, $field_meta, $field_value, $is_for_validation );
+			return $this->field_value_resolver->resolve_value(
+				$field_context,
+				$layout,
+				$item_source,
+				$field_value,
+				$is_for_validation
+			);
+		}
+
+		return array();
+	}
+
+	protected function get_field_context( Layout_Instance $layout, Item_Settings $item, Field_Meta $field_meta ): ?Field_Context {
+		$layout_settings = $layout->get_view_data();
+
+		return $this->field_context_loader->load(
+			$layout_settings,
+			$item,
+			$item->field,
+			$field_meta
+		);
 	}
 
 	/**
-	 * @param mixed $field_value
+	 * @param array<string,mixed> $field_arguments
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string,mixed>
 	 */
-	protected function get_template_args_for_variable(
-		Layout_Instance $layout,
-		Item_Settings $item_settings,
-		Field_Meta $field_meta,
-		$field_value,
-		bool $is_for_validation
-	): array {
-		$field_context = $this->field_context_loader->load(
-			$layout->get_view_data(),
-			$item_settings,
-			$item_settings->field,
-			$field_meta
-		);
-		$twig_args     = null !== $field_context ?
-			$this->field_value_resolver->resolve_value(
-				$field_context,
-				$layout,
-				$layout->get_item_source(),
-				$field_value,
-				$is_for_validation
-			) :
-			array();
-
-		$field_id   = $item_settings->field->get_template_field_id();
+	protected static function compose_field_variables( Item_Settings $item, array $field_arguments ): array {
 		$label_args = array(
-			'label' => $item_settings->field->get_label_translation(),
+			'label' => $item->field->get_label_translation(),
 		);
-		$field_args = array_merge( $twig_args, $label_args );
+		$field_id   = $item->field->get_template_field_id();
 
 		return array(
-			$field_id => $field_args,
+			$field_id => array_merge( $field_arguments, $label_args ),
 		);
 	}
 
@@ -149,17 +158,19 @@ final class Field_Variable_Builder {
 	protected static function apply_default_values( $field_value, Item_Settings $item, Field_Meta $field_meta ) {
 		$is_native = $field_meta->is_native_type();
 
-		$is_empty_value = is_blank_value( $field_value );
+		$is_empty_value    = is_blank_value( $field_value );
+		$is_plugin_default = $is_empty_value && $is_native;
 
 		// 1. default value from our plugin. Note: custom field types don't support default values
-		if ( $is_empty_value && $is_native ) {
+		if ( $is_plugin_default ) {
 			$field_value = $item->field->default_value;
 		}
 
 		$is_empty_value = is_blank_value( $field_value );
+		$is_acf_default = $is_empty_value && $is_native;
 
 		// 2. default value from ACF. Note: custom field types don't support default values
-		if ( $is_empty_value && $is_native ) {
+		if ( $is_acf_default ) {
 			$field_value = $field_meta->get_default_value();
 		}
 

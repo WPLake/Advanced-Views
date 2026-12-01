@@ -15,7 +15,6 @@ use function Org\Wplake\Advanced_Views\Utils\eval_snippet;
  */
 class Controller_Variable_Resolver {
 	/**
-	 * @param int|string $object_id Can be 'options' or 'user_x'
 	 * @param array<string,mixed> $default_variables
 	 * @param array<string,mixed> $field_values
 	 * @param array<string,mixed> $custom_arguments
@@ -26,13 +25,18 @@ class Controller_Variable_Resolver {
 	public function get_variables(
 		string $php_code,
 		string $short_unique_view_id,
-		$object_id,
+		string $object_id,
 		array $default_variables,
 		array $field_values,
 		array $custom_arguments,
 		$container
 	): array {
-		$template_controller = static::eval_template_controller( $php_code, $short_unique_view_id, $object_id, $field_values );
+		$template_controller = static::eval_template_controller(
+			$php_code,
+			$short_unique_view_id,
+			$object_id,
+			$field_values
+		);
 
 		return static::get_custom_controller_variables(
 			$template_controller,
@@ -46,10 +50,8 @@ class Controller_Variable_Resolver {
 	}
 
 	/**
-	 * @param int|string $object_id Can be 'options' or 'user_x'
 	 * @param array<string,mixed> $default_variables
 	 * @param array<string,mixed> $field_values
-	 * @param array<string,mixed> $custom_arguments
 	 * @param \Psr\Container\ContainerInterface|null $container
 	 *
 	 * @return array<string,mixed>
@@ -57,13 +59,17 @@ class Controller_Variable_Resolver {
 	public function get_validation_variables(
 		string $php_code,
 		string $short_unique_view_id,
-		$object_id,
+		string $object_id,
 		array $default_variables,
 		array $field_values,
-		array $custom_arguments,
 		$container
 	): array {
-		$template_controller = static::eval_template_controller( $php_code, $short_unique_view_id, $object_id, $field_values );
+		$template_controller = static::eval_template_controller(
+			$php_code,
+			$short_unique_view_id,
+			$object_id,
+			$field_values
+		);
 
 		return static::get_custom_controller_validation_variables(
 			$template_controller,
@@ -71,13 +77,11 @@ class Controller_Variable_Resolver {
 			$object_id,
 			$default_variables,
 			$field_values,
-			$custom_arguments,
 			$container
 		);
 	}
 
 	/**
-	 * @param int|string $object_id Can be 'options' or 'user_x'
 	 * @param array<string,mixed> $field_values
 	 *
 	 * @return mixed
@@ -85,7 +89,7 @@ class Controller_Variable_Resolver {
 	protected static function eval_template_controller(
 		string $php_code,
 		string $short_unique_view_id,
-		$object_id,
+		string $object_id,
 		array $field_values
 	) {
 		return eval_snippet(
@@ -102,7 +106,6 @@ class Controller_Variable_Resolver {
 
 	/**
 	 * @param mixed $template_controller
-	 * @param int|string $object_id Can be 'options' or 'user_x'
 	 * @param array<string,mixed> $default_variables
 	 * @param array<string,mixed> $field_values
 	 * @param array<string,mixed> $custom_arguments
@@ -113,7 +116,7 @@ class Controller_Variable_Resolver {
 	protected static function get_custom_controller_variables(
 		$template_controller,
 		string $short_unique_view_id,
-		$object_id,
+		string $object_id,
 		array $default_variables,
 		array $field_values,
 		array $custom_arguments,
@@ -137,10 +140,8 @@ class Controller_Variable_Resolver {
 
 	/**
 	 * @param mixed $template_controller
-	 * @param int|string $object_id Can be 'options' or 'user_x'
 	 * @param array<string,mixed> $default_variables
 	 * @param array<string,mixed> $field_values
-	 * @param array<string,mixed> $custom_arguments
 	 * @param \Psr\Container\ContainerInterface|null $container
 	 *
 	 * @return array<string, mixed>
@@ -148,10 +149,9 @@ class Controller_Variable_Resolver {
 	protected static function get_custom_controller_validation_variables(
 		$template_controller,
 		string $short_unique_view_id,
-		$object_id,
+		string $object_id,
 		array $default_variables,
 		array $field_values,
-		array $custom_arguments,
 		$container
 	): array {
 		if ( $template_controller instanceof Layout_Template_Controller ) {
@@ -160,7 +160,7 @@ class Controller_Variable_Resolver {
 				$short_unique_view_id,
 				$object_id,
 				$default_variables,
-				$custom_arguments,
+				array(),
 				$container
 			);
 
@@ -171,7 +171,6 @@ class Controller_Variable_Resolver {
 	}
 
 	/**
-	 * @param int|string $object_id Can be 'options' or 'user_x'
 	 * @param array<string,mixed> $default_variables
 	 * @param array<string,mixed> $custom_arguments
 	 * @param \Psr\Container\ContainerInterface|null $container
@@ -179,7 +178,7 @@ class Controller_Variable_Resolver {
 	protected static function prepare_template_controller(
 		Layout_Template_Controller $template_controller,
 		string $short_unique_view_id,
-		$object_id,
+		string $object_id,
 		array $default_variables,
 		array $custom_arguments,
 		$container

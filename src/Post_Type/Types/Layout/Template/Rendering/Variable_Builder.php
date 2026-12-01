@@ -143,9 +143,9 @@ class Variable_Builder {
 		?ContainerInterface $container
 	): array {
 		$layout_settings = $layout->get_view_data();
-		$item_ids        = $layout->get_item_ids();
-		$load_fields     = fn( int $item_id ): array => $this->load_item_fields( $layout, $item_id );
+		$load_fields     = fn( $item_id ): array => $this->load_item_fields( $layout, int( $item_id ) );
 
+		$item_ids          = $layout->get_item_ids();
 		$items_variables   = self::get_items_variables( $layout, $item_ids, $load_fields );
 		$default_variables = System_Variable_Builder::get_system_variables(
 			$layout_settings,
@@ -202,7 +202,7 @@ class Variable_Builder {
 		?ContainerInterface $container
 	): array {
 		$layout_settings = $layout->get_view_data();
-		$load_fields     = fn( int $item_id ): array => $this->load_item_validation_fields( $layout, $item_id );
+		$load_fields     = fn( $item_id ): array => $this->load_item_validation_fields( $layout, int( $item_id ) );
 
 		$items_variables   = self::get_items_variables( $layout, array( 0 ), $load_fields );
 		$default_variables = System_Variable_Builder::get_system_variables(
@@ -225,7 +225,7 @@ class Variable_Builder {
 	 * In the Multiple format the fields are loaded per item, via the 'load_fields' closure.
 	 *
 	 * @param int[] $item_ids
-	 * @param callable(int):array<string,mixed> $load_fields
+	 * @param callable(mixed):array<string,mixed> $load_fields
 	 *
 	 * @return array<string,mixed>
 	 */
@@ -237,7 +237,7 @@ class Variable_Builder {
 			$items_key    => array(
 				'ids' => $item_ids,
 			),
-			'load_fields' => fn( $item_id ): array => $load_fields( int( $item_id ) ),
+			'load_fields' => $load_fields,
 		);
 	}
 

@@ -24,7 +24,6 @@ class Custom_Variable_Merger {
 
 	/**
 	 * @param array<string,mixed> $default_variables
-	 * @param int|string $object_id Can be 'options' or 'user_x'
 	 * @param array<string,mixed> $field_values
 	 * @param array<string,mixed> $custom_arguments
 	 *
@@ -33,7 +32,7 @@ class Custom_Variable_Merger {
 	public function merge(
 		Layout_Settings $layout_settings,
 		array $default_variables,
-		$object_id,
+		string $object_id,
 		array $field_values,
 		array $custom_arguments,
 		?ContainerInterface $container
@@ -62,7 +61,6 @@ class Custom_Variable_Merger {
 
 	/**
 	 * @param array<string,mixed> $default_variables
-	 * @param int|string $object_id Can be 'options' or 'user_x'
 	 * @param array<string,mixed> $field_values
 	 *
 	 * @return array<string,mixed>
@@ -70,7 +68,7 @@ class Custom_Variable_Merger {
 	public function merge_for_validation(
 		Layout_Settings $layout_settings,
 		array $default_variables,
-		$object_id,
+		string $object_id,
 		array $field_values,
 		?ContainerInterface $container
 	): array {
@@ -82,7 +80,6 @@ class Custom_Variable_Merger {
 			$object_id,
 			$default_variables,
 			$field_values,
-			array(),
 			$container
 		);
 
@@ -99,7 +96,6 @@ class Custom_Variable_Merger {
 	/**
 	 * @param array<string,mixed> $default_variables
 	 * @param array<string,mixed> $php_variables
-	 * @param int|string $object_id Can be 'options' or 'user_x'
 	 * @param array<string,mixed> $field_values
 	 *
 	 * @return array<string,mixed>
@@ -108,7 +104,7 @@ class Custom_Variable_Merger {
 		string $short_unique_view_id,
 		array $default_variables,
 		array $php_variables,
-		$object_id,
+		string $object_id,
 		array $field_values,
 		bool $is_for_validation
 	): array {
@@ -132,7 +128,6 @@ class Custom_Variable_Merger {
 
 	/**
 	 * @param array<string,mixed> $php_variables
-	 * @param mixed $object_id
 	 * @param array<string,mixed> $field_values
 	 *
 	 * @return mixed[]
@@ -140,7 +135,7 @@ class Custom_Variable_Merger {
 	protected static function apply_variables_filter(
 		string $short_unique_view_id,
 		array $php_variables,
-		$object_id,
+		string $object_id,
 		array $field_values,
 		bool $is_for_validation
 	): array {
@@ -155,10 +150,13 @@ class Custom_Variable_Merger {
 			$field_values,
 			$is_for_validation
 		);
+		$layout_filter = sprintf( 'advanced_views/layout/custom_variables/layout_id=%s', $short_unique_view_id );
+		$view_filter   = sprintf( 'acf_views/view/custom_variables/view_id=%s', $short_unique_view_id );
+
 		$custom_variables = Plugin::apply_filters(
 			array(
-				sprintf( 'advanced_views/layout/custom_variables/layout_id=%s', $short_unique_view_id ),
-				sprintf( 'acf_views/view/custom_variables/view_id=%s', $short_unique_view_id ),
+				$layout_filter,
+				$view_filter,
 			),
 			$custom_variables,
 			$short_unique_view_id,
