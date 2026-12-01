@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTime;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Instance;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Field\Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
 
 final class Raw_Field_Value {
@@ -21,7 +21,7 @@ final class Raw_Field_Value {
 	private $formatted_value;
 	private bool $is_set_formatted_value;
 
-	private Field_Source $source;
+	private Item_Source $source;
 	/**
 	 * @var mixed $value
 	 */
@@ -32,7 +32,7 @@ final class Raw_Field_Value {
 	public function __construct(
 		Field_Context $context,
 		Layout_Instance $layout,
-		Field_Source $source,
+		Item_Source $source,
 		Field_Value_Resolver $field_value_resolver
 	) {
 		$this->context                = $context;
@@ -108,7 +108,7 @@ final class Raw_Field_Value {
 		return $this->field_value_resolver;
 	}
 
-	public function get_source(): Field_Source {
+	public function get_source(): Item_Source {
 		return $this->source;
 	}
 

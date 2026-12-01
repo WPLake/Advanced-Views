@@ -37,7 +37,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layou
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Field\Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Pods_Migrate_Packages;
 
@@ -273,7 +273,7 @@ class Pods_Data_Vendor extends Field_Provider_Base {
 	public function get_field_value(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
-		Field_Source $source,
+		Item_Source $source,
 		?Item_Settings $item_settings = null,
 		bool $is_formatted = false,
 		?array $local_data = null
@@ -522,13 +522,13 @@ class Pods_Data_Vendor extends Field_Provider_Base {
 	 */
 	protected function read_field_value(
 		Field_Meta $field_meta,
-		Field_Source $source,
+		Item_Source $source,
 		bool $is_formatted,
 		?array $local_data
 	) {
 		$field_id                           = $field_meta->get_field_id();
 		[ $field_source_type, $field_name ] = self::split_pods_id( $field_id );
-		$source_id                          = $source->get_meta_item_id();
+		$source_id                          = $source->get_meta_id();
 
 		$value = $this->get_pods_value(
 			$field_name,

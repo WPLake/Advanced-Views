@@ -109,7 +109,7 @@ class Variable_Builder {
 		?ContainerInterface $container
 	): array {
 		$layout_settings = $layout->get_view_data();
-		$object_id       = $layout->get_field_source()->get_meta_item_id();
+		$object_id       = $layout->get_item_source()->get_meta_id();
 		$field_values    = array();
 
 		$fields_variables  = $this->field_variable_builder->get_fields_variables( $layout, $field_values );

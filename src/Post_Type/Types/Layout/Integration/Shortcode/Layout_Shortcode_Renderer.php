@@ -11,9 +11,8 @@ use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Integration\Editor\Core\Shortcode\Shortcode_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Parser\Common_Argument\Argument_Parser;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Parser\Common_Argument\Common_Arguments;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Parser\Source_Argument\Source_Parser_Cluster;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Parsing\Argument\Argument_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Parsing\Argument\Common_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout\Layout_Source;
@@ -23,7 +22,7 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 final class Layout_Shortcode_Renderer extends Shortcode_Base {
 	private Layout_Settings_Storage $layouts_settings_storage;
 	private Argument_Parser $argument_parser;
-	private Source_Parser_Cluster $source_parser_cluster;
+	private Source_Parser $source_parser;
 	private Layout_Renderer $layout_renderer;
 
 	public function __construct(
@@ -33,7 +32,7 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 		Live_Reloader_Component $live_reloader_component,
 		Html_Renderer $html_renderer,
 		Argument_Parser $argument_parser,
-		Source_Parser_Cluster $source_parser_cluster,
+		Source_Parser $source_parser_cluster,
 		Layout_Renderer $layout_renderer
 	) {
 		parent::__construct(
@@ -46,7 +45,7 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 
 		$this->layouts_settings_storage = $layouts_settings_storage;
 		$this->argument_parser          = $argument_parser;
-		$this->source_parser_cluster    = $source_parser_cluster;
+		$this->source_parser            = $source_parser_cluster;
 		$this->layout_renderer          = $layout_renderer;
 	}
 
@@ -108,7 +107,7 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 		$layout_settings  = $this->layouts_settings_storage->get( $unique_id );
 		$common_arguments = $this->argument_parser->parse_common_arguments( $attrs );
 
-		$source = $this->source_parser_cluster->parse_source( $layout_settings, $attrs, $common_arguments );
+		$source = $this->source_parser->parse_source( $layout_settings, $attrs, $common_arguments );
 
 		if ( $source instanceof Layout_Source ) {
 			return $this->render_resolved_layout(

@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Options;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Field\Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout\Layout_Source_Base;
 
 
@@ -22,7 +22,7 @@ final class Options_Source extends Layout_Source_Base {
 		$this->page = $page;
 	}
 
-	public function get_field_source( int $item_id ): Field_Source {
-		return new Options_Field_Source( $this->page );
+	public function get_item_source( int $item_id ): Item_Source {
+		return new Options_Item( $this->page );
 	}
 }

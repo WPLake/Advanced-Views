@@ -56,12 +56,12 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Field
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_First_Name_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Last_Name_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Website_Field;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Block\Block_Field_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Comment\Comment_Field_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Field\Field_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Options\Options_Field_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Term\Term_Field_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\User\User_Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Block\Block_Item;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Comment\Comment_Item;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Options\Options_Item;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Term\Term_Item;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\User\User_Item;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 
 final class Wp_Data_Vendor extends Field_Provider_Base {
@@ -152,14 +152,14 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	public function get_field_value(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
-		Field_Source $source,
+		Item_Source $source,
 		?Item_Settings $item_settings = null,
 		bool $is_formatted = false,
 		?array $local_data = null
 	) {
 		$field_id = $field_meta->get_field_id();
 
-		$is_options = $source instanceof Options_Field_Source;
+		$is_options = $source instanceof Options_Item;
 
 		$is_post_group      = 0 === strpos( $field_id, Post_Fields::PREFIX );
 		$is_menu_item_group = 0 === strpos( $field_id, Menu_Item_Fields::PREFIX );
@@ -181,25 +181,25 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		$is_id_used  = ! $is_options && $is_id_group;
 
 		if ( $is_id_used ) {
-			return $source->get_meta_item_id();
+			return $source->get_meta_id();
 		}
 
 		if ( $is_user_group ) {
-			return $source instanceof Block_Field_Source ?
+			return $source instanceof Block_Item ?
 				$source->get_user_id() :
 				self::get_user_item_id( $source );
 		}
 
 		if ( $is_term_group ||
 			$is_menu_group ) {
-			return $source instanceof Term_Field_Source ?
-				$source->get_item_id() :
+			return $source instanceof Term_Item ?
+				$source->get_id() :
 				0;
 		}
 
 		if ( $is_comment_group ) {
-			return $source instanceof Comment_Field_Source ?
-				$source->get_item_id() :
+			return $source instanceof Comment_Item ?
+				$source->get_id() :
 				0;
 		}
 
@@ -210,9 +210,9 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		return null;
 	}
 
-	protected static function get_user_item_id( Field_Source $source ): int {
-		return $source instanceof User_Field_Source ?
-			$source->get_item_id() :
+	protected static function get_user_item_id( Item_Source $source ): int {
+		return $source instanceof User_Item ?
+			$source->get_id() :
 			0;
 	}
 

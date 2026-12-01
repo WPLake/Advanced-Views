@@ -35,8 +35,8 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Setting
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layout_Shortcode_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Renderer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Field\Field_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Block\Block_Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Block\Block_Item;
 use WP_Post;
 use RWMB_Field;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
@@ -326,12 +326,12 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 	public function get_field_value(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
-		Field_Source $source,
+		Item_Source $source,
 		?Item_Settings $item_settings = null,
 		bool $is_formatted = false,
 		?array $local_data = null
 	) {
-		$source_id = $source->get_meta_item_id();
+		$source_id = $source->get_meta_id();
 		$args      = $this->get_field_request_args(
 			$field_settings,
 			$field_meta,
@@ -350,7 +350,7 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 		}
 
 		$field_id = $field_meta->get_field_id();
-		$is_block = $source instanceof Block_Field_Source;
+		$is_block = $source instanceof Block_Item;
 
 		if ( $is_block && $is_formatted ) {
 			return function_exists( 'mb_the_block_field' ) ?
@@ -605,12 +605,12 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 	protected function get_field_request_args(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
-		Field_Source $source,
+		Item_Source $source,
 		&$source_id
 	): array {
 		$args = array();
 
-		$is_block        = $source instanceof Block_Field_Source;
+		$is_block        = $source instanceof Block_Item;
 		$is_prefixed_key = is_string( $source_id ) && false === is_numeric( $source_id ) && false === $is_block;
 
 		if ( $is_prefixed_key ) {
@@ -837,7 +837,7 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 	 *
 	 * @return mixed
 	 */
-	protected function format_group_item_value( $raw_value, Field_Settings $field_settings, Field_Meta $field_meta, Field_Source $source ) {
+	protected function format_group_item_value( $raw_value, Field_Settings $field_settings, Field_Meta $field_meta, Item_Source $source ) {
 		$type      = $field_meta->get_type();
 		$map_types = array( 'osm', 'map' );
 
@@ -881,7 +881,7 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 	 *
 	 * @return array<int|string,mixed>
 	 */
-	protected function format_group_value( $raw_value, Field_Settings $field_settings, Field_Meta $field_meta, Item_Settings $item_settings, Field_Source $source ): array {
+	protected function format_group_value( $raw_value, Field_Settings $field_settings, Field_Meta $field_meta, Item_Settings $item_settings, Item_Source $source ): array {
 		$raw_value = is_array( $raw_value ) ?
 			$raw_value :
 			array();
@@ -924,7 +924,7 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 	 *
 	 * @return array<int|string,mixed>
 	 */
-	protected function format_group_row( array $raw_row, Item_Settings $item_settings, Field_Source $source ): array {
+	protected function format_group_row( array $raw_row, Item_Settings $item_settings, Item_Source $source ): array {
 		$formatted_row = array();
 
 		foreach ( $item_settings->repeater_fields as $repeater_field ) {
@@ -1025,7 +1025,7 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 	protected function get_formatted_field_value(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
-		Field_Source $source,
+		Item_Source $source,
 		?Item_Settings $item_settings,
 		array $args,
 		$source_id

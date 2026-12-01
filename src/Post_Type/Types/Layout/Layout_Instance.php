@@ -15,7 +15,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Field\Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Template_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variable_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
@@ -34,7 +34,7 @@ class Layout_Instance extends Instance {
 	/**
 	 * The item's source, set for the items of a multiple Layout; otherwise the Layout's own one is used.
 	 */
-	private ?Field_Source $item_source;
+	private ?Item_Source $item_source;
 	/**
 	 * Used e.g. for inner Views or Pods Blocks
 	 *
@@ -102,7 +102,7 @@ class Layout_Instance extends Instance {
 		return $this->provider_cluster->get_field_value(
 			$field_settings,
 			$field_meta,
-			$this->get_field_source(),
+			$this->get_item_source(),
 			$item_settings,
 			$is_formatted,
 			$this->local_data
@@ -117,10 +117,10 @@ class Layout_Instance extends Instance {
 		return $this->source;
 	}
 
-	public function get_field_source(): Field_Source {
+	public function get_item_source(): Item_Source {
 		$first_item_id = $this->source->get_item_ids()[0] ?? 0;
 
-		return $this->item_source ?? $this->source->get_field_source( $first_item_id );
+		return $this->item_source ?? $this->source->get_item_source( $first_item_id );
 	}
 
 	/**
@@ -128,7 +128,7 @@ class Layout_Instance extends Instance {
 	 */
 	public function with_item_source( int $item_id ): self {
 		$instance              = clone $this;
-		$instance->item_source = $this->source->get_field_source( $item_id );
+		$instance->item_source = $this->source->get_item_source( $item_id );
 
 		return $instance;
 	}
