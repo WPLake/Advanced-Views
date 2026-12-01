@@ -22,16 +22,8 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Cpt as Layouts_C
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Table\Layout_Cpt_Table;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layout_Shortcode_Renderer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Loader\Source_Loader_Cluster;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Source_Mapper_Provider;
 
 class Layout_Bootstrap extends Bootstrap_Base {
-	public static function get_type_definitions(): array {
-		return array(
-			Source_Mapper_Provider::class => Source_Loader_Cluster::class,
-		);
-	}
-
 	public static function get_instance_factories( Instance_Container $container ): array {
 		return array(
 			Layout_Settings::class         => fn() => $container->resolve( Layout_Cpt_Factory::class )

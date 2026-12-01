@@ -8,8 +8,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Instance;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Source_Mapper;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Source_Mapper_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Custom\Custom_Variable_Merger;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Field_Variable_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\System_Variable_Builder;
@@ -33,16 +31,13 @@ class Variable_Builder {
 
 	private Field_Variable_Builder $field_variable_builder;
 	private Custom_Variable_Merger $custom_variable_merger;
-	private Source_Mapper_Provider $source_mapper_provider;
 
 	public function __construct(
 		Field_Variable_Builder $field_variable_builder,
-		Custom_Variable_Merger $custom_variable_merger,
-		Source_Mapper_Provider $source_mapper_provider
+		Custom_Variable_Merger $custom_variable_merger
 	) {
 		$this->field_variable_builder = $field_variable_builder;
 		$this->custom_variable_merger = $custom_variable_merger;
-		$this->source_mapper_provider = $source_mapper_provider;
 	}
 
 	/**
@@ -114,15 +109,14 @@ class Variable_Builder {
 		?ContainerInterface $container
 	): array {
 		$layout_settings = $layout->get_view_data();
-		$object_id       = $layout->get_source()->id;
-		$object_id_text  = strval( $object_id );
+		$object_id       = $layout->get_field_source()->get_meta_item_id();
 		$field_values    = array();
 
 		$fields_variables  = $this->field_variable_builder->get_fields_variables( $layout, $field_values );
 		$system_variables  = System_Variable_Builder::get_system_variables(
 			$layout_settings,
 			$classes,
-			$object_id_text,
+			$object_id,
 			array()
 		);
 		$default_variables = array_merge( $system_variables, $fields_variables );
@@ -251,7 +245,7 @@ class Variable_Builder {
 	 * @return array<string,mixed>
 	 */
 	protected function load_item_fields( Layout_Instance $layout, int $item_id ): array {
-		$item_layout       = $this->with_item_source( $layout, $item_id );
+		$item_layout       = $layout->with_item_source( $item_id );
 		$item_field_values = array();
 
 		return $this->field_variable_builder->get_fields_variables( $item_layout, $item_field_values );
@@ -261,21 +255,9 @@ class Variable_Builder {
 	 * @return array<string,mixed>
 	 */
 	protected function load_item_validation_fields( Layout_Instance $layout, int $item_id ): array {
-		$item_layout       = $this->with_item_source( $layout, $item_id );
+		$item_layout       = $layout->with_item_source( $item_id );
 		$item_field_values = array();
 
 		return $this->field_variable_builder->get_validation_fields_variables( $item_layout, $item_field_values );
-	}
-
-	/**
-	 * A copy with the item's source, so the item doesn't affect the Layout itself.
-	 */
-	protected function with_item_source( Layout_Instance $layout, int $item_id ): Layout_Instance {
-		$item_type     = $layout->get_view_data()->item_type;
-		$source_mapper = $this->source_mapper_provider->resolve_source_mapper( $item_type );
-
-		return $source_mapper instanceof Source_Mapper ?
-			$layout->with_source( $source_mapper->load_item_source( $item_id ) ) :
-			$layout;
 	}
 }

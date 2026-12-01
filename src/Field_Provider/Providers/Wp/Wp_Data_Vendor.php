@@ -56,7 +56,12 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Field
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_First_Name_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Last_Name_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Website_Field;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Block\Block_Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Comment\Comment_Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Field\Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Options\Options_Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Term\Term_Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\User\User_Field_Source;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 
 final class Wp_Data_Vendor extends Field_Provider_Base {
@@ -147,14 +152,14 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	public function get_field_value(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
-		Layout_Source $source,
+		Field_Source $source,
 		?Item_Settings $item_settings = null,
 		bool $is_formatted = false,
 		?array $local_data = null
 	) {
 		$field_id = $field_meta->get_field_id();
 
-		$is_options = $source->is_options();
+		$is_options = $source instanceof Options_Field_Source;
 
 		$is_post_group      = 0 === strpos( $field_id, Post_Fields::PREFIX );
 		$is_menu_item_group = 0 === strpos( $field_id, Menu_Item_Fields::PREFIX );
@@ -176,20 +181,26 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		$is_id_used  = ! $is_options && $is_id_group;
 
 		if ( $is_id_used ) {
-			return $source->id;
+			return $source->get_meta_item_id();
 		}
 
 		if ( $is_user_group ) {
-			return $source->get_user_id() ?? 0;
+			return $source instanceof Block_Field_Source ?
+				$source->get_user_id() :
+				self::get_user_item_id( $source );
 		}
 
 		if ( $is_term_group ||
 			$is_menu_group ) {
-			return $source->get_term_id() ?? 0;
+			return $source instanceof Term_Field_Source ?
+				$source->get_item_id() :
+				0;
 		}
 
 		if ( $is_comment_group ) {
-			return $source->get_comment_id() ?? 0;
+			return $source instanceof Comment_Field_Source ?
+				$source->get_item_id() :
+				0;
 		}
 
 		return null;
@@ -197,6 +208,12 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 
 	public function convert_string_to_date_time( Field_Meta $field_meta, string $value ): ?DateTime {
 		return null;
+	}
+
+	protected static function get_user_item_id( Field_Source $source ): int {
+		return $source instanceof User_Field_Source ?
+			$source->get_item_id() :
+			0;
 	}
 
 	public function convert_date_to_string_for_db_comparison(

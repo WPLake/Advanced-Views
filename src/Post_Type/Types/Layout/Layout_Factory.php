@@ -6,13 +6,13 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout\Layout_Source;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Theme_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Source_Mapper_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Post\Post_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Markup_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Template_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variable_Builder;
@@ -26,7 +26,6 @@ class Layout_Factory extends Instance_Factory {
 	protected Html_Renderer $html_renderer;
 	protected Variable_Builder $variables_builder;
 	protected Template_Renderer $template_renderer;
-	protected Source_Mapper_Provider $source_mapper_provider;
 
 	public function __construct(
 		Layout_Settings_Storage $layouts_settings_storage,
@@ -34,8 +33,7 @@ class Layout_Factory extends Instance_Factory {
 		Field_Provider_Cluster $provider_cluster,
 		Html_Renderer $html_renderer,
 		Variable_Builder $variables_builder,
-		Template_Renderer $template_renderer,
-		Source_Mapper_Provider $source_mapper_provider
+		Template_Renderer $template_renderer
 	) {
 		$this->layouts_settings_storage = $layouts_settings_storage;
 		$this->markup_provider          = $markup_provider;
@@ -43,7 +41,6 @@ class Layout_Factory extends Instance_Factory {
 		$this->html_renderer            = $html_renderer;
 		$this->variables_builder        = $variables_builder;
 		$this->template_renderer        = $template_renderer;
-		$this->source_mapper_provider      = $source_mapper_provider;
 	}
 
 	public function get_template_fields( Cpt_Theme_Settings $theme_settings ): array {
@@ -101,7 +98,7 @@ class Layout_Factory extends Instance_Factory {
 	protected function create_flat_layout_instance( string $unique_id ): Layout_Instance {
 		$settings = $this->layouts_settings_storage->get( $unique_id );
 
-		$source = new Layout_Source();
+		$source = new Post_Source();
 
 		return $this->create_layout_instance(
 			$source,
@@ -125,7 +122,6 @@ class Layout_Factory extends Instance_Factory {
 			$this->provider_cluster,
 			$this->variables_builder,
 			$this->template_renderer,
-			$this->source_mapper_provider,
 			$markup,
 			$settings,
 			$source,
@@ -136,7 +132,7 @@ class Layout_Factory extends Instance_Factory {
 	}
 
 	protected function get_template_variables_for_validation( string $unique_id ): array {
-		$source = new Layout_Source();
+		$source = new Post_Source();
 		$layout = $this->create_layout(
 			$source,
 			$unique_id,

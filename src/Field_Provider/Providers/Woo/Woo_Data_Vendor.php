@@ -26,7 +26,8 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo\Fields\Woo_Width_Fiel
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Field\Field_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Options\Options_Field_Source;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -119,13 +120,13 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 	public function get_field_value(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
-		Layout_Source $source,
+		Field_Source $source,
 		?Item_Settings $item_settings = null,
 		bool $is_formatted = false,
 		?array $local_data = null
 	) {
-		if ( ! $source->is_options() ) {
-			return $source->id;
+		if ( ! $source instanceof Options_Field_Source ) {
+			return $source->get_meta_item_id();
 		}
 
 		return null;

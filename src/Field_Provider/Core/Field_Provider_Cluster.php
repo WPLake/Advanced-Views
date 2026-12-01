@@ -21,7 +21,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Field\Field_Source;
 
 abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 	/**
@@ -276,7 +276,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 	public function get_field_value(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
-		Layout_Source $source,
+		Field_Source $source,
 		?Item_Settings $item_settings = null,
 		bool $is_formatted = false,
 		?array $local_data = null

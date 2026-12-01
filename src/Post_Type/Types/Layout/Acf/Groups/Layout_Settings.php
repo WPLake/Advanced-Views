@@ -39,6 +39,7 @@ class Layout_Settings extends Cpt_Settings {
 	const ITEM_TYPE_TERM              = 'term';
 	const ITEM_TYPE_COMMENT           = 'comment';
 	const ITEM_TYPE_MENU              = 'menu';
+	const ITEM_TYPE_OPTIONS           = 'options';
 	const ITEM_TYPE_CUSTOM            = 'custom';
 	const ITEM_FORMAT_SINGLE          = 'single';
 	const ITEM_FORMAT_MULTIPLE        = 'multiple';
@@ -69,7 +70,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type select
 	 * @label Item type
 	 * @instructions The type of the data object the Layout displays.
-	 * @choices {"post":"Post (Page, CPT, Product)","user":"User","term":"Taxonomy term","comment":"Comment","menu":"Menu","custom":"Custom (e.g. Options page)"}
+	 * @choices {"post":"Post (Page, CPT, Product)","user":"User","term":"Taxonomy term","comment":"Comment","menu":"Menu","options":"Options page","custom":"Custom (legacy)"}
 	 * @default_value post
 	 */
 	public string $item_type;
@@ -79,7 +80,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @instructions 'Single item' Layout displays one object, 'Multiple items' displays a set of the objects.
 	 * @choices {"single":"Single item","multiple":"Multiple items (loop)"}
 	 * @default_value single
-	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "!=","value": "custom"}]]
+	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "!=","value": "custom"}, {"field": "local_acf_views_view__item-type","operator": "!=","value": "options"}]]
 	 */
 	public string $item_format;
 
@@ -329,7 +330,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @label Options page
 	 * @instructions The options page slug (or ACF post id), the fields are loaded from.
-	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "custom"}]]
+	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "custom"}], [{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "options"}]]
 	 * @a-order 2
 	 */
 	public string $source_options_page;
@@ -678,7 +679,7 @@ return new class extends Layout_Controller_Base {
 
 	public function is_multiple(): bool {
 		$is_multiple_format = self::ITEM_FORMAT_MULTIPLE === $this->item_format;
-		$is_typed           = self::ITEM_TYPE_CUSTOM !== $this->item_type;
+		$is_typed           = ! in_array( $this->item_type, array( self::ITEM_TYPE_CUSTOM, self::ITEM_TYPE_OPTIONS ), true );
 
 		return $is_multiple_format && $is_typed;
 	}

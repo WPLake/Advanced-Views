@@ -20,7 +20,8 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layou
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Renderer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Block\Block_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Post\Post_Source;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Post;
 use WP_Screen;
@@ -205,13 +206,7 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 		$unique_id = $layout_settings->get_unique_id();
 		$user_id   = get_current_user_id();
 
-		$source           = new Layout_Source();
-		$source->id       = $post_id;
-		$source->is_block = true;
-		$source->user_ids = array_filter(
-			array( $user_id ),
-			static fn( int $id ): bool => $id > 0
-		);
+		$source = new Block_Source( $post_id, $user_id );
 
 		$html = $this->layout_renderer->render(
 			$layout_settings,
@@ -647,7 +642,7 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 		if ( $is_filled ) {
 			$unique_id = $layout_settings->get_unique_id();
 			$view      = $this->layout_factory->create_layout(
-				new Layout_Source(),
+				new Post_Source(),
 				$unique_id,
 				0
 			);

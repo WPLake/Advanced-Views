@@ -124,7 +124,7 @@ final class Field_Variable_Builder {
 			$this->field_value_resolver->resolve_value(
 				$field_context,
 				$layout,
-				$layout->get_source(),
+				$layout->get_field_source(),
 				$field_value,
 				$is_for_validation
 			) :
