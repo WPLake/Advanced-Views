@@ -24,7 +24,11 @@ final class User_Resolver extends Resolver_Base {
 			null;
 	}
 
-	public static function get_context_id(): int {
-		return get_current_user_id();
+	public static function get_context_id(): ?int {
+		$user_id = get_current_user_id();
+
+		return $user_id > 0 ?
+			$user_id :
+			null;
 	}
 }

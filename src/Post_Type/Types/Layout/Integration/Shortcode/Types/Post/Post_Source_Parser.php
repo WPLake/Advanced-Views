@@ -24,6 +24,7 @@ final class Post_Source_Parser implements Source_Type_Parser {
 	const POSTS_ARG           = 'posts';
 	const POST_SELECTIONS_ARG = 'post-selections';
 	const POST_SLUG_ARG       = 'post-slug';
+	const LEGACY_POST_KEYWORD = 'post';
 
 	private Shortcode_Gutenberg_Block $shortcode_block;
 	private Post_Provider $post_provider;
@@ -109,18 +110,29 @@ final class Post_Source_Parser implements Source_Type_Parser {
 	 * @return string[]
 	 */
 	protected static function get_legacy_items( array $args ): array {
-		$raw_slug      = string( $args, self::POST_SLUG_ARG );
 		$raw_object_id = string( $args, 'object-id' );
+		$object_id     = trim( $raw_object_id );
 
-		$slug      = trim( $raw_slug );
-		$object_id = trim( $raw_object_id );
-
-		if ( strlen( $slug ) > 0 ) {
-			return array( (string) Post_Resolver::find_id_by_slug( $slug ) );
+		if ( self::LEGACY_POST_KEYWORD === $object_id ) {
+			return self::get_slug_items( $args );
 		}
 
 		return is_numeric( $object_id ) ?
 			array( $object_id ) :
+			array();
+	}
+
+	/**
+	 * @param array<string,mixed> $args
+	 *
+	 * @return string[]
+	 */
+	protected static function get_slug_items( array $args ): array {
+		$raw_slug = string( $args, self::POST_SLUG_ARG );
+		$slug     = trim( $raw_slug );
+
+		return strlen( $slug ) > 0 ?
+			array( (string) Post_Resolver::find_id_by_slug( $slug ) ) :
 			array();
 	}
 

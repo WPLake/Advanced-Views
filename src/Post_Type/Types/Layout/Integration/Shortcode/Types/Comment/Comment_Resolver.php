@@ -25,7 +25,7 @@ final class Comment_Resolver extends Resolver_Base {
 			null;
 	}
 
-	public static function get_context_id(): int {
-		return 0;
+	public static function get_context_id(): ?int {
+		return null;
 	}
 }

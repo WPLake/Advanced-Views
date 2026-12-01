@@ -25,11 +25,11 @@ final class Term_Resolver extends Resolver_Base {
 			null;
 	}
 
-	public static function get_context_id(): int {
+	public static function get_context_id(): ?int {
 		$queried_object = get_queried_object();
 
 		return $queried_object instanceof WP_Term ?
 			$queried_object->term_id :
-			0;
+			null;
 	}
 }

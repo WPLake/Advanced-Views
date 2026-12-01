@@ -32,7 +32,7 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 		Live_Reloader_Component $live_reloader_component,
 		Html_Renderer $html_renderer,
 		Argument_Parser $argument_parser,
-		Source_Parser $source_parser_cluster,
+		Source_Parser $source_parser,
 		Layout_Renderer $layout_renderer
 	) {
 		parent::__construct(
@@ -45,7 +45,7 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 
 		$this->layouts_settings_storage = $layouts_settings_storage;
 		$this->argument_parser          = $argument_parser;
-		$this->source_parser            = $source_parser_cluster;
+		$this->source_parser            = $source_parser;
 		$this->layout_renderer          = $layout_renderer;
 	}
 

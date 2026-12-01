@@ -208,6 +208,7 @@ Advanced Views lets you display fields from almost any WordPress data source:
 - Demo import feature removed
 - Post Selections: new instances become templateless
 - Post Selection: improved field grouping and preview
+- Layout: type & format options (with plural shortcode args)
 
 TODO: Columns order
 

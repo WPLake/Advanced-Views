@@ -48,11 +48,7 @@ final class Source_Parser_Router {
 		$keyword_class = self::object_id_classes()[ $object_id ] ?? null;
 
 		if ( is_string( $keyword_class ) ) {
-			return self::get_keyword_parser_class(
-				$args,
-				$object_id,
-				$keyword_class
-			);
+			return $keyword_class;
 		}
 
 		$options_page       = stringOrNull( $args, 'options-page' );
@@ -62,59 +58,22 @@ final class Source_Parser_Router {
 		$has_value = ! $is_object_id_empty || $has_options_page;
 
 		if ( $has_value ) {
-			return self::get_value_parser_class( $object_id, $has_options_page );
+			return self::get_value_parser_class( $object_id );
 		}
 
 		return null;
 	}
 
 	/**
-	 * @param array<string,mixed>         $args
-	 * @param class-string<Source_Type_Parser> $keyword_class
+	 * The 'object-id' decides: the value that isn't a keyword is a post ID, or an options page slug
+	 * (the slug is also the only option when just the 'options-page' argument is given).
 	 *
 	 * @return class-string<Source_Type_Parser>
 	 */
-	protected static function get_keyword_parser_class( array $args, string $object_id, string $keyword_class ): string {
-		$is_menu_only = self::is_menu_only( $args, $object_id );
-
-		return $is_menu_only ?
-			Menu_Source_Parser::class :
-			$keyword_class;
-	}
-
-	/**
-	 * The value that isn't a keyword is a post ID, or an options page slug (also if the page is set explicitly).
-	 *
-	 * @return class-string<Source_Type_Parser>
-	 */
-	protected static function get_value_parser_class( string $object_id, bool $has_options_page ): string {
-		$is_post_id = is_numeric( $object_id );
-
-		return $is_post_id && ! $has_options_page ?
+	protected static function get_value_parser_class( string $object_id ): string {
+		return is_numeric( $object_id ) ?
 			Post_Source_Parser::class :
 			Options_Source_Parser::class;
-	}
-
-	/**
-	 * @param array<string,mixed> $args
-	 */
-	protected static function is_menu_only( array $args, string $object_id ): bool {
-		$term_keywords = array(
-			'term',
-			'$term$',
-		);
-
-		$is_term   = in_array(
-			$object_id,
-			$term_keywords,
-			true
-		);
-		$term_id   = stringOrNull( $args, 'term-id' );
-		$menu_slug = stringOrNull( $args, 'menu-slug' );
-
-		$is_menu_only = $is_term && ! is_string( $term_id ) && is_string( $menu_slug );
-
-		return $is_menu_only;
 	}
 
 	/**
