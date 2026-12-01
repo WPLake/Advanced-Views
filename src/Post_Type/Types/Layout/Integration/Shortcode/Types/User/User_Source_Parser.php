@@ -41,7 +41,7 @@ final class User_Source_Parser implements Source_Type_Parser {
 	 * @param array<string,mixed> $args
 	 */
 	protected static function get_single_item_id( array $args ): ?int {
-		$items = List_Parser::get_list( $args, self::USERS_ARG, self::USER_ID_ARG );
+		$items = List_Parser::get_list( $args, array( self::USERS_ARG, self::USER_ID_ARG ) );
 		$item  = stringOrNull( $items, 0 );
 
 		// an invalid argument is not replaced with the context item, only an absent one is.

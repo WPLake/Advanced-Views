@@ -13,23 +13,23 @@ defined( 'ABSPATH' ) || exit;
 final class List_Parser {
 	/**
 	 * @param array<string,mixed> $args
-	 * @param string              $legacy_key The deprecated argument name, used only if the main one gives nothing.
+	 * @param string|string[]     $keys The argument name, or the names by priority (the deprecated ones go last):
+	 *                                  the first name that gives any items wins.
 	 *
 	 * @return string[]
 	 */
-	public static function get_list( array $args, string $key, string $legacy_key = '' ): array {
-		$items = self::get_filled_items( $args, $key );
+	public static function get_list( array $args, $keys ): array {
+		$keys_list = (array) $keys;
 
-		$is_empty       = 0 === count( $items );
-		$has_legacy_key = strlen( $legacy_key ) > 0;
+		foreach ( $keys_list as $key ) {
+			$items = self::get_filled_items( $args, $key );
 
-		$is_legacy_needed = $is_empty && $has_legacy_key;
-
-		if ( $is_legacy_needed ) {
-			return self::get_filled_items( $args, $legacy_key );
+			if ( count( $items ) > 0 ) {
+				return $items;
+			}
 		}
 
-		return $items;
+		return array();
 	}
 
 	/**

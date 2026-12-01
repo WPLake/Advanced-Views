@@ -41,7 +41,7 @@ final class Comment_Source_Parser implements Source_Type_Parser {
 	 * @param array<string,mixed> $args
 	 */
 	protected static function get_single_item_id( array $args ): ?int {
-		$items = List_Parser::get_list( $args, self::COMMENTS_ARG, self::COMMENT_ID_ARG );
+		$items = List_Parser::get_list( $args, array( self::COMMENTS_ARG, self::COMMENT_ID_ARG ) );
 		$item  = stringOrNull( $items, 0 );
 
 		// an invalid argument is not replaced with the context item, only an absent one is.

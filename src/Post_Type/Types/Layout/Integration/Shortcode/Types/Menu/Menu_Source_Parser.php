@@ -41,7 +41,7 @@ final class Menu_Source_Parser implements Source_Type_Parser {
 	 * @param array<string,mixed> $args
 	 */
 	protected static function get_single_item_id( array $args ): ?int {
-		$items = List_Parser::get_list( $args, self::MENUS_ARG, self::MENU_SLUG_ARG );
+		$items = List_Parser::get_list( $args, array( self::MENUS_ARG, self::MENU_SLUG_ARG ) );
 		$item  = stringOrNull( $items, 0 );
 
 		// an invalid argument is not replaced with the context item, only an absent one is.
