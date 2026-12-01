@@ -10,7 +10,7 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\Parsers\Comment_Source_Parser;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\Parsers\Custom_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\Parsers\Legacy_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\Parsers\Menu_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\Parsers\Options_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\Parsers\Post_Source_Parser;
@@ -37,14 +37,32 @@ final class Source_Parser_Cluster {
 		$parser_classes = self::parser_classes();
 
 		if ( key_exists( $layout_settings->item_type, $parser_classes ) ) {
-			$parser = $this->container->resolve( $parser_classes[ $layout_settings->item_type ] );
-
-			return $layout_settings->is_multiple() ?
-				$parser->parse_multi_source( $args, $common_arguments ) :
-				$parser->parse_single_source( $args );
+			return $this->parse_source_with(
+				$parser_classes[ $layout_settings->item_type ],
+				$layout_settings,
+				$args,
+				$common_arguments
+			);
 		}
 
 		return null;
+	}
+
+	/**
+	 * @param class-string<Source_Parser> $parser_class
+	 * @param array<string,mixed>         $args
+	 */
+	protected function parse_source_with(
+		string $parser_class,
+		Layout_Settings $layout_settings,
+		array $args,
+		Common_Arguments $common_arguments
+	): ?Layout_Source {
+		$parser = $this->container->resolve( $parser_class );
+
+		return $layout_settings->is_multiple() ?
+			$parser->parse_multi_source( $args, $common_arguments ) :
+			$parser->parse_single_source( $args );
 	}
 
 	/**
@@ -58,7 +76,7 @@ final class Source_Parser_Cluster {
 			Layout_Settings::ITEM_TYPE_COMMENT => Comment_Source_Parser::class,
 			Layout_Settings::ITEM_TYPE_MENU    => Menu_Source_Parser::class,
 			Layout_Settings::ITEM_TYPE_OPTIONS => Options_Source_Parser::class,
-			Layout_Settings::ITEM_TYPE_CUSTOM  => Custom_Source_Parser::class,
+			Layout_Settings::ITEM_TYPE_CUSTOM  => Legacy_Source_Parser::class,
 		);
 	}
 }

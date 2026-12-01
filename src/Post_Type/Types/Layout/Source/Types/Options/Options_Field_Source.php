@@ -16,7 +16,7 @@ final class Options_Field_Source implements Field_Source {
 		$this->page = $page;
 	}
 
-	public function get_item_id() {
+	public function get_item_id(): string {
 		return $this->page;
 	}
 

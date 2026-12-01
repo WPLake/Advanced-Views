@@ -13,45 +13,35 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Options\Option
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 /**
- * The 'options-page' argument, or the legacy 'object-id' one: 'options' or a slug of an options page (a post).
+ * The 'options-page' argument, or the legacy 'object-id' one: 'options' or a slug of an options page; the value isn't validated.
  */
 final class Options_Source_Parser implements Source_Parser {
 	const DEFAULT_PAGE = 'options';
 
-	private Post_Source_Parser $post_source_parser;
-
-	public function __construct( Post_Source_Parser $post_source_parser ) {
-		$this->post_source_parser = $post_source_parser;
-	}
-
-	public function parse_single_source( array $args ): ?Layout_Source {
+	public function parse_single_source( array $args ): Layout_Source {
 		$page = self::get_page( $args );
 
-		if ( $this->is_page_existing( $page ) ) {
-			return new Options_Source( $page );
-		}
-
-		return null;
+		return new Options_Source( $page );
 	}
 
 	public function parse_multi_source( array $args, Common_Arguments $common_arguments ): ?Layout_Source {
 		return null;
 	}
 
-	protected function is_page_existing( string $page ): bool {
-		return self::DEFAULT_PAGE === $page ||
-				$this->post_source_parser->find_post_id_by_slug( $page ) > 0;
-	}
-
 	/**
 	 * @param array<string,mixed> $args
 	 */
 	protected static function get_page( array $args ): string {
-		$options_page = trim( string( $args, 'options-page' ) );
-		$object_id    = trim( string( $args, 'object-id' ) );
+		$raw_options_page = string( $args, 'options-page' );
+		$raw_object_id    = string( $args, 'object-id' );
+
+		$options_page = trim( $raw_options_page );
+		$object_id    = trim( $raw_object_id );
 
 		foreach ( array( $options_page, $object_id ) as $page ) {
-			if ( strlen( $page ) > 0 ) {
+			$is_filled = strlen( $page ) > 0;
+
+			if ( $is_filled ) {
 				return $page;
 			}
 		}

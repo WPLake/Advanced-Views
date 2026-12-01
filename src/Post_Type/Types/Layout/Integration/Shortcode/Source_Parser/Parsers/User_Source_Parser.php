@@ -6,7 +6,9 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\Source_Parser_Base;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\List_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout\Layout_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\User\User_Source;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
@@ -14,12 +16,59 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
 /**
  * The 'users' argument; a single-user Layout falls back to the current user.
  */
-final class User_Source_Parser extends Source_Parser_Base {
-	protected function get_argument_name(): string {
-		return 'users';
+final class User_Source_Parser implements Source_Parser {
+	private List_Parser $list_parser;
+
+	public function __construct( List_Parser $list_parser ) {
+		$this->list_parser = $list_parser;
 	}
 
-	protected function validate_item( string $item ): ?int {
+	public function parse_single_source( array $args ): ?Layout_Source {
+		$item_id = $this->get_single_item_id( $args );
+
+		if ( is_int( $item_id ) ) {
+			return self::create_source( array( $item_id ) );
+		}
+
+		return null;
+	}
+
+	public function parse_multi_source( array $args, Common_Arguments $common_arguments ): Layout_Source {
+		$item_ids = $this->get_valid_item_ids( $args );
+
+		return self::create_source( $item_ids );
+	}
+
+	/**
+	 * @param array<string,mixed> $args
+	 */
+	protected function get_single_item_id( array $args ): ?int {
+		$items = $this->list_parser->get_list( $args, 'users' );
+
+		// an invalid argument is not replaced with the context item, only an absent one is.
+		return isset( $items[0] ) ?
+			self::validate_item( $items[0] ) :
+			self::get_fallback_item_id();
+	}
+
+	/**
+	 * @param array<string,mixed> $args
+	 *
+	 * @return int[]
+	 */
+	protected function get_valid_item_ids( array $args ): array {
+		$items = $this->list_parser->get_list( $args, 'users' );
+
+		$item_ids  = array_map(
+			fn( string $item ): ?int => self::validate_item( $item ),
+			$items
+		);
+		$valid_ids = array_filter( $item_ids, 'is_int' );
+
+		return array_values( $valid_ids );
+	}
+
+	protected static function validate_item( string $item ): ?int {
 		$user_id = intOrNull( $item ) ?? 0;
 		$user    = $user_id > 0 ?
 			get_user_by( 'id', $user_id ) :
@@ -30,11 +79,14 @@ final class User_Source_Parser extends Source_Parser_Base {
 			null;
 	}
 
-	protected function create_source( array $item_ids ): Layout_Source {
+	/**
+	 * @param int[] $item_ids
+	 */
+	protected static function create_source( array $item_ids ): Layout_Source {
 		return new User_Source( $item_ids );
 	}
 
-	protected function get_fallback_item_id(): ?int {
+	protected static function get_fallback_item_id(): int {
 		return get_current_user_id();
 	}
 }

@@ -10,7 +10,8 @@ use Org\Wplake\Advanced_Views\Post_Query\Core\Context\Query_Context;
 use Org\Wplake\Advanced_Views\Post_Query\Provider\Post_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Gutenberg\Shortcode_Gutenberg_Block;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\Source_Parser_Base;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\List_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Parser\Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout\Layout_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Post\Post_Source;
 use WP_Post;
@@ -19,29 +20,54 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
 /**
  * The 'posts' and 'post-selections' arguments; a single-post Layout falls back to the request context post.
  */
-final class Post_Source_Parser extends Source_Parser_Base {
+final class Post_Source_Parser implements Source_Parser {
+	private List_Parser $list_parser;
 	private Shortcode_Gutenberg_Block $shortcode_block;
 	private Post_Provider $post_provider;
 
-	public function __construct( Shortcode_Gutenberg_Block $shortcode_block, Post_Provider $post_provider ) {
+	public function __construct(
+		List_Parser $list_parser,
+		Shortcode_Gutenberg_Block $shortcode_block,
+		Post_Provider $post_provider
+	) {
+		$this->list_parser     = $list_parser;
 		$this->shortcode_block = $shortcode_block;
 		$this->post_provider   = $post_provider;
 	}
 
-	public function parse_multi_source( array $args, Common_Arguments $common_arguments ): ?Layout_Source {
-		$selection_ids = self::get_list( $args, 'post-selections' );
-		$posts         = self::get_list( $args, 'posts' );
+	public function parse_single_source( array $args ): ?Layout_Source {
+		$item_id = $this->get_single_item_id( $args );
+
+		if ( is_int( $item_id ) ) {
+			return self::create_source( array( $item_id ) );
+		}
+
+		return null;
+	}
+
+	public function parse_multi_source( array $args, Common_Arguments $common_arguments ): Layout_Source {
+		$selection_ids = $this->list_parser->get_list( $args, 'post-selections' );
+		$posts         = $this->list_parser->get_list( $args, 'posts' );
+
+		$has_selections = count( $selection_ids ) > 0;
+		$has_posts      = count( $posts ) > 0;
 
 		// the selections have the priority over the posts.
-		if ( count( $selection_ids ) > 0 ) {
-			return new Post_Source( $this->get_selection_post_ids( $selection_ids, $common_arguments ) );
+		if ( $has_selections ) {
+			$post_ids = $this->get_selection_post_ids( $selection_ids, $common_arguments );
+
+			return self::create_source( $post_ids );
 		}
 
-		if ( count( $posts ) > 0 ) {
-			return new Post_Source( $this->validate_items( $posts ) );
+		if ( $has_posts ) {
+			$post_ids = self::get_valid_post_ids( $posts );
+
+			return self::create_source( $post_ids );
 		}
 
-		return new Post_Source( self::get_main_query_post_ids() );
+		$post_ids = self::get_main_query_post_ids();
+
+		return self::create_source( $post_ids );
 	}
 
 	/**
@@ -67,11 +93,34 @@ final class Post_Source_Parser extends Source_Parser_Base {
 			0;
 	}
 
-	protected function get_argument_name(): string {
-		return 'posts';
+	/**
+	 * @param array<string,mixed> $args
+	 */
+	protected function get_single_item_id( array $args ): ?int {
+		$items = $this->list_parser->get_list( $args, 'posts' );
+
+		// an invalid argument is not replaced with the context item, only an absent one is.
+		return isset( $items[0] ) ?
+			self::validate_item( $items[0] ) :
+			$this->get_fallback_item_id();
 	}
 
-	protected function validate_item( string $item ): ?int {
+	/**
+	 * @param string[] $posts
+	 *
+	 * @return int[]
+	 */
+	protected static function get_valid_post_ids( array $posts ): array {
+		$post_ids  = array_map(
+			fn( string $post ): ?int => self::validate_item( $post ),
+			$posts
+		);
+		$valid_ids = array_filter( $post_ids, 'is_int' );
+
+		return array_values( $valid_ids );
+	}
+
+	protected static function validate_item( string $item ): ?int {
 		$post_id = intOrNull( $item ) ?? 0;
 		$post    = $post_id > 0 ?
 			get_post( $post_id ) :
@@ -82,7 +131,10 @@ final class Post_Source_Parser extends Source_Parser_Base {
 			null;
 	}
 
-	protected function create_source( array $item_ids ): Layout_Source {
+	/**
+	 * @param int[] $item_ids
+	 */
+	protected static function create_source( array $item_ids ): Layout_Source {
 		return new Post_Source( $item_ids );
 	}
 
@@ -90,25 +142,48 @@ final class Post_Source_Parser extends Source_Parser_Base {
 	 * The order: the query loop, the current loop (WordPress posts, WooCommerce products...), the queried page.
 	 */
 	protected function get_fallback_item_id(): ?int {
-		global $post;
+		$query_loop_post_id = $this->get_query_loop_post_id();
+		$loop_post_id       = self::get_loop_post_id();
+		$queried_post_id    = self::get_queried_post_id();
 
-		$query_loop_post_id = $this->shortcode_block->is_context_post_set() ?
+		$candidate_ids = array(
+			$query_loop_post_id,
+			$loop_post_id,
+			$queried_post_id,
+		);
+
+		return self::get_first_known_id( $candidate_ids );
+	}
+
+	protected function get_query_loop_post_id(): int {
+		return $this->shortcode_block->is_context_post_set() ?
 			$this->shortcode_block->get_context_post_id() :
 			0;
+	}
 
-		$loop_post_id = $post->ID ?? 0;
+	protected static function get_loop_post_id(): int {
+		global $post;
 
-		$queried_object  = get_queried_object();
-		$queried_post_id = $queried_object instanceof WP_Post ?
+		return $post->ID ?? 0;
+	}
+
+	protected static function get_queried_post_id(): int {
+		$queried_object = get_queried_object();
+
+		return $queried_object instanceof WP_Post ?
 			$queried_object->ID :
 			0;
+	}
 
-		$candidate_ids = array( $query_loop_post_id, $loop_post_id, $queried_post_id );
-		$known_ids     = array_filter(
-			$candidate_ids,
+	/**
+	 * @param int[] $ids
+	 */
+	protected static function get_first_known_id( array $ids ): ?int {
+		$known_ids = array_filter(
+			$ids,
 			static fn( int $id ): bool => $id > 0
 		);
-		$known_ids     = array_values( $known_ids );
+		$known_ids = array_values( $known_ids );
 
 		return $known_ids[0] ?? null;
 	}
@@ -119,8 +194,10 @@ final class Post_Source_Parser extends Source_Parser_Base {
 	 * @return int[]
 	 */
 	protected function get_selection_post_ids( array $selection_ids, Common_Arguments $common_arguments ): array {
+		$queried_post_id = get_queried_object_id();
+
 		$query_context = Query_Context::new_instance()
-			->set_post_id( get_queried_object_id() )
+			->set_post_id( $queried_post_id )
 			->set_custom_arguments( $common_arguments->custom_arguments );
 
 		$post_ids = array();
