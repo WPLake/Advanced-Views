@@ -62,6 +62,11 @@ final class List_Parser {
 			return explode( ',', $value );
 		}
 
+		// a single id, e.g. from the Bridge.
+		if ( is_int( $value ) ) {
+			return array( $value );
+		}
+
 		return is_array( $value ) ?
 			$value :
 			array();

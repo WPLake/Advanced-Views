@@ -55,12 +55,13 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 	public function render_shortcode( array $attrs ): string {
 		$unique_id = $this->get_layout_unique_id( $attrs );
 
-		$is_found     = strlen( $unique_id ) > 0;
-		$is_available = $is_found &&
-						$this->is_layout_accessible( $unique_id, $attrs );
+		$is_found = strlen( $unique_id ) > 0;
 
-		if ( $is_available ) {
-			return $this->render_layout( $unique_id, $attrs );
+		if ( $is_found ) {
+			// an access denial renders nothing, without an error.
+			return $this->is_layout_accessible( $unique_id, $attrs ) ?
+				$this->render_layout( $unique_id, $attrs ) :
+				'';
 		}
 
 		return $this->get_missing_layout_markup( $attrs );

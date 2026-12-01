@@ -27,6 +27,13 @@ abstract class Layout_Source_Base implements Layout_Source {
 		$properties = get_object_vars( $this );
 		$json       = (string) wp_json_encode( $properties );
 
-		return md5( $json );
+		// the type is a part of the hash, as the same ids of different types are different sources.
+		return md5( $this->get_type_name() . $json );
+	}
+
+	protected function get_type_name(): string {
+		$name_parts = explode( '\\', static::class );
+
+		return (string) end( $name_parts );
 	}
 }

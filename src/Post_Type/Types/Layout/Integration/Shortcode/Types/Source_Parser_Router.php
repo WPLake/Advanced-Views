@@ -51,29 +51,26 @@ final class Source_Parser_Router {
 			return $keyword_class;
 		}
 
+		// the 'object-id' decides: a non-keyword value is a post ID or an options page slug.
+		if ( is_numeric( $object_id ) ) {
+			return Post_Source_Parser::class;
+		}
+
+		return self::has_options_slug( $args, $object_id ) ?
+			Options_Source_Parser::class :
+			null;
+	}
+
+	/**
+	 * @param array<string,mixed> $args
+	 */
+	protected static function has_options_slug( array $args, string $object_id ): bool {
 		$options_page       = stringOrNull( $args, 'options-page' );
 		$has_options_page   = is_string( $options_page );
 		$is_object_id_empty = 0 === strlen( $object_id );
 
-		$has_value = ! $is_object_id_empty || $has_options_page;
-
-		if ( $has_value ) {
-			return self::get_value_parser_class( $object_id );
-		}
-
-		return null;
-	}
-
-	/**
-	 * The 'object-id' decides: the value that isn't a keyword is a post ID, or an options page slug
-	 * (the slug is also the only option when just the 'options-page' argument is given).
-	 *
-	 * @return class-string<Source_Type_Parser>
-	 */
-	protected static function get_value_parser_class( string $object_id ): string {
-		return is_numeric( $object_id ) ?
-			Post_Source_Parser::class :
-			Options_Source_Parser::class;
+		// the slug is also the only option when just the 'options-page' argument is given.
+		return ! $is_object_id_empty || $has_options_page;
 	}
 
 	/**
