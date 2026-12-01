@@ -27,19 +27,47 @@ final class Custom_Source_Loader extends Source_Loader_Base {
 		$this->shortcode_block = $shortcode_block;
 	}
 
-	public function load_single_source( array $attrs ): ?Layout_Source {
-		$object_id = $this->resolve_object_id( $attrs );
-		$post_slug = string( $attrs, 'post-slug' );
+	public function load_single_source( array $attrs ): Layout_Source {
+		$source = new Layout_Source();
+
+		$source->id        = self::get_object_id( $attrs );
+		$source->post_slug = string( $attrs, 'post-slug' );
 
 		$user_argument = self::get_user_argument( $attrs );
+		if ( null !== $user_argument ) {
+			$source->user_ids = array( $user_argument );
+		}
+
+		$term_item_id = int( $attrs, 'term-id' );
+		$menu_slug    = string( $attrs, 'menu-slug' );
+		if ( 0 !== $term_item_id ) {
+			$source->term_ids = array( $term_item_id );
+		}
+		if ( strlen( $menu_slug ) > 0 ) {
+			$source->menu_slugs = array( $menu_slug );
+		}
+
+		$comment_item_id = int( $attrs, 'comment-id' );
+		if ( 0 !== $comment_item_id ) {
+			$source->comment_ids = array( $comment_item_id );
+		}
+
+		return $source;
+	}
+
+	public function validate_single_source( Layout_Source $source ): ?Layout_Source {
+		$object_id = $this->resolve_object_id( string( $source->id ) );
+		$post_slug = $source->post_slug;
+
+		// an absent argument means the current user.
+		$user_argument = $source->user_ids[0] ?? null;
 		$user_id       = null !== $user_argument ?
 			self::get_existing_user_id( $user_argument ) :
 			get_current_user_id();
 
-		$term_id = self::resolve_term_id( $attrs );
+		$term_id = self::resolve_term_id( $source );
 
-		$comment_item_id = int( $attrs, 'comment-id' );
-		$comment_id      = self::get_existing_comment_id( $comment_item_id );
+		$comment_id = self::get_existing_comment_id( $source->comment_ids[0] ?? 0 );
 
 		$data_post_id = $this->get_data_post_id(
 			$object_id,
@@ -57,7 +85,11 @@ final class Custom_Source_Loader extends Source_Loader_Base {
 		return null;
 	}
 
-	public function load_multi_source( array $attrs, Common_Arguments $common_arguments ): ?Layout_Source {
+	public function load_multi_source( array $attrs ): Layout_Source {
+		return new Layout_Source();
+	}
+
+	public function validate_multi_source( Layout_Source $source, Common_Arguments $common_arguments ): ?Layout_Source {
 		return null;
 	}
 
@@ -76,12 +108,7 @@ final class Custom_Source_Loader extends Source_Loader_Base {
 		return array();
 	}
 
-	/**
-	 * @param array<string,mixed> $attrs
-	 */
-	protected function resolve_object_id( array $attrs ): string {
-		$object_id = self::get_object_id( $attrs );
-
+	protected function resolve_object_id( string $object_id ): string {
 		// enable the 'term' mode by default if we're on a taxonomy page, nothing was set,
 		// and it doesn't happen inside the Gutenberg query loop.
 		$is_default_term_mode = is_tax() &&
@@ -179,19 +206,15 @@ final class Custom_Source_Loader extends Source_Loader_Base {
 		return $known_ids[0] ?? null;
 	}
 
-	/**
-	 * @param array<string,mixed> $attrs
-	 */
-	protected static function resolve_term_id( array $attrs ): int {
-		$term_item_id   = int( $attrs, 'term-id' );
-		$menu_slug      = string( $attrs, 'menu-slug' );
-		$is_menu_filled = strlen( $menu_slug ) > 0;
+	protected static function resolve_term_id( Layout_Source $source ): int {
+		$term_item_id = $source->term_ids[0] ?? null;
+		$menu_slug    = $source->menu_slugs[0] ?? null;
 
-		if ( 0 !== $term_item_id ) {
+		if ( null !== $term_item_id ) {
 			return self::get_existing_term_id( $term_item_id );
 		}
 
-		return $is_menu_filled ?
+		return null !== $menu_slug ?
 			self::get_menu_term_id( $menu_slug ) :
 			self::get_queried_term_id();
 	}

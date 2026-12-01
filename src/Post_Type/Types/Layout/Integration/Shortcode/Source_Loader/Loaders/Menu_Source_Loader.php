@@ -17,27 +17,38 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
  */
 final class Menu_Source_Loader extends Source_Loader_Base {
 	public function load_single_source( array $attrs ): Layout_Source {
-		$first_slug = self::get_first_item( $attrs, 'menus' );
-		$is_present = strlen( $first_slug ) > 0;
-
-		// an invalid argument is not replaced with the queried term, only an absent one is.
-		$valid_id = $is_present ?
-			$this->validate_id( $first_slug ) :
-			self::get_queried_term_id();
-		$menu_id  = $valid_id ?? 0;
-
-		return $this->load_item_source( $menu_id );
-	}
-
-	public function load_multi_source( array $attrs, Common_Arguments $common_arguments ): Layout_Source {
-		$slugs    = self::get_list( $attrs, 'menus' );
-		$menu_ids = $this->validate_ids( $slugs );
-
 		$source = new Layout_Source();
 
-		$source->term_ids = $menu_ids;
+		$source->menu_slugs = array_slice( self::get_list( $attrs, 'menus' ), 0, 1 );
 
 		return $source;
+	}
+
+	public function validate_single_source( Layout_Source $source ): Layout_Source {
+		$first_slug = $source->menu_slugs[0] ?? null;
+
+		// an invalid argument is not replaced with the queried term, only an absent one is.
+		$valid_id = null !== $first_slug ?
+			$this->validate_id( $first_slug ) :
+			self::get_queried_term_id();
+
+		return $this->load_item_source( $valid_id ?? 0 );
+	}
+
+	public function load_multi_source( array $attrs ): Layout_Source {
+		$source = new Layout_Source();
+
+		$source->menu_slugs = self::get_list( $attrs, 'menus' );
+
+		return $source;
+	}
+
+	public function validate_multi_source( Layout_Source $source, Common_Arguments $common_arguments ): Layout_Source {
+		$validated = new Layout_Source();
+
+		$validated->term_ids = $this->validate_ids( $source->menu_slugs );
+
+		return $validated;
 	}
 
 	public function load_item_source( int $item_id ): Layout_Source {

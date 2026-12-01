@@ -28,6 +28,17 @@ class Layout_Source {
 	 * @var int[]
 	 */
 	public array $comment_ids = array();
+	/**
+	 * Raw, not yet resolved values (set by a Source_Loader's load step, consumed by its validate step).
+	 *
+	 * @var string[]
+	 */
+	public array $menu_slugs = array();
+	/**
+	 * @var string[]
+	 */
+	public array $selection_ids = array();
+	public string $post_slug    = '';
 
 	public function is_options(): bool {
 		return 'options' === $this->id;

@@ -16,27 +16,38 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
  */
 final class User_Source_Loader extends Source_Loader_Base {
 	public function load_single_source( array $attrs ): Layout_Source {
-		$first_id   = self::get_first_item( $attrs, 'users' );
-		$is_present = strlen( $first_id ) > 0;
-
-		// an invalid argument is not replaced with the current user, only an absent one is.
-		$valid_id = $is_present ?
-			$this->validate_id( $first_id ) :
-			get_current_user_id();
-		$user_id  = $valid_id ?? 0;
-
-		return $this->load_item_source( $user_id );
-	}
-
-	public function load_multi_source( array $attrs, Common_Arguments $common_arguments ): Layout_Source {
-		$ids      = self::get_list( $attrs, 'users' );
-		$user_ids = $this->validate_ids( $ids );
-
 		$source = new Layout_Source();
 
-		$source->user_ids = $user_ids;
+		$source->user_ids = self::get_first_ids( $attrs, 'users' );
 
 		return $source;
+	}
+
+	public function validate_single_source( Layout_Source $source ): Layout_Source {
+		$first_id = $source->user_ids[0] ?? null;
+
+		// an invalid argument is not replaced with the current user, only an absent one is.
+		$valid_id = null !== $first_id ?
+			$this->validate_id( $first_id ) :
+			get_current_user_id();
+
+		return $this->load_item_source( $valid_id ?? 0 );
+	}
+
+	public function load_multi_source( array $attrs ): Layout_Source {
+		$source = new Layout_Source();
+
+		$source->user_ids = self::parse_ids( self::get_list( $attrs, 'users' ) );
+
+		return $source;
+	}
+
+	public function validate_multi_source( Layout_Source $source, Common_Arguments $common_arguments ): Layout_Source {
+		$validated = new Layout_Source();
+
+		$validated->user_ids = $this->validate_ids( $source->user_ids );
+
+		return $validated;
 	}
 
 	public function load_item_source( int $item_id ): Layout_Source {

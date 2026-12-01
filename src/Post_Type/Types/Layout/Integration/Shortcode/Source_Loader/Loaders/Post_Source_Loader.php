@@ -27,12 +27,19 @@ final class Post_Source_Loader extends Source_Loader_Base {
 		$this->post_provider   = $post_provider;
 	}
 
-	public function load_single_source( array $attrs ): ?Layout_Source {
-		$first_id   = self::get_first_item( $attrs, 'posts' );
-		$is_present = strlen( $first_id ) > 0;
+	public function load_single_source( array $attrs ): Layout_Source {
+		$source = new Layout_Source();
+
+		$source->post_ids = self::get_first_ids( $attrs, 'posts' );
+
+		return $source;
+	}
+
+	public function validate_single_source( Layout_Source $source ): ?Layout_Source {
+		$first_id = $source->post_ids[0] ?? null;
 
 		// an invalid argument is not replaced with the context post, only an absent one is.
-		$post_id = $is_present ?
+		$post_id = null !== $first_id ?
 			$this->validate_id( $first_id ) :
 			$this->get_context_post_id();
 
@@ -43,17 +50,25 @@ final class Post_Source_Loader extends Source_Loader_Base {
 		return null;
 	}
 
-	public function load_multi_source( array $attrs, Common_Arguments $common_arguments ): Layout_Source {
-		$selection_ids = self::get_list( $attrs, 'post-selections' );
-		$posts         = self::get_list( $attrs, 'posts' );
-
-		$post_ids = $this->get_multi_post_ids( $selection_ids, $posts, $common_arguments );
-
+	public function load_multi_source( array $attrs ): Layout_Source {
 		$source = new Layout_Source();
 
-		$source->post_ids = $post_ids;
+		$source->selection_ids = self::get_list( $attrs, 'post-selections' );
+		$source->post_ids      = self::parse_ids( self::get_list( $attrs, 'posts' ) );
 
 		return $source;
+	}
+
+	public function validate_multi_source( Layout_Source $source, Common_Arguments $common_arguments ): Layout_Source {
+		$validated = new Layout_Source();
+
+		$validated->post_ids = $this->get_multi_post_ids(
+			$source->selection_ids,
+			$source->post_ids,
+			$common_arguments
+		);
+
+		return $validated;
 	}
 
 	public function load_item_source( int $item_id ): Layout_Source {
@@ -73,7 +88,7 @@ final class Post_Source_Loader extends Source_Loader_Base {
 
 	/**
 	 * @param string[] $selection_ids
-	 * @param string[] $posts
+	 * @param int[]    $posts
 	 *
 	 * @return int[] The selections have the priority over the posts.
 	 */

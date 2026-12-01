@@ -6,6 +6,8 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode
 
 defined( 'ABSPATH' ) || exit;
 
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
+
 /**
  * Shared reading of the list arguments (a raw array, or a comma-separated string in the shortcode form).
  */
@@ -55,6 +57,27 @@ abstract class Source_Loader_Base implements Source_Loader {
 		);
 
 		return array_values( $filled_items );
+	}
+
+	/**
+	 * @param string[] $items
+	 *
+	 * @return int[] 0 stands for a non-numeric item, so it fails the validation instead of being dropped
+	 */
+	protected static function parse_ids( array $items ): array {
+		return array_map(
+			static fn( string $item ): int => intOrNull( $item ) ?? 0,
+			$items
+		);
+	}
+
+	/**
+	 * @param array<string,mixed> $attrs
+	 *
+	 * @return int[] Empty if the argument is absent
+	 */
+	protected static function get_first_ids( array $attrs, string $key ): array {
+		return self::parse_ids( array_slice( self::get_list( $attrs, $key ), 0, 1 ) );
 	}
 
 	/**

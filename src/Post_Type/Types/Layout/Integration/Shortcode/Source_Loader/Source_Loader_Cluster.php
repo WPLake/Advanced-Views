@@ -38,8 +38,11 @@ final class Source_Loader_Cluster implements Source_Mapper_Provider {
 
 		if ( $source_loader instanceof Source_Loader ) {
 			return $layout_settings->is_multiple() ?
-				$source_loader->load_multi_source( $attrs, $common_arguments ) :
-				$source_loader->load_single_source( $attrs );
+				$source_loader->validate_multi_source(
+					$source_loader->load_multi_source( $attrs ),
+					$common_arguments
+				) :
+				$source_loader->validate_single_source( $source_loader->load_single_source( $attrs ) );
 		}
 
 		return null;

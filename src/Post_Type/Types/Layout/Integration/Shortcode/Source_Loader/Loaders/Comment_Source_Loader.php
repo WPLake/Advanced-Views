@@ -17,21 +17,33 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
  */
 final class Comment_Source_Loader extends Source_Loader_Base {
 	public function load_single_source( array $attrs ): Layout_Source {
-		$first_id   = self::get_first_item( $attrs, 'comments' );
-		$comment_id = $this->validate_id( $first_id ) ?? 0;
+		$source = new Layout_Source();
+
+		$source->comment_ids = self::get_first_ids( $attrs, 'comments' );
+
+		return $source;
+	}
+
+	public function validate_single_source( Layout_Source $source ): Layout_Source {
+		$comment_id = $this->validate_id( $source->comment_ids[0] ?? 0 ) ?? 0;
 
 		return $this->load_item_source( $comment_id );
 	}
 
-	public function load_multi_source( array $attrs, Common_Arguments $common_arguments ): Layout_Source {
-		$ids         = self::get_list( $attrs, 'comments' );
-		$comment_ids = $this->validate_ids( $ids );
-
+	public function load_multi_source( array $attrs ): Layout_Source {
 		$source = new Layout_Source();
 
-		$source->comment_ids = $comment_ids;
+		$source->comment_ids = self::parse_ids( self::get_list( $attrs, 'comments' ) );
 
 		return $source;
+	}
+
+	public function validate_multi_source( Layout_Source $source, Common_Arguments $common_arguments ): Layout_Source {
+		$validated = new Layout_Source();
+
+		$validated->comment_ids = $this->validate_ids( $source->comment_ids );
+
+		return $validated;
 	}
 
 	public function load_item_source( int $item_id ): Layout_Source {
