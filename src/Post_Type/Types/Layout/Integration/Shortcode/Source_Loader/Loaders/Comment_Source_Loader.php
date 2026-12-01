@@ -37,6 +37,7 @@ final class Comment_Source_Loader extends Source_Loader_Base {
 	public function load_item_source( int $item_id ): Layout_Source {
 		$source = new Layout_Source();
 
+		// todo meta-prefix must be decided by MetaAdapter
 		$source->id          = 'comment_' . $item_id;
 		$source->comment_ids = array( $item_id );
 

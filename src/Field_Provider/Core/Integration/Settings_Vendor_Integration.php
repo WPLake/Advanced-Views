@@ -208,7 +208,10 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 		$source           = new Layout_Source();
 		$source->id       = $post_id;
 		$source->is_block = true;
-		$source->user_ids = array_filter( array( $user_id ) );
+		$source->user_ids = array_filter(
+			array( $user_id ),
+			static fn( int $id ): bool => $id > 0
+		);
 
 		$html = $this->layout_renderer->render(
 			$layout_settings,

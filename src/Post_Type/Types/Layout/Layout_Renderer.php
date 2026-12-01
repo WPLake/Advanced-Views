@@ -61,12 +61,9 @@ final class Layout_Renderer {
 		);
 		$render = fn(): string => $this->render_instance( $layout, $custom_arguments );
 
-		if ( $layout_settings->is_multiple() ) {
-			return $render();
-		}
-
-		// recursionKey must consist from both. It's allowed to use the same View for a post_object field, but with another id.
-		$recursion_key    = sprintf( '%s-%s', $layout_settings->get_unique_id(), $source->id );
+		// recursionKey must consist from both. It's allowed to use the same View for a post_object field, but with another source.
+		$source_hash      = $source->get_hash();
+		$recursion_key    = sprintf( '%s-%s', $layout_settings->get_unique_id(), $source_hash );
 		$is_first_display = ! isset( $this->displaying_views[ $recursion_key ] );
 
 		/**

@@ -9,7 +9,6 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Argument_Parser\Common_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Source_Loader\Source_Loader_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
-use WP_User;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
 
 /**
@@ -43,6 +42,7 @@ final class User_Source_Loader extends Source_Loader_Base {
 	public function load_item_source( int $item_id ): Layout_Source {
 		$source = new Layout_Source();
 
+		// todo meta-prefix must be decided by MetaAdapter
 		$source->id       = 'user_' . $item_id;
 		$source->user_ids = array( $item_id );
 
@@ -67,7 +67,7 @@ final class User_Source_Loader extends Source_Loader_Base {
 			get_user_by( 'id', $user_id ) :
 			null;
 
-		return $user instanceof WP_User ?
+		return false !== $user ?
 			$user_id :
 			null;
 	}

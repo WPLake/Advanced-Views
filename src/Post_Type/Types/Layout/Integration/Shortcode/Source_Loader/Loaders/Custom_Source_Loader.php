@@ -13,7 +13,6 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout_Source;
 use WP_Comment;
 use WP_Post;
 use WP_Term;
-use WP_User;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
@@ -222,13 +221,15 @@ final class Custom_Source_Loader extends Source_Loader_Base {
 	}
 
 	protected static function create_source( string $data_post_id, int $user_id, int $term_id, int $comment_id ): Layout_Source {
+		$is_positive = static fn( int $id ): bool => $id > 0;
+
 		$source = new Layout_Source();
 
 		$source->id          = $data_post_id;
 		$source->is_block    = false;
-		$source->user_ids    = array_filter( array( $user_id ) );
-		$source->term_ids    = array_filter( array( $term_id ) );
-		$source->comment_ids = array_filter( array( $comment_id ) );
+		$source->user_ids    = array_filter( array( $user_id ), $is_positive );
+		$source->term_ids    = array_filter( array( $term_id ), $is_positive );
+		$source->comment_ids = array_filter( array( $comment_id ), $is_positive );
 
 		return $source;
 	}
@@ -238,7 +239,7 @@ final class Custom_Source_Loader extends Source_Loader_Base {
 			get_user_by( 'id', $user_id ) :
 			null;
 
-		return $user instanceof WP_User ?
+		return false !== $user ?
 			$user_id :
 			0;
 	}

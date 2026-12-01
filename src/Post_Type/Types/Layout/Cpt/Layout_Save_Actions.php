@@ -163,6 +163,8 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 	}
 
 	/**
+	 * @param int|string $post_id
+	 *
 	 * @return Layout_Settings|null Null if the settings can't be loaded.
 	 */
 	protected function perform_layout_save_actions( $post_id, bool $is_skip_save ): ?Layout_Settings {

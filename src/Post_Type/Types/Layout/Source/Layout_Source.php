@@ -44,4 +44,11 @@ class Layout_Source {
 	public function get_term_id(): ?int {
 		return $this->term_ids[0] ?? null;
 	}
+
+	public function get_hash(): string {
+		$properties = get_object_vars( $this );
+		$json       = (string) wp_json_encode( $properties );
+
+		return md5( $json );
+	}
 }
