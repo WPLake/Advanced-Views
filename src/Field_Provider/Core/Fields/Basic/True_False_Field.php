@@ -24,6 +24,10 @@ class True_False_Field implements Markup_Field {
 	public function compose_html( string $field_id, Template_Field_Meta $markup_field_data ): array {
 		$field_context = $markup_field_data->get_context();
 
+		if ( ! $field_context->get_layout_settings()->is_classes_generation_enabled() ) {
+			return array( tag( 'div' ) );
+		}
+
 		$token_factory = $markup_field_data->get_token_factory();
 		$state_var     = $token_factory
 			->variable( $field_id )

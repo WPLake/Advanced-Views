@@ -260,16 +260,24 @@ final class Menu_Items_Field implements Markup_Field {
 		return array( $item );
 	}
 
+	/**
+	 * @return Composite_Attribute|string
+	 */
 	protected function compose_class(
 		string $base_suffix,
 		string $conditional_suffix,
 		Statement_Token $condition,
 		Template_Field_Meta $markup_field_data
-	): Composite_Attribute {
+	) {
 		$field_context = $markup_field_data->get_context();
 
+		$layout_data = $field_context->get_layout_settings();
+
+		if ( ! $layout_data->is_classes_generation_enabled() ) {
+			return '';
+		}
+
 		$token_factory = $markup_field_data->get_token_factory();
-		$layout_data   = $field_context->get_layout_settings();
 		$field_data    = $field_context->get_field_settings();
 
 		$base_class        = $this->get_item_class( $base_suffix, $layout_data, $field_data );
