@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Template\Template_Engine\Engines\Twig;
 
+use Closure;
 use Exception;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
@@ -159,6 +160,8 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 			self::ENVIRONMENT_ARGS
 		);
 
+		$this->add_invoke_filter( $this->environment );
+
 		// reminder: TwigFunctions automatically escape the output
 		// (as long you not pass ['is_safe' => ['html']] to the constructor).
 
@@ -221,6 +224,24 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 		}
 
 		return $this->environment;
+	}
+
+	/**
+	 * The 'invoke' filter is native since Twig 3.19, so it's added only for the older versions (we ship 3.7.1).
+	 * todo remove it after the Twig upgrade to 3.19+.
+	 */
+	protected function add_invoke_filter( Environment $environment ): void {
+		if ( null !== $environment->getFilter( 'invoke' ) ) {
+			return;
+		}
+
+		$environment->addFilter(
+			new TwigFilter(
+				'invoke',
+				// Closure only: any callable would let a template run an arbitrary PHP function by its name.
+				fn( Closure $callback, ...$arguments ) => $callback( ...$arguments )
+			)
+		);
 	}
 
 	protected function get_twig(): Environment {

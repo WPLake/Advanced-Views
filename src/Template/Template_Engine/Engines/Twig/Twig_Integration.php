@@ -99,6 +99,7 @@ class Twig_Integration extends Template_Integration_Base {
 			'date'        => '(format):string',
 			'date_modify' => '(modify):Date',
 			'default'     => '(default):string',
+			'invoke'      => '(...arguments):mixed',
 			'replace'     => '({"search":"replace"}):string',
 			'random'      => '(from[,max]):mixed',
 			'translate'   => '([domain]):string',

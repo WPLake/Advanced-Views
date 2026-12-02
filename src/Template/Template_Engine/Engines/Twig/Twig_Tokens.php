@@ -7,6 +7,8 @@ namespace Org\Wplake\Advanced_Views\Template\Template_Engine\Engines\Twig;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory_Base;
+use Org\Wplake\Advanced_Views\Template\Template_Engine\Engines\Twig\Statement\Functional\Twig_Closure;
+use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Functional\Closure_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Functional\Comment_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Conditional\Comparison_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\IF_Token;
@@ -68,6 +70,14 @@ final class Twig_Tokens extends Token_Factory_Base {
 			$this->printer_class,
 			$this->escaper,
 			$value
+		);
+	}
+
+	public function closure( Variable_Token $closure ): Closure_Token {
+		return new Twig_Closure(
+			$this->printer_class,
+			$this->escaper,
+			$closure
 		);
 	}
 

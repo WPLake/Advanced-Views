@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Functional\Closure_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Functional\Comment_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Conditional\Comparison_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Conditional\Conditional_Value_Token;
@@ -46,6 +47,8 @@ interface Token_Factory {
 	public function comparison(): Comparison_Token;
 
 	public function function( string $name ): Function_Token;
+
+	public function closure( Variable_Token $closure ): Closure_Token;
 
 	public function functions(): Functions_Token;
 

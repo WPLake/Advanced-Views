@@ -43,6 +43,16 @@ class Layout_Settings extends Cpt_Settings {
 	const ITEM_TYPE_CUSTOM            = 'custom';
 	const ITEM_FORMAT_SINGLE          = 'single';
 	const ITEM_FORMAT_MULTIPLE        = 'multiple';
+	/**
+	 * Item type => the template variable holding the items of a multiple-items Layout.
+	 */
+	const ITEMS_VARIABLES             = array(
+		self::ITEM_TYPE_POST    => 'posts',
+		self::ITEM_TYPE_USER    => 'users',
+		self::ITEM_TYPE_TERM    => 'terms',
+		self::ITEM_TYPE_COMMENT => 'comments',
+		self::ITEM_TYPE_MENU    => 'menus',
+	);
 	const SOURCE_TYPE_CONTEXT         = 'context';
 	const SOURCE_TYPE_DEFINED         = 'defined';
 	const POST_FIELD_IS_HAS_GUTENBERG = 'post_mime_type';
@@ -682,6 +692,10 @@ return new class extends Layout_Controller_Base {
 		$is_typed           = ! in_array( $this->item_type, array( self::ITEM_TYPE_CUSTOM, self::ITEM_TYPE_OPTIONS ), true );
 
 		return $is_multiple_format && $is_typed;
+	}
+
+	public function get_items_variable(): string {
+		return self::ITEMS_VARIABLES[ $this->item_type ] ?? '';
 	}
 
 	public function allows_empty_rendering(): bool {

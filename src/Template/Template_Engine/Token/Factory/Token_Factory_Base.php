@@ -11,8 +11,10 @@ use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Rendering\Token_Pri
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Conditional\Comparison_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Conditional\Conditional_Value_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\IF_Branch;
+use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Functional\Closure_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Functional\Function_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Functional\Shortcode_Token;
+use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Variable\Variable_Token;
 
 abstract class Token_Factory_Base implements Token_Factory {
 	/**
@@ -42,6 +44,14 @@ abstract class Token_Factory_Base implements Token_Factory {
 			$this->printer_class,
 			$this->escaper,
 			$name
+		);
+	}
+
+	public function closure( Variable_Token $closure ): Closure_Token {
+		return new Closure_Token(
+			$this->printer_class,
+			$this->escaper,
+			$closure
 		);
 	}
 

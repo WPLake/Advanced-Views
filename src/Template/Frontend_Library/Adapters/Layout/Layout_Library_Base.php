@@ -167,7 +167,7 @@ abstract class Layout_Library_Base implements Layout_Library {
 			$layout_settings
 		);
 
-		$field_pieces     = $this->create_js_snippets( $layout_settings, $target_fields, false );
+		$field_pieces     = $this->create_js_snippets( $layout_settings, $target_fields, $layout_settings->is_multiple() );
 		$sub_field_pieces = $this->create_js_snippets( $layout_settings, $target_sub_fields, true );
 
 		return array_merge( $field_pieces, $sub_field_pieces );

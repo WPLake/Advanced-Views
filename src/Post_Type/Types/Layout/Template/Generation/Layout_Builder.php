@@ -18,8 +18,10 @@ use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory_Storage;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\IF_Token;
+use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\Loop_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Variable\Variable_Token;
 use function Org\Wplake\Advanced_Views\Template\Html\compose_attribute;
+use function Org\Wplake\Advanced_Views\Template\Html\tag;
 
 final class Layout_Builder {
 	private Row_Builder $row_builder;
@@ -37,8 +39,11 @@ final class Layout_Builder {
 
 		$root_class = $this->generate_root_class( $token_factory, $layout_settings );
 		$rows       = $this->compose_rows( $layout_settings );
+		$content    = $layout_settings->is_multiple() ?
+			array( $this->compose_items_loop( $token_factory, $layout_settings, $rows ) ) :
+			$rows;
 
-		return Cpt_Component_Factory::create_web_component( $layout_settings, $rows )
+		return Cpt_Component_Factory::create_web_component( $layout_settings, $content )
 			->attributes( array( 'class' => $root_class ) );
 	}
 
@@ -69,6 +74,53 @@ final class Layout_Builder {
 	}
 
 	/**
+	 * Each item is loaded lazily (its fields are exposed under the item variable), so the ids can be filtered above the loop.
+	 *
+	 * @param IF_Token[] $rows
+	 */
+	protected function compose_items_loop( Token_Factory $token_factory, Layout_Settings $layout_settings, array $rows ): Loop_Token {
+		$item_variable = $layout_settings->item_type;
+		$item_id_name  = sprintf( '%s_id', $item_variable );
+		$layout_name   = Hard_Layout_Cpt::variable_name();
+
+		$ids_var     = $token_factory
+			->variable( $layout_name )
+			->add_item_path( $layout_settings->get_items_variable() )
+			->add_item_path( 'ids' );
+		$item_id_var = $token_factory->variable( $item_id_name );
+
+		$load_fields_var = $token_factory
+			->variable( $layout_name )
+			->add_item_path( 'load_fields' );
+		$load_fields     = $token_factory
+			->closure( $load_fields_var )
+			->set_arguments( array( $item_id_var ) );
+		$item_assignment = $token_factory
+			->assignment()
+			->set_variable( $token_factory->variable( $item_variable ) )
+			->set_value( $load_fields );
+
+		$item_wrapper = tag( 'div' )
+			->attributes( $this->generate_item_attributes( $layout_settings ) )
+			->content( ...$rows );
+
+		return $token_factory
+			->loop()
+			->set_source_variable( $ids_var )
+			->set_item_variable( $item_id_var )
+			->set_body( array( $item_assignment, $item_wrapper ) );
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	protected function generate_item_attributes( Layout_Settings $layout_settings ): array {
+		return $layout_settings->is_classes_generation_enabled() ?
+			array( 'class' => sprintf( '%s__item', $layout_settings->get_bem_name() ) ) :
+			array();
+	}
+
+	/**
 	 * A top-level row of the layout: shown only if the field has a value (or always, if it's shown when empty).
 	 */
 	protected function compose_row_if(
@@ -79,7 +131,7 @@ final class Layout_Builder {
 		Field_Meta $field_meta
 	): IF_Token {
 		$token_factory = $this->token_factory_storage->resolve_token_factory( $layout_settings->template_engine );
-		$field_id      = $item_settings->field->get_template_field_id();
+		$field_id      = $this->resolve_field_variable( $layout_settings, $item_settings );
 
 		$body = $this->row_builder->compose_row(
 			$row_type,
@@ -106,6 +158,17 @@ final class Layout_Builder {
 		return $token_factory
 			->if()
 			->set_if_branch( $branch );
+	}
+
+	/**
+	 * The fields of a Multiple Layout live under the item variable (e.g. 'post.title'), the Single ones are top-level.
+	 */
+	protected function resolve_field_variable( Layout_Settings $layout_settings, Item_Settings $item_settings ): string {
+		$field_id = $item_settings->field->get_template_field_id();
+
+		return $layout_settings->is_multiple() ?
+			join( Variable_Token::ITEM_PATH_SEPARATOR, array( $layout_settings->item_type, $field_id ) ) :
+			$field_id;
 	}
 
 	protected function generate_root_class( Token_Factory $token_factory, Layout_Settings $layout_settings ): Composite_Attribute {

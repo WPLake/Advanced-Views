@@ -37,15 +37,19 @@ class Function_Token extends Statement_Token_Base {
 	}
 
 	public function get_token(): string {
+		return sprintf( '%s(%s)', $this->get_callee(), $this->get_joined_arguments() );
+	}
+
+	protected function get_callee(): string {
+		return $this->escaper->esc_html( $this->name );
+	}
+
+	protected function get_joined_arguments(): string {
 		$arguments = array_map(
 			fn( Statement_Token $argument ): string => $argument->get_token(),
 			$this->arguments
 		);
 
-		$joined_arguments = join( ', ', $arguments );
-
-		$escaped_name = $this->escaper->esc_html( $this->name );
-
-		return sprintf( '%s(%s)', $escaped_name, $joined_arguments );
+		return join( ', ', $arguments );
 	}
 }

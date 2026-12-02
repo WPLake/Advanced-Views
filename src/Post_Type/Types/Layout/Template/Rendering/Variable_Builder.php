@@ -6,7 +6,6 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Custom\Custom_Variable_Merger;
@@ -19,17 +18,6 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
  * Builds the template variables of a Layout instance: the system ones, the fields and the custom ones (each built by its own unit).
  */
 class Variable_Builder {
-	/**
-	 * Item type => the template variable holding the items of a multiple-items Layout.
-	 */
-	const ITEMS_VARIABLES = array(
-		Layout_Settings::ITEM_TYPE_POST    => 'posts',
-		Layout_Settings::ITEM_TYPE_USER    => 'users',
-		Layout_Settings::ITEM_TYPE_TERM    => 'terms',
-		Layout_Settings::ITEM_TYPE_COMMENT => 'comments',
-		Layout_Settings::ITEM_TYPE_MENU    => 'menus',
-	);
-
 	private Field_Variable_Builder $field_variable_builder;
 	private Custom_Variable_Merger $custom_variable_merger;
 
@@ -233,8 +221,7 @@ class Variable_Builder {
 	 * @return array<string,mixed>
 	 */
 	protected static function get_items_variables( Layout_Instance $layout, array $item_ids, callable $load_fields ): array {
-		$item_type = $layout->get_view_data()->item_type;
-		$items_key = self::ITEMS_VARIABLES[ $item_type ] ?? '';
+		$items_key = $layout->get_view_data()->get_items_variable();
 
 		return array(
 			$items_key    => array(
