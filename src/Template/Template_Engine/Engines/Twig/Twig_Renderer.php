@@ -17,6 +17,7 @@ use Org\Wplake\Advanced_Views\Vendors\Twig\Loader\FilesystemLoader;
 use Org\Wplake\Advanced_Views\Vendors\Twig\TwigFilter;
 use Org\Wplake\Advanced_Views\Vendors\Twig\TwigFunction;
 use WP_Filesystem_Base;
+use WP_User;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
@@ -40,12 +41,26 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 		$this->environment       = null;
 	}
 
+	public function is_available(): bool {
+		// always available.
+		return true;
+	}
+
 	/**
 	 * @param array<string,mixed> $args
 	 * @throws Exception
 	 */
 	protected function render( string $template_name, array $args ): string {
-		return $this->get_twig()->render( $template_name . '.' . $this->get_extension(), $args );
+		$extension = $this->get_extension();
+		$twig      = $this->get_twig();
+
+		$file_parts = array(
+			$template_name,
+			$extension,
+		);
+		$file_name  = join( '.', $file_parts );
+
+		return $twig->render( $file_name, $args );
 	}
 
 	protected function get_extension(): string {
@@ -61,56 +76,69 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 	 * @return mixed[]
 	 */
 	protected function get_custom_functions(): array {
+		$interactivity_state = function ( string $store_namespace, array $state = array() ): void {
+			if ( function_exists( 'wp_interactivity_state' ) ) {
+				wp_interactivity_state( $store_namespace, $state );
+			}
+		};
+
+		$interactivity_context = function ( array $context ): void {
+			if ( function_exists( 'wp_interactivity_data_wp_context' ) ) {
+				// @phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo wp_interactivity_data_wp_context( $context );
+			}
+		};
+
+		$pagination_links = function ( array $args ): void {
+			$paginate_links = paginate_links( $args );
+
+			// null if less than 2 pages.
+			if ( is_string( $paginate_links ) ) {
+				// @phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo $paginate_links;
+			}
+		};
+
+		$data_printer = function ( $data ): void {
+			// @phpcs:ignore 
+			print_r( $data );
+		};
+
+		$query_argument = function ( string $arg_name = '' ) {
+			$arg_value = Query_Arguments::get_string_for_non_action( $arg_name );
+
+			return sanitize_text_field( $arg_value );
+		};
+
+		$user_role_checker = function ( string $role, string $user_id = '' ) {
+			$is_user_given = strlen( $user_id ) > 0;
+			$user          = $is_user_given ?
+				get_user_by( 'id', $user_id ) :
+				wp_get_current_user();
+
+			return $user instanceof WP_User && in_array( $role, $user->roles, true );
+		};
+
 		return array(
 			array(
 				'wp_interactivity_state',
-				function ( string $store_namespace, array $state = array() ): void {
-					if ( false === function_exists( 'wp_interactivity_state' ) ) {
-						return;
-					}
-
-					wp_interactivity_state( $store_namespace, $state );
-				},
+				$interactivity_state,
 			),
 			array(
 				'wp_interactivity_data_wp_context',
-				function ( array $context ): void {
-					if ( false === function_exists( 'wp_interactivity_data_wp_context' ) ) {
-						return;
-					}
-
-					// @phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					echo wp_interactivity_data_wp_context( $context );
-				},
+				$interactivity_context,
 			),
 			array(
 				'paginate_links',
-				function ( array $args ): void {
-					$paginate_links = paginate_links( $args );
-
-					// null if less than 2 pages.
-					if ( false === is_string( $paginate_links ) ) {
-						return;
-					}
-
-					// @phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					echo $paginate_links;
-				},
+				$pagination_links,
 			),
 			array(
 				'print_r',
-				function ( $data ): void {
-					// @phpcs:ignore 
-					print_r( $data );
-				},
+				$data_printer,
 			),
 			array(
 				'_query_argument',
-				function ( string $arg_name = '' ) {
-					$arg_value = Query_Arguments::get_string_for_non_action( $arg_name );
-
-					return sanitize_text_field( $arg_value );
-				},
+				$query_argument,
 			),
 			array(
 				'_site_url',
@@ -126,13 +154,7 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 			),
 			array(
 				'_is_user_with_role',
-				function ( string $role, string $user_id = '' ) {
-					$user = '' !== $user_id ?
-						get_user_by( 'id', $user_id ) :
-						wp_get_current_user();
-
-					return false !== $user && in_array( $role, $user->roles, true );
-				},
+				$user_role_checker,
 			),
 			array(
 				'__',
@@ -154,77 +176,94 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 	}
 
 	protected function init_twig(): Environment {
-		$this->filesystem_loader = new FilesystemLoader( $this->get_templates_folder() );
+		$templates_folder        = $this->get_templates_folder();
+		$this->filesystem_loader = new FilesystemLoader( $templates_folder );
 		$environment             = new Environment(
 			$this->filesystem_loader,
 			self::ENVIRONMENT_ARGS
 		);
 		$this->environment       = $environment;
 
-		$this->add_invoke_filter( $environment );
+		self::add_invoke_filter( $environment );
 
 		// reminder: TwigFunctions automatically escape the output
 		// (as long you not pass ['is_safe' => ['html']] to the constructor).
 
-		$custom_functions = Plugin::apply_filters(
+		$this->add_custom_functions( $environment );
+		$this->add_custom_filters( $environment );
+
+		return $environment;
+	}
+
+	protected function add_custom_functions( Environment $environment ): void {
+		$default_functions = $this->get_custom_functions();
+		$custom_functions  = Plugin::apply_filters(
 			array(
 				'advanced_views/twig/custom_functions',
 				'acf_views/twig/custom_functions',
 			),
-			$this->get_custom_functions()
+			$default_functions
 		);
-		$custom_functions = arr( $custom_functions );
+		$custom_functions  = arr( $custom_functions );
 
-		$custom_filters = Plugin::apply_filters(
+		foreach ( $custom_functions as $custom_function ) {
+			$definition = self::parse_definition( $custom_function );
+
+			if ( is_array( $definition ) ) {
+				$twig_function = new TwigFunction( ...$definition );
+
+				$environment->addFunction( $twig_function );
+			}
+		}
+	}
+
+	protected function add_custom_filters( Environment $environment ): void {
+		$default_filters = $this->get_custom_filters();
+		$custom_filters  = Plugin::apply_filters(
 			array(
 				'advanced_views/twig/custom_filters',
 				'acf_views/twig/custom_filters',
 			),
-			$this->get_custom_filters()
+			$default_filters
 		);
-		$custom_filters = arr( $custom_filters );
-
-		foreach ( $custom_functions as $custom_function ) {
-			$custom_function = arr( $custom_function );
-
-			$function_name     = string( $custom_function, 0 );
-			$function_callback = key_exists( 1, $custom_function ) &&
-								is_callable( $custom_function[1] ) ?
-				$custom_function[1] :
-				null;
-			$function_args     = arr( $custom_function, 2 );
-
-			if ( '' === $function_name ||
-				null === $function_callback ) {
-				continue;
-			}
-
-			$environment->addFunction(
-				new TwigFunction( $function_name, $function_callback, $function_args )
-			);
-		}
+		$custom_filters  = arr( $custom_filters );
 
 		foreach ( $custom_filters as $custom_filter ) {
-			$custom_filter = arr( $custom_filter );
+			$definition = self::parse_definition( $custom_filter );
 
-			$filter_name     = string( $custom_filter, 0 );
-			$filter_callback = key_exists( 1, $custom_filter ) &&
-								is_callable( $custom_filter[1] ) ?
-				$custom_filter[1] :
-				null;
-			$filter_args     = arr( $custom_filter, 2 );
+			if ( is_array( $definition ) ) {
+				$twig_filter = new TwigFilter( ...$definition );
 
-			if ( '' === $filter_name ||
-				null === $filter_callback ) {
-				continue;
+				$environment->addFilter( $twig_filter );
 			}
+		}
+	}
 
-			$environment->addFilter(
-				new TwigFilter( $filter_name, $filter_callback, $filter_args )
-			);
+	protected function get_twig(): Environment {
+		if ( $this->environment instanceof Environment ) {
+			return $this->environment;
 		}
 
-		return $environment;
+		return $this->init_twig();
+	}
+
+	/**
+	 * @param mixed $definition [ name, callback, options ]
+	 *
+	 * @return array{0:string,1:callable,2:array<mixed>}|null
+	 */
+	protected static function parse_definition( $definition ): ?array {
+		$definition = arr( $definition );
+		$name       = string( $definition, 0 );
+		$callback   = $definition[1] ?? null;
+		$options    = arr( $definition, 2 );
+
+		$is_valid = strlen( $name ) > 0 &&
+					is_callable( $callback );
+
+		return $is_valid ?
+			array( $name, $callback, $options ) :
+			null;
 	}
 
 	/**
@@ -232,26 +271,13 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 	 * It must be added before the extensions are initialized (so no getFilter() check), and on 3.19+ it overrides the native one.
 	 * todo remove it after the Twig upgrade to 3.19+.
 	 */
-	protected function add_invoke_filter( Environment $environment ): void {
-		$environment->addFilter(
-			new TwigFilter(
-				'invoke',
-				// Closure only: any callable would let a template run an arbitrary PHP function by its name.
-				fn( Closure $callback, ...$arguments ) => $callback( ...$arguments )
-			)
+	protected static function add_invoke_filter( Environment $environment ): void {
+		$invoke_filter = new TwigFilter(
+			'invoke',
+			// Closure only: any callable would let a template run an arbitrary PHP function by its name.
+			fn( Closure $callback, ...$arguments ) => $callback( ...$arguments )
 		);
-	}
 
-	protected function get_twig(): Environment {
-		if ( null === $this->environment ) {
-			return $this->init_twig();
-		}
-
-		return $this->environment;
-	}
-
-	public function is_available(): bool {
-		// always available.
-		return true;
+		$environment->addFilter( $invoke_filter );
 	}
 }

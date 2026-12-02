@@ -14,6 +14,9 @@ use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Fun
  */
 final class Twig_Closure extends Closure_Token {
 	public function get_token(): string {
-		return sprintf( '%s|invoke(%s)', $this->get_callee(), $this->get_joined_arguments() );
+		$callee    = $this->get_callee();
+		$arguments = $this->get_joined_arguments();
+
+		return sprintf( '%s|invoke(%s)', $callee, $arguments );
 	}
 }

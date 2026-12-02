@@ -17,7 +17,7 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 /**
  * Builds the template variables of a Layout instance: the system ones, the fields and the custom ones (each built by its own unit).
  */
-class Variable_Builder {
+final class Variable_Builder {
 	private Field_Variable_Builder $field_variable_builder;
 	private Custom_Variable_Merger $custom_variable_merger;
 
@@ -40,7 +40,8 @@ class Variable_Builder {
 		array $custom_arguments,
 		?ContainerInterface $container
 	): array {
-		$is_multiple = $layout->get_view_data()->is_multiple();
+		$layout_settings = $layout->get_view_data();
+		$is_multiple     = $layout_settings->is_multiple();
 
 		if ( $is_multiple ) {
 			return $this->build_multiple(
@@ -69,7 +70,8 @@ class Variable_Builder {
 		string $classes,
 		?ContainerInterface $container
 	): array {
-		$is_multiple = $layout->get_view_data()->is_multiple();
+		$layout_settings = $layout->get_view_data();
+		$is_multiple     = $layout_settings->is_multiple();
 
 		if ( $is_multiple ) {
 			return $this->build_multiple_validation(
@@ -213,25 +215,6 @@ class Variable_Builder {
 	}
 
 	/**
-	 * In the Multiple format the fields are loaded per item, via the 'load_fields' closure.
-	 *
-	 * @param int[] $item_ids
-	 * @param callable(mixed):array<string,mixed> $load_fields
-	 *
-	 * @return array<string,mixed>
-	 */
-	protected static function get_items_variables( Layout_Instance $layout, array $item_ids, callable $load_fields ): array {
-		$items_key = $layout->get_view_data()->get_items_variable();
-
-		return array(
-			$items_key    => array(
-				'ids' => $item_ids,
-			),
-			'load_fields' => $load_fields,
-		);
-	}
-
-	/**
 	 * @return array<string,mixed>
 	 */
 	protected function load_item_fields( Layout_Instance $layout, int $item_id ): array {
@@ -252,11 +235,32 @@ class Variable_Builder {
 	}
 
 	/**
+	 * In the Multiple format the fields are loaded per item, via the 'load_fields' closure.
+	 *
+	 * @param int[] $item_ids
+	 * @param callable(mixed):array<string,mixed> $load_fields
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected static function get_items_variables( Layout_Instance $layout, array $item_ids, callable $load_fields ): array {
+		$layout_settings = $layout->get_view_data();
+		$items_key       = $layout_settings->get_items_variable();
+
+		return array(
+			$items_key    => array(
+				'ids' => $item_ids,
+			),
+			'load_fields' => $load_fields,
+		);
+	}
+
+	/**
 	 * The source of the first item (a single Layout displays one item).
 	 */
 	protected static function resolve_single_item_source( Layout_Instance $layout ): Item_Source {
 		$source        = $layout->get_source();
-		$first_item_id = $source->get_item_ids()[0] ?? 0;
+		$item_ids      = $source->get_item_ids();
+		$first_item_id = $item_ids[0] ?? 0;
 
 		return $source->get_item_source( $first_item_id );
 	}

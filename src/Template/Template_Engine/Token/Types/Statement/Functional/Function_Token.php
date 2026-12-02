@@ -37,7 +37,10 @@ class Function_Token extends Statement_Token_Base {
 	}
 
 	public function get_token(): string {
-		return sprintf( '%s(%s)', $this->get_callee(), $this->get_joined_arguments() );
+		$callee    = $this->get_callee();
+		$arguments = $this->get_joined_arguments();
+
+		return sprintf( '%s(%s)', $callee, $arguments );
 	}
 
 	protected function get_callee(): string {
