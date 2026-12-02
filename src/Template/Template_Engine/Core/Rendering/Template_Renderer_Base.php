@@ -5,6 +5,7 @@ namespace Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Rendering;
 
 defined( 'ABSPATH' ) || exit;
 
+use Closure;
 use Org\Wplake\Advanced_Views\Plugin\Core\Avf_User;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Loggable_Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
@@ -97,7 +98,7 @@ abstract class Template_Renderer_Base extends Loggable_Actor implements Template
 					print_r(
 						array(
 							'template' => $template,
-							'args'     => $args,
+							'args'     => $this->replace_closures( $args ),
 						),
 						true
 					)
@@ -105,5 +106,24 @@ abstract class Template_Renderer_Base extends Loggable_Actor implements Template
 
 			$this->html_renderer->print_html( $tags );
 		}
+	}
+
+	/**
+	 * A closure dump drags in its bound objects (container, engine...) and exhausts the memory.
+	 *
+	 * @param array<int|string,mixed> $items
+	 *
+	 * @return array<int|string,mixed>
+	 */
+	protected function replace_closures( array $items ): array {
+		foreach ( $items as $key => $item ) {
+			if ( $item instanceof Closure ) {
+				$items[ $key ] = '[closure]';
+			} elseif ( is_array( $item ) ) {
+				$items[ $key ] = $this->replace_closures( $item );
+			}
+		}
+
+		return $items;
 	}
 }
