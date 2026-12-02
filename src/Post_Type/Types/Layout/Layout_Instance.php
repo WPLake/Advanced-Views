@@ -12,7 +12,8 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Item_Field_Reader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Template_Renderer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variable_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Multiple_Variable_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Single_Variable_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_REST_Request;
 
@@ -23,13 +24,15 @@ use WP_REST_Request;
 class Layout_Instance extends Instance {
 	private Layout_Settings $layout_settings;
 	private Item_Field_Reader $field_reader;
-	private Variable_Builder $variables_builder;
+	private Single_Variable_Builder $single_variable_builder;
+	private Multiple_Variable_Builder $multiple_variable_builder;
 	private Template_Renderer $template_renderer;
 	private Layout_Source $source;
 
 	public function __construct(
 		Item_Field_Reader $field_reader,
-		Variable_Builder $variables_builder,
+		Single_Variable_Builder $single_variable_builder,
+		Multiple_Variable_Builder $multiple_variable_builder,
 		Template_Renderer $template_renderer,
 		string $twig_template,
 		Layout_Settings $layout_settings,
@@ -46,7 +49,8 @@ class Layout_Instance extends Instance {
 
 		$this->layout_settings        = $layout_settings;
 		$this->field_reader           = $field_reader;
-		$this->variables_builder      = $variables_builder;
+		$this->single_variable_builder   = $single_variable_builder;
+		$this->multiple_variable_builder = $multiple_variable_builder;
 		$this->template_renderer      = $template_renderer;
 		$this->source                 = $source;
 	}
@@ -175,16 +179,19 @@ class Layout_Instance extends Instance {
 	): array {
 		$classes   = $this->get_classes();
 		$container = $this->get_container();
+		$builder   = $this->layout_settings->is_multiple() ?
+			$this->multiple_variable_builder :
+			$this->single_variable_builder;
 
 		if ( $is_for_validation ) {
-			return $this->variables_builder->build_for_validation(
+			return $builder->build_for_validation(
 				$this,
 				$classes,
 				$container
 			);
 		}
 
-		return $this->variables_builder->build(
+		return $builder->build(
 			$this,
 			$classes,
 			$custom_arguments,
