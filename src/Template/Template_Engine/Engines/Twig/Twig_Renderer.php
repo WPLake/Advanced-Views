@@ -155,12 +155,13 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 
 	protected function init_twig(): Environment {
 		$this->filesystem_loader = new FilesystemLoader( $this->get_templates_folder() );
-		$this->environment       = new Environment(
+		$environment             = new Environment(
 			$this->filesystem_loader,
 			self::ENVIRONMENT_ARGS
 		);
+		$this->environment       = $environment;
 
-		$this->add_invoke_filter( $this->environment );
+		$this->add_invoke_filter( $environment );
 
 		// reminder: TwigFunctions automatically escape the output
 		// (as long you not pass ['is_safe' => ['html']] to the constructor).
@@ -198,7 +199,7 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 				continue;
 			}
 
-			$this->environment->addFunction(
+			$environment->addFunction(
 				new TwigFunction( $function_name, $function_callback, $function_args )
 			);
 		}
@@ -218,23 +219,20 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 				continue;
 			}
 
-			$this->environment->addFilter(
+			$environment->addFilter(
 				new TwigFilter( $filter_name, $filter_callback, $filter_args )
 			);
 		}
 
-		return $this->environment;
+		return $environment;
 	}
 
 	/**
-	 * The 'invoke' filter is native since Twig 3.19, so it's added only for the older versions (we ship 3.7.1).
+	 * The 'invoke' filter is native since Twig 3.19 (we ship 3.7.1), so it's added here for the older versions.
+	 * It must be added before the extensions are initialized (so no getFilter() check), and on 3.19+ it overrides the native one.
 	 * todo remove it after the Twig upgrade to 3.19+.
 	 */
 	protected function add_invoke_filter( Environment $environment ): void {
-		if ( null !== $environment->getFilter( 'invoke' ) ) {
-			return;
-		}
-
 		$environment->addFilter(
 			new TwigFilter(
 				'invoke',
