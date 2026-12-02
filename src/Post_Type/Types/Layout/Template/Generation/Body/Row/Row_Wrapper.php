@@ -6,8 +6,8 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\B
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Field\Field_Wrapper;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Context\Row_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Class_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Inner_Row_Policy;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
@@ -38,12 +38,8 @@ final class Row_Wrapper {
 			->attributes( $attributes );
 	}
 
-	/**
-	 * The class from a pattern, e.g. 'splide', is kept even if the generation is off, as JS requires it
-	 */
 	protected static function generate_class( Row_Context $context ): string {
-		$layout_settings = $context->get_layout_settings();
-		$patterns        = $context->get_pattern_container();
+		$patterns = $context->get_pattern_container();
 
 		$row_wrapper    = $patterns->row_wrapper(
 			$context->get_row_type(),
@@ -54,27 +50,13 @@ final class Row_Wrapper {
 			$row_wrapper->get_attributes() :
 			array();
 		$external_class = string( $wrapper_attrs, 'class' );
-		$classes        = $layout_settings->is_classes_generation_enabled() ?
-			self::resolve_classes( $context ) :
-			array();
 
-		return Field_Wrapper::get_filled_classes( array( ...$classes, $external_class ) );
-	}
-
-	/**
-	 * @return string[]
-	 */
-	protected static function resolve_classes( Row_Context $context ): array {
-		$layout_settings = $context->get_layout_settings();
-		$classes         = array( Field_Wrapper::resolve_field_name( $context ) );
-
-		if ( $layout_settings->is_with_common_classes ) {
-			$bem_name = $layout_settings->get_bem_name();
-			$row_type = $context->get_row_type();
-
-			$classes[] = sprintf( '%s__%s', $bem_name, $row_type );
-		}
-
-		return $classes;
+		return Class_Generator::generate_row_class(
+			$context->get_layout_settings(),
+			$context->get_field_settings(),
+			$context->get_row_type(),
+			$context->get_row_suffix(),
+			$external_class
+		);
 	}
 }

@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\B
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Context\Row_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Class_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Inner_Row_Policy;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Outers_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
@@ -48,32 +49,6 @@ final class Field_Wrapper {
 		return array( $wrapper_tag );
 	}
 
-	public static function resolve_field_name( Row_Context $context ): string {
-		$layout_settings = $context->get_layout_settings();
-		$field_settings  = $context->get_field_settings();
-		$bem_name        = $layout_settings->get_bem_name();
-		$row_suffix      = $context->get_row_suffix();
-
-		return sprintf(
-			'%s__%s%s',
-			$bem_name,
-			$field_settings->id,
-			$row_suffix
-		);
-	}
-
-	/**
-	 * @param string[] $classes
-	 */
-	public static function get_filled_classes( array $classes ): string {
-		$filled_classes = array_filter(
-			$classes,
-			static fn( string $class_name ): bool => strlen( $class_name ) > 0
-		);
-
-		return join( ' ', $filled_classes );
-	}
-
 	protected static function compose_wrapper( Row_Context $context, bool $is_inside_row_wrapper ): Html_Tag {
 		$tag   = Inner_Row_Policy::resolve_field_wrapper_tag( $context );
 		$attrs = self::resolve_pattern_attributes( $context );
@@ -103,47 +78,16 @@ final class Field_Wrapper {
 			array();
 	}
 
-	/**
-	 * The class from a pattern, e.g. 'splide', is kept even if the generation is off, as JS requires it
-	 */
 	protected static function generate_class( Row_Context $context, bool $is_inside_row_wrapper ): string {
-		$layout_settings = $context->get_layout_settings();
-
 		$pattern_attrs  = self::resolve_pattern_attributes( $context );
 		$external_class = string( $pattern_attrs, 'class' );
-		$is_enabled     = $layout_settings->is_classes_generation_enabled();
-		$classes        = $is_enabled ?
-			self::resolve_classes( $context, $is_inside_row_wrapper ) :
-			array();
 
-		return self::get_filled_classes( array( ...$classes, $external_class ) );
-	}
-
-	/**
-	 * @return string[]
-	 */
-	protected static function resolve_classes( Row_Context $context, bool $is_inside_row_wrapper ): array {
-		$layout_settings = $context->get_layout_settings();
-		$field_settings  = $context->get_field_settings();
-		$bem_name        = $layout_settings->get_bem_name();
-
-		$row_wrapper_class = sprintf(
-			'%s__%s-field',
-			$bem_name,
-			$field_settings->id
+		return Class_Generator::generate_field_class(
+			$context->get_layout_settings(),
+			$context->get_field_settings(),
+			$context->get_row_suffix(),
+			$is_inside_row_wrapper,
+			$external_class
 		);
-		$field_name_class  = self::resolve_field_name( $context );
-
-		$classes = array(
-			$is_inside_row_wrapper ?
-				$row_wrapper_class :
-				$field_name_class,
-		);
-
-		if ( $layout_settings->is_with_common_classes ) {
-			$classes[] = sprintf( '%s__field', $bem_name );
-		}
-
-		return $classes;
 	}
 }
