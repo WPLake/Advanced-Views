@@ -6,24 +6,20 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\B
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Row_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Row_Policy;
-use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory_Storage;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\IF_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Variable\Variable_Token;
 
 final class Row_List_Builder {
 	private Row_Builder $row_builder;
 	private Row_Policy $row_policy;
-	private Token_Factory_Storage $token_factory_storage;
 
-	public function __construct( Row_Builder $row_builder, Row_Policy $row_policy, Token_Factory_Storage $token_factory_storage ) {
-		$this->row_builder           = $row_builder;
-		$this->row_policy            = $row_policy;
-		$this->token_factory_storage = $token_factory_storage;
+	public function __construct( Row_Builder $row_builder, Row_Policy $row_policy ) {
+		$this->row_builder = $row_builder;
+		$this->row_policy  = $row_policy;
 	}
 
 	/**
@@ -48,58 +44,19 @@ final class Row_List_Builder {
 		$row_type   = $this->row_policy->resolve_row_type( $field_meta );
 
 		if ( is_string( $row_type ) ) {
-			$is_shown_when_empty = $this->row_policy->is_shown_when_empty( $field_meta, $item->field );
+			$field_id = self::resolve_field_variable( $layout_settings, $item );
 
-			return $this->compose_row_if(
+			return $this->row_builder->compose_row_if(
 				$row_type,
-				$is_shown_when_empty,
 				$layout_settings,
 				$item,
-				$field_meta
+				$item->field,
+				$field_meta,
+				$field_id
 			);
 		}
 
 		return null;
-	}
-
-	/**
-	 * A top-level row of the layout: shown only if the field has a value (or always, if it's shown when empty).
-	 */
-	protected function compose_row_if(
-		string $row_type,
-		bool $is_shown_when_empty,
-		Layout_Settings $layout_settings,
-		Item_Settings $item_settings,
-		Field_Meta $field_meta
-	): IF_Token {
-		$token_factory = $this->token_factory_storage->resolve_token_factory( $layout_settings->template_engine );
-		$field_id      = self::resolve_field_variable( $layout_settings, $item_settings );
-
-		$body = $this->row_builder->compose_row(
-			$row_type,
-			'',
-			$layout_settings,
-			$item_settings,
-			$item_settings->field,
-			$field_meta,
-			$field_id
-		);
-
-		$value_var = $token_factory
-			->variable( $field_id )
-			->add_item_path( 'value' );
-		$condition = $is_shown_when_empty ?
-			$token_factory->literal( true ) :
-			$value_var;
-
-		$branch = $token_factory
-			->if_branch()
-			->set_condition( $condition )
-			->set_body( $body );
-
-		return $token_factory
-			->if()
-			->set_if_branch( $branch );
 	}
 
 	/**

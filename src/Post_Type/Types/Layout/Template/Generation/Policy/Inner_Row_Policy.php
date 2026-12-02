@@ -20,17 +20,21 @@ final class Inner_Row_Policy {
 
 	public static function has_field_wrapper( Row_Context $context ): bool {
 		$field_meta   = $context->get_field_meta();
-		$is_existing  = $field_meta->is_field_exist();
 		$markup_field = $context->get_markup_field();
 
-		if ( $is_existing && $markup_field instanceof Markup_Field ) {
-			$field_settings = $context->get_field_settings();
-			$is_pattern_tag = self::resolve_pattern_field_wrapper_tag( $context ) !== '';
+		$is_existing        = $field_meta->is_field_exist();
+		$is_markup_existing = $is_existing && $markup_field instanceof Markup_Field;
+
+		if ( $is_markup_existing ) {
+			$field_settings  = $context->get_field_settings();
+			$layout_settings = $context->get_layout_settings();
+
+			$pattern_tag    = self::resolve_pattern_field_wrapper_tag( $context );
+			$is_pattern_tag = strlen( $pattern_tag ) > 0;
 
 			$custom_tag    = $markup_field->get_custom_field_wrapper_tag();
 			$is_custom_tag = strlen( $custom_tag ) > 0;
 
-			$layout_settings = $context->get_layout_settings();
 			$is_with_wrapper = $markup_field->is_with_field_wrapper(
 				$layout_settings,
 				$field_settings,
@@ -40,7 +44,7 @@ final class Inner_Row_Policy {
 			return $is_pattern_tag || $is_custom_tag || $is_with_wrapper;
 		}
 
-		return $is_existing;
+		return false;
 	}
 
 	public static function has_label( Row_Context $context ): bool {

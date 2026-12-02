@@ -17,26 +17,77 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Fi
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Context\Row_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Context\Row_Context_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Inner_Row_Policy;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Row_Policy;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Layout_Library;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Outers_Builder;
+use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory_Storage;
+use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\IF_Token;
+use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Statement_Token;
 
 /**
  * @phpstan-import-type Html_Node from Html_Tag
  */
-class Row_Builder implements Row_Composer {
+final class Row_Builder implements Row_Composer {
 	private Row_Context_Loader $context_loader;
 	private Inner_Row_Policy $policy;
+	private Row_Policy $row_policy;
 	private Field_Builder $field_builder;
+	private Token_Factory_Storage $token_factory_storage;
 
 	public function __construct( Field_Provider_Cluster $provider_cluster, Library_Container $library_container, Token_Factory_Storage $token_factory_storage ) {
-		$this->context_loader = new Row_Context_Loader(
+		$this->context_loader        = new Row_Context_Loader(
 			$provider_cluster,
 			$library_container,
 			$token_factory_storage
 		);
-		$this->policy         = new Inner_Row_Policy( $provider_cluster );
-		$this->field_builder  = new Field_Builder( $this->policy );
+		$this->policy                = new Inner_Row_Policy( $provider_cluster );
+		$this->row_policy            = new Row_Policy( $provider_cluster );
+		$this->field_builder         = new Field_Builder( $this->policy );
+		$this->token_factory_storage = $token_factory_storage;
+	}
+
+	/**
+	 * @param Html_Tag[] $item_outers Used in RepeaterField, wrap the row inside the condition
+	 */
+	public function compose_row_if(
+		string $row_type,
+		Layout_Settings $layout_settings,
+		?Item_Settings $item_settings,
+		Field_Settings $field_settings,
+		Field_Meta $field_meta,
+		string $field_id,
+		array $item_outers = array()
+	): IF_Token {
+		$token_factory = $this->token_factory_storage->resolve_token_factory( $layout_settings->template_engine );
+
+		$row_nodes = $this->compose_row(
+			$row_type,
+			'',
+			$layout_settings,
+			$item_settings,
+			$field_settings,
+			$field_meta,
+			$field_id
+		);
+		$body      = Outers_Builder::compose_outers( $item_outers, $row_nodes );
+
+		$condition = $this->compose_row_condition(
+			$token_factory,
+			$field_settings,
+			$field_meta,
+			$field_id
+		);
+
+		$branch = $token_factory
+			->if_branch()
+			->set_condition( $condition )
+			->set_body( $body );
+
+		return $token_factory
+			->if()
+			->set_if_branch( $branch );
 	}
 
 	/**
@@ -121,5 +172,20 @@ class Row_Builder implements Row_Composer {
 		return $this->policy->has_row_wrapper( $context ) ?
 			Row_Wrapper::wrap_row( $context, $nodes ) :
 			$nodes;
+	}
+
+	protected function compose_row_condition(
+		Token_Factory $token_factory,
+		Field_Settings $field_settings,
+		Field_Meta $field_meta,
+		string $field_id
+	): Statement_Token {
+		$is_shown_when_empty = $this->row_policy->is_shown_when_empty( $field_meta, $field_settings );
+
+		return $is_shown_when_empty ?
+			$token_factory->literal( true ) :
+			$token_factory
+				->variable( $field_id )
+				->add_item_path( 'value' );
 	}
 }
