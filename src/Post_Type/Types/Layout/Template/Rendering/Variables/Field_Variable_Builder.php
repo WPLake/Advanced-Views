@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Instance;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Field_Value_Resolver;
@@ -32,7 +33,7 @@ final class Field_Variable_Builder {
 	 *
 	 * @return array<string,mixed>
 	 */
-	public function get_fields_variables( Layout_Instance $layout, array &$field_values ): array {
+	public function get_fields_variables( Layout_Instance $layout, Item_Source $item_source, array &$field_values ): array {
 		$fields_variables = array();
 
 		$items = $layout->get_view_data()->items;
@@ -42,6 +43,7 @@ final class Field_Variable_Builder {
 			$field_value = $layout->get_field_value(
 				$item->field,
 				$field_meta,
+				$item_source,
 				$item
 			);
 			$field_value = self::apply_default_values( $field_value, $item, $field_meta );
@@ -50,6 +52,7 @@ final class Field_Variable_Builder {
 
 			$field_arguments = $this->resolve_field_arguments(
 				$layout,
+				$item_source,
 				$item,
 				$field_meta,
 				$field_value,
@@ -68,7 +71,7 @@ final class Field_Variable_Builder {
 	 *
 	 * @return array<string,mixed>
 	 */
-	public function get_validation_fields_variables( Layout_Instance $layout, array &$field_values ): array {
+	public function get_validation_fields_variables( Layout_Instance $layout, Item_Source $item_source, array &$field_values ): array {
 		$fields_variables = array();
 
 		$items = $layout->get_view_data()->items;
@@ -81,6 +84,7 @@ final class Field_Variable_Builder {
 
 			$field_arguments = $this->resolve_field_arguments(
 				$layout,
+				$item_source,
 				$item,
 				$field_meta,
 				$field_value,
@@ -101,6 +105,7 @@ final class Field_Variable_Builder {
 	 */
 	protected function resolve_field_arguments(
 		Layout_Instance $layout,
+		Item_Source $item_source,
 		Item_Settings $item,
 		Field_Meta $field_meta,
 		$field_value,
@@ -109,8 +114,6 @@ final class Field_Variable_Builder {
 		$field_context = $this->get_field_context( $layout, $item, $field_meta );
 
 		if ( $field_context instanceof Field_Context ) {
-			$item_source = $layout->get_item_source();
-
 			return $this->field_value_resolver->resolve_value(
 				$field_context,
 				$layout,

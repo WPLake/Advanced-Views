@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Instance;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Custom\Custom_Variable_Merger;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Field_Variable_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\System_Variable_Builder;
@@ -109,10 +110,11 @@ class Variable_Builder {
 		?ContainerInterface $container
 	): array {
 		$layout_settings = $layout->get_view_data();
-		$object_id       = $layout->get_item_source()->get_meta_id();
+		$item_source     = self::resolve_single_item_source( $layout );
+		$object_id       = $item_source->get_meta_id();
 		$field_values    = array();
 
-		$fields_variables  = $this->field_variable_builder->get_fields_variables( $layout, $field_values );
+		$fields_variables  = $this->field_variable_builder->get_fields_variables( $layout, $item_source, $field_values );
 		$system_variables  = System_Variable_Builder::get_system_variables(
 			$layout_settings,
 			$classes,
@@ -173,9 +175,10 @@ class Variable_Builder {
 		?ContainerInterface $container
 	): array {
 		$layout_settings = $layout->get_view_data();
+		$item_source     = self::resolve_single_item_source( $layout );
 		$field_values    = array();
 
-		$fields_variables  = $this->field_variable_builder->get_validation_fields_variables( $layout, $field_values );
+		$fields_variables  = $this->field_variable_builder->get_validation_fields_variables( $layout, $item_source, $field_values );
 		$system_variables  = System_Variable_Builder::get_system_variables(
 			$layout_settings,
 			$classes,
@@ -245,19 +248,29 @@ class Variable_Builder {
 	 * @return array<string,mixed>
 	 */
 	protected function load_item_fields( Layout_Instance $layout, int $item_id ): array {
-		$item_layout       = $layout->with_item_source( $item_id );
+		$item_source       = $layout->get_source()->get_item_source( $item_id );
 		$item_field_values = array();
 
-		return $this->field_variable_builder->get_fields_variables( $item_layout, $item_field_values );
+		return $this->field_variable_builder->get_fields_variables( $layout, $item_source, $item_field_values );
 	}
 
 	/**
 	 * @return array<string,mixed>
 	 */
 	protected function load_item_validation_fields( Layout_Instance $layout, int $item_id ): array {
-		$item_layout       = $layout->with_item_source( $item_id );
+		$item_source       = $layout->get_source()->get_item_source( $item_id );
 		$item_field_values = array();
 
-		return $this->field_variable_builder->get_validation_fields_variables( $item_layout, $item_field_values );
+		return $this->field_variable_builder->get_validation_fields_variables( $layout, $item_source, $item_field_values );
+	}
+
+	/**
+	 * The source of the first item (a single Layout displays one item).
+	 */
+	protected static function resolve_single_item_source( Layout_Instance $layout ): Item_Source {
+		$source        = $layout->get_source();
+		$first_item_id = $source->get_item_ids()[0] ?? 0;
+
+		return $source->get_item_source( $first_item_id );
 	}
 }

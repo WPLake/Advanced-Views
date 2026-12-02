@@ -32,10 +32,6 @@ class Layout_Instance extends Instance {
 	private Template_Renderer $template_renderer;
 	private Layout_Source $source;
 	/**
-	 * The item's source, set for the items of a multiple Layout; otherwise the Layout's own one is used.
-	 */
-	private ?Item_Source $item_source;
-	/**
 	 * Used e.g. for inner Views or Pods Blocks
 	 *
 	 * @var array<string|int,mixed>|null
@@ -68,7 +64,6 @@ class Layout_Instance extends Instance {
 		$this->variables_builder      = $variables_builder;
 		$this->template_renderer      = $template_renderer;
 		$this->source                 = $source;
-		$this->item_source            = null;
 		$this->local_data             = $local_data;
 	}
 
@@ -96,13 +91,14 @@ class Layout_Instance extends Instance {
 	public function get_field_value(
 		Field_Settings $field_settings,
 		Field_Meta $field_meta,
+		Item_Source $source,
 		?Item_Settings $item_settings = null,
 		bool $is_formatted = false
 	) {
 		return $this->provider_cluster->get_field_value(
 			$field_settings,
 			$field_meta,
-			$this->get_item_source(),
+			$source,
 			$item_settings,
 			$is_formatted,
 			$this->local_data
@@ -115,22 +111,6 @@ class Layout_Instance extends Instance {
 
 	public function get_source(): Layout_Source {
 		return $this->source;
-	}
-
-	public function get_item_source(): Item_Source {
-		$first_item_id = $this->source->get_item_ids()[0] ?? 0;
-
-		return $this->item_source ?? $this->source->get_item_source( $first_item_id );
-	}
-
-	/**
-	 * A copy with the item's source, so the item doesn't affect the Layout itself.
-	 */
-	public function with_item_source( int $item_id ): self {
-		$instance              = clone $this;
-		$instance->item_source = $this->source->get_item_source( $item_id );
-
-		return $instance;
 	}
 
 	/**

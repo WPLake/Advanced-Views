@@ -75,6 +75,7 @@ final class Raw_Field_Value {
 		return $this->layout->get_field_value(
 			$field_settings,
 			$field_meta,
+			$this->source,
 			$item_settings,
 			true
 		);
