@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Structure;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,13 +2,13 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Field\Field_Wrapper;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Context\Row_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Structure\Inner_Row_Policy;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Field\Field_Wrapper;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Context\Row_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Inner_Row_Policy;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;

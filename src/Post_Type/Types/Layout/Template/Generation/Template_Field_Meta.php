@@ -5,7 +5,7 @@ declare( strict_types=1 );
 namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Row_Composer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Row_Composer;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Outers_Builder;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Pattern_Container;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Layout_Library;

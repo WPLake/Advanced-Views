@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row;
 
 defined( 'ABSPATH' ) || exit;
 

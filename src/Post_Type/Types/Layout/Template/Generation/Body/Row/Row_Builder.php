@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -12,11 +12,11 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Field\Field_Builder;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Field\Label_Builder;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Context\Row_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Context\Row_Context_Loader;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Structure\Inner_Row_Policy;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Field\Field_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Field\Label_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Context\Row_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Context\Row_Context_Loader;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Inner_Row_Policy;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Layout_Library;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory_Storage;
