@@ -11,6 +11,7 @@ use Org\Wplake\Advanced_Views\Acf\Groups\Mount_Point_Settings;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Class_Generator;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Interfaces\FieldInfoInterface;
 
 class Layout_Settings extends Cpt_Settings {
@@ -587,19 +588,7 @@ return new class extends Layout_Controller_Base {
 
 
 	public function get_item_class( string $suffix, Field_Settings $field_data ): string {
-		if ( self::CLASS_GENERATION_NONE === $this->classes_generation ) {
-			return '';
-		}
-
-		$classes = array();
-
-		$classes[] = $this->get_bem_name() . '__' . $field_data->id . '-' . $suffix;
-
-		if ( $this->is_with_common_classes ) {
-			$classes[] = $this->get_bem_name() . '__' . $suffix;
-		}
-
-		return implode( ' ', $classes );
+		return Class_Generator::generate_suffixed_class( $this, $field_data, $suffix );
 	}
 
 	public function get_tag_name( string $prefix = '' ): string {

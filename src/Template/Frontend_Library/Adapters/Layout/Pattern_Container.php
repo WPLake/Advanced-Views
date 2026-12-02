@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Class_Generator;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Builder\Template_Builder;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Builder\Template_Class_Prefixer;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Pattern\Template_Pattern;
@@ -95,7 +96,7 @@ final class Pattern_Container {
 
 		$wrappers   = Template_Builder::merge_field_wrappers( $this->patterns, $token_factory->variable( $field_id ) );
 		$outers     = array_slice( $wrappers, 1 );
-		$list_class = $this->layout_settings->get_item_class( 'list', $this->field_settings );
+		$list_class = Class_Generator::generate_suffixed_class( $this->layout_settings, $this->field_settings, 'list' );
 
 		return Template_Class_Prefixer::prefix_list_class( $outers, $list_class );
 	}
@@ -105,7 +106,7 @@ final class Pattern_Container {
 	 */
 	public function item_outers( Token_Factory $token_factory, string $item_id ): array {
 		$inners     = Template_Builder::merge_item_wrappers( $this->patterns, $token_factory->variable( $item_id ) );
-		$item_class = $this->layout_settings->get_item_class( 'item', $this->field_settings );
+		$item_class = Class_Generator::generate_suffixed_class( $this->layout_settings, $this->field_settings, 'item' );
 
 		return Template_Class_Prefixer::prefix_item_class( $inners, $item_class );
 	}

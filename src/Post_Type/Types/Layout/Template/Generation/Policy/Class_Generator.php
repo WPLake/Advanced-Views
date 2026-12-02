@@ -70,14 +70,21 @@ final class Class_Generator {
 	}
 
 	public static function generate_label_class( Layout_Settings $layout_settings, Field_Settings $field_settings ): string {
+		return self::generate_suffixed_class( $layout_settings, $field_settings, 'label' );
+	}
+
+	/**
+	 * A class of a field's part (e.g. 'list', 'item', 'label'): the field's one, and the common one with the plain suffix.
+	 */
+	public static function generate_suffixed_class( Layout_Settings $layout_settings, Field_Settings $field_settings, string $suffix ): string {
 		$classes = array();
 
 		if ( $layout_settings->is_classes_generation_enabled() ) {
 			$bem_name = $layout_settings->get_bem_name();
-			$classes  = array( sprintf( '%s__%s-label', $bem_name, $field_settings->id ) );
+			$classes  = array( sprintf( '%s__%s-%s', $bem_name, $field_settings->id, $suffix ) );
 
 			if ( $layout_settings->is_with_common_classes ) {
-				$classes[] = sprintf( '%s__label', $bem_name );
+				$classes[] = sprintf( '%s__%s', $bem_name, $suffix );
 			}
 		}
 
