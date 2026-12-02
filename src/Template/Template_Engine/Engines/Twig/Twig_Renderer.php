@@ -17,7 +17,6 @@ use Org\Wplake\Advanced_Views\Vendors\Twig\Loader\FilesystemLoader;
 use Org\Wplake\Advanced_Views\Vendors\Twig\TwigFilter;
 use Org\Wplake\Advanced_Views\Vendors\Twig\TwigFunction;
 use WP_Filesystem_Base;
-use WP_User;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
@@ -116,7 +115,9 @@ class Twig_Renderer extends File_Template_Renderer_Base {
 				get_user_by( 'id', $user_id ) :
 				wp_get_current_user();
 
-			return $user instanceof WP_User && in_array( $role, $user->roles, true );
+			$roles = arr( $user, 'roles' );
+
+			return in_array( $role, $roles, true );
 		};
 
 		return array(
