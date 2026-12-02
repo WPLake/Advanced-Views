@@ -40,7 +40,7 @@ final class Field_Variable_Builder {
 
 		foreach ( $items as $item ) {
 			$field_meta  = $item->field->get_field_meta();
-			$field_value = $layout->get_field_value(
+			$field_value = $layout->get_field_reader()->read_field_value(
 				$item->field,
 				$field_meta,
 				$item_source,
@@ -116,7 +116,7 @@ final class Field_Variable_Builder {
 		if ( $field_context instanceof Field_Context ) {
 			return $this->field_value_resolver->resolve_value(
 				$field_context,
-				$layout,
+				$layout->get_field_reader(),
 				$item_source,
 				$field_value,
 				$is_for_validation

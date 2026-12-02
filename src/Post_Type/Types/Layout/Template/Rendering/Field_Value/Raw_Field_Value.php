@@ -7,7 +7,6 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Fi
 defined( 'ABSPATH' ) || exit;
 
 use DateTime;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
 
@@ -26,17 +25,17 @@ final class Raw_Field_Value {
 	 * @var mixed $value
 	 */
 	private $value;
-	private Layout_Instance $layout;
+	private Item_Field_Reader $field_reader;
 	private Field_Value_Resolver $field_value_resolver;
 
 	public function __construct(
 		Field_Context $context,
-		Layout_Instance $layout,
+		Item_Field_Reader $field_reader,
 		Item_Source $source,
 		Field_Value_Resolver $field_value_resolver
 	) {
 		$this->context                = $context;
-		$this->layout                 = $layout;
+		$this->field_reader           = $field_reader;
 		$this->source                 = $source;
 		$this->field_value_resolver   = $field_value_resolver;
 		$this->formatted_value        = null;
@@ -72,7 +71,7 @@ final class Raw_Field_Value {
 		$field_meta     = $this->context->get_field_meta();
 		$item_settings  = $this->context->get_item_settings();
 
-		return $this->layout->get_field_value(
+		return $this->field_reader->read_field_value(
 			$field_settings,
 			$field_meta,
 			$this->source,
@@ -85,7 +84,7 @@ final class Raw_Field_Value {
 		if ( is_string( $this->value ) ) {
 			$field_meta = $this->context->get_field_meta();
 
-			return $this->layout->convert_string_to_date_time( $field_meta, $this->value );
+			return $this->field_reader->convert_string_to_date_time( $field_meta, $this->value );
 		}
 
 		return null;
@@ -113,7 +112,7 @@ final class Raw_Field_Value {
 		return $this->source;
 	}
 
-	public function get_view(): Layout_Instance {
-		return $this->layout;
+	public function get_field_reader(): Item_Field_Reader {
+		return $this->field_reader;
 	}
 }

@@ -7,15 +7,10 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout\Layout_Source;
-use DateTime;
 use Org\Wplake\Advanced_Views\Bridge\Controllers\Request_Controller;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Item_Field_Reader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Template_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variable_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
@@ -27,30 +22,20 @@ use WP_REST_Request;
  */
 class Layout_Instance extends Instance {
 	private Layout_Settings $layout_settings;
-	private Field_Provider_Cluster $provider_cluster;
+	private Item_Field_Reader $field_reader;
 	private Variable_Builder $variables_builder;
 	private Template_Renderer $template_renderer;
 	private Layout_Source $source;
-	/**
-	 * Used e.g. for inner Views or Pods Blocks
-	 *
-	 * @var array<string|int,mixed>|null
-	 */
-	private ?array $local_data;
 
-	/**
-	 * @param array<string|int,mixed>|null $local_data
-	 */
 	public function __construct(
-		Field_Provider_Cluster $provider_cluster,
+		Item_Field_Reader $field_reader,
 		Variable_Builder $variables_builder,
 		Template_Renderer $template_renderer,
 		string $twig_template,
 		Layout_Settings $layout_settings,
 		Layout_Source $source,
 		Html_Renderer $html_renderer,
-		string $classes = '',
-		?array $local_data = null
+		string $classes = ''
 	) {
 		parent::__construct(
 			$layout_settings,
@@ -60,11 +45,10 @@ class Layout_Instance extends Instance {
 		);
 
 		$this->layout_settings        = $layout_settings;
-		$this->provider_cluster       = $provider_cluster;
+		$this->field_reader           = $field_reader;
 		$this->variables_builder      = $variables_builder;
 		$this->template_renderer      = $template_renderer;
 		$this->source                 = $source;
-		$this->local_data             = $local_data;
 	}
 
 	/**
@@ -85,28 +69,8 @@ class Layout_Instance extends Instance {
 		return parent::get_rest_api_response( $wprest_request, $php_variables );
 	}
 
-	/**
-	 * @return mixed
-	 */
-	public function get_field_value(
-		Field_Settings $field_settings,
-		Field_Meta $field_meta,
-		Item_Source $source,
-		?Item_Settings $item_settings = null,
-		bool $is_formatted = false
-	) {
-		return $this->provider_cluster->get_field_value(
-			$field_settings,
-			$field_meta,
-			$source,
-			$item_settings,
-			$is_formatted,
-			$this->local_data
-		);
-	}
-
-	public function convert_string_to_date_time( Field_Meta $field_meta, string $value ): ?DateTime {
-		return $this->provider_cluster->convert_string_to_date_time( $field_meta, $value );
+	public function get_field_reader(): Item_Field_Reader {
+		return $this->field_reader;
 	}
 
 	public function get_source(): Layout_Source {

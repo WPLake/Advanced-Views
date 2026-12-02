@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Item_Field_Reader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout\Layout_Source;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Theme_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
@@ -119,15 +120,14 @@ class Layout_Factory extends Instance_Factory {
 		?array $local_data = null
 	): Layout_Instance {
 		return new Layout_Instance(
-			$this->provider_cluster,
+			new Item_Field_Reader( $this->provider_cluster, $local_data ),
 			$this->variables_builder,
 			$this->template_renderer,
 			$markup,
 			$settings,
 			$source,
 			$this->html_renderer,
-			$classes,
-			$local_data
+			$classes
 		);
 	}
 
