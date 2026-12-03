@@ -2,13 +2,11 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Field;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Field;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Context\Row_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Class_Generator;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Inner_Row_Policy;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Row_Context;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Outers_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
@@ -50,7 +48,7 @@ final class Field_Wrapper {
 	}
 
 	protected static function compose_wrapper( Row_Context $context, bool $is_inside_row_wrapper ): Html_Tag {
-		$tag   = Inner_Row_Policy::resolve_field_wrapper_tag( $context );
+		$tag   = Field_Policy::resolve_field_wrapper_tag( $context );
 		$attrs = self::resolve_pattern_attributes( $context );
 		unset( $attrs['class'] );
 
@@ -81,13 +79,24 @@ final class Field_Wrapper {
 	protected static function generate_class( Row_Context $context, bool $is_inside_row_wrapper ): string {
 		$pattern_attrs  = self::resolve_pattern_attributes( $context );
 		$external_class = string( $pattern_attrs, 'class' );
+		$classes        = array();
 
-		return Class_Generator::generate_field_class(
-			$context->get_layout_settings(),
-			$context->get_field_settings(),
-			$context->get_row_suffix(),
-			$is_inside_row_wrapper,
-			$external_class
-		);
+		$layout_settings = $context->get_layout_settings();
+		$field_settings  = $context->get_field_settings();
+
+		if ( $layout_settings->is_classes_generation_enabled() ) {
+			$bem_name = $layout_settings->get_bem_name();
+			$classes  = array(
+				$is_inside_row_wrapper ?
+					sprintf( '%s__%s-field', $bem_name, $field_settings->id ) :
+					$layout_settings->get_field_class( $field_settings, $context->get_row_suffix() ),
+			);
+
+			if ( $layout_settings->is_with_common_classes ) {
+				$classes[] = sprintf( '%s__field', $bem_name );
+			}
+		}
+
+		return join( ' ', array_filter( array( ...$classes, $external_class ), 'strlen' ) );
 	}
 }

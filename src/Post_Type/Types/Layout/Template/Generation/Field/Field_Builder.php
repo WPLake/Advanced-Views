@@ -2,16 +2,15 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Field;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Field;
 
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Context\Row_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Inner_Row_Policy;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row\Row_Composer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Template_Field_Meta;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Row_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Template_Field_Meta;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Row_Composer;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 
 /**
@@ -37,7 +36,7 @@ final class Field_Builder {
 
 		$inner_nodes = Field_Wrapper::wrap_inners( $context, $field_nodes );
 
-		if ( Inner_Row_Policy::has_field_wrapper( $context ) ) {
+		if ( Field_Policy::has_field_wrapper( $context ) ) {
 			$is_inside_row_wrapper = $this->policy->has_row_wrapper( $context );
 
 			return Field_Wrapper::wrap_field(
@@ -93,7 +92,7 @@ final class Field_Builder {
 		);
 
 		$field_assets      = $patterns->get_libraries();
-		$has_field_wrapper = Inner_Row_Policy::has_field_wrapper( $context );
+		$has_field_wrapper = Field_Policy::has_field_wrapper( $context );
 		$has_row_wrapper   = $this->policy->is_row_wrapper_required( $context );
 
 		$markup_field_data->set_field_assets( $field_assets );

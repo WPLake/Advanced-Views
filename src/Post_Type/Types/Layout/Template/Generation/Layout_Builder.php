@@ -9,8 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Web_Component\Cpt_Component_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Item_Loop_Builder;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body\Row_List_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Row_List_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Composite_Attribute;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
@@ -33,7 +32,8 @@ final class Layout_Builder {
 	public function compose_layout( Layout_Settings $layout_settings ): Html_Tag {
 		$token_factory = $this->token_factory_storage->resolve_token_factory( $layout_settings->template_engine );
 
-		$root_class = self::generate_root_class( $token_factory, $layout_settings );
+		$variable   = $token_factory->variable( Hard_Layout_Cpt::variable_name() );
+		$root_class = self::generate_root_class( $layout_settings, $variable );
 		$content    = $this->compose_content( $token_factory, $layout_settings );
 
 		return Cpt_Component_Factory::create_web_component( $layout_settings, $content )
@@ -55,9 +55,12 @@ final class Layout_Builder {
 		return $rows;
 	}
 
-	protected static function generate_root_class( Token_Factory $token_factory, Layout_Settings $layout_settings ): Composite_Attribute {
+	/**
+	 * @param Variable_Token $variable The root variable, its 'classes', 'id' and 'object_id' items are used.
+	 */
+	protected static function generate_root_class( Layout_Settings $layout_settings, Variable_Token $variable ): Composite_Attribute {
 		$parts = $layout_settings->is_classes_generation_enabled() ?
-			self::resolve_root_parts( $token_factory, $layout_settings ) :
+			self::resolve_root_parts( $layout_settings, $variable ) :
 			array();
 
 		return compose_attribute( $parts );
@@ -66,13 +69,10 @@ final class Layout_Builder {
 	/**
 	 * @return array<int,string|Variable_Token>
 	 */
-	protected static function resolve_root_parts( Token_Factory $token_factory, Layout_Settings $layout_settings ): array {
-		$bem_name      = $layout_settings->get_bem_name();
-		$variable_name = Hard_Layout_Cpt::variable_name();
-		$parts         = array(
-			$token_factory
-				->variable( $variable_name )
-				->add_item_path( 'classes' ),
+	protected static function resolve_root_parts( Layout_Settings $layout_settings, Variable_Token $variable ): array {
+		$bem_name = $layout_settings->get_bem_name();
+		$parts    = array(
+			$variable->clone()->add_item_path( 'classes' ),
 			$bem_name,
 		);
 
@@ -81,15 +81,11 @@ final class Layout_Builder {
 
 		if ( $is_id_required ) {
 			$parts[] = sprintf( ' %s--id--', $bem_name );
-			$parts[] = $token_factory
-				->variable( $variable_name )
-				->add_item_path( 'id' );
+			$parts[] = $variable->clone()->add_item_path( 'id' );
 		}
 
 		$parts[] = sprintf( ' %s--object-id--', $bem_name );
-		$parts[] = $token_factory
-			->variable( $variable_name )
-			->add_item_path( 'object_id' );
+		$parts[] = $variable->clone()->add_item_path( 'object_id' );
 
 		return $parts;
 	}

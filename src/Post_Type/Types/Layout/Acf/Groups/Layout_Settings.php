@@ -11,7 +11,6 @@ use Org\Wplake\Advanced_Views\Acf\Groups\Mount_Point_Settings;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Class_Generator;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Interfaces\FieldInfoInterface;
 
 class Layout_Settings extends Cpt_Settings {
@@ -587,8 +586,31 @@ return new class extends Layout_Controller_Base {
 	}
 
 
+	/**
+	 * A class of a field's part (e.g. 'list', 'item', 'label'): the field's one, and the common one with the plain suffix.
+	 */
 	public function get_item_class( string $suffix, Field_Settings $field_data ): string {
-		return Class_Generator::generate_suffixed_class( $this, $field_data, $suffix );
+		$classes = array();
+
+		if ( $this->is_classes_generation_enabled() ) {
+			$bem_name = $this->get_bem_name();
+			$classes  = array( sprintf( '%s__%s-%s', $bem_name, $field_data->id, $suffix ) );
+
+			if ( $this->is_with_common_classes ) {
+				$classes[] = sprintf( '%s__%s', $bem_name, $suffix );
+			}
+		}
+
+		return join( ' ', array_filter( $classes, 'strlen' ) );
+	}
+
+	public function get_field_class( Field_Settings $field_data, string $row_suffix ): string {
+		return sprintf(
+			'%s__%s%s',
+			$this->get_bem_name(),
+			$field_data->id,
+			$row_suffix
+		);
 	}
 
 	public function get_tag_name( string $prefix = '' ): string {

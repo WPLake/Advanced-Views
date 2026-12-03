@@ -2,13 +2,12 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Body;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation;
 
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Policy\Class_Generator;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\IF_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\Loop_Token;
@@ -78,7 +77,9 @@ final class Item_Loop_Builder {
 	 * @return array<string,string>
 	 */
 	protected static function generate_item_attributes( Layout_Settings $layout_settings ): array {
-		$item_class = Class_Generator::generate_item_class( $layout_settings );
+		$item_class = $layout_settings->is_classes_generation_enabled() ?
+			sprintf( '%s__item', $layout_settings->get_bem_name() ) :
+			'';
 		$has_class  = strlen( $item_class ) > 0;
 
 		return $has_class ?
