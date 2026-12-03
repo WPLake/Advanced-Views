@@ -601,7 +601,7 @@ return new class extends Layout_Controller_Base {
 			}
 		}
 
-		return join( ' ', array_filter( $classes, 'strlen' ) );
+		return join( ' ', $classes );
 	}
 
 	public function get_field_class( Field_Settings $field_data, string $row_suffix ): string {

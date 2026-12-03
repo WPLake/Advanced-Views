@@ -97,6 +97,6 @@ final class Field_Wrapper {
 			}
 		}
 
-		return join( ' ', array_filter( array( ...$classes, $external_class ), 'strlen' ) );
+		return join( ' ', array_filter( array( ...$classes, $external_class ), static fn( string $class_name ): bool => '' !== $class_name ) );
 	}
 }
