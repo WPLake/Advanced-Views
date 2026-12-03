@@ -6,8 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\R
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Row_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Policy\Inner_Row_Policy;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Item_Context;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
@@ -21,15 +20,18 @@ final class Row_Wrapper {
 	 *
 	 * @return Html_Node[]
 	 */
-	public static function wrap_row( Row_Context $context, array $nodes ): array {
+	public static function wrap_row( Item_Context $context, array $nodes ): array {
 		$wrapper = self::compose_wrapper( $context );
 
 		return array( $wrapper->content( ...$nodes ) );
 	}
 
-	protected static function compose_wrapper( Row_Context $context ): Html_Tag {
-		$classes = self::generate_class( $context );
-		$tag     = Inner_Row_Policy::resolve_row_wrapper_tag( $context );
+	protected static function compose_wrapper( Item_Context $context ): Html_Tag {
+		$classes         = self::generate_class( $context );
+		$pattern_wrapper = $context->get_pattern_row_wrapper();
+		$tag             = $pattern_wrapper instanceof Html_Tag ?
+			$pattern_wrapper->get_name() :
+			'div';
 
 		$attributes = array( 'class' => $classes );
 
@@ -37,14 +39,8 @@ final class Row_Wrapper {
 			->attributes( $attributes );
 	}
 
-	protected static function generate_class( Row_Context $context ): string {
-		$patterns = $context->get_pattern_container();
-
-		$row_wrapper    = $patterns->row_wrapper(
-			$context->get_row_type(),
-			$context->get_token_factory(),
-			$context->get_field_id()
-		);
+	protected static function generate_class( Item_Context $context ): string {
+		$row_wrapper    = $context->get_pattern_row_wrapper();
 		$wrapper_attrs  = $row_wrapper instanceof Html_Tag ?
 			$row_wrapper->get_attributes() :
 			array();

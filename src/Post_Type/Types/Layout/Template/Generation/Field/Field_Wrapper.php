@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\F
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Row_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Item_Context;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Outers_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
@@ -21,7 +21,7 @@ final class Field_Wrapper {
 	 *
 	 * @return Html_Node[]
 	 */
-	public static function wrap_inners( Row_Context $context, array $nodes ): array {
+	public static function wrap_inners( Item_Context $context, array $nodes ): array {
 		$patterns      = $context->get_pattern_container();
 		$field_id      = $context->get_field_id();
 		$row_type      = $context->get_row_type();
@@ -40,14 +40,14 @@ final class Field_Wrapper {
 	 *
 	 * @return Html_Node[]
 	 */
-	public static function wrap_field( Row_Context $context, array $nodes, bool $is_inside_row_wrapper ): array {
+	public static function wrap_field( Item_Context $context, array $nodes, bool $is_inside_row_wrapper ): array {
 		$wrapper     = self::compose_wrapper( $context, $is_inside_row_wrapper );
 		$wrapper_tag = $wrapper->content( ...$nodes );
 
 		return array( $wrapper_tag );
 	}
 
-	protected static function compose_wrapper( Row_Context $context, bool $is_inside_row_wrapper ): Html_Tag {
+	protected static function compose_wrapper( Item_Context $context, bool $is_inside_row_wrapper ): Html_Tag {
 		$tag   = Field_Policy::resolve_field_wrapper_tag( $context );
 		$attrs = self::resolve_pattern_attributes( $context );
 		unset( $attrs['class'] );
@@ -63,7 +63,7 @@ final class Field_Wrapper {
 	/**
 	 * @return array<string,mixed>
 	 */
-	protected static function resolve_pattern_attributes( Row_Context $context ): array {
+	protected static function resolve_pattern_attributes( Item_Context $context ): array {
 		$patterns = $context->get_pattern_container();
 		$wrapper  = $patterns->field_wrapper(
 			$context->get_row_type(),
@@ -76,7 +76,7 @@ final class Field_Wrapper {
 			array();
 	}
 
-	protected static function generate_class( Row_Context $context, bool $is_inside_row_wrapper ): string {
+	protected static function generate_class( Item_Context $context, bool $is_inside_row_wrapper ): string {
 		$pattern_attrs  = self::resolve_pattern_attributes( $context );
 		$external_class = string( $pattern_attrs, 'class' );
 		$classes        = array();

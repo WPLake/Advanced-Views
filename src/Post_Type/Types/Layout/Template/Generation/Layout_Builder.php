@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Web_Component\Cpt_Component_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Row_List_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Policy\Row_Planner;
 use Org\Wplake\Advanced_Views\Template\Html\Composite_Attribute;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
@@ -21,11 +21,11 @@ use function Org\Wplake\Advanced_Views\Template\Html\compose_attribute;
  * @phpstan-import-type Html_Node from Html_Tag
  */
 final class Layout_Builder {
-	private Row_List_Builder $row_list_builder;
+	private Row_Planner $row_planner;
 	private Token_Factory_Storage $token_factory_storage;
 
-	public function __construct( Row_List_Builder $row_list_builder, Token_Factory_Storage $token_factory_storage ) {
-		$this->row_list_builder      = $row_list_builder;
+	public function __construct( Row_Planner $row_planner, Token_Factory_Storage $token_factory_storage ) {
+		$this->row_planner      = $row_planner;
 		$this->token_factory_storage = $token_factory_storage;
 	}
 
@@ -44,7 +44,7 @@ final class Layout_Builder {
 	 * @return Html_Node[]
 	 */
 	protected function compose_content( Token_Factory $token_factory, Layout_Settings $layout_settings ): array {
-		$rows = $this->row_list_builder->compose_rows( $layout_settings );
+		$rows = $this->row_planner->compose_rows( $layout_settings );
 
 		if ( $layout_settings->is_multiple() ) {
 			$items_loop = Item_Loop_Builder::compose_item_loop( $token_factory, $layout_settings, $rows );

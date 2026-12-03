@@ -2,17 +2,17 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Policy;
 
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Policy\Row_Policy;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Row_Builder;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\IF_Token;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Variable\Variable_Token;
 
-final class Row_List_Builder {
+final class Row_Planner {
 	private Row_Builder $row_builder;
 	private Row_Policy $row_policy;
 

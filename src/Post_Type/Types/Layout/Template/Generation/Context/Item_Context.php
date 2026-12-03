@@ -12,12 +12,13 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Pattern_Container;
+use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
 
 /**
- * Immutable, created by the Row_Context_Loader.
+ * Immutable, created by the Item_Context_Loader.
  */
-final class Row_Context {
+final class Item_Context {
 	private Layout_Settings $layout_settings;
 	// item can be null (in case of repeater sub-field).
 	private ?Item_Settings $item_settings;
@@ -26,6 +27,7 @@ final class Row_Context {
 	private ?Markup_Field $markup_field;
 	private Token_Factory $token_factory;
 	private Pattern_Container $pattern_container;
+	private bool $has_sub_fields;
 	private string $field_id;
 	private string $row_type;
 	private string $row_suffix;
@@ -38,6 +40,7 @@ final class Row_Context {
 		?Markup_Field $markup_field,
 		Token_Factory $token_factory,
 		Pattern_Container $pattern_container,
+		bool $has_sub_fields,
 		string $field_id,
 		string $row_type,
 		string $row_suffix
@@ -49,6 +52,7 @@ final class Row_Context {
 		$this->markup_field      = $markup_field;
 		$this->token_factory     = $token_factory;
 		$this->pattern_container = $pattern_container;
+		$this->has_sub_fields    = $has_sub_fields;
 		$this->field_id          = $field_id;
 		$this->row_type          = $row_type;
 		$this->row_suffix        = $row_suffix;
@@ -59,6 +63,22 @@ final class Row_Context {
 		$context->row_type = $row_type;
 
 		return $context;
+	}
+
+	public function has_label(): bool {
+		return strlen( $this->field_settings->label ) > 0;
+	}
+
+	public function is_row_wrapper_required(): bool {
+		return $this->layout_settings->is_with_unnecessary_wrappers || $this->has_label() || $this->has_sub_fields;
+	}
+
+	public function has_row_wrapper(): bool {
+		return $this->is_row_wrapper_required() || $this->get_pattern_row_wrapper() instanceof Html_Tag;
+	}
+
+	public function get_pattern_row_wrapper(): ?Html_Tag {
+		return $this->pattern_container->row_wrapper( $this->row_type, $this->token_factory, $this->field_id );
 	}
 
 	public function get_layout_settings(): Layout_Settings {

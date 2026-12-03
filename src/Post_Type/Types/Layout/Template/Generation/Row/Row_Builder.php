@@ -11,11 +11,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Row_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Row_Context_Loader;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Item_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Item_Context_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Field\Field_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Label\Label_Builder;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Policy\Inner_Row_Policy;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Policy\Row_Policy;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Layout_Library;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Outers_Builder;
@@ -30,21 +29,19 @@ use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Sta
  * @phpstan-import-type Html_Node from Html_Tag
  */
 final class Row_Builder implements Row_Composer {
-	private Row_Context_Loader $context_loader;
-	private Inner_Row_Policy $policy;
+	private Item_Context_Loader $context_loader;
 	private Row_Policy $row_policy;
 	private Field_Builder $field_builder;
 	private Token_Factory_Storage $token_factory_storage;
 
 	public function __construct( Field_Provider_Cluster $provider_cluster, Library_Container $library_container, Token_Factory_Storage $token_factory_storage ) {
-		$this->context_loader        = new Row_Context_Loader(
+		$this->context_loader        = new Item_Context_Loader(
 			$provider_cluster,
 			$library_container,
 			$token_factory_storage
 		);
-		$this->policy                = new Inner_Row_Policy( $provider_cluster );
 		$this->row_policy            = new Row_Policy( $provider_cluster );
-		$this->field_builder         = new Field_Builder( $this->policy );
+		$this->field_builder         = new Field_Builder();
 		$this->token_factory_storage = $token_factory_storage;
 	}
 
@@ -115,7 +112,7 @@ final class Row_Builder implements Row_Composer {
 			$row_suffix
 		);
 
-		$label_nodes = Inner_Row_Policy::has_label( $context ) ?
+		$label_nodes = $context->has_label() ?
 			array( Label_Builder::compose_label( $context ) ) :
 			array();
 
@@ -125,7 +122,7 @@ final class Row_Builder implements Row_Composer {
 			$custom_nodes
 		);
 
-		if ( Inner_Row_Policy::is_label_out_of_row( $context ) ) {
+		if ( $context->get_pattern_container()->has_root_wrapper() ) {
 			$row_nodes = $this->wrap_row_nodes( $context, $field_nodes );
 
 			return array( ...$label_nodes, ...$row_nodes );
@@ -168,8 +165,8 @@ final class Row_Builder implements Row_Composer {
 	 *
 	 * @return Html_Node[]
 	 */
-	protected function wrap_row_nodes( Row_Context $context, array $nodes ): array {
-		return $this->policy->has_row_wrapper( $context ) ?
+	protected function wrap_row_nodes( Item_Context $context, array $nodes ): array {
+		return $context->has_row_wrapper() ?
 			Row_Wrapper::wrap_row( $context, $nodes ) :
 			$nodes;
 	}

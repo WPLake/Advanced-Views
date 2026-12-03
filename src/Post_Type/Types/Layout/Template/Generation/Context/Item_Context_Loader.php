@@ -16,7 +16,7 @@ use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Pattern_
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Layout_Library;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory_Storage;
 
-final class Row_Context_Loader {
+final class Item_Context_Loader {
 	private Field_Provider_Cluster $provider_cluster;
 	private Library_Container $library_container;
 	private Token_Factory_Storage $token_factory_storage;
@@ -39,17 +39,18 @@ final class Row_Context_Loader {
 		string $row_type,
 		string $row_suffix = '',
 		?array $patterns = null
-	): Row_Context {
+	): Item_Context {
 		$token_factory = $this->token_factory_storage->resolve_token_factory( $layout_settings->template_engine );
 
 		$vendor_name  = $this->provider_cluster->get_vendor_name_by_key( $field_settings->key );
 		$field_type   = $field_meta->get_type();
 		$markup_field = $this->provider_cluster->get_markup_field_instance( $vendor_name, $field_type );
 
+		$has_sub_fields    = $this->provider_cluster->is_field_type_with_sub_fields( $vendor_name, $field_type );
 		$patterns          = $patterns ?? $this->resolve_field_patterns( $field_settings );
 		$pattern_container = new Pattern_Container( $patterns, $layout_settings, $field_settings );
 
-		return new Row_Context(
+		return new Item_Context(
 			$layout_settings,
 			$item_settings,
 			$field_settings,
@@ -57,6 +58,7 @@ final class Row_Context_Loader {
 			$markup_field,
 			$token_factory,
 			$pattern_container,
+			$has_sub_fields,
 			$field_id,
 			$row_type,
 			$row_suffix

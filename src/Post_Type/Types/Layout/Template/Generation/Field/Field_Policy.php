@@ -7,11 +7,11 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\F
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Row_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Item_Context;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 
 final class Field_Policy {
-	public static function has_field_wrapper( Row_Context $context ): bool {
+	public static function has_field_wrapper( Item_Context $context ): bool {
 		$field_meta   = $context->get_field_meta();
 		$markup_field = $context->get_markup_field();
 
@@ -40,7 +40,7 @@ final class Field_Policy {
 		return false;
 	}
 
-	public static function resolve_field_wrapper_tag( Row_Context $context ): string {
+	public static function resolve_field_wrapper_tag( Item_Context $context ): string {
 		$pattern_tag    = self::resolve_pattern_field_wrapper_tag( $context );
 		$is_pattern_tag = strlen( $pattern_tag ) > 0;
 
@@ -59,7 +59,7 @@ final class Field_Policy {
 			'div';
 	}
 
-	protected static function resolve_pattern_field_wrapper_tag( Row_Context $context ): string {
+	protected static function resolve_pattern_field_wrapper_tag( Item_Context $context ): string {
 		$patterns = $context->get_pattern_container();
 		$wrapper  = $patterns->field_wrapper(
 			$context->get_row_type(),
