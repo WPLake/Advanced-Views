@@ -77,9 +77,7 @@ final class Item_Loop_Builder {
 	 * @return array<string,string>
 	 */
 	protected static function generate_item_attributes( Layout_Settings $layout_settings ): array {
-		$item_class = $layout_settings->is_classes_generation_enabled() ?
-			sprintf( '%s__item', $layout_settings->get_bem_name() ) :
-			'';
+		$item_class = Layout_Class_Generator::generate_loop_item_class( $layout_settings );
 		$has_class  = strlen( $item_class ) > 0;
 
 		return $has_class ?

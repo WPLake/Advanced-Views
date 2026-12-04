@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\R
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Layout_Class_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Item_Context;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
@@ -27,36 +28,24 @@ final class Row_Wrapper {
 	}
 
 	protected static function compose_wrapper( Item_Context $context ): Html_Tag {
-		$classes         = self::generate_class( $context );
 		$pattern_wrapper = $context->get_pattern_row_wrapper();
-		$tag             = $pattern_wrapper instanceof Html_Tag ?
+		$pattern_class   = self::resolve_pattern_class( $pattern_wrapper );
+		$classes         = Layout_Class_Generator::generate_row_class( $context, $pattern_class );
+		$attributes      = array( 'class' => $classes );
+
+		$tag = $pattern_wrapper instanceof Html_Tag ?
 			$pattern_wrapper->get_name() :
 			'div';
-
-		$attributes = array( 'class' => $classes );
 
 		return tag( $tag )
 			->attributes( $attributes );
 	}
 
-	protected static function generate_class( Item_Context $context ): string {
-		$row_wrapper    = $context->get_pattern_row_wrapper();
-		$wrapper_attrs  = $row_wrapper instanceof Html_Tag ?
-			$row_wrapper->get_attributes() :
+	protected static function resolve_pattern_class( ?Html_Tag $pattern_wrapper ): string {
+		$attributes = $pattern_wrapper instanceof Html_Tag ?
+			$pattern_wrapper->get_attributes() :
 			array();
-		$external_class = string( $wrapper_attrs, 'class' );
 
-		$layout_settings = $context->get_layout_settings();
-		$classes         = array();
-
-		if ( $layout_settings->is_classes_generation_enabled() ) {
-			$classes = array( $layout_settings->get_field_class( $context->get_field_settings(), $context->get_row_suffix() ) );
-
-			if ( $layout_settings->is_with_common_classes ) {
-				$classes[] = sprintf( '%s__%s', $layout_settings->get_bem_name(), $context->get_row_type() );
-			}
-		}
-
-		return join( ' ', array_filter( array( ...$classes, $external_class ), static fn( string $class_name ): bool => '' !== $class_name ) );
+		return string( $attributes, 'class' );
 	}
 }

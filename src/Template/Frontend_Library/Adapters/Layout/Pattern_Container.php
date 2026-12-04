@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Layout_Class_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Builder\Template_Builder;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Builder\Template_Class_Prefixer;
@@ -72,13 +73,13 @@ final class Pattern_Container {
 	}
 
 	public function field_wrapper( string $row_type, Token_Factory $token_factory, string $field_id ): ?Html_Tag {
-		if ( self::ROW_TYPE_REPEATER_ITEM === $row_type ) {
-			return null;
+		if ( self::ROW_TYPE_REPEATER_ITEM !== $row_type ) {
+			$wrappers = $this->merge_field_wrappers( $token_factory, $field_id );
+
+			return $wrappers[0] ?? null;
 		}
 
-		$wrappers = Template_Builder::merge_field_wrappers( $this->patterns, $token_factory->variable( $field_id ) );
-
-		return $wrappers[0] ?? null;
+		return null;
 	}
 
 	public function has_root_wrapper(): bool {
@@ -89,23 +90,24 @@ final class Pattern_Container {
 	 * @return Html_Tag[]
 	 */
 	public function field_outers( string $row_type, Token_Factory $token_factory, string $field_id ): array {
-		if ( self::ROW_TYPE_REPEATER_ITEM === $row_type ) {
-			return array();
+		if ( self::ROW_TYPE_REPEATER_ITEM !== $row_type ) {
+			return $this->compose_field_outers( $token_factory, $field_id );
 		}
 
-		$wrappers   = Template_Builder::merge_field_wrappers( $this->patterns, $token_factory->variable( $field_id ) );
-		$outers     = array_slice( $wrappers, 1 );
-		$list_class = $this->layout_settings->get_item_class( 'list', $this->field_settings );
-
-		return Template_Class_Prefixer::prefix_list_class( $outers, $list_class );
+		return array();
 	}
 
 	/**
 	 * @return Html_Tag[]
 	 */
 	public function item_outers( Token_Factory $token_factory, string $item_id ): array {
-		$inners     = Template_Builder::merge_item_wrappers( $this->patterns, $token_factory->variable( $item_id ) );
-		$item_class = $this->layout_settings->get_item_class( 'item', $this->field_settings );
+		$item_variable = $token_factory->variable( $item_id );
+		$inners        = Template_Builder::merge_item_wrappers( $this->patterns, $item_variable );
+		$item_class    = Layout_Class_Generator::generate_item_class(
+			$this->layout_settings,
+			'item',
+			$this->field_settings
+		);
 
 		return Template_Class_Prefixer::prefix_item_class( $inners, $item_class );
 	}
@@ -114,6 +116,32 @@ final class Pattern_Container {
 	 * @return array<string,string|Variable_Token>
 	 */
 	public function item_attributes( Token_Factory $token_factory, string $item_id ): array {
-		return Template_Builder::merge_item_attributes( $this->patterns, $token_factory->variable( $item_id ) );
+		$item_variable = $token_factory->variable( $item_id );
+
+		return Template_Builder::merge_item_attributes( $this->patterns, $item_variable );
+	}
+
+	/**
+	 * @return Html_Tag[]
+	 */
+	protected function compose_field_outers( Token_Factory $token_factory, string $field_id ): array {
+		$wrappers   = $this->merge_field_wrappers( $token_factory, $field_id );
+		$outers     = array_slice( $wrappers, 1 );
+		$list_class = Layout_Class_Generator::generate_item_class(
+			$this->layout_settings,
+			'list',
+			$this->field_settings
+		);
+
+		return Template_Class_Prefixer::prefix_list_class( $outers, $list_class );
+	}
+
+	/**
+	 * @return Html_Tag[]
+	 */
+	protected function merge_field_wrappers( Token_Factory $token_factory, string $field_id ): array {
+		$field_variable = $token_factory->variable( $field_id );
+
+		return Template_Builder::merge_field_wrappers( $this->patterns, $field_variable );
 	}
 }

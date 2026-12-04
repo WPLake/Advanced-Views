@@ -4,9 +4,9 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields;
 
-use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Layout_Class_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Template_Field_Meta;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
@@ -81,13 +81,19 @@ trait Markup_Field_Base {
 	}
 
 	protected function get_field_class( string $suffix, Template_Field_Meta $markup_field_data ): string {
+		$layout_settings = $markup_field_data->get_context()->get_layout_settings();
+
+		if ( $layout_settings->is_classes_generation_enabled() ) {
+			return $this->compose_field_class( $suffix, $markup_field_data );
+		}
+
+		return '';
+	}
+
+	protected function compose_field_class( string $suffix, Template_Field_Meta $markup_field_data ): string {
 		$field_context   = $markup_field_data->get_context();
 		$layout_settings = $field_context->get_layout_settings();
 		$field_settings  = $field_context->get_field_settings();
-
-		if ( Cpt_Settings::CLASS_GENERATION_NONE === $layout_settings->classes_generation ) {
-			return '';
-		}
 
 		$bem_name              = $layout_settings->get_bem_name();
 		$is_with_row_wrapper   = $markup_field_data->is_with_row_wrapper();
@@ -119,6 +125,10 @@ trait Markup_Field_Base {
 
 	// method is kept for backward compatibility, use the View->getItemClass() instead.
 	protected function get_item_class( string $suffix, Layout_Settings $layout_settings, Field_Settings $field_settings ): string {
-		return $layout_settings->get_item_class( $suffix, $field_settings );
+		return Layout_Class_Generator::generate_item_class(
+			$layout_settings,
+			$suffix,
+			$field_settings
+		);
 	}
 }

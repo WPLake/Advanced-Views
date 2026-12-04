@@ -585,34 +585,6 @@ return new class extends Layout_Controller_Base {
 		return Hard_Layout_Cpt::cpt_name();
 	}
 
-
-	/**
-	 * A class of a field's part (e.g. 'list', 'item', 'label'): the field's one, and the common one with the plain suffix.
-	 */
-	public function get_item_class( string $suffix, Field_Settings $field_data ): string {
-		$classes = array();
-
-		if ( $this->is_classes_generation_enabled() ) {
-			$bem_name = $this->get_bem_name();
-			$classes  = array( sprintf( '%s__%s-%s', $bem_name, $field_data->id, $suffix ) );
-
-			if ( $this->is_with_common_classes ) {
-				$classes[] = sprintf( '%s__%s', $bem_name, $suffix );
-			}
-		}
-
-		return join( ' ', $classes );
-	}
-
-	public function get_field_class( Field_Settings $field_data, string $row_suffix ): string {
-		return sprintf(
-			'%s__%s%s',
-			$this->get_bem_name(),
-			$field_data->id,
-			$row_suffix
-		);
-	}
-
 	public function get_tag_name( string $prefix = '' ): string {
 		return parent::get_tag_name( Hard_Layout_Cpt::markup_name() );
 	}

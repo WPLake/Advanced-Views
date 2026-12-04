@@ -10,12 +10,9 @@ use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Web_Component\Cpt_Component_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Policy\Row_Planner;
-use Org\Wplake\Advanced_Views\Template\Html\Composite_Attribute;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory_Storage;
-use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Variable\Variable_Token;
-use function Org\Wplake\Advanced_Views\Template\Html\compose_attribute;
 
 /**
  * @phpstan-import-type Html_Node from Html_Tag
@@ -25,16 +22,17 @@ final class Layout_Builder {
 	private Token_Factory_Storage $token_factory_storage;
 
 	public function __construct( Row_Planner $row_planner, Token_Factory_Storage $token_factory_storage ) {
-		$this->row_planner      = $row_planner;
+		$this->row_planner           = $row_planner;
 		$this->token_factory_storage = $token_factory_storage;
 	}
 
 	public function compose_layout( Layout_Settings $layout_settings ): Html_Tag {
 		$token_factory = $this->token_factory_storage->resolve_token_factory( $layout_settings->template_engine );
 
-		$variable   = $token_factory->variable( Hard_Layout_Cpt::variable_name() );
-		$root_class = self::generate_root_class( $layout_settings, $variable );
-		$content    = $this->compose_content( $token_factory, $layout_settings );
+		$layout_name = Hard_Layout_Cpt::variable_name();
+		$variable    = $token_factory->variable( $layout_name );
+		$root_class  = Layout_Class_Generator::generate_root_class( $layout_settings, $variable );
+		$content     = $this->compose_content( $token_factory, $layout_settings );
 
 		return Cpt_Component_Factory::create_web_component( $layout_settings, $content )
 			->attributes( array( 'class' => $root_class ) );
@@ -53,40 +51,5 @@ final class Layout_Builder {
 		}
 
 		return $rows;
-	}
-
-	/**
-	 * @param Variable_Token $variable The root variable, its 'classes', 'id' and 'object_id' items are used.
-	 */
-	protected static function generate_root_class( Layout_Settings $layout_settings, Variable_Token $variable ): Composite_Attribute {
-		$parts = $layout_settings->is_classes_generation_enabled() ?
-			self::resolve_root_parts( $layout_settings, $variable ) :
-			array();
-
-		return compose_attribute( $parts );
-	}
-
-	/**
-	 * @return array<int,string|Variable_Token>
-	 */
-	protected static function resolve_root_parts( Layout_Settings $layout_settings, Variable_Token $variable ): array {
-		$bem_name = $layout_settings->get_bem_name();
-		$parts    = array(
-			$variable->clone()->add_item_path( 'classes' ),
-			$bem_name,
-		);
-
-		// not necessary if the bemName is defined.
-		$is_id_required = ! $layout_settings->has_unique_bem_name();
-
-		if ( $is_id_required ) {
-			$parts[] = sprintf( ' %s--id--', $bem_name );
-			$parts[] = $variable->clone()->add_item_path( 'id' );
-		}
-
-		$parts[] = sprintf( ' %s--object-id--', $bem_name );
-		$parts[] = $variable->clone()->add_item_path( 'object_id' );
-
-		return $parts;
 	}
 }
