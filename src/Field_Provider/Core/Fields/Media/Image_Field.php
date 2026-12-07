@@ -35,13 +35,13 @@ class Image_Field implements Image_Field_Type, Markup_Field {
 		$token_factory  = $markup_field_data->get_token_factory();
 		$attributes_map = array(
 			'src'      => self::VALUE,
-			'width'    => self::WIDTH,
-			'height'   => self::HEIGHT,
 			'alt'      => self::ALT,
-			'decoding' => self::DECODING,
-			'loading'  => self::LOADING,
 			'srcset'   => self::SRCSET,
 			'sizes'    => self::SIZES,
+			'width'    => self::WIDTH,
+			'height'   => self::HEIGHT,
+			'loading'  => self::LOADING,
+			'decoding' => self::DECODING,
 		);
 
 		$attributes = array(

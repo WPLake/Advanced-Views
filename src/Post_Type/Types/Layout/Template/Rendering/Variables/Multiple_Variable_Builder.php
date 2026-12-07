@@ -40,10 +40,10 @@ final class Multiple_Variable_Builder {
 		?ContainerInterface $container
 	): array {
 		$layout_settings = $layout->get_view_data();
-		$load_fields     = fn( $item_id ): array => $this->load_item_fields( $layout, int( $item_id ) );
+		$load_item     = fn( $item_id ): array => $this->load_item_fields( $layout, int( $item_id ) );
 
 		$item_ids          = $layout->get_item_ids();
-		$items_variables   = $this->get_items_variables( $layout, $item_ids, $load_fields );
+		$items_variables   = $this->get_items_variables( $layout, $item_ids, $load_item );
 		$default_variables = System_Variable_Builder::get_system_variables(
 			$layout_settings,
 			$classes,
@@ -70,9 +70,9 @@ final class Multiple_Variable_Builder {
 		?ContainerInterface $container
 	): array {
 		$layout_settings = $layout->get_view_data();
-		$load_fields     = fn( $item_id ): array => $this->load_item_validation_fields( $layout, int( $item_id ) );
+		$load_item     = fn( $item_id ): array => $this->load_item_validation_fields( $layout, int( $item_id ) );
 
-		$items_variables   = $this->get_items_variables( $layout, array( 0 ), $load_fields );
+		$items_variables   = $this->get_items_variables( $layout, array( 0 ), $load_item );
 		$default_variables = System_Variable_Builder::get_system_variables(
 			$layout_settings,
 			$classes,
@@ -110,14 +110,14 @@ final class Multiple_Variable_Builder {
 	}
 
 	/**
-	 * The fields are loaded per item, via the 'load_fields' closure.
+	 * The fields are loaded per item, via the 'load_item' closure.
 	 *
 	 * @param int[] $item_ids
-	 * @param callable(mixed):array<string,mixed> $load_fields
+	 * @param callable(mixed):array<string,mixed> $load_item
 	 *
 	 * @return array<string,mixed>
 	 */
-	protected function get_items_variables( Layout_Instance $layout, array $item_ids, callable $load_fields ): array {
+	protected function get_items_variables( Layout_Instance $layout, array $item_ids, callable $load_item ): array {
 		$layout_settings = $layout->get_view_data();
 		$items_key       = $layout_settings->get_items_variable();
 
@@ -125,7 +125,7 @@ final class Multiple_Variable_Builder {
 			$items_key    => array(
 				'ids' => $item_ids,
 			),
-			'load_fields' => $load_fields,
+			'load_item' => $load_item,
 		);
 	}
 }

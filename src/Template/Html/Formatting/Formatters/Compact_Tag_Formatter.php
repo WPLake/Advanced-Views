@@ -15,7 +15,7 @@ class Compact_Tag_Formatter implements Tag_Formatter {
 
 	public function __construct( Text_Formatter $formatter ) {
 		$this->formatter         = $formatter;
-		$this->max_attrs_in_line = 4;
+		$this->max_attrs_in_line = 2;
 	}
 
 	public function set_max_attrs_in_line( int $max_attrs_in_line ): self {

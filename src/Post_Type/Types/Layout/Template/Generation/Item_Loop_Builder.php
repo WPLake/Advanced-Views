@@ -59,18 +59,18 @@ final class Item_Loop_Builder {
 		$layout_name = Hard_Layout_Cpt::variable_name();
 
 		$item_id_var     = self::compose_item_id_variable( $token_factory, $layout_settings );
-		$load_fields_var = $token_factory
+		$load_item_var = $token_factory
 			->variable( $layout_name )
-			->add_item_path( 'load_fields' );
-		$load_fields     = $token_factory
-			->closure( $load_fields_var )
+			->add_item_path( 'load_item' );
+		$load_item     = $token_factory
+			->closure( $load_item_var )
 			->set_arguments( array( $item_id_var ) );
 		$item_variable   = $token_factory->variable( $layout_settings->item_type );
 
 		return $token_factory
 			->assignment()
 			->set_variable( $item_variable )
-			->set_value( $load_fields );
+			->set_value( $load_item );
 	}
 
 	/**

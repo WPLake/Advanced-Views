@@ -11,7 +11,7 @@ use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Rendering\Token_Pri
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Variable\Variable_Token;
 
 /**
- * Calls a closure kept in a variable (e.g. '_layout.load_fields'), unlike the Function_Token, which calls a named function.
+ * Calls a closure kept in a variable (e.g. '_layout.load_item'), unlike the Function_Token, which calls a named function.
  */
 class Closure_Token extends Function_Token {
 	protected Variable_Token $closure;
