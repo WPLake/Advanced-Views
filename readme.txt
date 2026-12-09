@@ -1,4 +1,4 @@
-=== Advanced Views - Display Framework - Gutenberg/Elementor/Shortcode ===
+=== Advanced Views: Template Builder for Post Grids, Sliders, Galleries & More ===
 Contributors: wplakeorg
 Tags: gutenberg, elementor, posts grid, custom fields, templates
 Requires at least: 5.9
@@ -8,11 +8,11 @@ Stable tag: 3.9.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Query, filter and display content dynamically - WooCommerce and CPT Grids, ACF Galleries, MetaBox Maps and more.
+Create fully customizable layouts powered by dynamic data and precise Post Queries, with native support for Advanced Custom Fields (ACF), Meta Box, and Pods fields.
 
 == Description ==
 
-Query, filter and display content dynamically - WooCommerce and CPT Grids, ACF Galleries, MetaBox Maps and more.
+Create fully customizable layouts powered by dynamic data and precise Post Queries with native support for Advanced Custom Fields (ACF), Meta Box, and Pods fields.
 
 ==⭐ Why Choose Advanced Views?==
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Advanced Views Lite
  * Plugin URI: https://wplake.org/advanced-views-lite/
- * Description: Display framework with full control over selection and layout. Lightweight and compatible with any theme or page builder.
+ * Description: Simple template builder for fully customizable layouts powered by dynamic data.
  * Version: 3.9.10
  * Author: WPLake
  * Author URI: https://wplake.org/advanced-views-lite/
