@@ -197,7 +197,7 @@ class Fs_Only_Tab extends Cpt_Table_Tab {
 			->attributes(
 				array(
 					'target' => '_blank',
-					'href'   => 'https://docs.advanced-views.com/features/file-system-storage',
+					'href'   => 'https://wplake.gitbook.io/advanced-views/features/file-system-storage',
 				)
 			)
 			->content(

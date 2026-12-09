@@ -262,7 +262,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 			->attributes(
 				array(
 					'target' => '_blank',
-					'href'   => 'https://docs.advanced-views.com/features/workflow/cross-installation-components',
+					'href'   => 'https://wplake.gitbook.io/advanced-views/features/workflow/cross-installation-components',
 				)
 			)
 			->content(

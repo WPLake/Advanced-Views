@@ -28,7 +28,7 @@ class Tax_Filter_Settings extends Group implements Tax_Filter {
 	 * @var Tax_Rule_Settings[]
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Tax_Rule_Settings
 	 * @label Taxonomy Filters
-	 * @instructions Rules for the taxonomy query. Multiple rules are supported. <a target='_blank' href='https://docs.advanced-views.com/post-selections/filters/taxonomy-filters'>Read more</a> <br> If you want to see the query that was created by your input, update the Post Selection and reload the page. After have a look at the 'Query Preview' field in the 'Query' tab
+	 * @instructions Rules for the taxonomy query. Multiple rules are supported. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> If you want to see the query that was created by your input, update the Post Selection and reload the page. After have a look at the 'Query Preview' field in the 'Query' tab
 	 * @button_label Add Rule
 	 * @a-no-tab 1
 	 * @layout block

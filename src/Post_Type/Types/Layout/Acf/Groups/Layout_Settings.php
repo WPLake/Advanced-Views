@@ -120,7 +120,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @return_format value
 	 * @allow_null 1
 	 * @label Parent field
-	 * @instructions If you're making an internal Layout for the <a target='_blank' href='https://docs.advanced-views.com/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://docs.advanced-views.com/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://docs.advanced-views.com/field-types/layout/flexible-field'>flexible</a> field, then fill out this field.
+	 * @instructions If you're making an internal Layout for the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/flexible-field'>flexible</a> field, then fill out this field.
 	 * @a-pro The field must be not required or have default value!
 	 * @conditional_logic [[{"field": "local_acf_views_view__group","operator": "!=","value": ""}]]
 	 */
@@ -135,20 +135,20 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type textarea
 	 * @new_lines br
 	 * @label Default Template
-	 * @instructions Output preview of the generated template, using the <a target='_blank' href='https://docs.advanced-views.com/features/smart-templates'>chosen template engine</a>. <br> Important! Publish or Update your Layout to see the latest markup.
+	 * @instructions Output preview of the generated template, using the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>chosen template engine</a>. <br> Important! Publish or Update your Layout to see the latest markup.
 	 * @disabled 1
 	 */
 	public string $markup;
 	/**
 	 * @a-type textarea
 	 * @label Custom Template
-	 * @instructions Write your own template with full control over the HTML markup. <br> Copy the Default Template code and make your changes. <br><br> Check out our Docs to learn more about the <a target='_blank' href='https://docs.advanced-views.com/features/smart-templates'>available template engines</a>. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
+	 * @instructions Write your own template with full control over the HTML markup. <br> Copy the Default Template code and make your changes. <br><br> Check out our Docs to learn more about the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>available template engines</a>. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
 	 */
 	public string $custom_markup;
 	/**
 	 * @a-type select
 	 * @label Template Engine
-	 * @instructions Choose one of the <a target='_blank' href='https://docs.advanced-views.com/features/smart-templates'>supported template engines</a>, which will be used for this Layout.
+	 * @instructions Choose one of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>supported template engines</a>, which will be used for this Layout.
 	 * @default_value twig
 	 */
 	public string $template_engine;
@@ -167,7 +167,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type textarea
 	 * @label JavaScript code
-	 * @instructions Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://docs.advanced-views.com/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://docs.advanced-views.com/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
+	 * @instructions Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
 	 * @a-pro The field must be not required or have default value!
 	 */
 	public string $js_code;
@@ -186,7 +186,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type select
 	 * @label Register custom Gutenberg Block
-	 * @instructions If a block vendor is selected then a <a target='_blank' href='https://docs.advanced-views.com/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block.
+	 * @instructions If a block vendor is selected then a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block.
 	 * @choices {"off":"Off","acf":"ACF Block","meta-box":"Meta Box Block","pods":"Pods Block"}
 	 * @default_value off
 	 * @a-pro The field must be not required or have default value!
@@ -207,13 +207,13 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type textarea
 	 * @label PHP Controller
-	 * @instructions By customizing the PHP Controller instance you can add extra variables to the template and define the AJAX and REST API handlers. <a target='_blank' href='https://docs.advanced-views.com/layouts/code-fields/layout-controller'>Read more</a> <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
+	 * @instructions By customizing the PHP Controller instance you can add extra variables to the template and define the AJAX and REST API handlers. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/layout-controller'>Read more</a> <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
 	 */
 	public string $php_variables;
 	/**
 	 * @a-type select
 	 * @label Web Component Type
-	 * @instructions By default, every Layout is a <a target='_blank' href='https://docs.advanced-views.com/layouts/code-fields/javascript-code'>web component</a>, which allows you to work easily with the element in the JS code field. <br><br> Set it to 'None' if you're going to use the <a target='_blank' href='https://docs.advanced-views.com/layouts/component-options/interactivity-api'>WP Interactivity API</a>.
+	 * @instructions By default, every Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, which allows you to work easily with the element in the JS code field. <br><br> Set it to 'None' if you're going to use the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>.
 	 * @choices {"classic":"Classic (no CSS isolation)","shadow_root_template":"Declarative Shadow DOM (CSS isolated, server-side)","shadow_dom":"JS Shadow DOM (CSS isolated, client-side)","none":"None"}
 	 * @default_value classic
 	 */
@@ -308,7 +308,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @item \Org\Wplake\Advanced_Views\Acf\Groups\Mount_Point_Settings
 	 * @var Mount_Point_Settings[]
 	 * @label Mount Points
-	 * @instructions 'Mount' this item to a location that doesn't support shortcodes. Mounting uses 'the_content' theme hook. <a target="_blank" href="https://docs.advanced-views.com/display-content/mount-points-pro">Read more</a>
+	 * @instructions 'Mount' this item to a location that doesn't support shortcodes. Mounting uses 'the_content' theme hook. <a target="_blank" href="https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro">Read more</a>
 	 * @button_label Add Mount Point
 	 * @a-no-tab 1
 	 * @a-order 2

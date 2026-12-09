@@ -93,7 +93,7 @@ abstract class Git_Tabs extends External_Storage_Tab {
 			->attributes(
 				array(
 					'target' => '_blank',
-					'href'   => 'https://docs.advanced-views.com/features/workflow/cross-installation-components',
+					'href'   => 'https://wplake.gitbook.io/advanced-views/features/workflow/cross-installation-components',
 				)
 			)
 			->content(

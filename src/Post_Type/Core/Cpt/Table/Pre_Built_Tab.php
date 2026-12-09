@@ -70,7 +70,7 @@ abstract class Pre_Built_Tab extends External_Storage_Tab {
 		$read_more_link = tag( 'a' )
 			->attributes( array(
 				'target' => '_blank',
-				'href'   => 'https://docs.advanced-views.com/layouts/features/pre-built-components',
+				'href'   => 'https://wplake.gitbook.io/advanced-views/layouts/features/pre-built-components',
 			) )
 			->content(
 				$read_more_label

@@ -174,7 +174,7 @@ abstract class Cpt extends Actor_Base implements Actor {
 			__( 'disabled', 'acf-views' );
 
 		$storage_label = __( 'File system storage', 'acf-views' );
-		$storage_link  = self::link_tags( 'https://docs.advanced-views.com/features/file-system-storage', $storage_label );
+		$storage_link  = self::link_tags( 'https://wplake.gitbook.io/advanced-views/features/file-system-storage', $storage_label );
 
 		// translators: %s - the file system storage state, 'enabled' or 'disabled'.
 		$state_label = __( 'is %s.', 'acf-views' );

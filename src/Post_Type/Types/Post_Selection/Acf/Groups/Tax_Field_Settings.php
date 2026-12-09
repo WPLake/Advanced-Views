@@ -88,7 +88,7 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	/**
 	 * @a-pro 1
 	 * @label Custom argument name
-	 * @instructions Enter the <a target='_blank' href='https://docs.advanced-views.com/post-selections/embedding-shortcode'>custom shortcode argument</a> name which will be used in the query.
+	 * @instructions Enter the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>custom shortcode argument</a> name which will be used in the query.
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__dynamic-term","operator": "==","value": "$custom-argument$"}]]
 	 */
 	public string $custom_argument_name;

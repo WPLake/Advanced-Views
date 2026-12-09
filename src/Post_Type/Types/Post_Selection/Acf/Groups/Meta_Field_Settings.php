@@ -111,7 +111,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	/**
 	 * @a-pro 1
 	 * @label Custom Argument Name
-	 * @instructions Enter the <a target='_blank' href='https://docs.advanced-views.com/post-selections/embedding-shortcode'>custom shortcode argument</a> name whose value should be picked up dynamically.
+	 * @instructions Enter the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>custom shortcode argument</a> name whose value should be picked up dynamically.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$custom-arguments$."}]]
 	 */
 	public string $dynamic_argument_name;

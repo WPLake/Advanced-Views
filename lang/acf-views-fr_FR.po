@@ -25,32 +25,31 @@ msgstr "Advanced Views Lite"
 msgid "WPLake"
 msgstr "WPLake"
 
-#: src/Acf/Groups/translations.php:217
-#: src/Post_Type/Types/Layout/Cpt/Layout_Interactive_Fields.php:178
-#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:176
+#: src/Acf/Groups/translations.php:205
+#: src/Post_Type/Types/Layout/Cpt/Layout_Interactive_Fields.php:169
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:182
 msgid "Default Template"
 msgstr "Modèle par défaut"
 
-#: src/Acf/Groups/translations.php:218
-#: src/Post_Type/Types/Layout/Cpt/Layout_Interactive_Fields.php:186
-#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:184
+#: src/Acf/Groups/translations.php:206
+#: src/Post_Type/Types/Layout/Cpt/Layout_Interactive_Fields.php:177
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:190
 msgid "Custom Template"
 msgstr "Modèle personnalisé"
 
-#: src/Acf/Groups/translations.php:221
-#: src/Acf/Groups/translations.php:436
-#: src/Post_Type/Types/Layout/Cpt/Layout_Interactive_Fields.php:163
-#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:154
+#: src/Acf/Groups/translations.php:209
+#: src/Acf/Groups/translations.php:580
+#: src/Post_Type/Types/Layout/Cpt/Layout_Interactive_Fields.php:154
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:160
 msgid "CSS Code"
 msgstr "Code CSS"
 
-#: src/Post_Type/Types/Layout/Cpt/Layout_Interactive_Fields.php:170
-#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:161
+#: src/Post_Type/Types/Layout/Cpt/Layout_Interactive_Fields.php:161
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:167
 msgid "JS Code"
 msgstr "Code JS"
 
-#: src/Acf/Groups/translations.php:415
-#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:168
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:174
 msgid "Query Preview"
 msgstr "Aperçu de la requête"
 
@@ -58,8 +57,8 @@ msgstr "Aperçu de la requête"
 msgid "Add New"
 msgstr "Ajouter nouveau"
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:154
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:157
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:141
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:144
 msgid "Card updated."
 msgstr "Carte mise à jour."
 
@@ -67,53 +66,48 @@ msgstr "Carte mise à jour."
 msgid "Not Found In Trash"
 msgstr "Non trouvé dans la corbeille"
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:139
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:163
 msgid "Card scheduled for:"
 msgstr "Carte programmée pour :"
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:148
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:172
 msgid "Card restored to revision from"
 msgstr "Carte restaurée à la révision de"
 
 #: src/Post_Type/Types/Layout/Cpt/Layout_Cpt.php:83
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:155
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:142
 msgid "Custom field updated."
 msgstr "Champ personnalisé mis à jour."
 
 #: src/Post_Type/Types/Layout/Cpt/Layout_Cpt.php:84
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:156
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:143
 msgid "Custom field deleted."
 msgstr "Champ personnalisé supprimé."
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:159
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:146
 msgid "Card published."
 msgstr "Carte publiée."
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:160
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:147
 msgid "Card saved."
 msgstr "Carte enregistrée."
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:161
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:148
 msgid "Card submitted."
 msgstr "Carte soumise."
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:163
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:150
 msgid "Card draft updated."
 msgstr "Brouillon de la carte mis à jour."
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:540
-#: src/Post_Type/Types/Layout/Cpt/Table/Layout_Cpt_Table.php:93
-#: src/Post_Type/Types/Post_Selection/Cpt/Table/Post_Selection_Table.php:118
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:557
+#: src/Post_Type/Types/Layout/Cpt/Table/Layout_Cpt_Table.php:85
+#: src/Post_Type/Types/Post_Selection/Cpt/Table/Selection_Cpt_Table.php:64
 msgid "Description"
 msgstr "Description"
 
-#: src/Post_Type/Types/Layout/Cpt/Table/Layout_Cpt_Table.php:101
-#: src/Post_Type/Types/Post_Selection/Cpt/Table/Post_Selection_Table.php:125
-msgid "Last modified"
-msgstr "Dernière modification"
-
 #: src/Acf/Groups/Plugin_Settings.php:143
-#: src/Plugin/Dashboard/Admin_Pages.php:252
+#: src/Plugin/Dashboard/Admin_Pages.php:206
 #: src/Plugin/Settings/Settings_Page.php:104
 #: src/Plugin/Settings/Settings_Page.php:105
 #: src/Post_Type/Core/Cpt/Cpt_Assets_Reducer.php:261
@@ -121,120 +115,20 @@ msgid "Settings"
 msgstr "Paramètres"
 
 #: src/Acf/Groups/Tools_Settings.php:179
-#: src/Plugin/Dashboard/Admin_Pages.php:259
-#: src/Plugin/Dashboard/Tools_Page.php:244
-#: src/Plugin/Dashboard/Tools_Page.php:245
+#: src/Plugin/Dashboard/Admin_Pages.php:213
+#: src/Plugin/Dashboard/Tools_Page.php:248
+#: src/Plugin/Dashboard/Tools_Page.php:249
 msgid "Tools"
 msgstr "Outils"
 
-#: src/Plugin/Dashboard/Admin_Pages.php:275
-msgid "Demo Import"
-msgstr "Importation de démo"
-
-#: src/Plugin/Dashboard/Admin_Pages.php:96
-#: src/Plugin/Dashboard/Admin_Pages.php:282
+#: src/Plugin/Dashboard/Admin_Pages.php:87
+#: src/Plugin/Dashboard/Admin_Pages.php:229
 msgid "Docs"
 msgstr "Docs"
 
-#: src/Plugin/Dashboard/Admin_Pages.php:291
+#: src/Plugin/Dashboard/Admin_Pages.php:238
 msgid "Support"
 msgstr "Support"
-
-#: src/Plugin/Dashboard/Admin_Pages.php:97
-msgid "Demo import"
-msgstr "Importation de démo"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:95
-msgid "Samsung Galaxy A53 (Demo)"
-msgstr "Samsung Galaxy A53 (Démo)"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:102
-msgid "Nokia X20 (Demo)"
-msgstr "Nokia X20 (Démo)"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:109
-msgid "Xiaomi 12T (Demo)"
-msgstr "Xiaomi 12T (Démo)"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:116
-msgid "Article about Samsung (Demo)"
-msgstr "Article sur Samsung (Démo)"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:123
-msgid "Most popular phones in 2023 (Demo)"
-msgstr "Les téléphones les plus populaires en 2023 (Démo)"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:137
-msgid "Failed to create pages"
-msgstr "Échec de la création des pages"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:152
-msgid "\"Phone\" Demo View"
-msgstr "Vue Démo \"Téléphone\""
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:156
-msgid "Failed to create a View"
-msgstr "Échec de la création d'une vue"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:167
-msgid "\"Phones\" Demo Card"
-msgstr "Carte Démo \"Téléphones\""
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:171
-msgid "Failed to create a Card"
-msgstr "Échec de la création d'une carte"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:185
-msgid "ACF plugin is not available"
-msgstr "Le plugin ACF n'est pas disponible"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:191
-msgid "Advanced Views \"Phone\" Demo Group"
-msgstr "Groupe Démo \"Téléphone\" de Advanced Views"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:226
-msgid "Failed to import an ACF group"
-msgstr "Échec de l'importation d'un groupe ACF"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:249
-msgid "It's a demo View to display fields from the 'Phone' demo ACF Field Group."
-msgstr "C'est une vue de démo pour afficher les champs du groupe de champs ACF 'Téléphone'."
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:278
-msgid "Brand:"
-msgstr "Marque :"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:294
-msgid "Model:"
-msgstr "Modèle :"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:310
-msgid "Price:"
-msgstr "Prix :"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:326
-msgid "Website:"
-msgstr "Site Web :"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:327
-msgid "Visit"
-msgstr "Visiter"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:352
-msgid "It's a demo Card for 'Phones'"
-msgstr "C'est une carte de démo pour 'Téléphones'"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:432
-msgid "\"Phone\" View to show fields of this page"
-msgstr "Vue \"Téléphone\" pour montrer les champs de cette page"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:453
-msgid "'Phone' View with the object-id argument to show Samsung Phone's fields"
-msgstr "Vue 'Téléphone' avec l'argument object-id pour montrer les champs du téléphone Samsung"
-
-#: src/Plugin/Dashboard/Tools/Demo_Importer.php:472
-msgid "\"Phones\" Card to show the phones"
-msgstr "Carte \"Téléphones\" pour montrer les téléphones"
 
 #: src/Plugin/Settings/Settings_Page.php:329
 msgid "Fail to activate the file system storage. Check your FS permissions."
@@ -252,33 +146,33 @@ msgstr "Paramètres mis à jour avec succès."
 msgid "Save changes"
 msgstr "Sauvegarder les modifications"
 
-#: src/Plugin/Dashboard/Tools_Page.php:646
+#: src/Plugin/Dashboard/Tools_Page.php:651
 msgid "Import file not found."
 msgstr "Fichier d'importation non trouvé."
 
-#: src/Plugin/Dashboard/Tools_Page.php:658
+#: src/Plugin/Dashboard/Tools_Page.php:663
 msgid "Import file is not a valid JSON."
 msgstr "Le fichier d'importation n'est pas un JSON valide."
 
-#: src/Plugin/Dashboard/Tools_Page.php:248
+#: src/Plugin/Dashboard/Tools_Page.php:252
 msgid "Process"
 msgstr "Processus"
 
-#: src/Field_Provider/Providers/Acf/Acf_Data_Vendor.php:154
+#: src/Field_Provider/Providers/Acf/Acf_Data_Vendor.php:156
 msgid "(ACF)"
 msgstr "(ACF)"
 
-#: src/Field_Provider/Core/Field_Provider_Cluster.php:726
+#: src/Field_Provider/Core/Field_Provider_Cluster.php:645
 msgid "[PRO only]"
 msgstr "[Seulement PRO]"
 
-#: src/Field_Provider/Core/Settings_Vendor_Integration.php:92
+#: src/Field_Provider/Core/Integration/Settings_Vendor_Integration.php:171
 msgid "Advanced View"
 msgstr "Vue Avancée"
 
-#: src/Field_Provider/Core/Settings_Vendor_Integration.php:104
-#: src/Field_Provider/Core/Settings_Vendor_Integration.php:371
-#: src/Field_Provider/Providers/Pods/Pods_Integration.php:238
+#: src/Field_Provider/Core/Integration/Settings_Vendor_Integration.php:195
+#: src/Field_Provider/Core/Integration/Settings_Vendor_Integration.php:444
+#: src/Field_Provider/Providers/Pods/Pods_Integration.php:240
 #: src/Plugin/Dashboard/Admin_Bar.php:55
 #: src/Post_Type/Core/Cpt/Cpt.php:82
 #: src/Post_Type/Core/Cpt/Cpt.php:128
@@ -286,291 +180,291 @@ msgstr "Vue Avancée"
 msgid "Advanced Views"
 msgstr "Vues Avancées"
 
-#: src/Field_Provider/Core/Settings_Vendor_Integration.php:200
+#: src/Field_Provider/Core/Integration/Settings_Vendor_Integration.php:299
 msgid "Add new"
 msgstr "Ajouter nouveau"
 
-#: src/Field_Provider/Providers/Pods/Pods_Integration.php:123
+#: src/Field_Provider/Providers/Pods/Pods_Integration.php:126
 msgid "Assigned to View"
 msgstr "Attribué à la Vue"
 
-#: src/Field_Provider/Core/Settings_Vendor_Integration.php:522
+#: src/Field_Provider/Core/Integration/Settings_Vendor_Integration.php:604
 msgid "Views associated with this group contain invalid Custom Markup"
 msgstr "Les vues associées à ce groupe contiennent un balisage personnalisé invalide"
 
-#: src/Field_Provider/Core/Fields/Pro_Stub_Field.php:21
+#: src/Field_Provider/Core/Fields/Basic/Pro_Stub_Field.php:23
 msgid "This field is available in the Pro version only"
 msgstr "Ce champ est disponible uniquement dans la version Pro"
 
-#: src/Field_Provider/Core/Field_Provider_Cluster.php:95
-#: src/Field_Provider/Core/Field_Provider_Cluster.php:122
-#: src/Field_Provider/Core/Field_Provider_Cluster.php:156
+#: src/Field_Provider/Core/Field_Provider_Cluster.php:119
+#: src/Field_Provider/Core/Field_Provider_Cluster.php:146
+#: src/Field_Provider/Core/Field_Provider_Cluster.php:180
 #: src/Post_Type/Types/Post_Selection/Acf/Integrations/Meta_Field_Settings_Integration.php:39
 #: src/Post_Type/Types/Post_Selection/Acf/Integrations/Tax_Field_Settings_Integration.php:29
 #: src/Post_Type/Types/Post_Selection/Acf/Integrations/Tax_Field_Settings_Integration.php:46
 msgid "Select"
 msgstr "Sélectionner"
 
-#: src/Field_Provider/Providers/Meta_Box/Meta_Box_Data_Vendor.php:228
+#: src/Field_Provider/Providers/Meta_Box/Meta_Box_Data_Vendor.php:232
 msgid "Hidden"
 msgstr "Caché"
 
-#: src/Field_Provider/Providers/Meta_Box/Meta_Box_Data_Vendor.php:151
+#: src/Field_Provider/Providers/Meta_Box/Meta_Box_Data_Vendor.php:154
 msgid "(Meta Box)"
 msgstr "(Boîte Meta)"
 
-#: src/Field_Provider/Core/Field_Provider_Cluster.php:751
+#: src/Field_Provider/Core/Field_Provider_Cluster.php:670
 msgid "repeatable"
 msgstr "répétable"
 
-#: src/Field_Provider/Providers/Pods/Pods_Data_Vendor.php:164
+#: src/Field_Provider/Providers/Pods/Pods_Data_Vendor.php:166
 msgid "(Pods)"
 msgstr "(Pods)"
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:212
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:201
 msgid "Gallery"
 msgstr "Galerie"
 
-#: src/Acf/Groups/translations.php:11
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:216
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:205
 msgid "Price"
 msgstr "Prix"
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:220
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:209
 msgid "Regular price"
 msgstr "Prix régulier"
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:224
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:213
 msgid "Sale price"
 msgstr "Prix de vente"
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:228
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:217
 msgid "SKU"
 msgstr "SKU"
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:232
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:221
 msgid "Stock status"
 msgstr "Statut du stock"
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:240
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:229
 msgid "Weight"
 msgstr "Poids"
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:244
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:233
 msgid "Length"
 msgstr "Longueur"
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:248
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:237
 msgid "Width"
 msgstr "Largeur"
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:252
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:241
 msgid "Height"
 msgstr "Hauteur"
 
-#: src/Acf/Groups/translations.php:500
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:416
+#: src/Acf/Groups/translations.php:482
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:433
 msgid "Title"
 msgstr "Titre"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:420
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:437
 msgid "Title with link"
 msgstr "Titre avec lien"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:510
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:527
 msgid "Content"
 msgstr "Contenu"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:432
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:449
 msgid "Featured Image"
 msgstr "Image à la Une"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:436
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:453
 msgid "Featured Image with link"
 msgstr "Image à la Une avec lien"
 
-#: src/Acf/Groups/translations.php:499
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:440
+#: src/Acf/Groups/translations.php:481
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:457
 msgid "Author"
 msgstr "Auteur"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:444
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:461
 msgid "Published date"
 msgstr "Date de publication"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:448
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:465
 msgid "Modified date"
 msgstr "Date de modification"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:462
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:479
 msgid "First Name"
 msgstr "Prénom"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:466
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:483
 msgid "Last Name"
 msgstr "Nom de famille"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:470
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:487
 msgid "Display Name"
 msgstr "Nom affiché"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:474
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:491
 msgid "Bio"
 msgstr "Bio"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:478
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:495
 msgid "Email"
 msgstr "Email"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:482
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:499
 msgid "Author link"
 msgstr "Lien de l'auteur"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:486
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:503
 msgid "Website"
 msgstr "Site Web"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:492
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:509
 msgid "List"
 msgstr "Liste"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:498
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:515
 msgid "Author Email"
 msgstr "Email de l'auteur"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:502
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:519
 msgid "Author Name"
 msgstr "Nom de l'auteur"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:506
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:523
 msgid "Author Name link"
 msgstr "Lien du nom de l'auteur"
 
-#: src/Acf/Groups/translations.php:503
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:514
+#: src/Acf/Groups/translations.php:485
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:531
 msgid "Date"
 msgstr "Date"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:518
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:535
 msgid "Status"
 msgstr "Statut"
 
-#: src/Acf/Groups/translations.php:505
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:522
+#: src/Acf/Groups/translations.php:487
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:539
 msgid "Parent"
 msgstr "Parent"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:526
+#: src/Acf/Groups/translations.php:290
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:543
 #: src/Post_Type/Types/Layout/Integration/Elementor/Layout_Object_Source.php:35
 msgid "User"
 msgstr "Utilisateur"
 
-#: src/Acf/Groups/translations.php:501
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:532
+#: src/Acf/Groups/translations.php:483
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:549
 msgid "Name"
 msgstr "Nom"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:536
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:553
 msgid "Slug"
 msgstr "Slug"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:544
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:561
 msgid "Name link"
 msgstr "Lien du nom"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:550
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:567
 msgid "Items"
 msgstr "Éléments"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:556
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:573
 msgid "Link"
 msgstr "Lien"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:88
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:93
 msgid "Taxonomy terms (WordPress)"
 msgstr "Termes de taxonomie (WordPress)"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:89
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:94
 msgid "Term (WordPress)"
 msgstr "Terme (WordPress)"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:90
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:95
 msgid "User (WordPress)"
 msgstr "Utilisateur (WordPress)"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:93
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:98
 msgid "Menu (WordPress)"
 msgstr "Menu (WordPress)"
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:94
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:99
 msgid "Menu item (WordPress)"
 msgstr "Élément de menu (WordPress)"
 
-#: src/Post_Type/Types/Post_Selection/Acf/Groups/Post_Selection_Settings.php:493
+#: src/Post_Type/Types/Post_Selection/Acf/Groups/Post_Selection_Settings.php:316
 msgid "Card settings"
 msgstr "Paramètres de la carte"
 
-#: src/Post_Type/Types/Layout/Acf/Integrations/Field_Settings_Integration.php:209
+#: src/Post_Type/Types/Layout/Acf/Integrations/Field_Settings_Integration.php:239
 msgid "Full"
 msgstr "Complet"
 
-#: src/Acf/Groups/translations.php:405
+#: src/Acf/Groups/translations.php:430
 msgid "Post Type"
 msgstr "Type de publication"
 
-#: src/Acf/Groups/translations.php:406
+#: src/Acf/Groups/translations.php:431
 msgid "Post Status"
 msgstr "Statut de la publication"
 
-#: src/Acf/Groups/translations.php:407
+#: src/Acf/Groups/translations.php:432
 msgid "Maximum number of posts"
 msgstr "Nombre maximum de publications"
 
-#: src/Acf/Groups/translations.php:408
+#: src/Acf/Groups/translations.php:439
 msgid "Sort by"
 msgstr "Trier par"
 
-#: src/Acf/Groups/translations.php:409
+#: src/Acf/Groups/translations.php:440
 msgid "Sort by Meta Field Group"
 msgstr "Trier par groupe de champs Meta"
 
-#: src/Acf/Groups/translations.php:410
+#: src/Acf/Groups/translations.php:441
 msgid "Sort by Meta Field"
 msgstr "Trier par champ Meta"
 
-#: src/Acf/Groups/translations.php:411
+#: src/Acf/Groups/translations.php:442
 msgid "Sort order"
 msgstr "Ordre de tri"
 
-#: src/Acf/Groups/translations.php:421
+#: src/Acf/Groups/translations.php:566
 msgid "No Posts Found Message"
 msgstr "Message Aucune publication trouvée"
 
-#: src/Acf/Groups/translations.php:412
-#: src/Acf/Groups/translations.php:508
+#: src/Acf/Groups/translations.php:433
+#: src/Acf/Groups/translations.php:490
 msgid "Pool of posts"
 msgstr "Pool de publications"
 
-#: src/Acf/Groups/translations.php:413
+#: src/Acf/Groups/translations.php:434
 msgid "Exclude posts"
 msgstr "Exclure les publications"
 
-#: src/Acf/Groups/translations.php:414
+#: src/Acf/Groups/translations.php:443
 msgid "Ignore Sticky Posts"
 msgstr "Ignorer les publications épinglées"
 
-#: src/Acf/Groups/translations.php:216
-#: src/Acf/Groups/translations.php:431
+#: src/Acf/Groups/translations.php:204
+#: src/Acf/Groups/translations.php:575
 msgid "Template"
 msgstr "Modèle"
 
-#: src/Acf/Groups/translations.php:231
-#: src/Acf/Groups/translations.php:442
+#: src/Acf/Groups/translations.php:219
+#: src/Acf/Groups/translations.php:584
 msgid "BEM Unique Name"
 msgstr "Nom unique BEM"
 
-#: src/Acf/Groups/translations.php:232
-#: src/Acf/Groups/translations.php:443
+#: src/Acf/Groups/translations.php:220
+#: src/Acf/Groups/translations.php:585
 msgid "CSS classes"
 msgstr "Classes CSS"
 
@@ -579,633 +473,602 @@ msgstr "Classes CSS"
 msgid "Layout"
 msgstr "Mise en page"
 
-#: src/Acf/Groups/translations.php:139
-#: src/Acf/Groups/translations.php:422
+#: src/Acf/Groups/translations.php:125
+#: src/Acf/Groups/translations.php:567
 msgid "Enable Slider"
 msgstr "Activer le curseur"
 
-#: src/Acf/Groups/translations.php:339
-#: src/Acf/Groups/translations.php:418
+#: src/Acf/Groups/translations.php:364
+#: src/Acf/Groups/translations.php:437
 msgid "Meta Filters"
 msgstr "Filtres Meta"
 
-#: src/Acf/Groups/translations.php:417
-#: src/Acf/Groups/translations.php:555
+#: src/Acf/Groups/translations.php:435
+#: src/Acf/Groups/translations.php:436
+#: src/Acf/Groups/translations.php:526
 msgid "Taxonomy Filters"
 msgstr "Filtres de taxonomie"
 
-#: src/Acf/Groups/translations.php:426
+#: src/Acf/Groups/translations.php:570
 msgid "Pagination"
 msgstr "Pagination"
 
-#: src/Acf/Groups/translations.php:427
+#: src/Acf/Groups/translations.php:571
 msgid "With Pagination"
 msgstr "Avec pagination"
 
-#: src/Acf/Groups/translations.php:428
+#: src/Acf/Groups/translations.php:572
 msgid "Pagination Type"
 msgstr "Type de pagination"
 
-#: src/Acf/Groups/translations.php:430
+#: src/Acf/Groups/translations.php:574
 msgid "Posts Per Page"
 msgstr "Publications par page"
 
-#: src/Acf/Groups/translations.php:236
-#: src/Acf/Groups/translations.php:238
-#: src/Acf/Groups/translations.php:445
-#: src/Acf/Groups/translations.php:446
-msgid "Preview"
-msgstr "Aperçu"
-
-#: src/Acf/Groups/translations.php:202
-#: src/Acf/Groups/translations.php:311
+#: src/Acf/Groups/translations.php:188
+#: src/Acf/Groups/translations.php:336
 msgid "Select a target group"
 msgstr "Sélectionnez un groupe cible"
 
-#: src/Acf/Groups/translations.php:158
-#: src/Acf/Groups/translations.php:312
+#: src/Acf/Groups/translations.php:144
+#: src/Acf/Groups/translations.php:337
 msgid "Select a target field"
 msgstr "Sélectionnez un champ cible"
 
-#: src/Acf/Groups/translations.php:348
-#: src/Acf/Groups/translations.php:488
-#: src/Acf/Groups/translations.php:564
+#: src/Acf/Groups/translations.php:373
+#: src/Acf/Groups/translations.php:535
+#: src/Acf/Groups/translations.php:614
 msgid "Add Rule"
 msgstr "Ajouter une règle"
 
-#: src/Acf/Groups/translations.php:494
+#: src/Acf/Groups/translations.php:476
 msgid "Default"
 msgstr "Défaut"
 
-#: src/Acf/Groups/translations.php:495
+#: src/Acf/Groups/translations.php:477
 msgid "ID"
 msgstr "ID"
 
-#: src/Acf/Groups/translations.php:496
+#: src/Acf/Groups/translations.php:478
 msgid "Menu order"
 msgstr "Ordre du menu"
 
-#: src/Acf/Groups/translations.php:497
+#: src/Acf/Groups/translations.php:479
 msgid "Meta value"
 msgstr "Valeur méta"
 
-#: src/Acf/Groups/translations.php:498
+#: src/Acf/Groups/translations.php:480
 msgid "Meta value numeric"
 msgstr "Valeur méta numérique"
 
-#: src/Acf/Groups/translations.php:502
+#: src/Acf/Groups/translations.php:484
 msgid "Type"
 msgstr "Type"
 
-#: src/Acf/Groups/translations.php:504
+#: src/Acf/Groups/translations.php:486
+#: src/Post_Type/Types/Layout/Cpt/Table/Layout_Cpt_Table.php:93
+#: src/Post_Type/Types/Post_Selection/Cpt/Table/Selection_Cpt_Table.php:66
 msgid "Modified"
 msgstr "Modifié"
 
-#: src/Acf/Groups/translations.php:506
+#: src/Acf/Groups/translations.php:488
 msgid "Random"
 msgstr "Aléatoire"
 
-#: src/Acf/Groups/translations.php:507
+#: src/Acf/Groups/translations.php:489
 msgid "Comment count"
 msgstr "Nombre de commentaires"
 
-#: src/Acf/Groups/translations.php:509
+#: src/Acf/Groups/translations.php:491
 msgid "Ascending"
 msgstr "Ascendant"
 
-#: src/Acf/Groups/translations.php:510
+#: src/Acf/Groups/translations.php:492
 msgid "Descending"
 msgstr "Descendant"
 
-#: src/Acf/Groups/translations.php:95
-#: src/Acf/Groups/translations.php:97
-#: src/Acf/Groups/translations.php:183
-#: src/Acf/Groups/translations.php:187
-#: src/Acf/Groups/translations.php:190
-#: src/Acf/Groups/translations.php:282
-#: src/Acf/Groups/translations.php:284
-#: src/Acf/Groups/translations.php:511
-#: src/Acf/Groups/translations.php:519
-#: src/Acf/Groups/translations.php:521
+#: src/Acf/Groups/translations.php:81
+#: src/Acf/Groups/translations.php:83
+#: src/Acf/Groups/translations.php:169
+#: src/Acf/Groups/translations.php:173
+#: src/Acf/Groups/translations.php:176
+#: src/Acf/Groups/translations.php:305
+#: src/Acf/Groups/translations.php:307
+#: src/Acf/Groups/translations.php:618
+#: src/Acf/Groups/translations.php:626
+#: src/Acf/Groups/translations.php:628
 msgid "None"
 msgstr "Aucun"
 
-#: src/Acf/Groups/translations.php:191
-#: src/Acf/Groups/translations.php:512
+#: src/Acf/Groups/translations.php:177
+#: src/Acf/Groups/translations.php:619
 msgid "Splide v4 (29.8KB js"
 msgstr "Splide v4 (29,8 Ko js)"
 
-#: src/Acf/Groups/translations.php:513
+#: src/Acf/Groups/translations.php:620
 msgid "Load More Button"
 msgstr "Bouton Charger plus"
 
-#: src/Acf/Groups/translations.php:514
+#: src/Acf/Groups/translations.php:621
 msgid "Infinity Scroll"
 msgstr "Défilement infini"
 
-#: src/Acf/Groups/translations.php:515
+#: src/Acf/Groups/translations.php:622
 msgid "Page Numbers"
 msgstr "Numéros de page"
 
-#: src/Acf/Groups/translations.php:376
+#: src/Acf/Groups/translations.php:401
 msgid "Screen Size"
 msgstr "Taille de l'écran"
 
-#: src/Acf/Groups/translations.php:378
+#: src/Acf/Groups/translations.php:403
 msgid "Amount of Columns"
 msgstr "Nombre de colonnes"
 
-#: src/Acf/Groups/translations.php:379
+#: src/Acf/Groups/translations.php:404
 msgid "Horizontal gap"
 msgstr "Espacement horizontal"
 
-#: src/Acf/Groups/translations.php:380
+#: src/Acf/Groups/translations.php:405
 msgid "Vertical gap"
 msgstr "Espacement vertical"
 
-#: src/Acf/Groups/translations.php:384
+#: src/Acf/Groups/translations.php:409
 msgid "Controls to which screen size the rule applies"
 msgstr "Contrôle à quelle taille d'écran la règle s'applique"
 
-#: src/Acf/Groups/translations.php:386
+#: src/Acf/Groups/translations.php:411
 msgid "Define how many columns each row should have. By default, columns have equal width"
 msgstr "Définir combien de colonnes chaque rangée doit avoir. Par défaut, les colonnes ont une largeur égale"
 
-#: src/Acf/Groups/translations.php:387
+#: src/Acf/Groups/translations.php:412
 msgid "Horizontal gap between items. Format: '10px'. Possible units are 'px', '%', 'em/rem'"
 msgstr "Espacement horizontal entre les éléments. Format : '10px'. Les unités possibles sont 'px', '%', 'em/rem'"
 
-#: src/Acf/Groups/translations.php:388
+#: src/Acf/Groups/translations.php:413
 msgid "Vertical gap between items. Format: '10px'. Possible units are 'px', '%', 'em/rem'"
 msgstr "Espacement vertical entre les éléments. Format : '10px'. Les unités possibles sont 'px', '%', 'em/rem'"
 
-#: src/Acf/Groups/translations.php:392
+#: src/Acf/Groups/translations.php:417
 msgid "Mobile"
 msgstr "Mobile"
 
-#: src/Acf/Groups/translations.php:393
+#: src/Acf/Groups/translations.php:418
 msgid "Tablet (> 576px)"
 msgstr "Tablette (> 576px)"
 
-#: src/Acf/Groups/translations.php:394
+#: src/Acf/Groups/translations.php:419
 msgid "Desktop (> 992px)"
 msgstr "Bureau (> 992px)"
 
-#: src/Acf/Groups/translations.php:395
+#: src/Acf/Groups/translations.php:420
 msgid "Large Desktop (> 1400px)"
 msgstr "Grand bureau (> 1400px)"
 
-#: src/Acf/Groups/translations.php:396
+#: src/Acf/Groups/translations.php:421
 msgid "Row"
 msgstr "Rangée"
 
-#: src/Acf/Groups/translations.php:397
+#: src/Acf/Groups/translations.php:422
 msgid "Column"
 msgstr "Colonne"
 
-#: src/Acf/Groups/translations.php:398
+#: src/Acf/Groups/translations.php:423
 msgid "Grid"
 msgstr "Grille"
 
-#: src/Acf/Groups/translations.php:9
-msgid "Brand"
-msgstr "Marque"
-
-#: src/Acf/Groups/translations.php:10
-msgid "Model"
-msgstr "Modèle"
-
-#: src/Acf/Groups/translations.php:12
-msgid "Website link"
-msgstr "Lien du site web"
-
-#: src/Acf/Groups/translations.php:16
-msgid "Samsung"
-msgstr "Samsung"
-
-#: src/Acf/Groups/translations.php:17
-msgid "Nokia"
-msgstr "Nokia"
-
-#: src/Acf/Groups/translations.php:18
-msgid "HTC"
-msgstr "HTC"
-
-#: src/Acf/Groups/translations.php:19
-msgid "Xiaomi"
-msgstr "Xiaomi"
-
-#: src/Acf/Groups/translations.php:132
-#: src/Acf/Groups/translations.php:195
-#: src/Acf/Groups/translations.php:288
-#: src/Acf/Groups/translations.php:298
+#: src/Acf/Groups/translations.php:118
+#: src/Acf/Groups/translations.php:181
+#: src/Acf/Groups/translations.php:313
+#: src/Acf/Groups/translations.php:323
 msgid "Field"
 msgstr "Champ"
 
-#: src/Acf/Groups/translations.php:133
+#: src/Acf/Groups/translations.php:119
 msgid "Label"
 msgstr "Étiquette"
 
-#: src/Acf/Groups/translations.php:134
+#: src/Acf/Groups/translations.php:120
 msgid "Link Label"
 msgstr "Étiquette de lien"
 
-#: src/Acf/Groups/translations.php:135
+#: src/Acf/Groups/translations.php:121
 msgid "Image Size"
 msgstr "Taille de l'image"
 
-#: src/Acf/Groups/translations.php:137
+#: src/Acf/Groups/translations.php:123
 msgid "Gallery layout"
 msgstr "Disposition de la galerie"
 
-#: src/Acf/Groups/translations.php:138
+#: src/Acf/Groups/translations.php:124
 msgid "Enable Lightbox"
 msgstr "Activer Lightbox"
 
-#: src/Acf/Groups/translations.php:140
+#: src/Acf/Groups/translations.php:126
 msgid "Field Options"
 msgstr "Options de champ"
 
-#: src/Acf/Groups/translations.php:141
+#: src/Acf/Groups/translations.php:127
 msgid "Identifier"
 msgstr "Identifiant"
 
-#: src/Acf/Groups/translations.php:142
+#: src/Acf/Groups/translations.php:128
 msgid "Default Value"
 msgstr "Valeur par défaut"
 
-#: src/Acf/Groups/translations.php:143
+#: src/Acf/Groups/translations.php:129
 msgid "Show When Empty"
 msgstr "Afficher quand vide"
 
-#: src/Acf/Groups/translations.php:144
+#: src/Acf/Groups/translations.php:130
 msgid "Open link in a new tab"
 msgstr "Ouvrir le lien dans un nouvel onglet"
 
-#: src/Acf/Groups/translations.php:145
+#: src/Acf/Groups/translations.php:131
 msgid "Map Marker Icon"
 msgstr "Icône de marqueur de carte"
 
-#: src/Acf/Groups/translations.php:146
+#: src/Acf/Groups/translations.php:132
 msgid "Map Marker icon title"
 msgstr "Titre de l'icône de marqueur de carte"
 
-#: src/Acf/Groups/translations.php:147
+#: src/Acf/Groups/translations.php:133
 msgid "Hide Map"
 msgstr "Cacher la carte"
 
-#: src/Acf/Groups/translations.php:148
+#: src/Acf/Groups/translations.php:134
 msgid "Show address from the map"
 msgstr "Afficher l'adresse depuis la carte"
 
-#: src/Acf/Groups/translations.php:149
+#: src/Acf/Groups/translations.php:135
 msgid "Values delimiter"
 msgstr "Délimiteur de valeurs"
 
-#: src/Acf/Groups/translations.php:150
+#: src/Acf/Groups/translations.php:136
 msgid "Map address format"
 msgstr "Format d'adresse de carte"
 
-#: src/Acf/Groups/translations.php:151
+#: src/Acf/Groups/translations.php:137
 msgid "Masonry: Row Min Height"
 msgstr "Maçonnerie : Hauteur min de la rangée"
 
-#: src/Acf/Groups/translations.php:152
+#: src/Acf/Groups/translations.php:138
 msgid "Masonry: Gutter"
 msgstr "Maçonnerie : Gouttière"
 
-#: src/Acf/Groups/translations.php:153
+#: src/Acf/Groups/translations.php:139
 msgid "Masonry: Mobile Gutter"
 msgstr "Maçonnerie : Gouttière mobile"
 
-#: src/Acf/Groups/translations.php:154
+#: src/Acf/Groups/translations.php:140
 msgid "With Lightbox"
 msgstr "Avec Lightbox"
 
-#: src/Acf/Groups/translations.php:159
+#: src/Acf/Groups/translations.php:145
 msgid "If filled will be added to the markup as a prefix label of the field above"
 msgstr "Si rempli, sera ajouté au balisage comme une étiquette préfixe du champ ci-dessus"
 
-#: src/Acf/Groups/translations.php:160
+#: src/Acf/Groups/translations.php:146
 msgid "You can set the link label here. Leave empty to use the default"
 msgstr "Vous pouvez définir l'étiquette du lien ici. Laissez vide pour utiliser la valeur par défaut"
 
-#: src/Acf/Groups/translations.php:161
+#: src/Acf/Groups/translations.php:147
 msgid "Controls the size of the image, it changes the image src"
 msgstr "Contrôle la taille de l'image, cela change la source de l'image"
 
-#: src/Acf/Groups/translations.php:166
+#: src/Acf/Groups/translations.php:152
 msgid "Used in the markup. <br> Allowed symbols : letters, numbers, underline and dash. <br> Important! Should be unique within the View"
 msgstr "Utilisé dans le balisage. <br> Symboles autorisés : lettres, chiffres, soulignement et tiret. <br> Important ! Doit être unique dans la Vue"
 
-#: src/Acf/Groups/translations.php:167
+#: src/Acf/Groups/translations.php:153
 msgid "Set up default value, only used when the field is empty"
 msgstr "Définir une valeur par défaut, utilisée uniquement lorsque le champ est vide"
 
-#: src/Acf/Groups/translations.php:168
+#: src/Acf/Groups/translations.php:154
 msgid "By default, empty fields are hidden. <br> Turn on to show even when field has no value"
 msgstr "Par défaut, les champs vides sont cachés. <br> Activer pour afficher même lorsque le champ n'a pas de valeur"
 
-#: src/Acf/Groups/translations.php:169
+#: src/Acf/Groups/translations.php:155
 msgid "By default, this setting is inherited from ACF, if available. Turn it on to always open in a new tab"
 msgstr "Par défaut, ce paramètre est hérité de ACF, s'il est disponible. Activez-le pour toujours ouvrir dans un nouvel onglet"
 
-#: src/Acf/Groups/translations.php:170
+#: src/Acf/Groups/translations.php:156
 msgid "Customize the Map Marker by using your own icon or uploading an image from <a target='_blank' href='https://www.flaticon.com/free-icons/google-maps'>Flaticon</a> (.png, .jpg allowed). <br> Dimensions of 32x32px is recommended"
 msgstr "Personnalisez le marqueur de carte en utilisant votre propre icône ou en téléchargeant une image de <a target='_blank' href='https://www.flaticon.com/free-icons/google-maps'>Flaticon</a> (.png, .jpg autorisés). <br> Des dimensions de 32x32px sont recommandées"
 
-#: src/Acf/Groups/translations.php:171
+#: src/Acf/Groups/translations.php:157
 msgid "Shown when mouse hovers on Map Marker"
 msgstr "Affiché lorsque la souris survole le marqueur de carte"
 
-#: src/Acf/Groups/translations.php:172
+#: src/Acf/Groups/translations.php:158
 msgid "The Map is shown by default. Turn this on to hide the map"
 msgstr "La carte est affichée par défaut. Activez cette option pour cacher la carte"
 
-#: src/Acf/Groups/translations.php:173
+#: src/Acf/Groups/translations.php:159
 msgid "The address is hidden by default. Turn this on to show the address from the map"
 msgstr "L'adresse est cachée par défaut. Activez cette option pour afficher l'adresse depuis la carte"
 
-#: src/Acf/Groups/translations.php:174
+#: src/Acf/Groups/translations.php:160
 msgid "If multiple values are chosen, you can define their delimiter here. HTML is supported"
 msgstr "Si plusieurs valeurs sont choisies, vous pouvez définir leur délimiteur ici. HTML est pris en charge"
 
-#: src/Acf/Groups/translations.php:175
+#: src/Acf/Groups/translations.php:161
 msgid "Use these variables to format your map address: <br> &#36;street_number&#36;, &#36;street_name&#36;, &#36;city&#36;, &#36;state&#36;, &#36;post_code&#36;, &#36;country&#36; <br> HTML is also supported. If left empty the address is not shown."
 msgstr "Utilisez ces variables pour formater votre adresse sur la carte : <br> &#36;street_number&#36;, &#36;street_name&#36;, &#36;city&#36;, &#36;state&#36;, &#36;post_code&#36;, &#36;country&#36; <br> HTML est également pris en charge. Si laissé vide, l'adresse n'est pas affichée."
 
-#: src/Acf/Groups/translations.php:176
+#: src/Acf/Groups/translations.php:162
 msgid "Minimum height of a row in px"
 msgstr "Hauteur minimale d'une rangée en px"
 
-#: src/Acf/Groups/translations.php:177
+#: src/Acf/Groups/translations.php:163
 msgid "Margin between items in px"
 msgstr "Marge entre les éléments en px"
 
-#: src/Acf/Groups/translations.php:178
+#: src/Acf/Groups/translations.php:164
 msgid "Margin between items on mobile in px"
 msgstr "Marge entre les éléments sur mobile en px"
 
-#: src/Acf/Groups/translations.php:179
+#: src/Acf/Groups/translations.php:165
 msgid "If enabled, image(s) will include a zoom icon on hover, and when clicked, a popup with a larger image will appear"
 msgstr "Si activé, les images incluront une icône de zoom au survol, et lorsqu'on cliquera, un popup avec une image plus grande apparaîtra"
 
-#: src/Acf/Groups/translations.php:184
+#: src/Acf/Groups/translations.php:170
 msgid "Classic Masonry (macy v2"
 msgstr "Maçonnerie classique (macy v2)"
 
-#: src/Acf/Groups/translations.php:185
+#: src/Acf/Groups/translations.php:171
 msgid "Flat Masonry (acf-views"
 msgstr "Maçonnerie plate (acf-views)"
 
-#: src/Acf/Groups/translations.php:186
+#: src/Acf/Groups/translations.php:172
 msgid "Inline-Gallery (lightgallery v2"
 msgstr "Galerie en ligne (lightgallery v2)"
 
-#: src/Acf/Groups/translations.php:188
+#: src/Acf/Groups/translations.php:174
 msgid "LightGallery v2 (47.1KB js"
 msgstr "LightGallery v2 (47,1 Ko js)"
 
-#: src/Acf/Groups/translations.php:189
+#: src/Acf/Groups/translations.php:175
 msgid "Simple (no settings"
 msgstr "Simple (sans réglages)"
 
-#: src/Acf/Groups/translations.php:23
+#: src/Acf/Groups/translations.php:9
 msgid "Repository ID"
 msgstr "ID du dépôt"
 
-#: src/Acf/Groups/translations.php:24
+#: src/Acf/Groups/translations.php:10
 msgid "Access Token"
 msgstr "Jeton d'accès"
 
-#: src/Acf/Groups/translations.php:25
+#: src/Acf/Groups/translations.php:11
 msgid "Repository Name"
 msgstr "Nom du dépôt"
 
-#: src/Acf/Groups/translations.php:31
+#: src/Acf/Groups/translations.php:17
 msgid "Assign a name to your repository, which will appear as a new tab in the list table."
 msgstr "Attribuez un nom à votre dépôt, qui apparaîtra comme un nouvel onglet dans le tableau de liste."
 
-#: src/Acf/Groups/translations.php:196
-#: src/Acf/Groups/translations.php:297
+#: src/Acf/Groups/translations.php:182
+#: src/Acf/Groups/translations.php:322
 msgid "Group"
 msgstr "Groupe"
 
-#: src/Acf/Groups/translations.php:197
+#: src/Acf/Groups/translations.php:183
 msgid "Sub Fields"
 msgstr "Sous-champs"
 
-#: src/Acf/Groups/translations.php:198
+#: src/Acf/Groups/translations.php:184
 msgid "Sub fields"
 msgstr "Sous-champs"
 
-#: src/Acf/Groups/translations.php:203
+#: src/Acf/Groups/translations.php:189
 msgid "Setup sub fields here"
 msgstr "Configurez les sous-champs ici"
 
-#: src/Acf/Groups/translations.php:207
+#: src/Acf/Groups/translations.php:193
 msgid "Add Sub Field"
 msgstr "Ajouter un sous-champ"
 
-#: src/Acf/Groups/translations.php:299
-#: src/Acf/Groups/translations.php:526
+#: src/Acf/Groups/translations.php:324
+#: src/Acf/Groups/translations.php:497
 msgid "Comparison"
 msgstr "Comparaison"
 
-#: src/Acf/Groups/translations.php:313
+#: src/Acf/Groups/translations.php:338
 msgid "Controls how field value will be compared"
 msgstr "Contrôle comment la valeur du champ sera comparée"
 
-#: src/Acf/Groups/translations.php:325
-#: src/Acf/Groups/translations.php:547
+#: src/Acf/Groups/translations.php:350
+#: src/Acf/Groups/translations.php:518
 msgid "Equal to"
 msgstr "Égal à"
 
-#: src/Acf/Groups/translations.php:326
-#: src/Acf/Groups/translations.php:548
+#: src/Acf/Groups/translations.php:351
+#: src/Acf/Groups/translations.php:519
 msgid "Not Equal to"
 msgstr "Différent de"
 
-#: src/Acf/Groups/translations.php:329
+#: src/Acf/Groups/translations.php:354
 msgid "Less than"
 msgstr "Moins que"
 
-#: src/Acf/Groups/translations.php:331
+#: src/Acf/Groups/translations.php:356
 msgid "Contains"
 msgstr "Contient"
 
-#: src/Acf/Groups/translations.php:333
-#: src/Acf/Groups/translations.php:549
+#: src/Acf/Groups/translations.php:358
+#: src/Acf/Groups/translations.php:520
 msgid "Exists"
 msgstr "Existe"
 
-#: src/Acf/Groups/translations.php:550
+#: src/Acf/Groups/translations.php:521
 msgid "Does Not Exist"
 msgstr "N'existe pas"
 
-#: src/Acf/Groups/translations.php:343
+#: src/Acf/Groups/translations.php:368
 msgid "Controls how meta rules will be joined within the meta query"
 msgstr "Contrôle comment les règles méta seront jointes au sein de la requête méta"
 
-#: src/Acf/Groups/translations.php:358
+#: src/Acf/Groups/translations.php:383
 msgid "Fields"
 msgstr "Champs"
 
-#: src/Acf/Groups/translations.php:362
+#: src/Acf/Groups/translations.php:387
 msgid "Controls how the meta fields will be joined within the meta rule"
 msgstr "Contrôle comment les champs méta seront joints au sein de la règle méta"
 
-#: src/Acf/Groups/translations.php:363
+#: src/Acf/Groups/translations.php:388
 msgid "Fields for the meta rule. Multiple fields are supported"
 msgstr "Champs pour la règle méta. Plusieurs champs sont pris en charge"
 
-#: src/Acf/Groups/translations.php:271
-#: src/Acf/Groups/translations.php:367
+#: src/Acf/Groups/translations.php:284
+#: src/Acf/Groups/translations.php:392
 msgid "Add Field"
 msgstr "Ajouter un champ"
 
-#: src/Acf/Groups/translations.php:35
+#: src/Acf/Groups/translations.php:21
 msgid "Specific posts"
 msgstr "Articles spécifiques"
 
-#: src/Acf/Groups/translations.php:36
+#: src/Acf/Groups/translations.php:22
+#: src/Post_Type/Types/Post_Selection/Cpt/Table/Selection_Cpt_Table.php:63
 msgid "Post Types"
 msgstr "Types de post"
 
-#: src/Acf/Groups/translations.php:37
+#: src/Acf/Groups/translations.php:23
 msgid "Mount Point"
 msgstr "Point de montage"
 
-#: src/Acf/Groups/translations.php:38
+#: src/Acf/Groups/translations.php:24
 msgid "Mount Position"
 msgstr "Position de montage"
 
-#: src/Acf/Groups/translations.php:39
+#: src/Acf/Groups/translations.php:25
 msgid "Shortcode Arguments"
 msgstr "Arguments de shortcode"
 
-#: src/Acf/Groups/translations.php:43
+#: src/Acf/Groups/translations.php:29
 msgid "Limit the mount point to only specific posts. Leave empty and use the 'Post Types' field to limit to specific post types"
 msgstr "Limiter le point de montage uniquement à des articles spécifiques. Laisser vide et utiliser le champ 'Types de post' pour limiter à des types de post spécifiques"
 
-#: src/Acf/Groups/translations.php:44
+#: src/Acf/Groups/translations.php:30
 msgid "Specific post types, to all items of which the shortcode should be mounted. Leave empty if you want to add to specific items only and use the 'Specific posts' field"
 msgstr "Types de post spécifiques, à tous les éléments sur lesquels le shortcode doit être monté. Laisser vide si vous souhaitez ajouter uniquement à des éléments spécifiques et utiliser le champ 'Articles spécifiques'"
 
-#: src/Acf/Groups/translations.php:45
+#: src/Acf/Groups/translations.php:31
 msgid "To which unique Word, String or HTML piece to Mount to. Together with the 'Mount Position' controls the placement. If left empty all the content will be used as a mount point"
 msgstr "À quel mot, chaîne ou fragment HTML unique monter. En conjonction avec 'Position de montage', contrôle le placement. Si laissé vide, tout le contenu sera utilisé comme point de montage"
 
-#: src/Acf/Groups/translations.php:46
+#: src/Acf/Groups/translations.php:32
 msgid "Where the shortcode should be mounted"
 msgstr "Où le shortcode doit être monté"
 
-#: src/Acf/Groups/translations.php:51
+#: src/Acf/Groups/translations.php:37
 msgid "Before"
 msgstr "Avant"
 
-#: src/Acf/Groups/translations.php:52
+#: src/Acf/Groups/translations.php:38
 msgid "After"
 msgstr "Après"
 
-#: src/Acf/Groups/translations.php:53
+#: src/Acf/Groups/translations.php:39
 msgid "Instead (replace)"
 msgstr "Au lieu de (remplacer)"
 
-#: src/Acf/Groups/translations.php:289
+#: src/Acf/Groups/translations.php:314
 msgid "Sub Field"
 msgstr "Sous-champ"
 
-#: src/Acf/Groups/translations.php:293
+#: src/Acf/Groups/translations.php:318
 msgid "This list contains fields for the selected repeater or group. <a target='_blank' href='https://www.advancedcustomfields.com/resources/repeater/'>Learn more about Repeater Fields</a>"
 msgstr "Cette liste contient des champs pour le répéteur ou le groupe sélectionné. <a target='_blank' href='https://www.advancedcustomfields.com/resources/repeater/'>En savoir plus sur les champs répéteurs</a>"
 
-#: src/Acf/Groups/translations.php:57
+#: src/Acf/Groups/translations.php:43
 msgid "General"
 msgstr "Général"
 
-#: src/Acf/Groups/translations.php:58
+#: src/Acf/Groups/translations.php:44
 msgid "Development mode"
 msgstr "Mode développement"
 
-#: src/Acf/Groups/translations.php:59
+#: src/Acf/Groups/translations.php:45
 #: src/Post_Type/Core/Cpt/Cpt.php:176
 msgid "File system storage"
 msgstr "Stockage sur système de fichiers"
 
-#: src/Acf/Groups/translations.php:69
+#: src/Acf/Groups/translations.php:55
 msgid "Git repositories"
 msgstr "Dépôts Git"
 
-#: src/Acf/Groups/translations.php:70
+#: src/Acf/Groups/translations.php:56
 msgid "Git Repositories"
 msgstr "Dépôts Git"
 
-#: src/Acf/Groups/translations.php:108
+#: src/Acf/Groups/translations.php:94
 msgid "Debugging"
 msgstr "Débogage"
 
-#: src/Acf/Groups/translations.php:109
+#: src/Acf/Groups/translations.php:95
 msgid "Error logs"
 msgstr "Journaux d'erreurs"
 
-#: src/Acf/Groups/translations.php:110
+#: src/Acf/Groups/translations.php:96
 msgid "Internal logs"
 msgstr "Journaux internes"
 
-#: src/Acf/Groups/translations.php:111
+#: src/Acf/Groups/translations.php:97
 msgid "Generate debug dump"
 msgstr "Générer un dump de débogage"
 
-#: src/Acf/Groups/translations.php:74
+#: src/Acf/Groups/translations.php:60
 msgid "Enable to display quick access links on the front and make error messages more detailed (both for admins only)."
 msgstr "Activer pour afficher des liens d'accès rapide à l'avant et rendre les messages d'erreur plus détaillés (pour les administrateurs uniquement)."
 
-#: src/Acf/Groups/translations.php:122
+#: src/Acf/Groups/translations.php:108
 msgid "Contains PHP warnings and errors related to the plugin. The error logs are deleted upon plugin upgrade or deactivation."
 msgstr "Contient des avertissements et des erreurs PHP liés au plugin. Les journaux d'erreurs sont supprimés lors de la mise à niveau ou de la désactivation du plugin."
 
-#: src/Acf/Groups/translations.php:88
+#: src/Acf/Groups/translations.php:74
 msgid "Add Repository"
 msgstr "Ajouter un dépôt"
 
-#: src/Acf/Groups/translations.php:525
+#: src/Acf/Groups/translations.php:496
 msgid "Taxonomy"
 msgstr "Taxonomie"
 
-#: src/Acf/Groups/translations.php:536
+#: src/Acf/Groups/translations.php:507
 msgid "Select a target taxonomy"
 msgstr "Sélectionnez une taxonomie cible"
 
-#: src/Acf/Groups/translations.php:537
+#: src/Acf/Groups/translations.php:508
 msgid "Controls how taxonomy will be compared"
 msgstr "Contrôle comment la taxonomie sera comparée"
 
-#: src/Acf/Groups/translations.php:559
+#: src/Acf/Groups/translations.php:530
 msgid "Controls how taxonomy rules will be joined within the taxonomy query"
 msgstr "Contrôle comment les règles de taxonomie seront jointes au sein de la requête de taxonomie"
 
-#: src/Acf/Groups/translations.php:574
+#: src/Acf/Groups/translations.php:545
 msgid "Taxonomies"
 msgstr "Taxonomies"
 
-#: src/Acf/Groups/translations.php:578
+#: src/Acf/Groups/translations.php:549
 msgid "Controls how the taxonomies will be joined within the taxonomy rule"
 msgstr "Contrôle comment les taxonomies seront jointes au sein de la règle de taxonomie"
 
-#: src/Acf/Groups/translations.php:579
+#: src/Acf/Groups/translations.php:550
 msgid "Taxonomies for the taxonomy rule. Multiple taxonomies are supported"
 msgstr "Taxonomies pour la règle de taxonomie. Plusieurs taxonomies sont prises en charge"
 
-#: src/Acf/Groups/translations.php:583
+#: src/Acf/Groups/translations.php:554
 msgid "Add Taxonomy"
 msgstr "Ajouter une taxonomie"
 
-#: src/Acf/Groups/translations.php:101
+#: src/Acf/Groups/translations.php:87
 msgid "Export"
 msgstr "Exporter"
 
-#: src/Acf/Groups/translations.php:106
+#: src/Acf/Groups/translations.php:92
 #: src/Post_Type/Core/Cpt/Git_Tabs.php:478
 #: src/Post_Type/Core/Cpt/Git_Tabs.php:498
 #: src/Post_Type/Core/Cpt/Table/Pre_Built_Tab.php:194
@@ -1213,143 +1076,65 @@ msgstr "Exporter"
 msgid "Import"
 msgstr "Importer"
 
-#: src/Acf/Groups/translations.php:107
+#: src/Acf/Groups/translations.php:93
 msgid "Select a file to import"
 msgstr "Sélectionner un fichier à importer"
 
-#: src/Acf/Groups/translations.php:215
+#: src/Acf/Groups/translations.php:203
 msgid "Parent field"
 msgstr "Champ parent"
 
-#: src/Acf/Groups/translations.php:233
+#: src/Acf/Groups/translations.php:221
 msgid "Add classification classes to the markup"
 msgstr "Ajouter des classes de classification au balisage"
 
-#: src/Acf/Groups/translations.php:234
+#: src/Acf/Groups/translations.php:222
 msgid "Do not skip unused wrappers"
 msgstr "Ne pas ignorer les enveloppes inutilisées"
 
-#: src/Acf/Groups/translations.php:225
+#: src/Acf/Groups/translations.php:214
 msgid "Render template when it's empty"
 msgstr "Rendre le modèle quand il est vide"
 
-#: src/Acf/Groups/translations.php:240
+#: src/Acf/Groups/translations.php:242
 msgid "Use the Post ID in the Gutenberg block's name"
 msgstr "Utiliser l'ID de l'article dans le nom du bloc Gutenberg"
 
-#: src/Acf/Groups/translations.php:237
-msgid "Preview Object"
-msgstr "Objet d'aperçu"
-
-#: src/Acf/Groups/translations.php:261
+#: src/Acf/Groups/translations.php:265
 msgid "By default, the field name is added as a prefix to all inner classes. For example, the image within the 'avatar' field will have the '__avatar-image' class. <br> Enabling this setting adds the generic class as well, such as '__image'. This feature can be useful if you want to apply styles based on field types."
 msgstr "Par défaut, le nom du champ est ajouté comme préfixe à toutes les classes internes. Par exemple, l'image dans le champ 'avatar' aura la classe '__avatar-image'. <br> Activer ce paramètre ajoute également la classe générique, comme '__image'. Cette fonctionnalité peut être utile si vous souhaitez appliquer des styles en fonction des types de champs."
 
-#: src/Acf/Groups/translations.php:262
+#: src/Acf/Groups/translations.php:266
 msgid "By default, empty wrappers in the markup are skipped to optimize the output. For example, the '__row' wrapper will be skipped if there is no field label. <br> Enable this feature if you need all the wrappers in the output."
 msgstr "Par défaut, les enveloppes vides dans le balisage sont ignorées pour optimiser la sortie. Par exemple, l'enveloppe '__row' sera ignorée s'il n'y a pas d'étiquette de champ. <br> Activez cette fonctionnalité si vous avez besoin de toutes les enveloppes dans la sortie."
 
-#: src/Acf/Groups/translations.php:254
-msgid "By default, if all the selected fields are empty, the Twig template won't be rendered. <br> Enable this option if you have specific logic inside the template and you want to render it even when all the fields are empty."
-msgstr "Par défaut, si tous les champs sélectionnés sont vides, le modèle Twig ne sera pas rendu. <br> Activez cette option si vous avez une logique spécifique dans le modèle et que vous souhaitez le rendre même lorsque tous les champs sont vides."
-
-#: src/Acf/Groups/translations.php:267
+#: src/Acf/Groups/translations.php:280
 msgid "Note: For backward compatibility purposes only."
 msgstr "Note : Uniquement pour des raisons de compatibilité ascendante."
 
-#: src/Acf/Groups/translations.php:275
+#: src/Acf/Groups/translations.php:298
 msgid "Off"
 msgstr "Désactivé"
 
-#: src/Acf/Groups/translations.php:276
+#: src/Acf/Groups/translations.php:299
 msgid "ACF Block"
 msgstr "Bloc ACF"
 
-#: src/Acf/Groups/translations.php:277
+#: src/Acf/Groups/translations.php:300
 msgid "Meta Box Block"
 msgstr "Bloc Meta Box"
 
-#: src/Acf/Groups/translations.php:278
+#: src/Acf/Groups/translations.php:301
 msgid "Pods Block"
 msgstr "Bloc Pods"
 
-#: src/Post_Type/Types/Layout/Acf/Groups/Layout_Settings.php:263
+#: src/Post_Type/Types/Layout/Acf/Groups/Layout_Settings.php:430
 msgid "View settings"
 msgstr "Paramètres de la vue"
 
 #: src/Plugin/Dashboard/Html/Postbox_Printer.php:56
 msgid "(internal use only)"
 msgstr "(utilisation interne uniquement)"
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:54
-msgid "Delete imported objects"
-msgstr "Supprimer les objets importés"
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:120
-#: src/Plugin/Dashboard/Html/Import_Printer.php:258
-msgid "Display page's ACF fields on the same page"
-msgstr "Afficher les champs ACF de la page sur la même page"
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:121
-#: src/Plugin/Dashboard/Html/Import_Printer.php:259
-msgid "Display a specific post, page or CPT item with its fields"
-msgstr "Afficher un post spécifique, une page ou un élément CPT avec ses champs"
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:123
-msgid "Display specific posts, pages or CPT items and their fields by using filters"
-msgstr "Afficher des posts spécifiques, des pages ou des éléments CPT et leurs champs en utilisant des filtres"
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:124
-msgid "or by manually assigning items"
-msgstr "ou en attribuant manuellement des éléments"
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:99
-msgid "Import was successful. You’re all set!"
-msgstr "L'importation a réussi. Tout est prêt !"
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:100
-msgid "All demo objects have been deleted."
-msgstr "Tous les objets de démo ont été supprimés."
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:105
-msgid "Request is failed."
-msgstr "La demande a échoué."
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:126
-msgid "Imported items"
-msgstr "Éléments importés"
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:128
-msgid "\"Samsung Galaxy A53\" Page"
-msgstr "Page \"Samsung Galaxy A53\""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:129
-msgid "\"Nokia X20\" Page"
-msgstr "Page \"Nokia X20\""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:130
-msgid "\"Xiaomi 12T\" Page"
-msgstr "Page \"Xiaomi 12T\""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:131
-msgid "\"Phone\" Field Group"
-msgstr "Groupe de champs \"Téléphone\""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:132
-msgid "\"Phone\" View"
-msgstr "\"Vue Téléphone\""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:133
-msgid "\"Article about Samsung\" page"
-msgstr "\"Page sur l'article concernant Samsung\""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:134
-msgid "\"Phones\" Card"
-msgstr "\"Carte Téléphones\""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:135
-msgid "\"Most popular phones in 2022\" page"
-msgstr "\"Page des téléphones les plus populaires en 2022\""
 
 #: src/Plugin/Plugin.php:292
 #: src/Post_Type/Core/Cpt/Git_Tabs.php:89
@@ -1358,11 +1143,11 @@ msgstr "\"Page des téléphones les plus populaires en 2022\""
 msgid "Read more"
 msgstr "Lire plus"
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:78
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:88
 msgid "We're here to help you with your questions. Support is handled through Wordpress.org"
 msgstr "Nous sommes là pour vous aider avec vos questions. Le support est géré via Wordpress.org"
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:83
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:93
 msgid "Get support"
 msgstr "Obtenir du support"
 
@@ -1394,14 +1179,6 @@ msgstr "Prenez"
 msgid "2 minute survey"
 msgstr "sondage de 2 minutes"
 
-#: src/Post_Type/Core/Cpt/Cpt_Meta_Boxes.php:133
-msgid "Post Types:"
-msgstr "Types de post :"
-
-#: src/Post_Type/Core/Cpt/Cpt_Meta_Boxes.php:153
-msgid "Pages:"
-msgstr "Pages :"
-
 #: src/Post_Type/Core/Cpt/Table/Bulk_Validation_Tab.php:79
 msgid "Bulk validation"
 msgstr "Validation en masse"
@@ -1411,25 +1188,25 @@ msgid "Bulk validation - Used to validate the Custom Template field of all exist
 msgstr "Validation en masse - Utilisée pour valider le champ Modèle personnalisé de tous les éléments existants et afficher les éléments qui n'ont pas passé la validation."
 
 #: src/Post_Type/Core/Cpt/Table/Bulk_Validation_Tab.php:138
-#: src/Post_Type/Integration/Editor/Core/Shortcode/Shortcode_Base.php:278
+#: src/Post_Type/Integration/Editor/Core/Shortcode/Shortcode_Base.php:242
 msgid "Edit"
 msgstr "Éditer"
 
-#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:122
-#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:380
+#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:123
+#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:381
 msgid "Clone"
 msgstr "Cloner"
 
-#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:265
+#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:266
 msgid "Search for name."
 msgstr "Rechercher par nom."
 
-#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:364
+#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:365
 msgid "Delete"
 msgstr "Supprimer"
 
 #. translators: %s: item title.
-#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:656
+#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:657
 #, php-format
 msgid "Select %s"
 msgstr "Sélectionner %s"
@@ -1472,8 +1249,8 @@ msgid "Note: Do not disable the FS storage feature before fixing it, otherwise y
 msgstr "Note : Ne désactivez pas la fonction de stockage FS avant de la corriger, sinon vos données seront perdues."
 
 #: src/Acf/Integration/Field/Field_Pro_Marker.php:91
-#: src/Plugin/Dashboard/Admin_Pages.php:267
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:71
+#: src/Plugin/Dashboard/Admin_Pages.php:221
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:77
 msgid "Upgrade to Pro"
 msgstr "Passer à la version Pro"
 
@@ -1534,32 +1311,28 @@ msgstr "Vue soumise."
 msgid "View draft updated."
 msgstr "Brouillon de vue mis à jour."
 
-#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:125
+#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:74
 msgid "No assigned ACF Groups."
 msgstr "Aucun groupe ACF assigné."
-
-#: src/Post_Type/Types/Layout/Integration/Layout_Shortcode.php:176
-msgid "object-id argument contains the wrong value"
-msgstr "l'argument object-id contient une valeur incorrecte"
 
 #: src/Post_Type/Core/Cpt/Table/Pre_Built_Tab.php:118
 msgid "Pre-built components"
 msgstr "Composants préconstruits"
 
 #. translators: Successfully imported x Layout(s) and y Post Selection(s).
-#: src/Plugin/Dashboard/Tools_Page.php:441
+#: src/Plugin/Dashboard/Tools_Page.php:445
 #, php-format
 msgid "Successfully imported %1$d %2$s and %3$d %4$s."
 msgstr "Importation réussie de %1$d %2$s et %3$d %4$s."
 
 #. translators: Something went wrong. Imported x from y Layout(s) and x from y Post Selections.
-#: src/Plugin/Dashboard/Tools_Page.php:450
+#: src/Plugin/Dashboard/Tools_Page.php:454
 #, php-format
 msgid "Something went wrong. Imported %1$d from %2$d %3$s and %4$d from %5$d %6$s."
 msgstr "Un problème est survenu. Importé %1$d de %2$d %3$s et %4$d de %5$d %6$s."
 
 #. translators: Success! There were x View(s) and y Card(s) exported.
-#: src/Plugin/Dashboard/Tools_Page.php:201
+#: src/Plugin/Dashboard/Tools_Page.php:205
 #, php-format
 msgid "Success! There were %1$d %2$s and %3$d %4$s exported."
 msgstr "Succès ! %1$d %2$s et %3$d %4$s ont été exportés."
@@ -1612,7 +1385,7 @@ msgstr "Annuler"
 msgid "Deactivate"
 msgstr "Désactiver"
 
-#: src/Acf/Groups/translations.php:63
+#: src/Acf/Groups/translations.php:49
 msgid "Disable automatic reports"
 msgstr "Désactiver les rapports automatiques"
 
@@ -1620,22 +1393,13 @@ msgstr "Désactiver les rapports automatiques"
 msgid "Advanced Views error: The Gutenberg editor is disabled, indicating a potential compatibility issue."
 msgstr "Erreur Advanced Views : L'éditeur Gutenberg est désactivé, indiquant un problème de compatibilité potentiel."
 
-#: src/Post_Type/Types/Post_Selection/Tabs/Post_Selection_Pre_Built_Tab.php:74
+#: src/Post_Type/Types/Post_Selection/Tabs/Post_Selection_Pre_Built_Tab.php:78
 msgid "View for Card along with responsive CSS rules are included."
 msgstr "Vue pour Carte incluant également des règles CSS responsives."
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:137
-msgid "See how to limit visibility by roles"
-msgstr "Voir comment limiter la visibilité par rôles"
-
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:140
 #: src/Post_Type/Core/Cpt/Git_Tabs.php:90
 msgid "here"
 msgstr "ici"
-
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:138
-msgid "See how to load from other sources or limit visibility by roles"
-msgstr "Voir comment charger depuis d'autres sources ou limiter la visibilité par rôles"
 
 #: src/Plugin/Automated_Reports/State_Report.php:109
 msgid "Delete data and deactivate"
@@ -1645,69 +1409,69 @@ msgstr "Supprimer les données et désactiver"
 msgid "Delete all the plugin data (cannot be undone)"
 msgstr "Supprimer toutes les données du plugin (opération irréversible)"
 
-#: src/Acf/Groups/translations.php:67
-#: src/Acf/Groups/translations.php:230
-#: src/Acf/Groups/translations.php:441
+#: src/Acf/Groups/translations.php:53
+#: src/Acf/Groups/translations.php:218
+#: src/Acf/Groups/translations.php:583
 msgid "Classes generation"
 msgstr "Génération de classes"
 
-#: src/Acf/Groups/translations.php:258
-#: src/Acf/Groups/translations.php:480
+#: src/Acf/Groups/translations.php:262
+#: src/Acf/Groups/translations.php:606
 msgid "Controls classes generation in the Default Template."
 msgstr "Contrôle la génération de classes dans le modèle par défaut."
 
-#: src/Acf/Groups/translations.php:96
-#: src/Acf/Groups/translations.php:283
-#: src/Acf/Groups/translations.php:520
+#: src/Acf/Groups/translations.php:82
+#: src/Acf/Groups/translations.php:306
+#: src/Acf/Groups/translations.php:627
 msgid "BEM style"
 msgstr "Style BEM"
 
-#: src/Acf/Groups/translations.php:64
+#: src/Acf/Groups/translations.php:50
 msgid "Defaults"
 msgstr "Par défaut"
 
-#: src/Acf/Groups/translations.php:66
+#: src/Acf/Groups/translations.php:52
 msgid "Web components type"
 msgstr "Type de composants web"
 
-#: src/Acf/Groups/translations.php:229
-#: src/Acf/Groups/translations.php:440
+#: src/Acf/Groups/translations.php:217
+#: src/Acf/Groups/translations.php:582
 msgid "Web Component Type"
 msgstr "Type de composant web"
 
-#: src/Acf/Groups/translations.php:429
+#: src/Acf/Groups/translations.php:573
 msgid "'Load More' button label"
 msgstr "Libellé du bouton 'Charger plus'"
 
-#: src/Acf/Groups/translations.php:452
+#: src/Acf/Groups/translations.php:456
 msgid "Filter by post type. Multiple types can be selected."
 msgstr "Filtrer par type de publication. Plusieurs types peuvent être sélectionnés."
 
-#: src/Acf/Groups/translations.php:453
+#: src/Acf/Groups/translations.php:457
 msgid "Filter by post status. Multiple types can be selected."
 msgstr "Filtrer par statut de publication. Plusieurs statuts peuvent être sélectionnés."
 
-#: src/Acf/Groups/translations.php:454
+#: src/Acf/Groups/translations.php:458
 msgid "Use '-1' for unlimited."
 msgstr "Utiliser '-1' pour illimité."
 
-#: src/Acf/Groups/translations.php:455
+#: src/Acf/Groups/translations.php:461
 msgid "Sort results by selecting an option. <br> 'Default' keeps the default order: latest first, while sticky flags may affect it."
 msgstr "Trier les résultats en sélectionnant une option. <br> 'Par défaut' garde l'ordre par défaut : les plus récents d'abord, tandis que les posts épinglés peuvent l'influencer."
 
-#: src/Acf/Groups/translations.php:456
+#: src/Acf/Groups/translations.php:462
 msgid "Select a target group."
 msgstr "Sélectionner un groupe cible."
 
-#: src/Acf/Groups/translations.php:457
+#: src/Acf/Groups/translations.php:463
 msgid "Select a target field."
 msgstr "Sélectionner un champ cible."
 
-#: src/Acf/Groups/translations.php:458
+#: src/Acf/Groups/translations.php:464
 msgid "Defines the sorting order of posts."
 msgstr "Définit l'ordre de tri des publications."
 
-#: src/Acf/Groups/translations.php:464
+#: src/Acf/Groups/translations.php:592
 msgid "Add a message that will be displayed if there are no results. Leave empty for no message."
 msgstr "Ajouter un message qui s'affichera s'il n'y a pas de résultats. Laisser vide pour aucun message."
 
@@ -1719,48 +1483,44 @@ msgstr "Affecter manuellement des publications spécifiques pour limiter la requ
 msgid "Here you can manually exclude specific posts from the query. It means the query will ignore posts from this list, even if they fit the filters. Warning : this field can't be used together with 'Pool of posts'."
 msgstr "Vous pouvez ici exclure manuellement des publications spécifiques de la requête. Cela signifie que la requête ignorera les publications de cette liste, même si elles correspondent aux filtres. Attention : ce champ ne peut pas être utilisé avec l'option 'Pool of posts'."
 
-#: src/Acf/Groups/translations.php:461
+#: src/Acf/Groups/translations.php:465
 msgid "If unchecked then sticky posts will be at the top of results. <a target='_blank' href='https://wordpress.org/support/article/sticky-posts/'>Learn more about Sticky Posts</a>."
 msgstr "Si non coché, les articles épinglés seront en haut des résultats. <a target='_blank' href='https://wordpress.org/support/article/sticky-posts/'>En savoir plus sur les articles épinglés</a>."
 
-#: src/Acf/Groups/translations.php:263
-#: src/Acf/Groups/translations.php:483
+#: src/Acf/Groups/translations.php:267
+#: src/Acf/Groups/translations.php:609
 msgid "Note: For backward compatibility purposes only. Enable this option if you have external CSS selectors that rely on outdated digital IDs."
 msgstr "Note : Uniquement pour des raisons de compatibilité ascendante. Activez cette option si vous utilisez des sélecteurs CSS externes qui dépendent d'anciens identifiants numériques."
 
-#: src/Acf/Groups/translations.php:482
+#: src/Acf/Groups/translations.php:608
 msgid "Add a class name without a dot (e.g. 'class-name') or multiple classes with single space as a delimiter (e.g. 'class-name1 class-name2'). These classes are added to the wrapping HTML element. <a target='_blank' href='https://www.w3schools.com/cssref/sel_class.asp'>Learn more about CSS Classes</a>."
 msgstr "Ajoutez un nom de classe sans point (par exemple, 'nom-de-classe') ou plusieurs classes avec un espace comme délimiteur unique (par exemple, 'nom-de-classe1 nom-de-classe2'). Ces classes sont ajoutées à l'élément HTML d'enrobage. <a target='_blank' href='https://www.w3schools.com/cssref/sel_class.asp'>En savoir plus sur les classes CSS</a>."
 
-#: src/Acf/Groups/translations.php:471
+#: src/Acf/Groups/translations.php:598
 msgid "Define a Custom label for the load more button."
 msgstr "Définissez un libellé personnalisé pour le bouton de chargement supplémentaire."
 
-#: src/Acf/Groups/translations.php:68
+#: src/Acf/Groups/translations.php:54
 msgid "Sass Template (for File System Storage)"
 msgstr "Modèle Sass (pour le stockage sur système de fichiers)"
 
-#: src/Acf/Groups/translations.php:260
+#: src/Acf/Groups/translations.php:264
 msgid "Add a class name without a dot (e.g. “class-name”) or multiple classes with single space as a delimiter (e.g. “class-name1 class-name2”). <br> These classes are added to the wrapping HTML element. <a target='_blank' href='https://www.w3schools.com/cssref/sel_class.asp'>Learn more about CSS Classes</a>."
 msgstr "Ajoutez un nom de classe sans point (par exemple, “nom-de-classe”) ou plusieurs classes avec un espace comme délimiteur (par exemple, “nom-de-classe1 nom-de-classe2”). <br> Ces classes sont ajoutées à l'élément HTML d'enrobage. <a target='_blank' href='https://www.w3schools.com/cssref/sel_class.asp'>En savoir plus sur les classes CSS</a>."
 
-#: src/Acf/Groups/translations.php:264
-msgid "Select a data object (which field values will be used) and update the View. After reload the page to see the markup in the preview."
-msgstr "Sélectionnez un objet de données (les valeurs des champs seront utilisées) et mettez à jour la Vue. Après le rechargement de la page, vous verrez le balisage dans l'aperçu."
-
-#: src/Acf/Groups/translations.php:404
+#: src/Acf/Groups/translations.php:429
 msgid "Source"
 msgstr "Source"
 
-#: src/Acf/Groups/translations.php:492
+#: src/Acf/Groups/translations.php:474
 msgid "Posts Query (WP_Query)"
 msgstr "Query de publications (WP_Query)"
 
-#: src/Acf/Groups/translations.php:493
+#: src/Acf/Groups/translations.php:475
 msgid "Page context (archive pages)"
 msgstr "Contexte de la page (pages d'archive)"
 
-#: src/Acf/Groups/translations.php:255
+#: src/Acf/Groups/translations.php:257
 msgid "Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list."
 msgstr "Ajoutez une courte description pour l'objectif de vos vues. <br> Note : Cette description n'est visible que dans la liste des vues avancées de l'administration."
 
@@ -1768,12 +1528,12 @@ msgstr "Ajoutez une courte description pour l'objectif de vos vues. <br> Note : 
 msgid "Loading the Editor is taking longer than expected."
 msgstr ""
 
-#: src/Post_Type/Types/Post_Selection/Post_Selection_Markup.php:339
+#: src/Post_Type/Types/Post_Selection/Selection_Markup.php:340
 msgid "Manually edit these rules by disabling Layout Rules, otherwise these rules are updated every time you press the Update button"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:219
-#: src/Acf/Groups/translations.php:434
+#: src/Acf/Groups/translations.php:207
+#: src/Acf/Groups/translations.php:578
 msgid "Template Engine"
 msgstr ""
 
@@ -1785,12 +1545,12 @@ msgstr ""
 msgid "Blade (requires PHP >= 8.2.0)"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:65
+#: src/Acf/Groups/translations.php:51
 msgid "Template engine"
 msgstr ""
 
 #. translators: %s is the template engine name.
-#: src/Post_Type/Core/Instance.php:100
+#: src/Post_Type/Core/Instance.php:140
 #, php-format
 msgid "%s template engine is not available (PHP >= 8.2.0 is required)."
 msgstr ""
@@ -1817,81 +1577,81 @@ msgstr ""
 msgid "Disable on-page Live Reload"
 msgstr ""
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:452
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:469
 msgid "Attachment link"
 msgstr ""
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:456
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:473
 msgid "Attachment video"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:92
-#: src/Acf/Groups/translations.php:279
-#: src/Acf/Groups/translations.php:516
+#: src/Acf/Groups/translations.php:78
+#: src/Acf/Groups/translations.php:302
+#: src/Acf/Groups/translations.php:623
 msgid "Classic (no CSS isolation)"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:93
-#: src/Acf/Groups/translations.php:280
-#: src/Acf/Groups/translations.php:517
+#: src/Acf/Groups/translations.php:79
+#: src/Acf/Groups/translations.php:303
+#: src/Acf/Groups/translations.php:624
 msgid "Declarative Shadow DOM (CSS isolated"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:94
-#: src/Acf/Groups/translations.php:281
-#: src/Acf/Groups/translations.php:518
+#: src/Acf/Groups/translations.php:80
+#: src/Acf/Groups/translations.php:304
+#: src/Acf/Groups/translations.php:625
 msgid "JS Shadow DOM (CSS isolated"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:60
+#: src/Acf/Groups/translations.php:46
 msgid "Live Reload mode: interval (in seconds)"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:61
+#: src/Acf/Groups/translations.php:47
 msgid "Live Reload mode: inactive delay (in seconds)"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:76
+#: src/Acf/Groups/translations.php:62
 msgid "Controls how often the refresh requests are sent when on-page Live Reload Mode is enabled. A smaller number means faster updates, but it also increases server load."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:77
+#: src/Acf/Groups/translations.php:63
 msgid "Controls the period after which Live Reload Mode is paused when no mouse events are registered. A smaller number decreases server load but may increase your waiting time."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:528
+#: src/Acf/Groups/translations.php:499
 msgid "Static Term"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:530
+#: src/Acf/Groups/translations.php:501
 msgid "Source meta group"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:531
+#: src/Acf/Groups/translations.php:502
 msgid "Source meta field"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:539
+#: src/Acf/Groups/translations.php:510
 msgid "Static term that will be compared."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:541
+#: src/Acf/Groups/translations.php:512
 msgid "Choose a Group that contains the source meta field."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:542
+#: src/Acf/Groups/translations.php:513
 msgid "Choose a Term field whose value should be used in the query."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:532
+#: src/Acf/Groups/translations.php:503
 msgid "Custom argument name"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:214
+#: src/Acf/Groups/translations.php:202
 msgid "Parent group (for Nested repeater or Flexible layout)"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:246
+#: src/Acf/Groups/translations.php:250
 msgid "Choose a Parent group when setting up Nested repeater or Flexible layout."
 msgstr ""
 
@@ -1903,51 +1663,51 @@ msgstr ""
 msgid "Featured product"
 msgstr ""
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:236
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:225
 msgid "Stock quantity"
 msgstr ""
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:256
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:245
 msgid "Featured"
 msgstr ""
 
-#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:60
+#: src/Field_Provider/Providers/Woo/Woo_Data_Vendor.php:61
 msgid "Product specific fields (WooCommerce)"
 msgstr ""
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:87
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:92
 msgid "Post & Product fields (WordPress, WooCommerce)"
 msgstr ""
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:91
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:96
 msgid "Comments & Reviews (WordPress, WooCommerce)"
 msgstr ""
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:92
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:97
 msgid "Comment & Review fields (WordPress, WooCommerce)"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:123
+#: src/Acf/Groups/translations.php:109
 msgid "Contains plugin warnings and debug messages if the development mode is enabled in <a target='_blank' href='/wp-admin/edit.php?post_type=acf_views&page=acf-views-settings'>the settings</a>. The logs are deleted upon plugin deactivation."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:124
+#: src/Acf/Groups/translations.php:110
 msgid "Turn this on and click 'Process' to download the file. The above logs and other information about your server environment will be included. <br> Send this to Advanced Views Support on request."
 msgstr ""
 
-#: src/Post_Type/Integration/Editor/Core/Shortcode/Shortcode_Base.php:141
+#: src/Post_Type/Integration/Editor/Core/Shortcode/Shortcode_Base.php:331
 msgid "AVF shortcode render error:"
 msgstr ""
 
-#: src/Plugin/Dashboard/Tools_Page.php:190
+#: src/Plugin/Dashboard/Tools_Page.php:194
 msgid "Action successfully complete"
 msgstr ""
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:66
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:72
 msgid "Enable advanced features like repeater fields, AJAX pagination, sliders, and lightboxes."
 msgstr ""
 
-#: src/Post_Type/Core/Cpt/Cpt_Meta_Boxes.php:56
+#: src/Post_Type/Core/Cpt/Cpt_Meta_Boxes.php:50
 msgid "Unlock with Pro"
 msgstr ""
 
@@ -1956,47 +1716,42 @@ msgid "Unlock Pro"
 msgstr ""
 
 #. translators: %s is the plural name of the CPT.
-#: src/Field_Provider/Core/Settings_Vendor_Integration.php:270
+#: src/Field_Provider/Core/Integration/Settings_Vendor_Integration.php:369
 #, php-format
 msgid "Assigned to %s:"
 msgstr ""
 
 #. translators: %s is the plural name of the CPT.
-#: src/Field_Provider/Core/Settings_Vendor_Integration.php:272
-#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:231
+#: src/Field_Provider/Core/Integration/Settings_Vendor_Integration.php:371
 #, php-format
 msgid "Not assigned to any %s."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:245
-msgid "Assign fields to your Layout. <br> Tip: hover mouse on the field number column and drag to reorder."
-msgstr ""
-
-#: src/Acf/Groups/translations.php:47
+#: src/Acf/Groups/translations.php:33
 msgid "Add arguments to the shortcode, e.g. 'user-with-roles'. Only the Layout/Post Selection 'id' argument is filled by default"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:62
+#: src/Acf/Groups/translations.php:48
 msgid "Optimize Layout and Post Selection admin screen performance"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:81
+#: src/Acf/Groups/translations.php:67
 msgid "Controls the web component setting for new Layouts and Post Selections."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:82
+#: src/Acf/Groups/translations.php:68
 msgid "Controls classes generation in the Default Template for new Layouts and Post Selections."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:444
+#: src/Acf/Groups/translations.php:586
 msgid "Use the Post ID as the Post Selection ID in the markup"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:463
+#: src/Acf/Groups/translations.php:591
 msgid "Assigned Layout is used to display every post from the query results."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:451
+#: src/Acf/Groups/translations.php:455
 msgid "'Posts Query (WP_query)' will get posts based on the defined query, while 'Page Context (archive pages)' will get posts from where the Post Selection is inserted (e.g. archive, author or category)."
 msgstr ""
 
@@ -2004,47 +1759,40 @@ msgstr ""
 msgid "Add a short description for your Post Selection's purpose. Only seen on the admin Post Selections list."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:103
+#: src/Acf/Groups/translations.php:89
 msgid "Export All Post Selections"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:105
+#: src/Acf/Groups/translations.php:91
 msgid "Export Post Selections"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:113
+#: src/Acf/Groups/translations.php:99
 msgid "Include specific Post Selections data in your debug dump"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:120
+#: src/Acf/Groups/translations.php:106
 msgid "Select Post Selections to be exported"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:121
+#: src/Acf/Groups/translations.php:107
 msgid "Note: Layouts and Post Selections with the same IDs are overridden."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:126
+#: src/Acf/Groups/translations.php:112
 msgid "Select the Post Selection items related to your issue to include them in the debug dump."
 msgstr ""
 
 #. translators: %s is the singular name of the CPT.
-#: src/Post_Type/Types/Layout/Acf/Integrations/Field_Settings_Integration.php:253
-#: src/Post_Type/Types/Post_Selection/Acf/Integrations/Post_Selection_Settings_Integration.php:95
+#: src/Acf/Integration/Ajax_Select/Cpt_Ajax_Select_Source.php:33
 #, php-format
 msgid "Add new %s"
 msgstr ""
 
 #. translators: %s is the plural name of the CPT.
-#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:170
+#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:115
 #, php-format
 msgid "No assigned %s."
-msgstr ""
-
-#. translators: %s - singular name of the CPT.
-#: src/Post_Type/Types/Layout/Cpt/Table/Layout_Cpt_Table.php:98
-#, php-format
-msgid "Assigned to %s"
 msgstr ""
 
 #. translators: %s - singular name of the CPT.
@@ -2096,10 +1844,6 @@ msgstr ""
 msgid "Search %s"
 msgstr ""
 
-#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:264
-msgid "Search for name, description, labels or id."
-msgstr ""
-
 #: src/Post_Type/Core/Cpt/Table/External_Storage_Tab.php:266
 msgid "Item"
 msgid_plural "Items"
@@ -2110,11 +1854,12 @@ msgstr[1] ""
 msgid "Layouts"
 msgstr ""
 
-#: src/Post_Type/Types/Post_Selection/Integration/Elementor/Selection_Elementor_Widget.php:81
+#: src/Post_Type/Types/Post_Selection/Integration/Elementor/Selection_Elementor_Widget.php:85
 #: src/Post_Type/Types/Post_Selection/Selection_Cpt.php:25
 msgid "Post Selection"
 msgstr ""
 
+#: src/Acf/Groups/translations.php:235
 #: src/Post_Type/Types/Post_Selection/Selection_Cpt.php:29
 msgid "Post Selections"
 msgstr ""
@@ -2126,187 +1871,87 @@ msgid "No related %s."
 msgstr ""
 
 #. translators: %s - singular name of the CPT.
-#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:312
-#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Meta_Boxes.php:110
+#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:227
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Meta_Boxes.php:170
 #, php-format
 msgid "Your %s shortcode is available after publishing."
 msgstr ""
 
-#. translators: %s - singular name of the CPT.
-#: src/Post_Type/Types/Post_Selection/Cpt/Table/Post_Selection_Table.php:122
-#, php-format
-msgid "Related %s"
-msgstr ""
-
 #. translators: %s is a singular post-type name.
-#: src/Post_Type/Types/Layout/Integration/Layout_Shortcode.php:89
-#: src/Post_Type/Types/Post_Selection/Integration/Post_Selection_Shortcode.php:63
+#: src/Post_Type/Types/Layout/Integration/Shortcode/Layout_Shortcode_Renderer.php:99
+#: src/Post_Type/Types/Post_Selection/Integration/Post_Selection_Shortcode.php:125
 #, php-format
 msgid "%s is missing"
 msgstr ""
 
 #. translators: %s - plural name of the CPT.
-#: src/Plugin/Dashboard/Tools_Page.php:462
-#: src/Plugin/Dashboard/Tools_Page.php:467
+#: src/Plugin/Dashboard/Tools_Page.php:466
+#: src/Plugin/Dashboard/Tools_Page.php:471
 #, php-format
 msgid "Imported %s"
 msgstr ""
 
 #. translators: %s - plural name of the CPT.
-#: src/Plugin/Dashboard/Tools_Page.php:472
-#: src/Plugin/Dashboard/Tools_Page.php:477
+#: src/Plugin/Dashboard/Tools_Page.php:476
+#: src/Plugin/Dashboard/Tools_Page.php:481
 #, php-format
 msgid "Wrong %s"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:213
-msgid "Assign Fields"
-msgstr ""
-
-#: src/Acf/Groups/translations.php:235
+#: src/Acf/Groups/translations.php:223
 msgid "Use the Post ID as the Layout ID in the markup"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:102
+#: src/Acf/Groups/translations.php:88
 msgid "Export All Layouts"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:104
+#: src/Acf/Groups/translations.php:90
 msgid "Export Layout"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:112
+#: src/Acf/Groups/translations.php:98
 msgid "Include specific Layouts data in your debug dump"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:119
+#: src/Acf/Groups/translations.php:105
 msgid "Select Layouts to be exported"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:125
+#: src/Acf/Groups/translations.php:111
 msgid "Select the Layout items related to your issue to include them in the debug dump."
 msgstr ""
 
-#: src/Plugin/Dashboard/Html/Import_Printer.php:199
-msgid "Import Demo to Get Started in Seconds"
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:217
-msgid "Whether you're new to Advanced Views or just want a quick way to set up the basics, this demo import will automatically create a working example for you."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:222
-msgid "It's perfect for exploring how Layouts, Post Selections, and ACF fields work together."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:257
-msgid "What this demo does"
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:238
-msgid "Creates 'draft' pages for 'Samsung Galaxy A53', 'Nokia X20' and 'Xiaomi 12T'."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:239
-msgid "Creates an ACF Field Group called \"Phone\" assigned to those pages."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:240
-msgid "Creates a Layout called \"Phone\" that displays fields from the \"Phone\" Field Group."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:241
-msgid "Populates each page’s ACF fields with sample text and adds the Layout shortcode to the page content."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:246
-msgid "Creates a \"draft\" page called \"Article about Samsung\""
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:247
-msgid "Adds a Layout shortcode to the page content with \"object-id\" parameter pointing to \"Samsung Galaxy A53\"."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:260
-msgid "Display multiple items using Post Selections"
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:252
-msgid "Creates a Post Selection called \"List of Phones\" using the \"Phone\" Layout and filtering for the phone pages."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:253
-msgid "Create a 'draft' page called 'Most popular phones in 2022' and adds the Post Selection shortcode to the page content."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:261
-msgid "Importing"
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:226
-msgid "Click Import Demo and wait a few seconds."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:227
-msgid "When done, you'll see quick links to edit all imported items."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:262
-msgid "After Import"
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:263
-msgid "A Delete Demo button will appear if you’d like to remove the demo content later."
-msgstr ""
-
-#: src/Plugin/Dashboard/Html/Import_Printer.php:200
-msgid "Import Demo Now"
-msgstr ""
-
-#: src/Post_Type/Types/Layout/Cpt/Table/Layout_Cpt_Table.php:95
-msgid "Assigned Field Group"
-msgstr ""
-
-#: src/Acf/Groups/translations.php:78
+#: src/Acf/Groups/translations.php:64
 msgid "Enable this setting to improve loading speed by disabling third-party scripts on Layout and Post Selection screens. <br> Note: This can significantly reduce load times on plugin-heavy sites. However, with some themes, it may cause layout issues on these admin screens."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:79
+#: src/Acf/Groups/translations.php:65
 msgid "Automatic error and usage reports to developers, enabling faster issue resolution and plugin improvement. <br> The reports do not include any private or sensitive information. <br> Note: In Advanced Views Pro, the license key/domain pair is always sent, regardless of this setting."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:377
+#: src/Acf/Groups/translations.php:402
 msgid "Arrange"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:385
+#: src/Acf/Groups/translations.php:410
 msgid "Choose how items are arranged"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:424
+#: src/Acf/Groups/translations.php:568
 msgid "Enable Responsive rules"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:425
+#: src/Acf/Groups/translations.php:569
 msgid "Responsive Rules"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:462
-msgid "For debugging purposes, this shows the query used to fetch posts for this Post Selection. Tip: Publish or update your Post Selection, then reload the page to view the latest query."
-msgstr ""
-
-#: src/Acf/Groups/translations.php:467
+#: src/Acf/Groups/translations.php:594
 msgid "When enabled responsive CSS styles are added to the CSS Code field. These styles are automatically updated each time you save. <br>Tip: If you’d like to edit the Post Selection CSS manually, simply disable this option. Disabling this does not remove the previously added CSS Code."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:468
+#: src/Acf/Groups/translations.php:595
 msgid "These rules control Post Selection items responsiveness. <br>Note: These rules are inherited from small to large. For example: If you’ve set up 'Mobile' and 'Desktop' screen rules, then 'Tablet' will have the same rules as 'Mobile' and 'Large Desktop' will have the same rules as 'Desktop'."
-msgstr ""
-
-#. Plugin URI of the plugin
-#. Author URI of the plugin
-#: acf-views.php
-msgid "https://advanced-views.com/"
 msgstr ""
 
 #: src/Plugin/Automated_Reports/State_Report.php:99
@@ -2341,11 +1986,11 @@ msgstr ""
 msgid "Thanks, hide"
 msgstr ""
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:424
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:441
 msgid "Post Content / Product Description"
 msgstr ""
 
-#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:428
+#: src/Field_Provider/Providers/Wp/Wp_Data_Vendor.php:445
 msgid "Post Excerpt / Short Product Description"
 msgstr ""
 
@@ -2353,58 +1998,58 @@ msgstr ""
 msgid "Views are now called Layouts and Cards are called Post Selections. Same great features, just easier to use!"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:114
+#: src/Acf/Groups/translations.php:100
 msgid "Upgrade from version"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:115
+#: src/Acf/Groups/translations.php:101
 msgid "Flush caches"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:127
+#: src/Acf/Groups/translations.php:113
 msgid "If the automatic version migration was interrupted, enter your previous Advanced Views version number here and press 'Process' to manually trigger the migration."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:128
+#: src/Acf/Groups/translations.php:114
 msgid "Activate the option and click 'Process' to flush caches. Note: use separately from other options."
 msgstr ""
 
-#: src/Plugin/Dashboard/Tools_Page.php:325
+#: src/Plugin/Dashboard/Tools_Page.php:329
 msgid "You entered the invalid version number"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:136
+#: src/Acf/Groups/translations.php:122
 msgid "Object Layout"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:29
+#: src/Acf/Groups/translations.php:15
 msgid "To retrieve your GitLab repository ID, follow these steps: 1. Open your repository. 2. Look for the 'Project Information' block on the right-hand side. 3. Click on the three dots icon above the block. 4. Click on the 'Copy project ID' item."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:30
+#: src/Acf/Groups/translations.php:16
 msgid "To retrieve your GitLab access token, follow these steps: 1. Open your GitLab profile. 2. In the left menu, click on the 'Access -> Personal Access Tokens' tab. 3. Create a new token with the 'api' scope. 4. Copy the token value. (You can also use Group and Project tokens if you've a paid GitLab account)"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:228
-#: src/Acf/Groups/translations.php:439
-#: src/Post_Type/Types/Layout/Cpt/Layout_Interactive_Fields.php:194
-#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:192
+#: src/Acf/Groups/translations.php:216
+#: src/Acf/Groups/translations.php:450
+#: src/Post_Type/Types/Layout/Cpt/Layout_Interactive_Fields.php:185
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Interactive_Fields.php:198
 msgid "PHP Controller"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:259
+#: src/Acf/Groups/translations.php:263
 msgid "Define a unique <a target='_blank' href='https://getbem.com/introduction/'>BEM name</a> for the element that will be used in the markup, or leave it empty to use the default ('avf-layout')."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:251
+#: src/Acf/Groups/translations.php:255
 msgid "Define your CSS style rules. <br> Rules defined here will be added within &lt;style&gt;&lt;/style&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts are available: <br><br>  1. '#layout' as a unique instance selector, will be replaced with '.avf-layout--id--{x}' <br> 2. '#layout__' as a full element selector, so '#layout__element' will be replaced with '.avf-layout--id--{x} .avf-layout__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-layout__element' <br> Note: all the shortcuts are compatible with the BEM name option."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:481
+#: src/Acf/Groups/translations.php:607
 msgid "Define a unique <a target='_blank' href='https://getbem.com/introduction/'>BEM name</a> for the element that will be used in the markup, or leave it empty to use the default ('avf-selection')."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:476
+#: src/Acf/Groups/translations.php:603
 msgid "Define your CSS style rules. <br> Rules defined here will be added within &lt;style&gt;&lt;/style&gt; tags ONLY to pages that have this Post Selection. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts are available: <br><br>  1. '#selection' as a unique instance selector, will be replaced with '.avf-selection--id--{x}' <br> 2. '#selection__' as a full element selector, so '#selection__element' will be replaced with '.avf-selection--id--{x} .avf-selection__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-selection__element' <br> Note: all the shortcuts are compatible with the BEM name option."
 msgstr ""
 
@@ -2473,75 +2118,71 @@ msgstr ""
 msgid "gitlab"
 msgstr ""
 
-#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:161
+#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:162
 msgid "Item successfully cloned."
 msgstr ""
 
-#: src/Post_Type/Types/Layout/Integration/Layout_Shortcode.php:255
+#: src/Post_Type/Types/Layout/Integration/Layout_Ajax_Handler.php:59
 msgid "Layout id is wrong"
 msgstr ""
 
-#: src/Post_Type/Types/Post_Selection/Integration/Post_Selection_Shortcode.php:132
+#: src/Post_Type/Types/Post_Selection/Integration/Selection_Ajax_Handler.php:76
 msgid "Post Selection ID is wrong"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:211
+#: src/Acf/Groups/translations.php:197
 msgid "Layout Name"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:244
+#: src/Acf/Groups/translations.php:246
 msgid "The internal name of the Layout, visible on the list screen."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:402
+#: src/Acf/Groups/translations.php:427
 msgid "Selection Name"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:450
+#: src/Acf/Groups/translations.php:454
 msgid "The internal name of the Post Selection, visible on the list screen."
 msgstr ""
 
-#: src/Field_Provider/Core/Settings_Vendor_Integration.php:394
+#: src/Field_Provider/Core/Integration/Settings_Vendor_Integration.php:91
 msgid "Assigned to Layout"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:162
-msgid "By default, an Object field is rendered in the Layout template as an HTML link to the selected object. <br><br> To display fields from within the selected object, assign a separate Layout with the target object fields. <br><br> Example: To display an excerpt from a Post Object, create a separate Layout with the Post Excerpt field and assign it here. <a target='_blank' href='https://docs.advanced-views.com/field-types/relational/relationship-field'>Read more</a>"
+#: src/Acf/Groups/translations.php:148
+msgid "By default, an Object field is rendered in the Layout template as an HTML link to the selected object. <br><br> To display fields from within the selected object, assign a separate Layout with the target object fields. <br><br> Example: To display an excerpt from a Post Object, create a separate Layout with the Post Excerpt field and assign it here. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/relational/relationship-field'>Read more</a>"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:239
+#: src/Acf/Groups/translations.php:241
 msgid "With Gutenberg Block"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:247
-msgid "If you're making an internal Layout for the <a target='_blank' href='https://docs.advanced-views.com/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://docs.advanced-views.com/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://docs.advanced-views.com/field-types/layout/flexible-field'>flexible</a> field, then fill out this field."
+#: src/Acf/Groups/translations.php:251
+msgid "If you're making an internal Layout for the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/flexible-field'>flexible</a> field, then fill out this field."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:248
-msgid "Output preview of the generated template, using the <a target='_blank' href='https://docs.advanced-views.com/features/smart-templates'>chosen template engine</a>. <br> Important! Publish or Update your Layout to see the latest markup."
+#: src/Acf/Groups/translations.php:252
+msgid "Output preview of the generated template, using the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>chosen template engine</a>. <br> Important! Publish or Update your Layout to see the latest markup."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:249
-msgid "Write your own template with full control over the HTML markup. <br> Copy the Default Template code and make your changes. <br><br> Check out our Docs to learn more about the <a target='_blank' href='https://docs.advanced-views.com/features/smart-templates'>available template engines</a>. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace)."
+#: src/Acf/Groups/translations.php:253
+msgid "Write your own template with full control over the HTML markup. <br> Copy the Default Template code and make your changes. <br><br> Check out our Docs to learn more about the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>available template engines</a>. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace)."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:250
-msgid "Choose one of the <a target='_blank' href='https://docs.advanced-views.com/features/smart-templates'>supported template engines</a>, which will be used for this Layout."
+#: src/Acf/Groups/translations.php:254
+msgid "Choose one of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>supported template engines</a>, which will be used for this Layout."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:256
-msgid "By customizing the PHP Controller instance you can add extra variables to the template and define the AJAX and REST API handlers. <a target='_blank' href='https://docs.advanced-views.com/layouts/code-fields/layout-controller'>Read more</a> <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace)."
+#: src/Acf/Groups/translations.php:260
+msgid "By customizing the PHP Controller instance you can add extra variables to the template and define the AJAX and REST API handlers. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/layout-controller'>Read more</a> <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace)."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:257
-msgid "By default, every Layout is a <a target='_blank' href='https://docs.advanced-views.com/layouts/code-fields/javascript-code'>web component</a>, which allows you to work easily with the element in the JS code field. <br><br> Set it to 'None' if you're going to use the <a target='_blank' href='https://docs.advanced-views.com/layouts/component-options/interactivity-api'>WP Interactivity API</a>."
+#: src/Acf/Groups/translations.php:261
+msgid "By default, every Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, which allows you to work easily with the element in the JS code field. <br><br> Set it to 'None' if you're going to use the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:265
-msgid "Here you can see the preview of the Layout and play with CSS rules. <br>Important! Update the View after changes and reload the page to see the latest markup here. <br>Your changes to the preview won't be applied to the view automatically, if you want to keep them copy amended CSS to the 'CSS Code' field and press the 'Update' button. <br> Note: styles from your front page are included in the preview (some differences may appear)."
-msgstr ""
-
-#: src/Acf/Groups/translations.php:266
+#: src/Acf/Groups/translations.php:279
 msgid "This field is deprecated."
 msgstr ""
 
@@ -2549,236 +2190,216 @@ msgstr ""
 msgid "PHP"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:344
-msgid "Rules for the meta query. Multiple rules are supported. <a target='_blank' href='https://docs.advanced-views.com/post-selections/filters/meta-filters'>Read more</a> <br>If you want to see the query that was created by your input, update the Post Selection and reload the page. After have a look at the 'Query Preview' field in the 'Advanced' tab"
+#: src/Acf/Groups/translations.php:369
+msgid "Rules for the meta query. Multiple rules are supported. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br>If you want to see the query that was created by your input, update the Post Selection and reload the page. After have a look at the 'Query Preview' field in the 'Advanced' tab"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:75
-msgid "Enable to store Layout and Post Selection data inside the child theme folder (instead of the database). <br> This allows you to edit files using your favourite editor (IDE), and do version control with auto sync. <a target='_blank' href='https://docs.advanced-views.com/features/file-system-storage'>Read more</a> <br> Important: you should use a <a target='_blank' href='https://developer.wordpress.org/themes/advanced-topics/child-themes/'>child theme</a>, otherwise automatic theme updates will erase the data."
+#: src/Acf/Groups/translations.php:61
+msgid "Enable to store Layout and Post Selection data inside the child theme folder (instead of the database). <br> This allows you to edit files using your favourite editor (IDE), and do version control with auto sync. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage'>Read more</a> <br> Important: you should use a <a target='_blank' href='https://developer.wordpress.org/themes/advanced-topics/child-themes/'>child theme</a>, otherwise automatic theme updates will erase the data."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:80
-msgid "Controls the <a target='_blank' href='https://docs.advanced-views.com/features/smart-templates'>template engine</a> setting for new Layouts and Post Selections."
+#: src/Acf/Groups/translations.php:66
+msgid "Controls the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>template engine</a> setting for new Layouts and Post Selections."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:83
-msgid "When present, this value is used as the default for the 'style.scss' file of Layout and Post Selection, which is useful e.g. when <a target='_blank' href='https://docs.advanced-views.com/features/file-system-storage/advanced-usage'>Tailwind is in use</a>. <br> If skipped, 'style.scss' creation will be omitted."
+#: src/Acf/Groups/translations.php:69
+msgid "When present, this value is used as the default for the 'style.scss' file of Layout and Post Selection, which is useful e.g. when <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage/advanced-usage'>Tailwind is in use</a>. <br> If skipped, 'style.scss' creation will be omitted."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:84
-msgid "By saving Layouts and Post Selections in your GitLab repository, you can create your own library and reuse them on other websites. <br> <a target='_blank' href='https://docs.advanced-views.com/features/workflow/cross-installation-components'>Read more</a>"
+#: src/Acf/Groups/translations.php:70
+msgid "By saving Layouts and Post Selections in your GitLab repository, you can create your own library and reuse them on other websites. <br> <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/workflow/cross-installation-components'>Read more</a>"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:479
-msgid "By default, every Post Selection is a <a target='_blank' href='https://docs.advanced-views.com/post-selections/code-fields/javascript-code'>web component</a>, which allows you to work easily with the element in the JS code field. <br><br> Set it to 'None' if you're going to use the <a target='_blank' href='https://docs.advanced-views.com/post-selections/component-options/interactivity-api'>WP Interactivity API</a>."
+#: src/Acf/Groups/translations.php:605
+msgid "By default, every Post Selection is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/code-fields/javascript-code'>web component</a>, which allows you to work easily with the element in the JS code field. <br><br> Set it to 'None' if you're going to use the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/component-options/interactivity-api'>WP Interactivity API</a>."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:473
-msgid "Output preview of the generated template using the <a target='_blank' href='https://docs.advanced-views.com/features/smart-templates'>chosen template engine</a>. <br> Important! Publish or Update your Post Selection to see the latest markup."
+#: src/Acf/Groups/translations.php:600
+msgid "Output preview of the generated template using the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>chosen template engine</a>. <br> Important! Publish or Update your Post Selection to see the latest markup."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:474
-msgid "Write your own template with full control over the HTML markup. <br> Copy the Default Template code and make your changes. <br><br> Check out our Docs to learn more about the <a target='_blank' href='https://docs.advanced-views.com/features/smart-templates'>available template engines</a>. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace). <br><br> Make sure you've retained all the default classes; otherwise, pagination won't work."
+#: src/Acf/Groups/translations.php:601
+msgid "Write your own template with full control over the HTML markup. <br> Copy the Default Template code and make your changes. <br><br> Check out our Docs to learn more about the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>available template engines</a>. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace). <br><br> Make sure you've retained all the default classes; otherwise, pagination won't work."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:475
-msgid "Choose one of the <a target='_blank' href='https://docs.advanced-views.com/features/smart-templates'>supported template engines</a>, which will be used for this Post Selection."
+#: src/Acf/Groups/translations.php:602
+msgid "Choose one of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>supported template engines</a>, which will be used for this Post Selection."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:478
-msgid "By customizing the PHP Controller instance, you can add extra variables to the template, extra arguments to the <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query instance</a>, and define the AJAX and REST API handlers. <a target='_blank' href='https://docs.advanced-views.com/post-selections/code-fields/selection-controller'>Read more</a> <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace)."
+#: src/Acf/Groups/translations.php:596
+msgid "If enabled then the selected pagination type is applied and the 'Posts per page' rule takes effect. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/features/posts-pagination'>Read more</a>."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:469
-msgid "If enabled then the selected pagination type is applied and the 'Posts per page' rule takes effect. <a target='_blank' href='https://docs.advanced-views.com/post-selections/features/posts-pagination'>Read more</a>."
+#: src/Acf/Groups/translations.php:514
+msgid "Enter the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>custom shortcode argument</a> name which will be used in the query."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:484
-msgid "See an output preview of your Post Selection, where you can test some CSS styles. <br> Styles from your front page are included in the preview (some differences may appear). <br>Note: Press 'Update' if you have changed Custom Markup (in the Template tab) to see the latest preview. <br> After testing: Copy and paste the Card styles to the CSS Code field. <br> Important! Don't style your View here, instead use the CSS Code field in your View for this goal."
-msgstr ""
-
-#: src/Acf/Groups/translations.php:543
-msgid "Enter the <a target='_blank' href='https://docs.advanced-views.com/post-selections/embedding-shortcode'>custom shortcode argument</a> name which will be used in the query."
-msgstr ""
-
-#: src/Plugin/Dashboard/Admin_Pages.php:392
+#: src/Plugin/Dashboard/Admin_Pages.php:339
 msgid "Get Pro"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:163
+#: src/Acf/Groups/translations.php:149
 msgid "Select the gallery layout type. Customize the layout after saving, by editing the JS Code in the Styles & Scripts tab"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:164
+#: src/Acf/Groups/translations.php:150
 msgid "Select the lightbox library to enable. Customize the lightbox after saving, by editing the JS Code in the Styles & Scripts tab"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:165
+#: src/Acf/Groups/translations.php:151
 msgid "Select the slider library to enable. <br> Customize the slider after saving, by editing the JS Code in the Styles & Scripts tab"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:212
-msgid "Data"
-msgstr ""
-
-#: src/Acf/Groups/translations.php:220
-#: src/Acf/Groups/translations.php:435
+#: src/Acf/Groups/translations.php:208
+#: src/Acf/Groups/translations.php:579
 msgid "Styles & Scripts"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:223
+#: src/Acf/Groups/translations.php:211
+#: src/Acf/Groups/translations.php:444
 msgid "Output"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:226
-#: src/Acf/Groups/translations.php:423
+#: src/Acf/Groups/translations.php:212
+#: src/Acf/Groups/translations.php:445
 msgid "Editorial description"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:227
-#: src/Acf/Groups/translations.php:438
+#: src/Acf/Groups/translations.php:215
 msgid "Developer"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:300
-#: src/Acf/Groups/translations.php:527
+#: src/Acf/Groups/translations.php:325
+#: src/Acf/Groups/translations.php:498
 msgid "Value Type"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:302
-#: src/Acf/Groups/translations.php:529
+#: src/Acf/Groups/translations.php:327
+#: src/Acf/Groups/translations.php:500
 msgid "Dynamic Source"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:303
+#: src/Acf/Groups/translations.php:328
 msgid "Post Field Group"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:304
+#: src/Acf/Groups/translations.php:329
 msgid "Post Field"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:305
+#: src/Acf/Groups/translations.php:330
 msgid "Date Modifier"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:306
+#: src/Acf/Groups/translations.php:331
 msgid "Query Parameter Name"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:307
+#: src/Acf/Groups/translations.php:332
 msgid "Custom Argument Name"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:314
-#: src/Acf/Groups/translations.php:538
+#: src/Acf/Groups/translations.php:339
+#: src/Acf/Groups/translations.php:509
 msgid "Choose the compared value type"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:315
+#: src/Acf/Groups/translations.php:340
 msgid "Static value that will be compared.<br>Can be empty, in case you want to compare with empty string."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:316
-#: src/Acf/Groups/translations.php:540
+#: src/Acf/Groups/translations.php:341
+#: src/Acf/Groups/translations.php:511
 msgid "Dynamic source that will be compared."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:317
+#: src/Acf/Groups/translations.php:342
 msgid "Select the group that contains the field whose value (from the current post) should be picked up dynamically."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:318
+#: src/Acf/Groups/translations.php:343
 msgid "Select the field (from the current post) whose value should be picked up dynamically."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:319
+#: src/Acf/Groups/translations.php:344
 msgid "Optionally enter a <a target='_blank' href='https://www.php.net/manual/en/function.strtotime.php'>relative date modifier</a> (e.g. <strong>+1 day</strong>, <strong>-1 week</strong>) to offset the current date/time. Leave empty to use the current date/time as-is."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:320
+#: src/Acf/Groups/translations.php:345
 msgid "Enter the name of the URL query parameter (from &#36;_GET) whose value should be picked up dynamically."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:321
-msgid "Enter the <a target='_blank' href='https://docs.advanced-views.com/post-selections/embedding-shortcode'>custom shortcode argument</a> name whose value should be picked up dynamically."
-msgstr ""
-
-#: src/Acf/Groups/translations.php:327
-msgid "Greater than"
-msgstr ""
-
-#: src/Acf/Groups/translations.php:328
-msgid "At least"
-msgstr ""
-
-#: src/Acf/Groups/translations.php:330
-msgid "At most"
-msgstr ""
-
-#: src/Acf/Groups/translations.php:332
-msgid "Does not contain"
-msgstr ""
-
-#: src/Acf/Groups/translations.php:334
-msgid "Does not exist"
-msgstr ""
-
-#: src/Acf/Groups/translations.php:338
-#: src/Acf/Groups/translations.php:357
-#: src/Acf/Groups/translations.php:554
-#: src/Acf/Groups/translations.php:573
-msgid "Condition"
+#: src/Acf/Groups/translations.php:346
+msgid "Enter the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>custom shortcode argument</a> name whose value should be picked up dynamically."
 msgstr ""
 
 #: src/Acf/Groups/translations.php:352
-#: src/Acf/Groups/translations.php:371
-#: src/Acf/Groups/translations.php:568
-#: src/Acf/Groups/translations.php:587
-msgid "Match ALL"
+msgid "Greater than"
 msgstr ""
 
 #: src/Acf/Groups/translations.php:353
-#: src/Acf/Groups/translations.php:372
-#: src/Acf/Groups/translations.php:569
-#: src/Acf/Groups/translations.php:588
+msgid "At least"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:355
+msgid "At most"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:357
+msgid "Does not contain"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:359
+msgid "Does not exist"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:363
+#: src/Acf/Groups/translations.php:382
+#: src/Acf/Groups/translations.php:525
+#: src/Acf/Groups/translations.php:544
+msgid "Condition"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:377
+#: src/Acf/Groups/translations.php:396
+#: src/Acf/Groups/translations.php:539
+#: src/Acf/Groups/translations.php:558
+msgid "Match ALL"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:378
+#: src/Acf/Groups/translations.php:397
+#: src/Acf/Groups/translations.php:540
+#: src/Acf/Groups/translations.php:559
 msgid "Match ANY"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:403
+#: src/Acf/Groups/translations.php:428
 msgid "Query"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:416
-msgid "Filters"
-msgstr ""
-
-#: src/Acf/Groups/translations.php:419
-msgid "Display"
-msgstr ""
-
-#: src/Acf/Groups/translations.php:420
-#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Meta_Boxes.php:137
+#: src/Acf/Groups/translations.php:565
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Meta_Boxes.php:182
 msgid "Layout for Results"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:432
+#: src/Acf/Groups/translations.php:576
 msgid "Default Selection Template"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:433
+#: src/Acf/Groups/translations.php:577
 msgid "Custom Selection Template"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:465
+#: src/Acf/Groups/translations.php:593
 msgid "Select the slider library to enable. <br> Customize the slider after saving, by editing the JS Code in the Styles & Scripts tab."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:470
+#: src/Acf/Groups/translations.php:597
 msgid "Defines a way in which user can load more. For 'Load More Button' and 'Page Numbers' cases a special markup will be added to the Post Selection automatically, you can style it in the Styles & Scripts tab."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:472
+#: src/Acf/Groups/translations.php:599
 msgid "Controls how many posts will be displayed initially and how many posts will be appended every time when user triggers 'Load More'. Total amount of posts is limited by the 'Maximum number of posts' field in the 'Query' tab."
 msgstr ""
 
@@ -2786,8 +2407,8 @@ msgstr ""
 msgid "Static term"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:560
-msgid "Rules for the taxonomy query. Multiple rules are supported. <a target='_blank' href='https://docs.advanced-views.com/post-selections/filters/taxonomy-filters'>Read more</a> <br> If you want to see the query that was created by your input, update the Post Selection and reload the page. After have a look at the 'Query Preview' field in the 'Query' tab"
+#: src/Acf/Groups/translations.php:531
+msgid "Rules for the taxonomy query. Multiple rules are supported. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> If you want to see the query that was created by your input, update the Post Selection and reload the page. After have a look at the 'Query Preview' field in the 'Query' tab"
 msgstr ""
 
 #: src/Post_Type/Types/Post_Selection/Acf/Integrations/Meta_Field_Settings_Integration.php:41
@@ -2818,37 +2439,27 @@ msgstr ""
 msgid "Custom shortcode argument"
 msgstr ""
 
-#: src/Post_Type/Core/Cpt/Cpt_Meta_Boxes.php:44
+#: src/Post_Type/Core/Cpt/Cpt_Meta_Boxes.php:38
 msgid "Help & Documentation"
 msgstr ""
 
-#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:276
-msgid "Query posts to display using this Layout"
-msgstr ""
-
-#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:305
-#: src/Post_Type/Types/Layout/Cpt/Table/Layout_Cpt_Table.php:94
+#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:152
+#: src/Post_Type/Types/Layout/Cpt/Table/Layout_Cpt_Table.php:86
 msgid "Embed the Layout"
 msgstr ""
 
-#. translators: %s - plural name of the CPT.
-#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:343
-#, php-format
-msgid "Used by %s"
-msgstr ""
-
-#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:360
+#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:161
+#: src/Post_Type/Types/Layout/Cpt/Table/Layout_Cpt_Table.php:87
 msgid "Field Groups"
 msgstr ""
 
 #. translators: %s is the plural name of the CPT.
-#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:376
+#: src/Post_Type/Types/Layout/Cpt/Layout_Meta_Boxes.php:147
 #, php-format
 msgid "Nested %s"
 msgstr ""
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Meta_Boxes.php:103
-#: src/Post_Type/Types/Post_Selection/Cpt/Table/Post_Selection_Table.php:119
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Meta_Boxes.php:137
 msgid "Embed the Post Selection"
 msgstr ""
 
@@ -2857,7 +2468,7 @@ msgstr ""
 msgid "Display framework with full control over selection and layout. Lightweight and compatible with any theme or page builder."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:301
+#: src/Acf/Groups/translations.php:326
 msgid "Static Value"
 msgstr ""
 
@@ -2887,15 +2498,15 @@ msgstr ""
 msgid "Select a %s to see the preview"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:224
+#: src/Acf/Groups/translations.php:213
 msgid "Register custom Gutenberg Block"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:253
-msgid "If a block vendor is selected then a <a target='_blank' href='https://docs.advanced-views.com/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block."
+#: src/Acf/Groups/translations.php:258
+msgid "If a block vendor is selected then a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block."
 msgstr ""
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:127
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:137
 msgid "Copy Shortcode"
 msgstr ""
 
@@ -2955,10 +2566,13 @@ msgstr ""
 msgid "Term"
 msgstr ""
 
+#: src/Acf/Groups/translations.php:293
 #: src/Post_Type/Types/Layout/Integration/Elementor/Layout_Object_Source.php:37
 msgid "Menu"
 msgstr ""
 
+#: src/Acf/Groups/translations.php:239
+#: src/Acf/Groups/translations.php:292
 #: src/Post_Type/Types/Layout/Integration/Elementor/Layout_Object_Source.php:38
 msgid "Comment"
 msgstr ""
@@ -3029,44 +2643,44 @@ msgctxt "block description"
 msgid "Displays a Post Selection from Advanced Views."
 msgstr ""
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:154
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:147
 msgid "Using Gutenberg?"
 msgstr ""
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:132
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:142
 msgid "Embed with the AV Layout block."
 msgstr ""
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:131
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:141
 msgid "Embed with the AV Post Selection block."
 msgstr ""
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:155
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:148
 msgid "Using Elementor?"
 msgstr ""
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:135
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:145
 msgid "Embed with the AV Layout widget."
 msgstr ""
 
-#: src/Plugin/Dashboard/Html/Postbox_Printer.php:134
+#: src/Plugin/Dashboard/Html/Postbox_Printer.php:144
 msgid "Embed with the AV Post Selection widget."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:222
+#: src/Acf/Groups/translations.php:210
 msgid "JavaScript code"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:252
-msgid "Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://docs.advanced-views.com/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://docs.advanced-views.com/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace)."
+#: src/Acf/Groups/translations.php:256
+msgid "Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace)."
 msgstr ""
 
-#: src/Acf/Groups/translations.php:437
+#: src/Acf/Groups/translations.php:581
 msgid "JavaScript Code"
 msgstr ""
 
-#: src/Acf/Groups/translations.php:477
-msgid "Configure libraries or add custom code to your Post Selection.<br><br> By default, the Post Selection is a <a target='_blank' href='https://docs.advanced-views.com/post-selections/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://docs.advanced-views.com/post-selections/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this Post Selection. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace)."
+#: src/Acf/Groups/translations.php:604
+msgid "Configure libraries or add custom code to your Post Selection.<br><br> By default, the Post Selection is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this Post Selection. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace)."
 msgstr ""
 
 #. translators: %s - the file system storage state, 'enabled' or 'disabled'.
@@ -3113,22 +2727,286 @@ msgstr ""
 msgid "Create reusable displays for WordPress and custom-field data."
 msgstr ""
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:47
-msgid "Query posts, products or custom post types and display each result using a Layout with a"
-msgstr ""
-
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:51
-msgid "Add filters, sorting and pagination as needed."
-msgstr ""
-
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:80
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:72
 msgid "Request is wrong, required fields are missing."
 msgstr ""
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:91
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:85
 msgid "Request is wrong, Selection is missing."
 msgstr ""
 
-#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:100
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:94
 msgid "Request is wrong, Selection is unavailable."
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: acf-views.php
+msgid "https://wplake.org/advanced-views-lite/"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:198
+msgid "Item Settings"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:199
+msgid "Item type"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:200
+msgid "Item format"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:201
+msgid "Item Fields"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:224
+msgid "Permissions"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:225
+msgid "Visiblity options"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:226
+msgid "Limit visibility only to roles"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:227
+msgid "Hide only from roles"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:228
+#: src/Acf/Groups/translations.php:230
+#: src/Acf/Groups/translations.php:563
+#: src/Acf/Groups/translations.php:564
+msgid "Mount Points"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:229
+msgid "Mount Options"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:231
+msgid "Embed Options"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:232
+msgid "Embedding options"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:233
+msgid "Source type"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:234
+#: src/Acf/Groups/translations.php:294
+msgid "Options page"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:236
+msgid "Posts"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:237
+msgid "Users"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:238
+msgid "Terms"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:240
+msgid "Menus"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:247
+msgid "The type of the data object the Layout displays."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:248
+msgid "'Single item' Layout displays one object, 'Multiple items' displays a set of the objects."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:249
+msgid "Assign item fields to your Layout. <br> Tip: hover mouse on the field number column and drag to reorder."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:259
+msgid "By default, if all the selected fields are empty, the template won't be rendered. <br> Enable this option if you have specific logic inside the template and you want to render it even when all the fields are empty."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:268
+msgid "The Layout is shown only to users with the selected roles. Leave empty for no limits."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:269
+msgid "The Layout is hidden from users with the selected roles. Leave empty for no limits."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:270
+#: src/Acf/Groups/translations.php:590
+msgid "'Mount' this item to a location that doesn't support shortcodes. Mounting uses 'the_content' theme hook. <a target=\"_blank\" href=\"https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro\">Read more</a>"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:271
+msgid "'Context-driven' takes the item(s) from the current context (the current page, user or loop item, the main query posts). 'Defined' sets the source explicitly in the shortcode."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:272
+msgid "The options page slug (or ACF post id), the fields are loaded from."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:273
+msgid "The posts of the selected Post Selections are displayed in the given order, without de-duplication. Can't be combined with the 'Posts' field."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:274
+msgid "Specific posts (Pages, CPT items, Products). Can't be combined with the 'Post Selections' field."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:275
+msgid "Specific users."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:276
+msgid "Specific taxonomy term IDs. Separate multiple IDs with a comma, e.g. 12,34,56."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:277
+msgid "Specific comment IDs. Separate multiple IDs with a comma, e.g. 12,34,56."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:278
+msgid "Specific menus."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:285
+#: src/Acf/Groups/translations.php:613
+msgid "Add Mount Point"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:289
+msgid "Post (Page"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:291
+msgid "Taxonomy term"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:295
+msgid "Mixed (legacy)"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:296
+msgid "Single item"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:297
+msgid "Multiple items (loop)"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:308
+msgid "Context-driven"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:309
+msgid "Defined"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:438
+msgid "Sorting"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:446
+msgid "Preview: Context post"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:447
+msgid "Preview: Results"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:448
+msgid "Preview: Query arguments"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:449
+msgid "Advanced"
+msgstr ""
+
+#: src/Acf/Groups/translations.php:467
+msgid "Optional. Select a post (or page/CPT item) to resolve the query context from. <br> This setting affects only the Preview fields. <br> Update your Post Selection to see the result."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:468
+msgid "Displays the first 20 matched posts in a list for preview."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:469
+msgid "Publish or update your Post Selection to see the latest query."
+msgstr ""
+
+#: src/Acf/Groups/translations.php:470
+msgid "By customizing the PHP Controller instance, you can add extra arguments to the <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query instance</a>. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace)."
+msgstr ""
+
+#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:265
+msgid "Search for name, description or id."
+msgstr ""
+
+#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:745
+msgid "today"
+msgstr ""
+
+#. translators: %s - time difference, e.g. '2 weeks'.
+#: src/Post_Type/Core/Cpt/Table/Cpt_Table.php:751
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#. translators: %s: CPT name.
+#: src/Post_Type/Types/Layout/Cpt/Table/Layout_Cpt_Table.php:90
+#, php-format
+msgid "%s"
+msgstr ""
+
+#: src/Post_Type/Types/Layout/Integration/Shortcode/Layout_Shortcode_Renderer.php:123
+msgid "The Layout arguments contain a wrong value"
+msgstr ""
+
+#: src/Post_Type/Types/Post_Selection/Cpt/Post_Selection_Cpt.php:40
+msgid "Create a dynamic Post, Product or Custom Post Type query and display its results in any Layout."
+msgstr ""
+
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Meta_Boxes.php:120
+msgid "Displaying results"
+msgstr ""
+
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Meta_Boxes.php:122
+msgid "To display Selection results add it as a Source in any post Layout"
+msgstr ""
+
+#. translators: %d: total found items amount.
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Results_Preview.php:109
+#, php-format
+msgid "Total found items: %d"
+msgstr ""
+
+#: src/Post_Type/Types/Post_Selection/Cpt/Selection_Results_Preview.php:116
+msgid "No matching items found on the site. Try to set the context or adjust the filters."
+msgstr ""
+
+#: src/Post_Type/Types/Post_Selection/Cpt/Table/Selection_Cpt_Table.php:65
+msgid "Unique ID"
+msgstr ""
+
+#: src/Post_Type/Types/Post_Selection/Cpt/Table/Selection_Cpt_Table.php:67
+msgid "Created"
+msgstr ""
+
+#. translators: %s is a Post Selection unique id.
+#: src/Post_Type/Types/Post_Selection/Integration/Post_Selection_Shortcode.php:204
+#, php-format
+msgid "Post Selection (#%s) has no Template to render"
 msgstr ""

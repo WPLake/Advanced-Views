@@ -30,7 +30,7 @@ class Layout_Cpt extends Cpt {
 		$directly_label = __( 'directly, or use it to display each result in a Post Selection.', 'acf-views' );
 		$use_text       = sprintf( '%s ', $use_label );
 		$directly_text  = sprintf( ' %s', $directly_label );
-		$layout_link    = self::link_tags( 'https://docs.advanced-views.com/getting-started/first-layout', $singular_name );
+		$layout_link    = self::link_tags( 'https://wplake.gitbook.io/advanced-views/getting-started/first-layout', $singular_name );
 
 		$tags = array(
 			__( 'Create reusable displays for WordPress and custom-field data.', 'acf-views' ),

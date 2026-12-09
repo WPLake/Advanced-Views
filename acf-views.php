@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name: Advanced Views Lite
- * Plugin URI: https://advanced-views.com/
+ * Plugin URI: https://wplake.org/advanced-views-lite/
  * Description: Display framework with full control over selection and layout. Lightweight and compatible with any theme or page builder.
  * Version: 3.9.10
  * Author: WPLake
- * Author URI: https://advanced-views.com/
+ * Author URI: https://wplake.org/advanced-views-lite/
  * Text Domain: acf-views
  * Domain Path: /lang
  * License: GPLv2 or later
