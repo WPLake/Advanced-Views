@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Advanced Views Lite
+ * Plugin Name: Advanced Views
  * Plugin URI: https://wplake.org/advanced-views-lite/
  * Description: Simple template builder for fully customizable layouts powered by dynamic data and built-in JS libraries.
  * Version: 3.9.10

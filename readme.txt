@@ -1,8 +1,8 @@
 === Advanced Views - Template Builder: Post Grids, Sliders, Galleries & More ===
 Contributors: wplakeorg
-Tags: gutenberg, elementor, posts grid, custom fields, templates
+Tags: post grids, sliders, galleries, masonry, custom fields
 Requires at least: 5.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 3.9.10
 License: GPLv2 or later
@@ -12,89 +12,77 @@ Craft fully customizable layouts powered by dynamic data and built-in JS librari
 
 == Description ==
 
-Create fully customizable layouts powered by dynamic data and precise Post Queries with native support for Advanced Custom Fields (ACF), Meta Box, and Pods fields.
+Craft fully customizable layouts powered by dynamic data and built-in JS libraries. Comes with precise post query builder and native support for [Advanced Custom Fields](https://wordpress.org/plugins/advanced-custom-fields/) (ACF), [Meta Box](https://wordpress.org/plugins/meta-box/), and [Pods](https://wordpress.org/plugins/pods/) fields.
 
-==⭐ Why Choose Advanced Views?==
+✅ Minimalistic, cross-theme
+✅ Fully editable markup
+✅ Lightweight & clean output
 
-Advanced Views is a framework that empowers you to create the layouts and selections you need, without bloatware or heavy dependencies.
+==🧩 Popular Use Cases==
 
-✅ **Solid by design**: craft modular and reusable layouts. Avoid repetition, style conflicts, and messy code snippets.
-✅ **Content-driven**: pull content dynamically, with granular filtering and sorting options, built on top of the native WordPress Query. Master advanced database queries with post fields, taxonomies, and meta values.
-✅ **Time-saver**: automate the groundwork and data fetching. Focus on creating while leaving typical routines behind.
-✅ **Fully customizable**: directly access the template code to create advanced elements, like Grids and Sliders, and harness your theme styles and scripts.
-✅ **Easy to embed**: using cross-editor shortcode or Gutenberg/Elementor integrations.
+🔹Custom Post Types: query and display items with meta fields in a Grid/Slider
+🔹Images: [display ACF Gallery](https://wplake.gitbook.io/advanced-views/field-types/media/gallery-field/render-options), MetaBox, or Woo Product Gallery in a Masonry/LightGallery
+🔹Repeatable post meta: [display posts](https://wplake.gitbook.io/advanced-views/field-types/relational/relationship-field/render-options) from ACF Relationship in a Slider
+🔹Map fields: [display chosen locations](https://wplake.gitbook.io/advanced-views/field-types/media/map-field) as map markers or text addresses
 
-==🧩 Plenty of Use Cases==
+==⭐ Precise Post, Product & CPT queries==
 
-Custom fields and Post Types are essential to WordPress. Advanced Views natively supports them – giving you the freedom to pull, mix, and combine them in a common layout.
+Advanced Views includes a powerful post query builder built on top of the native [WP_Query](https://developer.wordpress.org/reference/classes/wp_query/), with precise filtering capabilities.
 
-Popular scenarios include:
+Quickly create common queries using the UI or add any supported parameter using a built-in query snippet.
 
-**Displaying custom fields:**
+🔹Filter & Sort options
+🔹[Advanced Taxonomy queries](https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters)
+🔹[Advanced Meta queries](https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters)
 
-🔹On a single page: to enrich landing page sections
-🔹CPT-wide: estimated delivery time for all Products
-🔹Site-wide: contact details from the Options page
-🔹User-specific: fields of the current user in a custom banner or profile page
+==🚀 Fully Editable Template==
 
-**Displaying Posts, Products and CPT:**
+Tired of complex, restrictive UI options?
 
-🔹Posts: blog posts from a specific category
-🔹WooCommerce: related Products in a grid or carousel
-🔹Event lists: Show upcoming events, hide past events
-🔹Real Estate listings: properties by location, size, or type
-🔹Locations map: display all pick-up location markers on a single map
-🔹Reviews and Comments: product reviews or user comments
+Your markup, your rules. Advanced Views [keeps your templates fully editable](https://wplake.gitbook.io/advanced-views/layouts/code-fields/custom-template) and preserves direct access to the markup.
 
-==🔗 Multiple Content Sources==
+Add conditions and custom logic, filter data and modify field values.
 
-Advanced Views is vendor-independent and plugin-agnostic - so it will work with WordPress Posts, WooCommerce Products, and any CPT on your website.
+🔹Automatically generated templates: use as is or customize.
+🔹[Choice of template engines](https://wplake.gitbook.io/advanced-views/features/smart-templates): Twig, Blade, or PHP.
+🔹Best practices: scoped Web Components, clean BEM classes.
 
-Learn it once and use it everywhere with built-in support for:
+==🔗 Rich Dynamic Data Support==
 
-🔹All Custom Post Types registered in WordPress
-🔹[WordPress post fields](https://wplake.gitbook.io/advanced-views/fields/wordpress-fields) (title, featured image, author, taxonomy terms...)
-🔹[Woo Product fields](https://wplake.gitbook.io/advanced-views/fields/woo-product-fields) (price, sku, stock status, weight...)
+Out of the box, Advanced Views supports any Custom Post Types and 100+ different field types:
+
+🔹[WordPress post fields](https://wplake.gitbook.io/advanced-views/fields/wordpress-fields) (title, featured image, author, taxonomy terms…)
+🔹[Woo Product fields](https://wplake.gitbook.io/advanced-views/fields/woo-product-fields) (price, sku, stock status, weight…)
 🔹[Advanced Custom Fields](https://wplake.gitbook.io/advanced-views/fields/meta-plugins/advanced-custom-fields) (whether it’s text, select, image, gallery, repeater or relationship)
-🔹[MetaBox fields](https://wplake.gitbook.io/advanced-views/fields/meta-plugins/meta-box-fields) (like map, oEmbed, taxonomy, group... )
-🔹[Pods fields](https://wplake.gitbook.io/advanced-views/fields/meta-plugins/pods-fields) (from WYSIWYG, price, date and time... )
+🔹[MetaBox fields](https://wplake.gitbook.io/advanced-views/fields/meta-plugins/meta-box-fields) (like map, oEmbed, taxonomy, group… )
+🔹[Pods fields](https://wplake.gitbook.io/advanced-views/fields/meta-plugins/pods-fields) (WYSIWYG, price, date… )
 
-You can integrate data from any external source, including API-based, directly into Layouts using snippets.
+==🧩 Built-in Interactive Libraries==
 
-==🚀 Powerful features==
+Advanced Views [comes with a set](https://wplake.gitbook.io/advanced-views/layouts/features/pre-built-libraries) of popular, pre-configured JavaScript libraries.
 
-Whether you're a developer working on a child theme, a web creator using a page builder, or a tech-savvy website owner, Advanced Views makes the process easier with:
+When enabled in a layout, the plugin generates an easy-to-edit, layout-specific JS setup and loads on demand — only on pages where that layout is used.
 
-🔹[Storage options](https://wplake.gitbook.io/advanced-views/features/file-system-storage): craft Layouts using the on-site editor, or edit them inside your favourite IDE, with git-friendly templates.
-🔹[Multilingual-friendly](https://wplake.gitbook.io/advanced-views/layouts/features/string-translations): translate any text or label in the Layouts using your favourite tool  (like WPML or Polylang)
-🔹[Automatic template validation](https://wplake.gitbook.io/advanced-views/features/workflow/template-validation): keep all the Layouts up-to-date with bulk validation, and get prompted to update the relevant layouts when used meta fields have been changed.
-🔹[Template engine options](https://wplake.gitbook.io/advanced-views/features/smart-templates): opt for the Twig or Blade template engine site-wide, or mix it up and make a per Layout decision.
-🔹[On demand assets](https://wplake.gitbook.io/advanced-views/layouts/code-fields/css-code): get layout styles and scripts injected just-in-time, on a per-page basis. Make fast page loading and great speed metrics your defaults.
-🔹[Live reload and Dev mode](https://wplake.gitbook.io/advanced-views/features/workflow/live-reloading): see live changes to Layouts on the page, and find used layouts without searching.
+🔹[LightGallery](https://www.lightgalleryjs.com/) – feature-rich image galleries and elegant lightboxes.
+🔹[Splide Slider](https://splidejs.com/) – lightweight and flexible carousels.
+🔹[Macy Masonry](http://macyjs.com/) – responsive image masonry layouts.
+🔹[Google Maps](https://developers.google.com/maps/documentation/javascript/overview) – interactive map with markers based on ACF Map field value.
 
-==📚 Extensive Documentation & Friendly Support==
+==🚀 Workflow Features==
 
-🔹[Helpful guides](https://wplake.gitbook.io/advanced-views/), FAQs, tips, and common use cases with code snippets
-🔹Lite users are supported via the public [wordpress.org forum](https://wordpress.org/support/plugin/acf-views/)
-🔹Pro users get priority support via [our website](https://wplake.org/acf-views-support/)
-🔹Actively maintained and tested against the latest WordPress releases
+🔹[IDE and Git friendly with a theme storage](https://docs.acfviews.com/templates/file-system-storage)
+🔹[Automatic template validation](https://docs.advanced-views.com/features/workflow/template-validation)
+🔹[Elementor and Gutenberg blocks](https://wplake.gitbook.io/advanced-views/integrations/overview)
+🔹[Multilingual-friendly](https://wplake.gitbook.io/advanced-views/layouts/features/string-translations)
+🔹[Live reload and Dev mode](https://docs.advanced-views.com/features/workflow/live-reloading)
+🔹[WP Interactivity API support](https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api)
+🔹[Tailwind-friendly](https://wplake.gitbook.io/advanced-views/features/file-system-storage/advanced-usage)
+🔹[Components export](https://wplake.gitbook.io/advanced-views/features/workflow/components-export)
 
-==🔓 Unlock More with Advanced Views Pro==
+==🔓 Looking for More?==
 
-[Advanced Views Pro](https://wplake.org/advanced-views-pro/) takes your content displays to the next level with extended features:
-
-**Layouts get:**
-
-🔹[Repeater, Group, and Flexible fields support](https://wplake.gitbook.io/advanced-views/field-types/layout/repeater-field) - display complex nested fields — including repeaters within repeaters.
-🔹[Gutenberg block option](https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks) - turn any layout into a Gutenberg block with a single checkbox. Same template with full markup control and zero React coding.
-🔹[Masonry, LightBox, Slider integrations](https://wplake.gitbook.io/advanced-views/layouts/features/pre-built-libraries) - turn your Repeater or User fields into a slider, Gallery Images into Masonry, or enable LightBox for single images.
-🔹[Reusable components library](https://wplake.gitbook.io/advanced-views/features/workflow/cross-installation-components) - reuse existing Layouts on other websites with a single-click Git sync.
-
-**Post Selections get:**
-
-🔹[Meta filters](https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters) - precise post selections with filtering by meta fields: define bindings to URL arguments, current meta values, and more.
-🔹[Ajax pagination](https://wplake.gitbook.io/advanced-views/post-selections/features/posts-pagination) of results: choose between options for load more button, infinity scroll, or page numbers.
-🔹Post carousels: turn queried posts into sliders.
+🔹[See Pro Features](https://dev.wplake.io/advanced-views-pro/)
+🔹[Compare Lite and Pro features](https://wplake.gitbook.io/advanced-views/getting-started/installation/pro-version/lite-vs-pro-comparison)
 
 == Screenshots ==
 
