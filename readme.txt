@@ -1,4 +1,4 @@
-=== Advanced Views: Template Builder for Post Grids, Sliders, Galleries & More ===
+=== Advanced Views - Template Builder: Post Grids, Sliders, Galleries & More ===
 Contributors: wplakeorg
 Tags: gutenberg, elementor, posts grid, custom fields, templates
 Requires at least: 5.9
@@ -8,7 +8,7 @@ Stable tag: 3.9.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Create fully customizable layouts powered by dynamic data and precise Post Queries, with native support for Advanced Custom Fields (ACF), Meta Box, and Pods fields.
+Craft fully customizable layouts powered by dynamic data and built-in JS libraries. Comes with precise post query builder and native support for Advanced Custom Fields (ACF), Meta Box, and Pods fields.
 
 == Description ==
 
