@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Advanced Views
  * Plugin URI: https://wplake.org/advanced-views-lite/
- * Description: Simple template builder for fully customizable layouts powered by dynamic data and built-in JS libraries.
+ * Description: Template framework for crafting fully customizable layouts powered by dynamic data and built-in JavaScript libraries.
  * Version: 3.9.10
  * Author: WPLake
  * Author URI: https://wplake.org/advanced-views-lite/

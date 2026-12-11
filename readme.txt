@@ -1,4 +1,4 @@
-=== Advanced Views - Template Builder: Post Grids, Sliders, Galleries & More ===
+=== Advanced Views - Template Framework: Post Grids, Sliders, Galleries & More ===
 Contributors: wplakeorg
 Tags: post grids, sliders, galleries, masonry, custom fields
 Requires at least: 5.9
@@ -8,7 +8,7 @@ Stable tag: 3.9.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Craft fully customizable layouts powered by dynamic data and built-in JS libraries. Comes with precise post query builder and native support for Advanced Custom Fields (ACF), Meta Box, and Pods fields.
+Craft fully customizable layouts powered by dynamic data and built-in JavaScript libraries. Comes with precise post query builder and native support for Advanced Custom Fields (ACF), Meta Box, and Pods fields.
 
 == Description ==
 
@@ -197,8 +197,6 @@ Advanced Views lets you display fields from almost any WordPress data source:
 - Post Selections: new instances become templateless
 - Post Selection: improved field grouping and preview
 - Layout: type & format options (with plural shortcode args)
-
-TODO: Columns order
 
 = 3.9.9 (2026-11-23) =
 - Enhance: libraries adoption - Slider, Carousel, Masonry (JavaScript field becomes Pro-tier)
