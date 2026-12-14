@@ -110,7 +110,7 @@ class Plugin extends Actor_Base implements Actor {
 	}
 
 	public static function get_name(): string {
-		return __( 'Advanced Views Lite', 'acf-views' );
+		return __( 'Advanced Views', 'acf-views' );
 	}
 
 	public static function uploads_folder(): string {

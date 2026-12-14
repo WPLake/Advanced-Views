@@ -119,7 +119,7 @@ class Selection_Meta_Boxes extends Cpt_Meta_Boxes {
 			'acf-cards_displaying_results',
 			__( 'Displaying results', 'acf-views' ),
 			function (): void {
-				echo esc_html( __( 'To display Selection results add it as a Source in any post Layout', 'acf-views' ) );
+				echo esc_html__( 'Post Layout displays the matching posts when you add the Selection to its Embedding options.', 'acf-views' );
 			},
 			array(
 				Hard_Post_Selection_Cpt::cpt_name(),

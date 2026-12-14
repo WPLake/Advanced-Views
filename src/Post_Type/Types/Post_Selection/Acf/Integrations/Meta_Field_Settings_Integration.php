@@ -26,8 +26,8 @@ class Meta_Field_Settings_Integration extends Acf_Integration_Base {
 	 */
 	protected function get_value_type_choices(): array {
 		return array(
-			Meta_Field_Settings::VALUE_TYPE_LITERAL => __( 'Static value', 'acf-views' ),
-			Meta_Field_Settings::VALUE_TYPE_DYNAMIC => __( 'Dynamic value', 'acf-views' ),
+			Meta_Field_Settings::VALUE_TYPE_LITERAL => __( 'Static', 'acf-views' ),
+			Meta_Field_Settings::VALUE_TYPE_DYNAMIC => __( 'Dynamic', 'acf-views' ),
 		);
 	}
 

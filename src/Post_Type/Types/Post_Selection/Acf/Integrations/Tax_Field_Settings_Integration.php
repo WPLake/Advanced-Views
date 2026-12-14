@@ -75,8 +75,8 @@ class Tax_Field_Settings_Integration extends Acf_Integration_Base {
 	 */
 	protected function get_value_type_choices(): array {
 		return array(
-			Tax_Field_Settings::VALUE_TYPE_STATIC  => __( 'Static term', 'acf-views' ),
-			Tax_Field_Settings::VALUE_TYPE_DYNAMIC => __( 'Dynamic term', 'acf-views' ),
+			Tax_Field_Settings::VALUE_TYPE_STATIC  => __( 'Static', 'acf-views' ),
+			Tax_Field_Settings::VALUE_TYPE_DYNAMIC => __( 'Dynamic', 'acf-views' ),
 		);
 	}
 

@@ -10,9 +10,10 @@ use Org\Wplake\Advanced_Views\Plugin\Utils\Query_Arguments;
 use Org\Wplake\Advanced_Views\Post_Query\Core\Context\Query_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Renderer;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
+use function Org\Wplake\Advanced_Views\Template\Html\tag;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -37,9 +38,11 @@ class Post_Selection_Cpt extends Cpt {
 		$labels      = $this->plugin_cpt->labels();
 		$plural_name = $labels->plural_name();
 
-		$summary      = __( 'Create a dynamic Post, Product or Custom Post Type query and display its results in any Layout.', 'acf-views' );
-		$description  = $this->html_renderer->render_html( $summary );
-		$description .= $this->get_storage_label();
+		$query_summary  = __( 'Selection defines a reusable query for any Post Type.', 'acf-views' );
+		$layout_summary = __( 'Post Layout displays the matching posts when you add the Selection to its Embedding options.', 'acf-views' );
+		$line_break     = tag( 'br' );
+		$description    = $this->html_renderer->render_html( $query_summary, $line_break, $layout_summary );
+		$description   .= $this->get_storage_label();
 
 		$layout_cpt_name = Hard_Layout_Cpt::cpt_name();
 		$menu_slug       = sprintf( 'edit.php?post_type=%s', $layout_cpt_name );
