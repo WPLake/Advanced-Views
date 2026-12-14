@@ -12,39 +12,39 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Html\Postbox_Printer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Meta_Boxes;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Relations\Relation_Html_Printer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Query;
-use function Org\Wplake\Advanced_Views\Template\Html\tag;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\any;
 
 /**
  * @phpstan-import-type Html_Node from Html_Tag
  */
 class Layout_Cpt_Table extends Cpt_Table {
-	const COLUMN_TYPE           = self::COLUMN_PREFIX . 'type';
-	const COLUMN_DESCRIPTION    = self::COLUMN_PREFIX . 'description';
-	const COLUMN_SHORTCODE      = self::COLUMN_PREFIX . 'shortcode';
-	const COLUMN_LAST_MODIFIED  = self::COLUMN_PREFIX . 'lastModified';
-	const COLUMN_RELATIONS      = self::COLUMN_PREFIX . 'relations';
+	const COLUMN_TYPE          = self::COLUMN_PREFIX . 'type';
+	const COLUMN_DESCRIPTION   = self::COLUMN_PREFIX . 'description';
+	const COLUMN_SHORTCODE     = self::COLUMN_PREFIX . 'shortcode';
+	const COLUMN_LAST_MODIFIED = self::COLUMN_PREFIX . 'lastModified';
+	const COLUMN_RELATIONS     = self::COLUMN_PREFIX . 'relations';
+	const RELATIONS_BR_COUNT   = 1;
 
 	private Postbox_Printer $postbox;
-	private Layout_Meta_Boxes $layouts_cpt_meta_boxes;
+	private Relation_Html_Printer $relation_printer;
 
 	public function __construct(
 		Layout_Settings_Storage $cpt_settings_storage,
 		Layout_Cpt $public_cpt,
 		Postbox_Printer $postbox,
-		Layout_Meta_Boxes $layouts_cpt_meta_boxes,
+		Relation_Html_Printer $relation_printer,
 		Html_Renderer $html_renderer
 	) {
 		parent::__construct( $cpt_settings_storage, $public_cpt, $html_renderer );
 
-		$this->postbox                = $postbox;
-		$this->layouts_cpt_meta_boxes = $layouts_cpt_meta_boxes;
+		$this->postbox          = $postbox;
+		$this->relation_printer = $relation_printer;
 	}
 
 	/**
@@ -164,27 +164,7 @@ class Layout_Cpt_Table extends Cpt_Table {
 	 * @return Html_Node[]
 	 */
 	protected function relation_nodes( Layout_Settings $layout_settings ): array {
-		$plural_name  = $this->public_plugin_cpt
-			->labels()
-			->plural_name();
-		$groups_label = __( 'Field Groups:', 'acf-views' );
-		// translators: %s: CPT plural name.
-		$layouts_label = sprintf( __( 'Inner %s:', 'acf-views' ), $plural_name );
-
-		$group_nodes  = $this->layouts_cpt_meta_boxes->related_groups_nodes( $layout_settings, true );
-		$layout_nodes = $this->layouts_cpt_meta_boxes->related_views_nodes( $layout_settings, true );
-
-		$group_section  = self::compose_relation_section( $groups_label, $group_nodes );
-		$layout_section = self::compose_relation_section( $layouts_label, $layout_nodes );
-
-		$is_group_filled  = count( $group_section ) > 0;
-		$is_layout_filled = count( $layout_section ) > 0;
-		$has_both         = $is_group_filled && $is_layout_filled;
-		$separator        = $has_both ?
-			array( tag( 'br' ) ) :
-			array();
-
-		return array_merge( $group_section, $separator, $layout_section );
+		return $this->relation_printer->compose_relation_nodes( $layout_settings, self::RELATIONS_BR_COUNT );
 	}
 
 	protected function get_unique_id_prefix(): string {
@@ -222,22 +202,5 @@ class Layout_Cpt_Table extends Cpt_Table {
 		$capitalized    = array_map( 'ucfirst', $parts );
 
 		return implode( ' ', $capitalized );
-	}
-
-	/**
-	 * @param Html_Node[] $nodes
-	 *
-	 * @return Html_Node[]
-	 */
-	protected static function compose_relation_section( string $label, array $nodes ): array {
-		$is_filled = count( $nodes ) > 0;
-
-		if ( $is_filled ) {
-			$heading = array( $label, tag( 'br' ) );
-
-			return array_merge( $heading, $nodes );
-		}
-
-		return array();
 	}
 }

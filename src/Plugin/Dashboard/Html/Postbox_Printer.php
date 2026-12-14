@@ -139,10 +139,10 @@ class Postbox_Printer {
 
 		$gutenberg_answer = $is_single ?
 			__( 'Embed with the AV Post Selection block.', 'acf-views' ) :
-			__( 'Embed with the AV Layout block.', 'acf-views' );
+			__( 'Paste into the AV Layout block.', 'acf-views' );
 		$elementor_answer = $is_single ?
 			__( 'Embed with the AV Post Selection widget.', 'acf-views' ) :
-			__( 'Embed with the AV Layout widget.', 'acf-views' );
+			__( 'Paste into the AV Layout widget.', 'acf-views' );
 
 		$gutenberg_question = __( 'Using Gutenberg?', 'acf-views' );
 		$elementor_question = __( 'Using Elementor?', 'acf-views' );

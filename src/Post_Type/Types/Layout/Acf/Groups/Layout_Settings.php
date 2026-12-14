@@ -80,7 +80,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type select
 	 * @label Item type
 	 * @instructions The type of the data object the Layout displays.
-	 * @choices {"post":"Post (Page/Product/CPT)","user":"User","term":"Taxonomy term","comment":"Comment","menu":"Menu","options":"Options page","custom":"Custom"}
+	 * @choices {"post":"Post (incl. pages, products & CPTs)","user":"User","term":"Taxonomy term","comment":"Comment","menu":"Menu","options":"Options page","custom":"Custom"}
 	 * @default_value post
 	 */
 	public string $item_type;

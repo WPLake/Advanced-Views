@@ -43,7 +43,8 @@ abstract class Cpt_Meta_Boxes extends Actor_Base implements Actor {
 			fn() => $this->postbox->print_postbox_support(),
 			$screens,
 			'side',
-			'low'
+			// above the Git box (default), which is registered separately.
+			'core'
 		);
 
 		if ( ! $this->plugin->is_pro_version() ) {
