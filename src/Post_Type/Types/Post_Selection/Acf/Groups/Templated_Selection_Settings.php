@@ -46,6 +46,13 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	 */
 	public bool $has_template;
 	/**
+	 * @a-type tab
+	 * @label Output
+	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
+	 * @a-order 190
+	 */
+	public bool $output_tab;
+	/**
 	 * @a-type av_ajax_select
 	 * @source layouts
 	 * @allow_null 1
@@ -127,7 +134,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	public string $load_more_button_label;
 	/**
 	 * @label Posts Per Page
-	 * @instructions Controls how many posts will be displayed initially and how many posts will be appended every time when user triggers 'Load More'. Total amount of posts is limited by the 'Maximum number of posts' field in the 'Query' tab.
+	 * @instructions Controls how many posts will be displayed initially and how many posts will be appended every time when user triggers 'Load More'. Total amount of posts is limited by the 'Posts limit' field in the 'Basics' tab.
 	 * @default_value 9
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"},{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 300

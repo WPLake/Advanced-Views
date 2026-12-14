@@ -17,8 +17,8 @@ class Meta_Rule_Settings extends Group implements Meta_Rule {
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Condition
-	 * @instructions Controls how the meta fields will be joined within the meta rule
+	 * @label Match items
+	 * @instructions ALL: a post must match every field below. ANY: at least one is enough. <br> Rules themselves are combined by the filter's 'Match rules' option.
 	 * @choices {"AND":"Match ALL","OR":"Match ANY"}
 	 * @default_value AND
 	 * @conditional_logic [[{"field": "local_acf_views_meta-rule__fields","operator": ">","value": "1"}]]
@@ -29,7 +29,7 @@ class Meta_Rule_Settings extends Group implements Meta_Rule {
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Meta_Field_Settings
 	 * @button_label Add Field
 	 * @label Fields
-	 * @instructions Fields for the meta rule. Multiple fields are supported
+	 * @instructions Field conditions grouped in this rule.
 	 * @a-no-tab 1
 	 * @required 1
 	 */

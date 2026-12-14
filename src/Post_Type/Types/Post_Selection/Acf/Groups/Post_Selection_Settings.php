@@ -34,7 +34,8 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	const FIELD_CUSTOM_MARKUP             = 'custom_markup';
 	const FIELD_ACF_VIEW_ID               = 'acf_view_id';
 	const FIELD_BASIC_TAB                 = 'basic_tab';
-	const FIELD_LAYOUT_TAB                = 'layout_tab';
+	const FIELD_OUTPUT_TAB                = 'output_tab';
+	const FIELD_PREVIEW_TAB               = 'preview_tab';
 	const FIELD_TEMPLATE_TAB              = 'template_tab';
 	const FIELD_CSS_AND_JS_TAB            = 'css_and_js_tab';
 	const FIELD_DEVELOPER_TAB             = 'developer_tab';
@@ -53,27 +54,34 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	public string $title;
 	/**
 	 * @a-type tab
-	 * @label Query
+	 * @label Basics
 	 * @a-order 20
 	 */
 	public bool $basic_tab;
 	/**
-	 * @label Source
+	 * @label Posts source
 	 * @a-type select
-	 * @instructions 'Posts Query (WP_query)' will get posts based on the defined query, while 'Page Context (archive pages)' will get posts from where the Post Selection is inserted (e.g. archive, author or category).
-	 * @choices {"posts_query":"Posts Query (WP_Query)","context_posts":"Page context (archive pages)"}
-	 * @defeault_value custom_query
+	 * @instructions Posts Query: fetch posts by the filters in the tabs below. <br> Page context: use the posts of the page where this is inserted (archive, author, category).
+	 * @choices {"posts_query":"Posts Query","context_posts":"Page context"}
+	 * @default_value posts_query
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 30
 	 */
 	public string $items_source;
 	/**
+	 * @a-type textarea
+	 * @label Editorial description
+	 * @instructions Add a short description for your Post Selection's purpose. Only seen on the admin Post Selections list.
+	 * @a-order 35
+	 */
+	public string $description;
+	/**
 	 * @a-type select
 	 * @required 1
 	 * @multiple 1
 	 * @ui 1
-	 * @label Post Type
-	 * @instructions Filter by post type. Multiple types can be selected.
+	 * @label Post Types
+	 * @instructions Only posts of the selected types are returned.
 	 * @var string[]
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 40
@@ -84,8 +92,8 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @required 1
 	 * @multiple 1
 	 * @ui 1
-	 * @label Post Status
-	 * @instructions Filter by post status. Multiple types can be selected.
+	 * @label Post Statuses
+	 * @instructions Only posts with the selected statuses are returned.
 	 * @default_value ["publish"]
 	 * @var string[]
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
@@ -94,8 +102,8 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	public array $post_statuses;
 	/**
 	 * @required 1
-	 * @label Maximum number of posts
-	 * @instructions Use '-1' for unlimited.
+	 * @label Posts limit
+	 * @instructions Maximum number of posts to return. Use -1 for no limit.
 	 * @default_value -1
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 60
@@ -104,9 +112,9 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	/**
 	 * @a-type post_object
 	 * @return_format id
-	 * @label Pool of posts
+	 * @label Use only these posts
 	 * @multiple 1
-	 * @instructions Manually assign specific posts to limit the query to. Only this pool of posts will then be considered for other filters. The 'Pool of posts' option can be selected to 'Sort by'.
+	 * @instructions Limits the query to the selected posts; the other filters apply within them. <br> Choose 'Pool of posts' in 'Sort by' to keep your order.
 	 * @var int[]
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 70
@@ -116,7 +124,7 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @a-type post_object
 	 * @return_format id
 	 * @label Exclude posts
-	 * @instructions  Here you can manually exclude specific posts from the query. It means the query will ignore posts from this list, even if they fit the filters. Warning : this field can't be used together with 'Pool of posts'.
+	 * @instructions Posts to skip, even if they match the filters. <br> Ignored when 'Use only these posts' is set.
 	 * @multiple 1
 	 * @var int[]
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
@@ -230,17 +238,10 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 
 	/**
 	 * @a-type tab
-	 * @label Output
-	 * @a-order 190
+	 * @label Preview
+	 * @a-order 251
 	 */
-	public bool $layout_tab;
-	/**
-	 * @a-type textarea
-	 * @label Editorial description
-	 * @instructions Add a short description for your Post Selection's purpose. Only seen on the admin Post Selections list.
-	 * @a-order 230
-	 */
-	public string $description;
+	public bool $preview_tab;
 	/**
 	 * @a-type post_object
 	 * @return_format 1

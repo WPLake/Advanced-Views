@@ -319,36 +319,33 @@ __("This list contains fields for the selected repeater or group. <a target='_bl
 
 // Meta_Field_Settings.php : labels
 
-__("Group", "acf-views");
+__("Field group", "acf-views");
 __("Field", "acf-views");
 __("Comparison", "acf-views");
-__("Value Type", "acf-views");
-__("Static Value", "acf-views");
-__("Dynamic Source", "acf-views");
-__("Post Field Group", "acf-views");
-__("Post Field", "acf-views");
-__("Date Modifier", "acf-views");
-__("Query Parameter Name", "acf-views");
-__("Custom Argument Name", "acf-views");
+__("Value source", "acf-views");
+__("Value", "acf-views");
+__("Dynamic source", "acf-views");
+__("Source field group", "acf-views");
+__("Source field", "acf-views");
+__("Date modifier", "acf-views");
+__("URL parameter name", "acf-views");
+__("Shortcode argument name", "acf-views");
 
 // Meta_Field_Settings.php : descriptions
 
-__("Select a target group", "acf-views");
-__("Select a target field", "acf-views");
-__("Controls how field value will be compared", "acf-views");
-__("Choose the compared value type", "acf-views");
-__("Static value that will be compared.<br>Can be empty, in case you want to compare with empty string.", "acf-views");
-__("Dynamic source that will be compared.", "acf-views");
-__("Select the group that contains the field whose value (from the current post) should be picked up dynamically.", "acf-views");
-__("Select the field (from the current post) whose value should be picked up dynamically.", "acf-views");
+__("The field whose value is compared.", "acf-views");
+__("Static: a fixed value. Dynamic: resolved when the page is shown.", "acf-views");
+__("Can be empty, to compare with an empty string.", "acf-views");
+__("The group of the current post's field to use.", "acf-views");
+__("The field of the current post whose value is used.", "acf-views");
 __("Optionally enter a <a target='_blank' href='https://www.php.net/manual/en/function.strtotime.php'>relative date modifier</a> (e.g. <strong>+1 day</strong>, <strong>-1 week</strong>) to offset the current date/time. Leave empty to use the current date/time as-is.", "acf-views");
-__("Enter the name of the URL query parameter (from &#36;_GET) whose value should be picked up dynamically.", "acf-views");
-__("Enter the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>custom shortcode argument</a> name whose value should be picked up dynamically.", "acf-views");
+__("Name of the URL parameter (from &#36;_GET) whose value is used.", "acf-views");
+__("Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> whose value is used.", "acf-views");
 
 // Meta_Field_Settings.php : choices
 
 __("Equal to", "acf-views");
-__("Not Equal to", "acf-views");
+__("Not equal to", "acf-views");
 __("Greater than", "acf-views");
 __("At least", "acf-views");
 __("Less than", "acf-views");
@@ -360,13 +357,13 @@ __("Does not exist", "acf-views");
 
 // Meta_Filter_Settings.php : labels
 
-__("Condition", "acf-views");
-__("Meta Filters", "acf-views");
+__("Match rules", "acf-views");
+__("Rules", "acf-views");
 
 // Meta_Filter_Settings.php : descriptions
 
-__("Controls how meta rules will be joined within the meta query", "acf-views");
-__("Rules for the meta query. Multiple rules are supported. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br>If you want to see the query that was created by your input, update the Post Selection and reload the page. After have a look at the 'Query Preview' field in the 'Advanced' tab", "acf-views");
+__("ALL: a post must satisfy every rule. ANY: at least one rule is enough.", "acf-views");
+__("Each rule narrows the results. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Preview: Query arguments' in the 'Preview' tab.", "acf-views");
 
 // Meta_Filter_Settings.php : buttons
 
@@ -379,13 +376,13 @@ __("Match ANY", "acf-views");
 
 // Meta_Rule_Settings.php : labels
 
-__("Condition", "acf-views");
+__("Match items", "acf-views");
 __("Fields", "acf-views");
 
 // Meta_Rule_Settings.php : descriptions
 
-__("Controls how the meta fields will be joined within the meta rule", "acf-views");
-__("Fields for the meta rule. Multiple fields are supported", "acf-views");
+__("ALL: a post must match every field below. ANY: at least one is enough. <br> Rules themselves are combined by the filter's 'Match rules' option.", "acf-views");
+__("Field conditions grouped in this rule.", "acf-views");
 
 // Meta_Rule_Settings.php : buttons
 
@@ -425,26 +422,26 @@ __("Grid", "acf-views");
 // Post_Selection_Settings.php : labels
 
 __("Selection Name", "acf-views");
-__("Query", "acf-views");
-__("Source", "acf-views");
-__("Post Type", "acf-views");
-__("Post Status", "acf-views");
-__("Maximum number of posts", "acf-views");
-__("Pool of posts", "acf-views");
+__("Basics", "acf-views");
+__("Posts source", "acf-views");
+__("Editorial description", "acf-views");
+__("Post Types", "acf-views");
+__("Post Statuses", "acf-views");
+__("Posts limit", "acf-views");
+__("Use only these posts", "acf-views");
 __("Exclude posts", "acf-views");
 __("Taxonomy Filters", "acf-views");
 __("Taxonomy Filters", "acf-views");
 __("Meta Filters", "acf-views");
+__("Custom Filters", "acf-views");
+__("PHP Controller", "acf-views");
 __("Sorting", "acf-views");
 __("Sort by", "acf-views");
 __("Sort by Meta Field Group", "acf-views");
 __("Sort by Meta Field", "acf-views");
 __("Sort order", "acf-views");
 __("Ignore Sticky Posts", "acf-views");
-__("Custom Filters", "acf-views");
-__("PHP Controller", "acf-views");
-__("Output", "acf-views");
-__("Editorial description", "acf-views");
+__("Preview", "acf-views");
 __("Preview: Context post", "acf-views");
 __("Preview: Results", "acf-views");
 __("Preview: Query arguments", "acf-views");
@@ -452,27 +449,27 @@ __("Preview: Query arguments", "acf-views");
 // Post_Selection_Settings.php : descriptions
 
 __("The internal name of the Post Selection, visible on the list screen.", "acf-views");
-__("'Posts Query (WP_query)' will get posts based on the defined query, while 'Page Context (archive pages)' will get posts from where the Post Selection is inserted (e.g. archive, author or category).", "acf-views");
-__("Filter by post type. Multiple types can be selected.", "acf-views");
-__("Filter by post status. Multiple types can be selected.", "acf-views");
-__("Use '-1' for unlimited.", "acf-views");
-__("Manually assign specific posts to limit the query to. Only this pool of posts will then be considered for other filters. The 'Pool of posts' option can be selected to 'Sort by'.", "acf-views");
-__("Here you can manually exclude specific posts from the query. It means the query will ignore posts from this list, even if they fit the filters. Warning : this field can't be used together with 'Pool of posts'.", "acf-views");
+__("Posts Query: fetch posts by the filters in the tabs below. <br> Page context: use the posts of the page where this is inserted (archive, author, category).", "acf-views");
+__("Add a short description for your Post Selection's purpose. Only seen on the admin Post Selections list.", "acf-views");
+__("Only posts of the selected types are returned.", "acf-views");
+__("Only posts with the selected statuses are returned.", "acf-views");
+__("Maximum number of posts to return. Use -1 for no limit.", "acf-views");
+__("Limits the query to the selected posts; the other filters apply within them. <br> Choose 'Pool of posts' in 'Sort by' to keep your order.", "acf-views");
+__("Posts to skip, even if they match the filters. <br> Ignored when 'Use only these posts' is set.", "acf-views");
+__("By customizing the PHP Controller instance, you can add extra arguments to the <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query instance</a>. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
 __("Sort results by selecting an option. <br> 'Default' keeps the default order: latest first, while sticky flags may affect it.", "acf-views");
 __("Select a target group.", "acf-views");
 __("Select a target field.", "acf-views");
 __("Defines the sorting order of posts.", "acf-views");
 __("If unchecked then sticky posts will be at the top of results. <a target='_blank' href='https://wordpress.org/support/article/sticky-posts/'>Learn more about Sticky Posts</a>.", "acf-views");
-__("By customizing the PHP Controller instance, you can add extra arguments to the <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query instance</a>. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
-__("Add a short description for your Post Selection's purpose. Only seen on the admin Post Selections list.", "acf-views");
 __("Optional. Select a post (or page/CPT item) to resolve the query context from. <br> This setting affects only the Preview fields. <br> Update your Post Selection to see the result.", "acf-views");
 __("Displays the first 20 matched posts in a list for preview.", "acf-views");
 __("Publish or update your Post Selection to see the latest query.", "acf-views");
 
 // Post_Selection_Settings.php : choices
 
-__("Posts Query (WP_Query)", "acf-views");
-__("Page context (archive pages)", "acf-views");
+__("Posts Query", "acf-views");
+__("Page context", "acf-views");
 __("Default", "acf-views");
 __("ID", "acf-views");
 __("Menu order", "acf-views");
@@ -494,41 +491,38 @@ __("Descending", "acf-views");
 // Tax_Field_Settings.php : labels
 
 __("Taxonomy", "acf-views");
-__("Comparison", "acf-views");
-__("Value Type", "acf-views");
-__("Static Term", "acf-views");
-__("Dynamic Source", "acf-views");
-__("Source meta group", "acf-views");
-__("Source meta field", "acf-views");
-__("Custom argument name", "acf-views");
+__("Match type", "acf-views");
+__("Term source", "acf-views");
+__("Term", "acf-views");
+__("Dynamic source", "acf-views");
+__("Source field group", "acf-views");
+__("Source field", "acf-views");
+__("Shortcode argument name", "acf-views");
 
 // Tax_Field_Settings.php : descriptions
 
-__("Select a target taxonomy", "acf-views");
-__("Controls how taxonomy will be compared", "acf-views");
-__("Choose the compared value type", "acf-views");
-__("Static term that will be compared.", "acf-views");
-__("Dynamic source that will be compared.", "acf-views");
-__("Choose a Group that contains the source meta field.", "acf-views");
-__("Choose a Term field whose value should be used in the query.", "acf-views");
-__("Enter the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>custom shortcode argument</a> name which will be used in the query.", "acf-views");
+__("The posts must have, or must not have, the term.", "acf-views");
+__("Static: a fixed term. Dynamic: resolved when the page is shown.", "acf-views");
+__("The group of the field that holds the term ID.", "acf-views");
+__("A field of the current post that stores term IDs (e.g. an ACF Taxonomy field).", "acf-views");
+__("Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> that passes the term ID.", "acf-views");
 
 // Tax_Field_Settings.php : choices
 
-__("Equal to", "acf-views");
-__("Not Equal to", "acf-views");
-__("Exists", "acf-views");
-__("Does Not Exist", "acf-views");
+__("Has term", "acf-views");
+__("Doesn't have term", "acf-views");
+__("Has any term", "acf-views");
+__("Has no terms", "acf-views");
 
 // Tax_Filter_Settings.php : labels
 
-__("Condition", "acf-views");
-__("Taxonomy Filters", "acf-views");
+__("Match rules", "acf-views");
+__("Rules", "acf-views");
 
 // Tax_Filter_Settings.php : descriptions
 
-__("Controls how taxonomy rules will be joined within the taxonomy query", "acf-views");
-__("Rules for the taxonomy query. Multiple rules are supported. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> If you want to see the query that was created by your input, update the Post Selection and reload the page. After have a look at the 'Query Preview' field in the 'Query' tab", "acf-views");
+__("ALL: a post must satisfy every rule. ANY: at least one rule is enough.", "acf-views");
+__("Each rule narrows the results. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Preview: Query arguments' in the 'Preview' tab.", "acf-views");
 
 // Tax_Filter_Settings.php : buttons
 
@@ -541,13 +535,13 @@ __("Match ANY", "acf-views");
 
 // Tax_Rule_Settings.php : labels
 
-__("Condition", "acf-views");
+__("Match items", "acf-views");
 __("Taxonomies", "acf-views");
 
 // Tax_Rule_Settings.php : descriptions
 
-__("Controls how the taxonomies will be joined within the taxonomy rule", "acf-views");
-__("Taxonomies for the taxonomy rule. Multiple taxonomies are supported", "acf-views");
+__("ALL: a post must match every taxonomy below. ANY: at least one is enough. <br> Rules themselves are combined by the filter's 'Match rules' option.", "acf-views");
+__("Taxonomy conditions grouped in this rule.", "acf-views");
 
 // Tax_Rule_Settings.php : buttons
 
@@ -562,6 +556,7 @@ __("Match ANY", "acf-views");
 
 __("Mount Points", "acf-views");
 __("Mount Points", "acf-views");
+__("Output", "acf-views");
 __("Layout for Results", "acf-views");
 __("No Posts Found Message", "acf-views");
 __("Enable Slider", "acf-views");
@@ -596,7 +591,7 @@ __("These rules control Post Selection items responsiveness. <br>Note: These rul
 __("If enabled then the selected pagination type is applied and the 'Posts per page' rule takes effect. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/features/posts-pagination'>Read more</a>.", "acf-views");
 __("Defines a way in which user can load more. For 'Load More Button' and 'Page Numbers' cases a special markup will be added to the Post Selection automatically, you can style it in the Styles & Scripts tab.", "acf-views");
 __("Define a Custom label for the load more button.", "acf-views");
-__("Controls how many posts will be displayed initially and how many posts will be appended every time when user triggers 'Load More'. Total amount of posts is limited by the 'Maximum number of posts' field in the 'Query' tab.", "acf-views");
+__("Controls how many posts will be displayed initially and how many posts will be appended every time when user triggers 'Load More'. Total amount of posts is limited by the 'Posts limit' field in the 'Basics' tab.", "acf-views");
 __("Output preview of the generated template using the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>chosen template engine</a>. <br> Important! Publish or Update your Post Selection to see the latest markup.", "acf-views");
 __("Write your own template with full control over the HTML markup. <br> Copy the Default Template code and make your changes. <br><br> Check out our Docs to learn more about the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>available template engines</a>. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace). <br><br> Make sure you've retained all the default classes; otherwise, pagination won't work.", "acf-views");
 __("Choose one of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>supported template engines</a>, which will be used for this Post Selection.", "acf-views");

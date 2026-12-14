@@ -17,8 +17,8 @@ class Tax_Rule_Settings extends Group implements Tax_Rule {
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Condition
-	 * @instructions Controls how the taxonomies will be joined within the taxonomy rule
+	 * @label Match items
+	 * @instructions ALL: a post must match every taxonomy below. ANY: at least one is enough. <br> Rules themselves are combined by the filter's 'Match rules' option.
 	 * @choices {"AND":"Match ALL","OR":"Match ANY"}
 	 * @default_value AND
 	 * @conditional_logic [[{"field": "local_acf_views_tax-rule__taxonomies","operator": ">","value": "1"}]]
@@ -29,7 +29,7 @@ class Tax_Rule_Settings extends Group implements Tax_Rule {
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Tax_Field_Settings
 	 * @button_label Add Taxonomy
 	 * @label Taxonomies
-	 * @instructions Taxonomies for the taxonomy rule. Multiple taxonomies are supported
+	 * @instructions Taxonomy conditions grouped in this rule.
 	 * @a-no-tab 1
 	 * @required 1
 	 */

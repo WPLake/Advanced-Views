@@ -17,8 +17,8 @@ class Meta_Filter_Settings extends Group implements Meta_Filter {
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Condition
-	 * @instructions Controls how meta rules will be joined within the meta query
+	 * @label Match rules
+	 * @instructions ALL: a post must satisfy every rule. ANY: at least one rule is enough.
 	 * @choices {"AND":"Match ALL","OR":"Match ANY"}
 	 * @default_value AND
 	 * @conditional_logic [[{"field": "local_acf_views_meta-filter__rules","operator": ">","value": "1"}]]
@@ -27,8 +27,8 @@ class Meta_Filter_Settings extends Group implements Meta_Filter {
 	/**
 	 * @var Meta_Rule_Settings[]
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Meta_Rule_Settings
-	 * @label Meta Filters
-	 * @instructions Rules for the meta query. Multiple rules are supported. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br>If you want to see the query that was created by your input, update the Post Selection and reload the page. After have a look at the 'Query Preview' field in the 'Advanced' tab
+	 * @label Rules
+	 * @instructions Each rule narrows the results. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Preview: Query arguments' in the 'Preview' tab.
 	 * @button_label Add Rule
 	 * @a-no-tab 1
 	 * @layout block

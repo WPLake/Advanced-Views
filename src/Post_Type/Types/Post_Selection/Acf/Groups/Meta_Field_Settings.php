@@ -28,8 +28,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	 * @return_format value
 	 * @required 1
 	 * @ui 1
-	 * @label Group
-	 * @instructions Select a target group
+	 * @label Field group
 	 */
 	public string $group;
 	/**
@@ -37,7 +36,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	 * @return_format value
 	 * @required 1
 	 * @label Field
-	 * @instructions Select a target field
+	 * @instructions The field whose value is compared.
 	 */
 	public string $field_key;
 	/**
@@ -45,31 +44,29 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	 * @ui 1
 	 * @required 1
 	 * @label Comparison
-	 * @instructions Controls how field value will be compared
-	 * @choices {"=":"Equal to","!=":"Not Equal to",">":"Greater than",">=":"At least","<":"Less than","<=":"At most","LIKE":"Contains","NOT LIKE":"Does not contain","EXISTS":"Exists","NOT EXISTS":"Does not exist"}
+	 * @choices {"=":"Equal to","!=":"Not equal to",">":"Greater than",">=":"At least","<":"Less than","<=":"At most","LIKE":"Contains","NOT LIKE":"Does not contain","EXISTS":"Exists","NOT EXISTS":"Does not exist"}
 	 * @default_value =
 	 */
 	public string $comparison;
 	// not required, as it's user should be able to select != ''.
 	/**
 	 * @a-type select
-	 * @label Value Type
-	 * @instructions Choose the compared value type
+	 * @label Value source
+	 * @instructions Static: a fixed value. Dynamic: resolved when the page is shown.
 	 * @default_value literal
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__comparison","operator": "!=","value": "EXISTS"},{"field": "local_acf_views_meta-field__comparison","operator": "!=","value": "NOT EXISTS"}]]
 	 */
 	public string $value_type;
 	/**
-	 * @label Static Value
-	 * @instructions Static value that will be compared.<br>Can be empty, in case you want to compare with empty string.
+	 * @label Value
+	 * @instructions Can be empty, to compare with an empty string.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__value-type","operator": "==","value": "literal"}]]
 	 */
 	public string $value;
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Dynamic Source
-	 * @instructions Dynamic source that will be compared.
+	 * @label Dynamic source
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__value-type","operator": "==","value": "dynamic"}]]
 	 */
 	public string $dynamic_source;
@@ -77,34 +74,34 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	 * @a-type select
 	 * @return_format value
 	 * @ui 1
-	 * @label Post Field Group
-	 * @instructions Select the group that contains the field whose value (from the current post) should be picked up dynamically.
+	 * @label Source field group
+	 * @instructions The group of the current post's field to use.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$post$."}]]
 	 */
 	public string $dynamic_post_group;
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Post Field
-	 * @instructions Select the field (from the current post) whose value should be picked up dynamically.
+	 * @label Source field
+	 * @instructions The field of the current post whose value is used.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$post$."}]]
 	 */
 	public string $dynamic_post_field;
 	/**
-	 * @label Date Modifier
+	 * @label Date modifier
 	 * @instructions Optionally enter a <a target='_blank' href='https://www.php.net/manual/en/function.strtotime.php'>relative date modifier</a> (e.g. <strong>+1 day</strong>, <strong>-1 week</strong>) to offset the current date/time. Leave empty to use the current date/time as-is.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$now$"}]]
 	 */
 	public string $dynamic_date_modifier;
 	/**
-	 * @label Query Parameter Name
-	 * @instructions Enter the name of the URL query parameter (from &#36;_GET) whose value should be picked up dynamically.
+	 * @label URL parameter name
+	 * @instructions Name of the URL parameter (from &#36;_GET) whose value is used.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$query$."}]]
 	 */
 	public string $dynamic_query_field;
 	/**
-	 * @label Custom Argument Name
-	 * @instructions Enter the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>custom shortcode argument</a> name whose value should be picked up dynamically.
+	 * @label Shortcode argument name
+	 * @instructions Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> whose value is used.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$custom-arguments$."}]]
 	 */
 	public string $dynamic_argument_name;

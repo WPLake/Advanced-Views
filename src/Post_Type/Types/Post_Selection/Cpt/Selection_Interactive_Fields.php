@@ -168,7 +168,7 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 			),
 			array(
 				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_QUERY_PREVIEW ),
-				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_LAYOUT_TAB ),
+				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_PREVIEW_TAB ),
 				'isReadOnly'    => true,
 				'mode'          => ACE_Mods::TWIG,
 				'linkTitle'     => __( 'Query Preview', 'acf-views' ),

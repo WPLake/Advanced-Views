@@ -28,23 +28,22 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	 * @required 1
 	 * @ui 1
 	 * @label Taxonomy
-	 * @instructions Select a target taxonomy
 	 */
 	public string $taxonomy;
 	/**
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Comparison
-	 * @instructions Controls how taxonomy will be compared
-	 * @choices {"IN":"Equal to","NOT IN":"Not Equal to","EXISTS":"Exists","NOT EXISTS":"Does Not Exist"}
+	 * @label Match type
+	 * @instructions The posts must have, or must not have, the term.
+	 * @choices {"IN":"Has term","NOT IN":"Doesn't have term","EXISTS":"Has any term","NOT EXISTS":"Has no terms"}
 	 * @default_value IN
 	 */
 	public string $comparison;
 	/**
 	 * @a-type select
-	 * @label Value Type
-	 * @instructions Choose the compared value type
+	 * @label Term source
+	 * @instructions Static: a fixed term. Dynamic: resolved when the page is shown.
 	 * @default_value static
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__comparison","operator": "!=","value": "EXISTS"},{"field": "local_acf_views_tax-field__comparison","operator": "!=","value": "NOT EXISTS"}]]
 	 */
@@ -52,38 +51,36 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Static Term
-	 * @instructions Static term that will be compared.
+	 * @label Term
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__value-type","operator": "==","value": "static"}]]
 	 */
 	public string $term;
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Dynamic Source
-	 * @instructions Dynamic source that will be compared.
+	 * @label Dynamic source
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__value-type","operator": "==","value": "dynamic"}]]
 	 */
 	public string $dynamic_term;
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Source meta group
-	 * @instructions Choose a Group that contains the source meta field.
+	 * @label Source field group
+	 * @instructions The group of the field that holds the term ID.
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__dynamic-term","operator": "==","value": "$meta$"}]]
 	 */
 	public string $meta_group;
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Source meta field
-	 * @instructions Choose a Term field whose value should be used in the query.
+	 * @label Source field
+	 * @instructions A field of the current post that stores term IDs (e.g. an ACF Taxonomy field).
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__dynamic-term","operator": "==","value": "$meta$"}]]
 	 */
 	public string $meta_field;
 	/**
-	 * @label Custom argument name
-	 * @instructions Enter the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>custom shortcode argument</a> name which will be used in the query.
+	 * @label Shortcode argument name
+	 * @instructions Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> that passes the term ID.
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__dynamic-term","operator": "==","value": "$custom-argument$"}]]
 	 */
 	public string $custom_argument_name;
