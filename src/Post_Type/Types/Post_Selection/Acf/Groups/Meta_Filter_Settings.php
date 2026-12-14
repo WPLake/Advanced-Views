@@ -28,7 +28,7 @@ class Meta_Filter_Settings extends Group implements Meta_Filter {
 	 * @var Meta_Rule_Settings[]
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Meta_Rule_Settings
 	 * @label Rules
-	 * @instructions Each rule narrows the results. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Preview: Query arguments' in the 'Preview' tab.
+	 * @instructions Rules define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.
 	 * @button_label Add Rule
 	 * @a-no-tab 1
 	 * @layout block

@@ -363,7 +363,7 @@ __("Rules", "acf-views");
 // Meta_Filter_Settings.php : descriptions
 
 __("ALL: a post must satisfy every rule. ANY: at least one rule is enough.", "acf-views");
-__("Each rule narrows the results. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Preview: Query arguments' in the 'Preview' tab.", "acf-views");
+__("Rules define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
 
 // Meta_Filter_Settings.php : buttons
 
@@ -424,7 +424,7 @@ __("Grid", "acf-views");
 __("Selection Name", "acf-views");
 __("Basics", "acf-views");
 __("Posts source", "acf-views");
-__("Editorial description", "acf-views");
+__("Admin note", "acf-views");
 __("Post Types", "acf-views");
 __("Post Statuses", "acf-views");
 __("Posts limit", "acf-views");
@@ -437,34 +437,33 @@ __("Custom Filters", "acf-views");
 __("PHP Controller", "acf-views");
 __("Sorting", "acf-views");
 __("Sort by", "acf-views");
-__("Sort by Meta Field Group", "acf-views");
-__("Sort by Meta Field", "acf-views");
+__("Field group", "acf-views");
+__("Field", "acf-views");
 __("Sort order", "acf-views");
-__("Ignore Sticky Posts", "acf-views");
+__("Ignore sticky posts", "acf-views");
 __("Preview", "acf-views");
-__("Preview: Context post", "acf-views");
-__("Preview: Results", "acf-views");
-__("Preview: Query arguments", "acf-views");
+__("Context post", "acf-views");
+__("Results", "acf-views");
+__("Query arguments", "acf-views");
 
 // Post_Selection_Settings.php : descriptions
 
 __("The internal name of the Post Selection, visible on the list screen.", "acf-views");
 __("Posts Query: fetch posts by the filters in the tabs below. <br> Page context: use the posts of the page where this is inserted (archive, author, category).", "acf-views");
-__("Add a short description for your Post Selection's purpose. Only seen on the admin Post Selections list.", "acf-views");
+__("A private note, shown only in the Post Selections list.", "acf-views");
 __("Only posts of the selected types are returned.", "acf-views");
 __("Only posts with the selected statuses are returned.", "acf-views");
 __("Maximum number of posts to return. Use -1 for no limit.", "acf-views");
-__("Limits the query to the selected posts; the other filters apply within them. <br> Choose 'Pool of posts' in 'Sort by' to keep your order.", "acf-views");
+__("Limits the query to the selected posts; the other filters apply within them. <br> Choose 'Order of selected posts' in 'Sort by' to keep your order.", "acf-views");
 __("Posts to skip, even if they match the filters. <br> Ignored when 'Use only these posts' is set.", "acf-views");
-__("By customizing the PHP Controller instance, you can add extra arguments to the <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query instance</a>. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
-__("Sort results by selecting an option. <br> 'Default' keeps the default order: latest first, while sticky flags may affect it.", "acf-views");
-__("Select a target group.", "acf-views");
-__("Select a target field.", "acf-views");
-__("Defines the sorting order of posts.", "acf-views");
-__("If unchecked then sticky posts will be at the top of results. <a target='_blank' href='https://wordpress.org/support/article/sticky-posts/'>Learn more about Sticky Posts</a>.", "acf-views");
-__("Optional. Select a post (or page/CPT item) to resolve the query context from. <br> This setting affects only the Preview fields. <br> Update your Post Selection to see the result.", "acf-views");
-__("Displays the first 20 matched posts in a list for preview.", "acf-views");
-__("Publish or update your Post Selection to see the latest query.", "acf-views");
+__("Return additional <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query arguments</a>; they are merged over the filters above, so a returned key replaces the same one from the filters. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
+__("Default: newest first (sticky posts may come first). <br> Meta value: sort by a custom field, chosen below. <br> Order of selected posts: keeps the order from 'Use only these posts'.", "acf-views");
+__("The field whose value is used for sorting. Posts without a value for it are left out of the results.", "acf-views");
+__("Not applied for Random or Order of selected posts.", "acf-views");
+__("Check to stop sticky posts from moving to the top of the first page. <a target='_blank' href='https://wordpress.org/support/article/sticky-posts/'>Learn more about Sticky Posts</a>.", "acf-views");
+__("Optional. The post used as the page context in the preview, for Selections that depend on it (e.g. dynamic filter values). Update the Post Selection to refresh.", "acf-views");
+__("The first 20 matched posts.", "acf-views");
+__("The resulting WP_Query arguments (read-only). Update the Post Selection to refresh.", "acf-views");
 
 // Post_Selection_Settings.php : choices
 
@@ -474,17 +473,17 @@ __("Default", "acf-views");
 __("ID", "acf-views");
 __("Menu order", "acf-views");
 __("Meta value", "acf-views");
-__("Meta value numeric", "acf-views");
+__("Meta value (number)", "acf-views");
 __("Author", "acf-views");
 __("Title", "acf-views");
-__("Name", "acf-views");
+__("Slug", "acf-views");
 __("Type", "acf-views");
 __("Date", "acf-views");
 __("Modified", "acf-views");
 __("Parent", "acf-views");
 __("Random", "acf-views");
 __("Comment count", "acf-views");
-__("Pool of posts", "acf-views");
+__("Order of selected posts", "acf-views");
 __("Ascending", "acf-views");
 __("Descending", "acf-views");
 
@@ -522,7 +521,7 @@ __("Rules", "acf-views");
 // Tax_Filter_Settings.php : descriptions
 
 __("ALL: a post must satisfy every rule. ANY: at least one rule is enough.", "acf-views");
-__("Each rule narrows the results. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Preview: Query arguments' in the 'Preview' tab.", "acf-views");
+__("Rules define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
 
 // Tax_Filter_Settings.php : buttons
 

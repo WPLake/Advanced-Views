@@ -70,8 +70,8 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	public string $items_source;
 	/**
 	 * @a-type textarea
-	 * @label Editorial description
-	 * @instructions Add a short description for your Post Selection's purpose. Only seen on the admin Post Selections list.
+	 * @label Admin note
+	 * @instructions A private note, shown only in the Post Selections list.
 	 * @a-order 35
 	 */
 	public string $description;
@@ -114,7 +114,7 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @return_format id
 	 * @label Use only these posts
 	 * @multiple 1
-	 * @instructions Limits the query to the selected posts; the other filters apply within them. <br> Choose 'Pool of posts' in 'Sort by' to keep your order.
+	 * @instructions Limits the query to the selected posts; the other filters apply within them. <br> Choose 'Order of selected posts' in 'Sort by' to keep your order.
 	 * @var int[]
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 70
@@ -172,7 +172,7 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	/**
 	 * @a-type textarea
 	 * @label PHP Controller
-	 * @instructions By customizing the PHP Controller instance, you can add extra arguments to the <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query instance</a>. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
+	 * @instructions Return additional <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query arguments</a>; they are merged over the filters above, so a returned key replaces the same one from the filters. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
 	 * @a-pro The field must be not required or have default value!
 	 * @a-order 127
 	 */
@@ -189,8 +189,8 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @a-type select
 	 * @required 1
 	 * @label Sort by
-	 * @instructions Sort results by selecting an option. <br> 'Default' keeps the default order: latest first, while sticky flags may affect it.
-	 * @choices {"none":"Default","ID":"ID","menu_order":"Menu order","meta_value":"Meta value","meta_value_num":"Meta value numeric","author":"Author","title":"Title","name":"Name","type":"Type","date":"Date","modified":"Modified","parent":"Parent","rand":"Random","comment_count":"Comment count","post__in":"Pool of posts"}
+	 * @instructions Default: newest first (sticky posts may come first). <br> Meta value: sort by a custom field, chosen below. <br> Order of selected posts: keeps the order from 'Use only these posts'.
+	 * @choices {"none":"Default","ID":"ID","menu_order":"Menu order","meta_value":"Meta value","meta_value_num":"Meta value (number)","author":"Author","title":"Title","name":"Slug","type":"Type","date":"Date","modified":"Modified","parent":"Parent","rand":"Random","comment_count":"Comment count","post__in":"Order of selected posts"}
 	 * @default_value none
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 140
@@ -201,8 +201,7 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @return_format value
 	 * @required 1
 	 * @ui 1
-	 * @label Sort by Meta Field Group
-	 * @instructions Select a target group.
+	 * @label Field group
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__order-by","operator": "==","value": "meta_value"}],[{"field": "local_acf_views_acf-card-data__order-by","operator": "==","value": "meta_value_num"}]]
 	 * @a-order 150
 	 */
@@ -210,9 +209,9 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Sort by Meta Field
+	 * @label Field
 	 * @required 1
-	 * @instructions Select a target field.
+	 * @instructions The field whose value is used for sorting. Posts without a value for it are left out of the results.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__order-by","operator": "==","value": "meta_value"}],[{"field": "local_acf_views_acf-card-data__order-by","operator": "==","value": "meta_value_num"}]]
 	 * @a-order 160
 	 */
@@ -221,7 +220,7 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @a-type select
 	 * @required 1
 	 * @label Sort order
-	 * @instructions Defines the sorting order of posts.
+	 * @instructions Not applied for Random or Order of selected posts.
 	 * @choices {"ASC":"Ascending","DESC":"Descending"}
 	 * @default_value ASC
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
@@ -229,8 +228,8 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 */
 	public string $order;
 	/**
-	 * @label Ignore Sticky Posts
-	 * @instructions If unchecked then sticky posts will be at the top of results. <a target='_blank' href='https://wordpress.org/support/article/sticky-posts/'>Learn more about Sticky Posts</a>.
+	 * @label Ignore sticky posts
+	 * @instructions Check to stop sticky posts from moving to the top of the first page. <a target='_blank' href='https://wordpress.org/support/article/sticky-posts/'>Learn more about Sticky Posts</a>.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 180
 	 */
@@ -246,16 +245,16 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @a-type post_object
 	 * @return_format 1
 	 * @allow_null 1
-	 * @label Preview: Context post
-	 * @instructions Optional. Select a post (or page/CPT item) to resolve the query context from. <br> This setting affects only the Preview fields. <br> Update your Post Selection to see the result.
+	 * @label Context post
+	 * @instructions Optional. The post used as the page context in the preview, for Selections that depend on it (e.g. dynamic filter values). Update the Post Selection to refresh.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 252
 	 */
 	public int $preview_context_post;
 	/**
 	 * @a-type message
-	 * @label Preview: Results
-	 * @instructions Displays the first 20 matched posts in a list for preview.
+	 * @label Results
+	 * @instructions The first 20 matched posts.
 	 * @message Click Save to preview the results.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 253
@@ -263,8 +262,8 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	public string $preview_results;
 	/**
 	 * @a-type textarea
-	 * @label Preview: Query arguments
-	 * @instructions Publish or update your Post Selection to see the latest query.
+	 * @label Query arguments
+	 * @instructions The resulting WP_Query arguments (read-only). Update the Post Selection to refresh.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 255
 	 */
