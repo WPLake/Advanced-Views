@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Core\Version\Version_Migration_Base;
+use Org\Wplake\Advanced_Views\Compatibility\Migration\Use_Case\Migration_Fallback_Fields;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Use_Case\Migration_Field_Values;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
@@ -34,6 +35,7 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		/**
 		 * New Post Selections are query-only, so the existing ones keep their templates explicitly.
 		 * New Layouts are strict about the Item type, so the existing ones get 'custom' to keep the legacy args.
+		 * The Post Selection controller.php is JSON-only now, so move the existing files into the JSON.
 		 */
 		$this->migrations = array(
 			new Migration_Field_Values(
@@ -46,6 +48,7 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 				$layouts_settings_storage,
 				fn ( Cpt_Settings $cpt_settings ) => self::set_custom_item_type( $cpt_settings )
 			),
+			new Migration_Fallback_Fields( $logger, $post_selections_settings_storage ),
 		);
 	}
 

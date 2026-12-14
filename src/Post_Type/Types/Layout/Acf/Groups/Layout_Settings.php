@@ -464,14 +464,6 @@ return new class extends Layout_Controller_Base {
             // "custom_variable" => get_post_meta($this->get_object_id(), "your_field", true),
         ];
     }
-    /**
-     * @return array<string,mixed>
-     */
-    public function get_variables_for_validation(): array
-    {
-        // it\'s better to return dummy data here [ "custom_variable" => "dummy string", ]
-        return $this->get_variables();
-    }
 };
 '
 				);

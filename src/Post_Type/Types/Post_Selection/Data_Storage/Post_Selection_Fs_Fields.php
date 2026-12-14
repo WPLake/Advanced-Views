@@ -33,7 +33,6 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 			parent::get_template_fs_field_names_without_json(),
 			array(
 				'query_preview',
-				'extra_query_arguments',
 			)
 		);
 	}
@@ -49,9 +48,6 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 			case 'query-preview.php':
 				$cpt_settings->query_preview = $field_value;
 				break;
-			case 'controller.php':
-				$cpt_settings->extra_query_arguments = $field_value;
-				break;
 		}
 	}
 
@@ -63,7 +59,6 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 			parent::get_fs_field_file_names( $is_without_auto_generated ),
 			array(
 				'query-preview.php',
-				'controller.php',
 			)
 		);
 	}
@@ -83,11 +78,22 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 				$fs_field_values,
 				array(
 					'query-preview.php' => $cpt_settings->query_preview,
-					'controller.php'    => $cpt_settings->extra_query_arguments,
 				)
 			);
 		}
 
 		return $fs_field_values;
+	}
+
+	/**
+	 * @return array<string,string> file name => field name
+	 */
+	public function get_fallback_field_names(): array {
+		return array_merge(
+			parent::get_fallback_field_names(),
+			array(
+				'controller.php' => 'extra_query_arguments',
+			)
+		);
 	}
 }

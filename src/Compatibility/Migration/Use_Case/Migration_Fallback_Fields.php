@@ -70,22 +70,29 @@ final class Migration_Fallback_Fields extends Migration_Base {
 	 * The loaded settings already contain the file values (where the JSON misses them), so it's enough to save.
 	 */
 	protected function migrate_item( File_System $file_system, Cpt_Settings $cpt_settings ): void {
-		$short_unique_id = $cpt_settings->get_unique_id( true );
-		$fallback_files  = self::find_fallback_files( $file_system, $short_unique_id );
+		$short_unique_id      = $cpt_settings->get_unique_id( true );
+		$fallback_field_names = $this->cpt_settings_storage->get_fs_fields()->get_fallback_field_names();
+		$fallback_files       = self::find_fallback_files( $file_system, $short_unique_id, $fallback_field_names );
 
 		if ( array() !== $fallback_files ) {
 			$this->cpt_settings_storage->save( $cpt_settings );
 
-			$this->delete_saved_files( $file_system, $cpt_settings, $fallback_files );
+			$this->delete_saved_files( $file_system, $cpt_settings, $fallback_files, $fallback_field_names );
 		}
 	}
 
 	/**
-	 * @param string[] $fallback_files
+	 * @param string[]              $fallback_files
+	 * @param array<string,string> $fallback_field_names file name => field name
 	 */
-	protected function delete_saved_files( File_System $file_system, Cpt_Settings $cpt_settings, array $fallback_files ): void {
+	protected function delete_saved_files(
+		File_System $file_system,
+		Cpt_Settings $cpt_settings,
+		array $fallback_files,
+		array $fallback_field_names
+	): void {
 		$short_unique_id = $cpt_settings->get_unique_id( true );
-		$saved_files     = self::filter_saved_files( $file_system, $cpt_settings, $fallback_files );
+		$saved_files     = self::filter_saved_files( $file_system, $cpt_settings, $fallback_files, $fallback_field_names );
 		$unsaved_files   = array_values( array_diff( $fallback_files, $saved_files ) );
 
 		$file_system->delete_fields_from_fs( $short_unique_id, $saved_files );
@@ -102,10 +109,12 @@ final class Migration_Fallback_Fields extends Migration_Base {
 	}
 
 	/**
+	 * @param array<string,string> $fallback_field_names file name => field name
+	 *
 	 * @return string[] the old-format files the item has
 	 */
-	protected static function find_fallback_files( File_System $file_system, string $short_unique_id ): array {
-		$fallback_files = array_keys( Fs_Fields::get_fallback_field_names() );
+	protected static function find_fallback_files( File_System $file_system, string $short_unique_id, array $fallback_field_names ): array {
+		$fallback_files = array_keys( $fallback_field_names );
 		$file_values    = $file_system->read_fields_from_fs( $short_unique_id, $fallback_files );
 
 		return array_keys( $file_values );
@@ -114,16 +123,19 @@ final class Migration_Fallback_Fields extends Migration_Base {
 	/**
 	 * The FS writing fails silently (e.g. not writable files), so the JSON is re-read to be sure the values are there.
 	 *
-	 * @param string[] $fallback_files
+	 * @param string[]              $fallback_files
+	 * @param array<string,string> $fallback_field_names file name => field name
 	 *
 	 * @return string[]
 	 */
-	protected static function filter_saved_files( File_System $file_system, Cpt_Settings $cpt_settings, array $fallback_files ): array {
+	protected static function filter_saved_files(
+		File_System $file_system,
+		Cpt_Settings $cpt_settings,
+		array $fallback_files,
+		array $fallback_field_names
+	): array {
 		$data_json   = self::read_data_json( $file_system, $cpt_settings->get_unique_id( true ) );
-		$field_names = array_intersect_key(
-			Fs_Fields::get_fallback_field_names(),
-			array_flip( $fallback_files )
-		);
+		$field_names = array_intersect_key( $fallback_field_names, array_flip( $fallback_files ) );
 
 		$is_saved = function ( string $field_name ) use ( $cpt_settings, $data_json ): bool {
 			$json_key = $cpt_settings::getAcfFieldName( $field_name );

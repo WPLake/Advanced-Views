@@ -158,7 +158,7 @@ abstract class Fs_Fields {
 	 * @return string[]
 	 */
 	public function get_fallback_fs_field_file_names(): array {
-		$field_names = self::get_fallback_field_names();
+		$field_names = $this->get_fallback_field_names();
 
 		return array_keys( $field_names );
 	}
@@ -168,7 +168,7 @@ abstract class Fs_Fields {
 	 * @param array<string,mixed> $data_json
 	 */
 	public function set_fallback_fs_fields( Cpt_Settings $cpt_settings, array $fs_field_values, array $data_json ): void {
-		$fallback_field_names = self::get_fallback_field_names();
+		$fallback_field_names = $this->get_fallback_field_names();
 
 		foreach ( $fallback_field_names as $field_file => $field_name ) {
 			$field_value   = $fs_field_values[ $field_file ] ?? null;
@@ -285,7 +285,7 @@ abstract class Fs_Fields {
 	/**
 	 * @return array<string,string> file name => field name
 	 */
-	public static function get_fallback_field_names(): array {
+	public function get_fallback_field_names(): array {
 		return array(
 			self::SCRIPT_JS => 'js_code',
 		);
