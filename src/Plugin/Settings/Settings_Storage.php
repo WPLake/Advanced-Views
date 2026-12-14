@@ -42,6 +42,10 @@ class Settings_Storage implements Cpt_Theme_Settings {
 	private string $classes_generation;
 	private string $sass_template;
 	private bool $is_cpt_admin_optimization_enabled;
+	/**
+	 * True for any installation made before the v4 fork (set by the 3.9.10 migration), false for new ones.
+	 */
+	private bool $is_collaborative_installation;
 
 	public function __construct( Options_Storage $options ) {
 		$this->options = $options;
@@ -92,6 +96,7 @@ class Settings_Storage implements Cpt_Theme_Settings {
 				'classesGeneration'              => $this->classes_generation,
 				'isCptAdminOptimizationEnabled'  => $this->is_cpt_admin_optimization_enabled,
 				'sassTemplate'                   => $this->sass_template,
+				'isCollaborativeInstallation'    => $this->is_collaborative_installation,
 				'liveReloadIntervalSeconds'      => $this->live_reload_interval_seconds,
 				'liveReloadInactiveDelaySeconds' => $this->live_reload_inactive_delay_seconds,
 			)
@@ -220,6 +225,14 @@ class Settings_Storage implements Cpt_Theme_Settings {
 		$this->is_cpt_admin_optimization_enabled = $is_cpt_admin_optimization_enabled;
 	}
 
+	public function is_collaborative_installation(): bool {
+		return $this->is_collaborative_installation;
+	}
+
+	public function set_is_collaborative_installation( bool $is_collaborative_installation ): void {
+		$this->is_collaborative_installation = $is_collaborative_installation;
+	}
+
 	public function get_sass_code(): string {
 		return $this->sass_template;
 	}
@@ -269,6 +282,7 @@ class Settings_Storage implements Cpt_Theme_Settings {
 		);
 		$this->is_cpt_admin_optimization_enabled  = bool( $this->settings, 'isCptAdminOptimizationEnabled' );
 		$this->sass_template                      = string( $this->settings, 'sassTemplate' );
+		$this->is_collaborative_installation      = bool( $this->settings, 'isCollaborativeInstallation' );
 		$this->live_reload_interval_seconds       = int( $this->settings, 'liveReloadIntervalSeconds', 5 );
 		$this->live_reload_inactive_delay_seconds = int( $this->settings, 'liveReloadInactiveDelaySeconds', 20 );
 

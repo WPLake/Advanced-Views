@@ -10,6 +10,7 @@ use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Core\Version\Version_Migration_Base;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Use_Case\Migration_Field_Values;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
+use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
@@ -18,12 +19,17 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Select
 final class Migration_3_9_10 extends Version_Migration_Base {
 	const INTRODUCED_VERSION = '3.9.10';
 
+	private Settings_Storage $settings_storage;
+
 	public function __construct(
 		Logger $logger,
 		Selection_Settings_Storage $post_selections_settings_storage,
-		Layout_Settings_Storage $layouts_settings_storage
+		Layout_Settings_Storage $layouts_settings_storage,
+		Settings_Storage $settings_storage
 	) {
 		parent::__construct( $logger );
+
+		$this->settings_storage = $settings_storage;
 
 		/**
 		 * New Post Selections are query-only, so the existing ones keep their templates explicitly.
@@ -41,6 +47,11 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 				fn ( Cpt_Settings $cpt_settings ) => self::set_custom_item_type( $cpt_settings )
 			),
 		);
+	}
+
+	public function migrate_previous_version(): void {
+		$this->settings_storage->set_is_collaborative_installation( true );
+		$this->settings_storage->save();
 	}
 
 	public static function enable_template( Cpt_Settings $cpt_settings ): bool {
