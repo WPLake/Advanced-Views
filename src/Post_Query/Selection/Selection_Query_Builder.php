@@ -89,7 +89,11 @@ class Selection_Query_Builder implements Post_Query_Builder, Query_Context_Conta
 	}
 
 	protected function create_meta_value_resolver(): Meta_Value_Resolver {
-		return new Meta_Value_Resolver();
+		$value_resolver = new Meta_Value_Resolver( $this->provider_cluster );
+
+		$this->add_context_container( $value_resolver );
+
+		return $value_resolver;
 	}
 
 	protected function add_pagination_builder(): self {

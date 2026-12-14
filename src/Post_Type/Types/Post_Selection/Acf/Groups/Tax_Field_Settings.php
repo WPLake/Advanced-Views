@@ -46,7 +46,6 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	 * @label Value Type
 	 * @instructions Choose the compared value type
 	 * @default_value static
-	 * @a-pro-choices ["dynamic"]
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__comparison","operator": "!=","value": "EXISTS"},{"field": "local_acf_views_tax-field__comparison","operator": "!=","value": "NOT EXISTS"}]]
 	 */
 	public string $value_type;
@@ -59,7 +58,6 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	 */
 	public string $term;
 	/**
-	 * @a-pro 1
 	 * @a-type select
 	 * @return_format value
 	 * @label Dynamic Source
@@ -68,7 +66,6 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	 */
 	public string $dynamic_term;
 	/**
-	 * @a-pro 1
 	 * @a-type select
 	 * @return_format value
 	 * @label Source meta group
@@ -77,7 +74,6 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	 */
 	public string $meta_group;
 	/**
-	 * @a-pro 1
 	 * @a-type select
 	 * @return_format value
 	 * @label Source meta field
@@ -86,7 +82,6 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	 */
 	public string $meta_field;
 	/**
-	 * @a-pro 1
 	 * @label Custom argument name
 	 * @instructions Enter the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>custom shortcode argument</a> name which will be used in the query.
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__dynamic-term","operator": "==","value": "$custom-argument$"}]]

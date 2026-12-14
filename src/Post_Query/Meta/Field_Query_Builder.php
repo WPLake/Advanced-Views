@@ -31,7 +31,7 @@ class Field_Query_Builder {
 			$field->get_field_id()
 		);
 
-		$is_supported_field = $this->value_resolver->is_supported_field( $field, $field_meta );
+		$is_supported_field = $this->value_resolver->is_supported_field( $field_meta );
 
 		return $is_supported_field ?
 			$this->resolve_query_arguments( $field, $field_meta ) :
