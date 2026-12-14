@@ -72,7 +72,7 @@ class Db_Management extends Loggable_Actor {
 		}
 
 		// 2. fill post ids for the items which are present in the DB
-		// (if FS storage is disabled, then it'll be the only source)
+		// (if Theme storage is disabled, then it'll be the only source)
 
 		$posts = $this->get_all_posts();
 

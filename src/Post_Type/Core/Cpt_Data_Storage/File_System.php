@@ -117,11 +117,11 @@ class File_System extends Loggable_Actor implements Actor {
 
 			self::$is_fs_not_writable_notice_shown = true;
 
-			$not_writable_label = __( 'The FS storage directory is not writable.', 'acf-views' );
+			$not_writable_label = __( 'The theme storage directory is not writable.', 'acf-views' );
 			$not_writable_text  = sprintf( '%s (path = %s)', $not_writable_label, $this->base_folder );
 			$permissions_label  = __( 'Check and fix file permissions to work with Views and Cards.', 'acf-views' );
 			$warning_label      = __(
-				'Note: Do not disable the FS storage feature before fixing it, otherwise your data will be lost.',
+				'Note: Do not disable the Theme storage feature before fixing it, otherwise your data will be lost.',
 				'acf-views'
 			);
 

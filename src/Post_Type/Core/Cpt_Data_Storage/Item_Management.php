@@ -243,7 +243,7 @@ abstract class Item_Management extends Loggable_Actor {
 			$is_force_to_db = true;
 		}
 
-		// used in case of the deactivation of the FS option.
+		// used in case of the deactivation of the Theme storage option.
 		if ( false === $this->file_system->is_active() ||
 			$is_force_to_db ) {
 			$cpt_settings->saveToPostContent();

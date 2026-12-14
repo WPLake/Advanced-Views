@@ -59,7 +59,7 @@ class Fs_Only_Tab extends Cpt_Table_Tab {
 
 		$tab_data = new Tab_Data( $this );
 		$tab_data->set_name( self::NAME );
-		$tab_data->set_label( __( 'FS only', 'acf-views' ) );
+		$tab_data->set_label( __( 'Theme only', 'acf-views' ) );
 
 		$tab_data->set_description_nodes( $this->description_nodes() );
 		$tab_data->set_label_in_brackets( (string) $fs_only_items_count );

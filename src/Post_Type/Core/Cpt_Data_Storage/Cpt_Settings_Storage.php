@@ -58,7 +58,7 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 			clean_post_cache( $post_id );
 		}
 
-		$this->get_logger()->debug( 'activated file system storage' );
+		$this->get_logger()->debug( 'activated theme storage' );
 	}
 
 	public function deactivate_file_system_storage(): void {
@@ -75,7 +75,7 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 			$this->save( $cpt_data, true );
 		}
 
-		$this->get_logger()->debug( 'deactivated file system storage' );
+		$this->get_logger()->debug( 'deactivated theme storage' );
 	}
 
 	public function delete_db_only_items(): void {

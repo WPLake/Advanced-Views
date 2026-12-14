@@ -42,7 +42,7 @@ __("Instead (replace)", "acf-views");
 
 __("General", "acf-views");
 __("Development mode", "acf-views");
-__("File system storage", "acf-views");
+__("Theme storage", "acf-views");
 __("Live Reload mode: interval (in seconds)", "acf-views");
 __("Live Reload mode: inactive delay (in seconds)", "acf-views");
 __("Optimize Layout and Post Selection admin screen performance", "acf-views");
@@ -51,7 +51,7 @@ __("Defaults", "acf-views");
 __("Template engine", "acf-views");
 __("Web components type", "acf-views");
 __("Classes generation", "acf-views");
-__("Sass Template (for File System Storage)", "acf-views");
+__("Sass Template (for Theme storage)", "acf-views");
 __("Git repositories", "acf-views");
 __("Git Repositories", "acf-views");
 
@@ -286,13 +286,13 @@ __("Add Mount Point", "acf-views");
 
 // Layout_Settings.php : choices
 
-__("Post (Page", "acf-views");
+__("Post (incl. pages", "acf-views");
 __("User", "acf-views");
 __("Taxonomy term", "acf-views");
 __("Comment", "acf-views");
 __("Menu", "acf-views");
 __("Options page", "acf-views");
-__("Mixed (legacy)", "acf-views");
+__("Custom", "acf-views");
 __("Single item", "acf-views");
 __("Multiple items (loop)", "acf-views");
 __("Off", "acf-views");

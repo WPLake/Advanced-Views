@@ -327,7 +327,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 
 		if ( false === $wp_filesystem->mkdir( $target_base_folder, 0755 ) ) {
 			$this->saved_message = __(
-				'Fail to activate the file system storage. Check your FS permissions.',
+				'Fail to activate the theme storage. Check your FS permissions.',
 				'acf-views'
 			);
 
@@ -360,7 +360,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 		}
 
 		$this->saved_message = __(
-			'Fail to deactivate the file system storage. Check your FS permissions.',
+			'Fail to deactivate the theme storage. Check your FS permissions.',
 			'acf-views'
 		);
 	}

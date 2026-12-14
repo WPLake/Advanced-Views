@@ -37,7 +37,7 @@ class Plugin_Settings extends Group {
 	 */
 	public bool $is_dev_mode;
 	/**
-	 * @label File system storage
+	 * @label Theme storage
 	 * @instructions Enable to store Layout and Post Selection data inside the child theme folder (instead of the database). <br> This allows you to edit files using your favourite editor (IDE), and do version control with auto sync. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage'>Read more</a> <br> Important: you should use a <a target='_blank' href='https://developer.wordpress.org/themes/advanced-topics/child-themes/'>child theme</a>, otherwise automatic theme updates will erase the data.
 	 */
 	public bool $is_file_system_storage;
@@ -95,7 +95,7 @@ class Plugin_Settings extends Group {
 	 */
 	public string $classes_generation;
 	/**
-	 * @label Sass Template (for File System Storage)
+	 * @label Sass Template (for Theme storage)
 	 * @instructions When present, this value is used as the default for the 'style.scss' file of Layout and Post Selection, which is useful e.g. when <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage/advanced-usage'>Tailwind is in use</a>. <br> If skipped, 'style.scss' creation will be omitted.
 	 * @a-type textarea
 	 */
