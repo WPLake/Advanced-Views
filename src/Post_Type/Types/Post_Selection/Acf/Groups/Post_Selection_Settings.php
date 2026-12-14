@@ -214,6 +214,20 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 
 	/**
 	 * @a-type tab
+	 * @label Custom Filters
+	 * @a-order 185
+	 */
+	public bool $developer_tab;
+	/**
+	 * @a-type textarea
+	 * @label PHP Controller
+	 * @instructions By customizing the PHP Controller instance, you can add extra arguments to the <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query instance</a>. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
+	 * @a-order 187
+	 */
+	public string $extra_query_arguments;
+
+	/**
+	 * @a-type tab
 	 * @label Output
 	 * @a-order 190
 	 */
@@ -253,20 +267,6 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 */
 	public string $query_preview;
 
-	/**
-	 * @a-type tab
-	 * @label Advanced
-	 * @a-order 380
-	 */
-	public bool $developer_tab;
-	/**
-	 * @a-type textarea
-	 * @label PHP Controller
-	 * @instructions By customizing the PHP Controller instance, you can add extra arguments to the <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query instance</a>. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
-	 * @a-order 390
-	 */
-	public string $extra_query_arguments;
-
 	// @phpcs:ignore
 	protected static function getFieldInfo( string $fieldName ): ?FieldInfoInterface {
 		// @phpcs:ignore
@@ -293,7 +293,6 @@ return new class extends Selection_Controller_Base {
         // https://developer.wordpress.org/reference/classes/wp_query/#parameters
         return [
             // "author" => get_current_user_id(),
-            // "post_parent" => $this->get_custom_arguments()["post_parent"] ?? 0,
         ];
     }
 };

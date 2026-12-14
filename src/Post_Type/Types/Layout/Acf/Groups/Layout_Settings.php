@@ -189,6 +189,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @instructions If a block vendor is selected then a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block.
 	 * @choices {"off":"Off","acf":"ACF Block","meta-box":"Meta Box Block","pods":"Pods Block"}
 	 * @default_value off
+	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "==","value": "custom"}]]
 	 * @a-pro The field must be not required or have default value!
 	 */
 	public string $gutenberg_block_vendor;
@@ -461,7 +462,6 @@ return new class extends Layout_Controller_Base {
     {
         return [
             // "custom_variable" => get_post_meta($this->get_object_id(), "your_field", true),
-            // "another_var" => $this->get_custom_arguments()["another"] ?? "",
         ];
     }
     /**
