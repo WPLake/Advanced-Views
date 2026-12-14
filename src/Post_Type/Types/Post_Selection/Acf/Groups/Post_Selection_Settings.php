@@ -156,6 +156,22 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 
 	/**
 	 * @a-type tab
+	 * @label Custom Filters
+	 * @a-pro The field must be not required or have default value!
+	 * @a-order 125
+	 */
+	public bool $developer_tab;
+	/**
+	 * @a-type textarea
+	 * @label PHP Controller
+	 * @instructions By customizing the PHP Controller instance, you can add extra arguments to the <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query instance</a>. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
+	 * @a-pro The field must be not required or have default value!
+	 * @a-order 127
+	 */
+	public string $extra_query_arguments;
+
+	/**
+	 * @a-type tab
 	 * @label Sorting
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 130
@@ -211,22 +227,6 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @a-order 180
 	 */
 	public bool $is_ignore_sticky_posts;
-
-	/**
-	 * @a-type tab
-	 * @label Custom Filters
-	 * @a-pro The field must be not required or have default value!
-	 * @a-order 185
-	 */
-	public bool $developer_tab;
-	/**
-	 * @a-type textarea
-	 * @label PHP Controller
-	 * @instructions By customizing the PHP Controller instance, you can add extra arguments to the <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query instance</a>. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
-	 * @a-pro The field must be not required or have default value!
-	 * @a-order 187
-	 */
-	public string $extra_query_arguments;
 
 	/**
 	 * @a-type tab
