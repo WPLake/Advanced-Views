@@ -15,34 +15,34 @@ use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Interfaces\FieldInfo
 
 class Layout_Settings extends Cpt_Settings {
 	// to fix the group name in case class name changes.
-	const CUSTOM_GROUP_NAME           = self::GROUP_NAME_PREFIX . 'view';
-	const LOCATION_RULES              = array(
+	const CUSTOM_GROUP_NAME          = self::GROUP_NAME_PREFIX . 'view';
+	const LOCATION_RULES             = array(
 		array(
 			'post_type == ' . Hard_Layout_Cpt::NAME,
 		),
 	);
-	const FIELD_GROUP                 = 'group';
-	const FIELD_PARENT_FIELD          = 'parent_field';
-	const FIELD_MARKUP                = 'markup';
-	const FIELD_CSS_CODE              = 'css_code';
-	const FIELD_JS_CODE               = 'js_code';
-	const FIELD_CUSTOM_MARKUP         = 'custom_markup';
-	const FIELD_PHP_VARIABLES         = 'php_variables';
-	const FIELD_TEMPLATE_TAB          = 'template_tab';
-	const FIELD_CSS_AND_JS_TAB        = 'css_and_js_tab';
-	const FIELD_DEVELOPER_TAB         = 'developer_tab';
-	const FIELD_SOURCE_MENUS          = 'source_menus';
-	const FIELD_SOURCE_ROLES_WITH     = 'source_roles_with';
-	const FIELD_SOURCE_ROLES_WITHOUT  = 'source_roles_without';
-	const ITEM_TYPE_POST              = 'post';
-	const ITEM_TYPE_USER              = 'user';
-	const ITEM_TYPE_TERM              = 'term';
-	const ITEM_TYPE_COMMENT           = 'comment';
-	const ITEM_TYPE_MENU              = 'menu';
-	const ITEM_TYPE_OPTIONS           = 'options';
-	const ITEM_TYPE_CUSTOM            = 'custom';
-	const ITEM_FORMAT_SINGLE          = 'single';
-	const ITEM_FORMAT_MULTIPLE        = 'multiple';
+	const FIELD_GROUP                = 'group';
+	const FIELD_PARENT_FIELD         = 'parent_field';
+	const FIELD_MARKUP               = 'markup';
+	const FIELD_CSS_CODE             = 'css_code';
+	const FIELD_JS_CODE              = 'js_code';
+	const FIELD_CUSTOM_MARKUP        = 'custom_markup';
+	const FIELD_PHP_VARIABLES        = 'php_variables';
+	const FIELD_TEMPLATE_TAB         = 'template_tab';
+	const FIELD_CSS_AND_JS_TAB       = 'css_and_js_tab';
+	const FIELD_DEVELOPER_TAB        = 'developer_tab';
+	const FIELD_SOURCE_MENUS         = 'source_menus';
+	const FIELD_SOURCE_ROLES_WITH    = 'source_roles_with';
+	const FIELD_SOURCE_ROLES_WITHOUT = 'source_roles_without';
+	const ITEM_TYPE_POST             = 'post';
+	const ITEM_TYPE_USER             = 'user';
+	const ITEM_TYPE_TERM             = 'term';
+	const ITEM_TYPE_COMMENT          = 'comment';
+	const ITEM_TYPE_MENU             = 'menu';
+	const ITEM_TYPE_OPTIONS          = 'options';
+	const ITEM_TYPE_CUSTOM           = 'custom';
+	const ITEM_FORMAT_SINGLE         = 'single';
+	const ITEM_FORMAT_MULTIPLE       = 'multiple';
 	/**
 	 * Item type => the template variable holding the items of a multiple-items Layout.
 	 */
@@ -80,7 +80,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type select
 	 * @label Item type
 	 * @instructions The type of the data object the Layout displays.
-	 * @choices {"post":"Post (Page, CPT, Product)","user":"User","term":"Taxonomy term","comment":"Comment","menu":"Menu","options":"Options page","custom":"Mixed (legacy)"}
+	 * @choices {"post":"Post (Page/Product/CPT)","user":"User","term":"Taxonomy term","comment":"Comment","menu":"Menu","options":"Options page","custom":"Custom"}
 	 * @default_value post
 	 */
 	public string $item_type;

@@ -18,14 +18,34 @@ Craft fully customizable layouts powered by dynamic data and built-in JS librari
 ✅ Fully editable markup
 ✅ Lightweight & clean output
 
-==🧩 Popular Use Cases==
+==🚀 When Do I Need Advanced Views?==
+
+Page builders are a fast way to build routine static pages and logicless elements, but they lack the control and flexibility needed for dynamic, advanced layouts.
+
+Creating separate raw code snippets is time-consuming and, at scale, leads to a structural mess.
+
+✅ Advanced Views fills this gap, making it easy to build advanced elements on a solid, best-practice foundation.
+
+==⭐ Popular Use Cases==
 
 🔹Custom Post Types: query and display items with meta fields in a Grid/Slider
 🔹Images: [display ACF Gallery](https://wplake.gitbook.io/advanced-views/field-types/media/gallery-field/render-options), MetaBox, or Woo Product Gallery in a Masonry/LightGallery
 🔹Repeatable post meta: [display posts](https://wplake.gitbook.io/advanced-views/field-types/relational/relationship-field/render-options) from ACF Relationship in a Slider
 🔹Map fields: [display chosen locations](https://wplake.gitbook.io/advanced-views/field-types/media/map-field) as map markers or text addresses
 
-==⭐ Precise Post, Product & CPT queries==
+==🧩 Fully Editable Templates==
+
+Tired of complex, restrictive UI options?
+
+Your markup, your rules. Advanced Views [preserves](https://wplake.gitbook.io/advanced-views/layouts/code-fields/custom-template) direct access to the markup.
+
+Add conditions and custom logic, filter data and modify field values.
+
+🔹Automatically generated templates: use as is or customize.
+🔹[Choice of template engines](https://wplake.gitbook.io/advanced-views/features/smart-templates): Twig, Blade, or PHP.
+🔹Best practices: scoped Web Components, clean BEM classes.
+
+==🚀 Precise Post, Product & CPT queries==
 
 Advanced Views includes a powerful post query builder built on top of the native [WP_Query](https://developer.wordpress.org/reference/classes/wp_query/), with precise filtering capabilities.
 
@@ -34,18 +54,6 @@ Quickly create common queries using the UI or add any supported parameter using 
 🔹Filter & Sort options
 🔹[Advanced Taxonomy queries](https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters)
 🔹[Advanced Meta queries](https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters)
-
-==🚀 Fully Editable Template==
-
-Tired of complex, restrictive UI options?
-
-Your markup, your rules. Advanced Views [keeps your templates fully editable](https://wplake.gitbook.io/advanced-views/layouts/code-fields/custom-template) and preserves direct access to the markup.
-
-Add conditions and custom logic, filter data and modify field values.
-
-🔹Automatically generated templates: use as is or customize.
-🔹[Choice of template engines](https://wplake.gitbook.io/advanced-views/features/smart-templates): Twig, Blade, or PHP.
-🔹Best practices: scoped Web Components, clean BEM classes.
 
 ==🔗 Rich Dynamic Data Support==
 
