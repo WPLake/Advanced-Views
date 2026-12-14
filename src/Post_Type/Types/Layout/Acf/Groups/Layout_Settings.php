@@ -334,13 +334,14 @@ class Layout_Settings extends Cpt_Settings {
 	 * @instructions 'Context-driven' takes the item(s) from the current context (the current page, user or loop item, the main query posts). 'Defined' sets the source explicitly in the shortcode.
 	 * @choices {"context":"Context-driven","defined":"Defined"}
 	 * @default_value context
+	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "!=","value": "custom"}]]
 	 * @a-order 2
 	 */
 	public string $source_type;
 	/**
 	 * @label Options page
 	 * @instructions The options page slug (or ACF post id), the fields are loaded from.
-	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "custom"}], [{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "options"}]]
+	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "options"}]]
 	 * @a-order 2
 	 */
 	public string $source_options_page;
