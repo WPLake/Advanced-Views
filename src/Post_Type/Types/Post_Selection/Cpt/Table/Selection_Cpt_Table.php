@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Table;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
+use Org\Wplake\Advanced_Views\Assets\Asset_Resolver;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
@@ -30,9 +31,10 @@ class Selection_Cpt_Table extends Cpt_Table {
 	public function __construct(
 		Selection_Settings_Storage $post_selections_settings_storage,
 		Selection_Cpt $public_cpt,
-		Html_Renderer $html_renderer
+		Html_Renderer $html_renderer,
+		Asset_Resolver $asset_resolver
 	) {
-		parent::__construct( $post_selections_settings_storage, $public_cpt, $html_renderer );
+		parent::__construct( $post_selections_settings_storage, $public_cpt, $html_renderer, $asset_resolver );
 	}
 
 	public function add_sortable_columns_to_request( WP_Query $wp_query ): void {
@@ -93,6 +95,10 @@ class Selection_Cpt_Table extends Cpt_Table {
 		$filter_name = sprintf( 'manage_edit-%s_sortable_columns', $cpt_name );
 
 		self::add_filter( $filter_name, array( $this, 'get_sortable_columns' ) );
+	}
+
+	public function get_copyable_columns(): array {
+		return array( self::COLUMN_ID );
 	}
 
 	/**

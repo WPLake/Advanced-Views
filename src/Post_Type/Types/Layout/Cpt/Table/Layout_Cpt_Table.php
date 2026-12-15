@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Closure;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
+use Org\Wplake\Advanced_Views\Assets\Asset_Resolver;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Html\Postbox_Printer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
@@ -39,9 +40,10 @@ class Layout_Cpt_Table extends Cpt_Table {
 		Layout_Cpt $public_cpt,
 		Postbox_Printer $postbox,
 		Relation_Html_Printer $relation_printer,
-		Html_Renderer $html_renderer
+		Html_Renderer $html_renderer,
+		Asset_Resolver $asset_resolver
 	) {
-		parent::__construct( $cpt_settings_storage, $public_cpt, $html_renderer );
+		parent::__construct( $cpt_settings_storage, $public_cpt, $html_renderer, $asset_resolver );
 
 		$this->postbox          = $postbox;
 		$this->relation_printer = $relation_printer;
@@ -103,6 +105,10 @@ class Layout_Cpt_Table extends Cpt_Table {
 			sprintf( 'manage_edit-%s_sortable_columns', $this->get_cpt_name() ),
 			array( $this, 'get_sortable_columns' )
 		);
+	}
+
+	public function get_copyable_columns(): array {
+		return array( self::COLUMN_SHORTCODE );
 	}
 
 	/**

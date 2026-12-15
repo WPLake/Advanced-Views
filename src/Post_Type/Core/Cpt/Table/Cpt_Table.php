@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
+use Org\Wplake\Advanced_Views\Assets\Asset_Resolver;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
@@ -17,7 +18,6 @@ use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use WP_List_Table;
 use WP_Post;
-use WP_Post_Type;
 use WP_Query;
 use function Org\Wplake\Advanced_Views\Template\Html\raw_html;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
@@ -47,9 +47,16 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	private ?int $pagination_per_page;
 	protected Public_Cpt $public_plugin_cpt;
 	protected Html_Renderer $html_renderer;
+	protected Asset_Resolver $asset_resolver;
 
-	public function __construct( Cpt_Settings_Storage $cpt_settings_storage, Public_Cpt $public_cpt, Html_Renderer $html_renderer ) {
+	public function __construct(
+		Cpt_Settings_Storage $cpt_settings_storage,
+		Public_Cpt $public_cpt,
+		Html_Renderer $html_renderer,
+		Asset_Resolver $asset_resolver
+	) {
 		$this->cpt_settings_storage = $cpt_settings_storage;
+		$this->asset_resolver       = $asset_resolver;
 		$this->public_plugin_cpt    = $public_cpt;
 		$this->cpt_name             = $public_cpt->cpt_name();
 		$this->tabs                 = array();
@@ -71,8 +78,15 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 			sprintf( 'manage_%s_posts_columns', $this->get_cpt_name() ),
 			array( $this, 'get_columns' ),
 		);
+		self::add_filter(
+			sprintf( 'manage_%s_posts_columns', $this->get_cpt_name() ),
+			array( $this, 'rename_title_column' ),
+		);
 
 		if ( $route_detector->is_cpt_admin_route( $this->cpt_name, Route_Detector::CPT_LIST ) ) {
+			$table_decorator = new Table_Decorator( $this, $this->html_renderer, $this->asset_resolver );
+			$table_decorator->decorate();
+
 			self::add_action( 'admin_init', array( $this, 'make_table_actions' ) );
 			self::add_action( 'admin_notices', array( $this, 'show_action_result_message' ) );
 			self::add_filter( 'admin_body_class', array( $this, 'add_acf_class_to_body' ) );
@@ -91,6 +105,13 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		self::add_filter( sprintf( 'bulk_actions-edit-%s', $this->cpt_name ), array( $this, 'get_bulk_table_actions' ) );
 		self::add_filter( 'get_the_excerpt', array( $this, 'hide_excerpt_from_extended_list_view' ), 10, 2 );
 	}
+
+	/**
+	 * Columns whose text is copied to the clipboard on click.
+	 *
+	 * @return string[]
+	 */
+	abstract public function get_copyable_columns(): array;
 
 	abstract protected function get_unique_id_prefix(): string;
 
@@ -173,33 +194,6 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		$this->html_renderer->print_html( $tags );
 	}
 
-	protected function print_post_type_description( WP_Post_Type $wp_post_type ): void {
-		$current_tab_data = $this->get_current_tab_data();
-
-		$description_nodes = null !== $current_tab_data ?
-			$current_tab_data->get_description_nodes() :
-			array();
-
-		if ( array() !== $description_nodes ) {
-			$tags = tag( 'p' )
-				->content( ...$description_nodes );
-
-			$this->html_renderer->print_html( $tags );
-
-			return;
-		}
-
-		if ( '' !== $wp_post_type->description ) {
-			$node = tag( 'p' )
-				->content(
-					// don't use esc_html as it contains links.
-					raw_html( $wp_post_type->description )
-				);
-
-			$this->html_renderer->print_html( $node );
-		}
-	}
-
 	/**
 	 * @param string[] $views
 	 *
@@ -260,18 +254,19 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		return $views;
 	}
 
-	protected function print_search_box_description( bool $is_custom_tab_active ): void {
-		$label = false === $is_custom_tab_active ?
-			__( 'Search for name, description or id.', 'acf-views' ) :
-			__( 'Search for name.', 'acf-views' );
+	/**
+	 * The key stays 'title', so the native sorting and row actions keep working.
+	 *
+	 * @param array<string,string> $columns
+	 *
+	 * @return array<string,string>
+	 */
+	public function rename_title_column( array $columns ): array {
+		if ( key_exists( 'title', $columns ) ) {
+			$columns['title'] = __( 'Name', 'acf-views' );
+		}
 
-		// only primary search is available for custom items.
-		$tags = tag( 'style' )
-			->content(
-				raw_html( sprintf( '#posts-filter .search-box::after{content:"%s";}', esc_html( $label ) ) )
-			);
-
-		$this->html_renderer->print_html( $tags );
+		return $columns;
 	}
 
 	/**
@@ -404,15 +399,6 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 
 		$views = $this->add_tabs( $views );
 
-		$screen    = get_current_screen();
-		$post_type = null !== $screen ?
-			get_post_type_object( $screen->post_type ) :
-			null;
-
-		if ( null !== $post_type ) {
-			$this->print_post_type_description( $post_type );
-		}
-
 		$current_tab_data = $this->get_current_tab_data();
 
 		// do not replace if tab is active, but no items are available (to display the not found message).
@@ -420,9 +406,6 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 			count( $current_tab_data->get_items() ) > 0 ) {
 			self::add_action( 'admin_footer', array( $this, 'replace_table_items_with_custom' ) );
 		}
-
-		$is_custom_tab_active = null !== $current_tab_data;
-		$this->print_search_box_description( $is_custom_tab_active );
 
 		return $views;
 	}
