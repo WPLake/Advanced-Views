@@ -49,7 +49,7 @@ class Layout_Meta_Boxes extends Cpt_Meta_Boxes {
 
 		add_meta_box(
 			'acf-views_shortcode',
-			__( 'Embed the Layout', 'acf-views' ),
+			__( 'Embedding Shortcode', 'acf-views' ),
 			fn( $post ) => $this->print_embed_meta_box( $post ),
 			$cpt_names,
 			'side',

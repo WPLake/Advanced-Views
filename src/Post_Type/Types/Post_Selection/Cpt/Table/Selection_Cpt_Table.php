@@ -63,7 +63,7 @@ class Selection_Cpt_Table extends Cpt_Table {
 
 		$own_columns = array(
 			self::COLUMN_POST_TYPES    => __( 'Post Types', 'acf-views' ),
-			self::COLUMN_DESCRIPTION   => __( 'Description', 'acf-views' ),
+			self::COLUMN_DESCRIPTION   => __( 'Admin Note', 'acf-views' ),
 			self::COLUMN_ID            => __( 'Shortcode argument', 'acf-views' ),
 			self::COLUMN_LAST_MODIFIED => __( 'Modified', 'acf-views' ),
 			self::COLUMN_CREATED       => __( 'Created', 'acf-views' ),

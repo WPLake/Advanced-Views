@@ -25,11 +25,11 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\any;
  * @phpstan-import-type Html_Node from Html_Tag
  */
 class Layout_Cpt_Table extends Cpt_Table {
-	const COLUMN_TYPE                = self::COLUMN_PREFIX . 'type';
-	const COLUMN_DESCRIPTION         = self::COLUMN_PREFIX . 'description';
-	const COLUMN_SHORTCODE           = self::COLUMN_PREFIX . 'shortcode';
-	const COLUMN_LAST_MODIFIED       = self::COLUMN_PREFIX . 'lastModified';
-	const COLUMN_RELATIONS           = self::COLUMN_PREFIX . 'relations';
+	const COLUMN_TYPE          = self::COLUMN_PREFIX . 'type';
+	const COLUMN_DESCRIPTION   = self::COLUMN_PREFIX . 'description';
+	const COLUMN_SHORTCODE     = self::COLUMN_PREFIX . 'shortcode';
+	const COLUMN_LAST_MODIFIED = self::COLUMN_PREFIX . 'lastModified';
+	const COLUMN_RELATIONS     = self::COLUMN_PREFIX . 'relations';
 
 	private Postbox_Printer $postbox;
 	private Relation_Html_Printer $relation_printer;
@@ -76,9 +76,9 @@ class Layout_Cpt_Table extends Cpt_Table {
 		unset( $columns['date'] );
 
 		$own_columns = array(
-			self::COLUMN_DESCRIPTION   => __( 'Description', 'acf-views' ),
+			self::COLUMN_DESCRIPTION   => __( 'Admin Note', 'acf-views' ),
 			self::COLUMN_RELATIONS     => __( 'Inner Structure', 'acf-views' ),
-			self::COLUMN_SHORTCODE     => __( 'Embed the Layout', 'acf-views' ),
+			self::COLUMN_SHORTCODE     => __( 'Embedding Shortcode', 'acf-views' ),
 			self::COLUMN_LAST_MODIFIED => __( 'Modified', 'acf-views' ),
 		);
 		$type_column = array( self::COLUMN_TYPE => __( 'Type / Format', 'acf-views' ) );

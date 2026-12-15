@@ -42,7 +42,7 @@ class Item_Settings extends Group {
 	 * @a-type tab
 	 * @placement top
 	 * @label Sub Fields
-	 * @a-order 3
+	 * @a-order 5
 	 * @a-pro 1
 	 */
 	public bool $repeater_fields_tab;
@@ -55,7 +55,7 @@ class Item_Settings extends Group {
 	 * @layout block
 	 * @collapsed local_acf_views_field__key
 	 * @a-no-tab 1
-	 * @a-order 3
+	 * @a-order 5
 	 * @a-pro The field must be not required or have default value!
 	 */
 	public array $repeater_fields;

@@ -143,14 +143,14 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		return array(
 			array(
 				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_CSS_CODE ),
-				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_CSS_AND_JS_TAB ),
+				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_FRONTEND_TAB ),
 				'isReadOnly'    => false,
 				'mode'          => ACE_Mods::CSS,
 				'linkTitle'     => __( 'CSS Code', 'acf-views' ),
 			),
 			array(
 				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_JS_CODE ),
-				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_CSS_AND_JS_TAB ),
+				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_FRONTEND_TAB ),
 				'isReadOnly'    => false,
 				'mode'          => ACE_Mods::JAVASCRIPT,
 				'linkTitle'     => __( 'JS Code', 'acf-views' ),
@@ -173,7 +173,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 			),
 			array(
 				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_PHP_VARIABLES ),
-				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_DEVELOPER_TAB ),
+				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_TEMPLATE_TAB ),
 				'isReadOnly'    => false,
 				// null ensures engine is resolved automatically.
 				'mode'          => null,

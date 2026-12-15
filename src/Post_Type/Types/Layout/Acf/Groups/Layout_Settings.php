@@ -29,8 +29,7 @@ class Layout_Settings extends Cpt_Settings {
 	const FIELD_CUSTOM_MARKUP        = 'custom_markup';
 	const FIELD_PHP_VARIABLES        = 'php_variables';
 	const FIELD_TEMPLATE_TAB         = 'template_tab';
-	const FIELD_CSS_AND_JS_TAB       = 'css_and_js_tab';
-	const FIELD_DEVELOPER_TAB        = 'developer_tab';
+	const FIELD_FRONTEND_TAB         = 'frontend_tab';
 	const FIELD_SOURCE_MENUS         = 'source_menus';
 	const FIELD_SOURCE_ROLES_WITH    = 'source_roles_with';
 	const FIELD_SOURCE_ROLES_WITHOUT = 'source_roles_without';
@@ -61,7 +60,6 @@ class Layout_Settings extends Cpt_Settings {
 	const UNIQUE_ID_PREFIX            = 'view_';
 	const MAGIC_CSS_SELECTOR          = 'layout';
 
-
 	/**
 	 * @label Layout Name
 	 * @required 1
@@ -69,10 +67,15 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-html-class advanced-views__title
 	 */
 	public string $title;
+	/**
+	 * @label Admin Note
+	 * @instructions Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.
+	 */
+	public string $description;
 
 	/**
 	 * @a-type tab
-	 * @label Item Settings
+	 * @label Basics
 	 */
 	public bool $item_settings_tab;
 
@@ -98,12 +101,23 @@ class Layout_Settings extends Cpt_Settings {
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings
 	 * @var Item_Settings[]
 	 * @label Item Fields
-	 * @instructions Assign item fields to your Layout. <br> Tip: hover mouse on the field number column and drag to reorder.
+	 * @instructions Assigned fields automatically loaded into the template. <br> Tip: hover mouse on the field number column and drag to reorder.
 	 * @button_label Add Field
 	 * @collapsed local_acf_views_field__key
 	 * @a-no-tab 1
 	 */
 	public array $items;
+
+	/**
+	 * @a-type select
+	 * @label Register Custom Gutenberg Block
+	 * @instructions If a block vendor is selected then a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block.
+	 * @choices {"off":"Off","acf":"ACF Block","meta-box":"Meta Box Block","pods":"Pods Block"}
+	 * @default_value off
+	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "==","value": "custom"}]]
+	 * @a-pro The field must be not required or have default value!
+	 */
+	public string $gutenberg_block_vendor;
 
 	/**
 	 * @a-type select
@@ -146,71 +160,24 @@ class Layout_Settings extends Cpt_Settings {
 	 */
 	public string $custom_markup;
 	/**
-	 * @a-type select
-	 * @label Template Engine
-	 * @instructions Choose one of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>supported template engines</a>, which will be used for this Layout.
-	 * @default_value twig
-	 */
-	public string $template_engine;
-
-	/**
-	 * @a-type tab
-	 * @label Styles & Scripts
-	 */
-	public bool $css_and_js_tab;
-	/**
 	 * @a-type textarea
-	 * @label CSS Code
-	 * @instructions Define your CSS style rules. <br> Rules defined here will be added within &lt;style&gt;&lt;/style&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts are available: <br><br>  1. '#layout' as a unique instance selector, will be replaced with '.avf-layout--id--{x}' <br> 2. '#layout__' as a full element selector, so '#layout__element' will be replaced with '.avf-layout--id--{x} .avf-layout__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-layout__element' <br> Note: all the shortcuts are compatible with the BEM name option.
+	 * @label PHP Controller
+	 * @instructions By customizing the PHP Controller instance you can add extra variables to the template and define the AJAX and REST API handlers. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/layout-controller'>Read more</a> <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
 	 */
-	public string $css_code;
-	/**
-	 * @a-type textarea
-	 * @label JavaScript Code
-	 * @instructions Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
-	 * @a-pro The field must be not required or have default value!
-	 */
-	public string $js_code;
-
-	/**
-	 * @a-type tab
-	 * @label Output
-	 */
-	public bool $options_tab;
-	/**
-	 * @a-type textarea
-	 * @label Editorial Description
-	 * @instructions Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.
-	 */
-	public string $description;
-	/**
-	 * @a-type select
-	 * @label Register Custom Gutenberg Block
-	 * @instructions If a block vendor is selected then a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block.
-	 * @choices {"off":"Off","acf":"ACF Block","meta-box":"Meta Box Block","pods":"Pods Block"}
-	 * @default_value off
-	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "==","value": "custom"}]]
-	 * @a-pro The field must be not required or have default value!
-	 */
-	public string $gutenberg_block_vendor;
+	public string $php_variables;
 	/**
 	 * @a-type true_false
 	 * @label Render Template When It's Empty
 	 * @instructions By default, if all the selected fields are empty, the template won't be rendered. <br> Enable this option if you have specific logic inside the template and you want to render it even when all the fields are empty.
 	 */
 	public bool $is_render_when_empty;
-
 	/**
-	 * @a-type tab
-	 * @label Developer
+	 * @a-type select
+	 * @label Template Engine
+	 * @instructions Choose one of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>supported template engines</a>, which will be used for this Layout.
+	 * @default_value twig
 	 */
-	public bool $developer_tab;
-	/**
-	 * @a-type textarea
-	 * @label PHP Controller
-	 * @instructions By customizing the PHP Controller instance you can add extra variables to the template and define the AJAX and REST API handlers. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/layout-controller'>Read more</a> <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
-	 */
-	public string $php_variables;
+	public string $template_engine;
 	/**
 	 * @a-type select
 	 * @label Web Component Type
@@ -251,21 +218,40 @@ class Layout_Settings extends Cpt_Settings {
 	public bool $is_with_unnecessary_wrappers;
 	/**
 	 * @a-type true_false
-	 * @label Use the Post ID as the Layout ID in the Markup
+	 * @label Use the Post ID as the Layout ID in the Markup (Legacy)
 	 * @instructions Note: For backward compatibility purposes only. Enable this option if you have external CSS selectors that rely on outdated digital IDs.
 	 */
 	public bool $is_markup_with_digital_id;
 
 	/**
 	 * @a-type tab
-	 * @label Permissions
+	 * @label Frontend
+	 */
+	public bool $frontend_tab;
+	/**
+	 * @a-type textarea
+	 * @label CSS Code
+	 * @instructions Define your CSS style rules. <br> Rules defined here will be added within &lt;style&gt;&lt;/style&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts are available: <br><br>  1. '#layout' as a unique instance selector, will be replaced with '.avf-layout--id--{x}' <br> 2. '#layout__' as a full element selector, so '#layout__element' will be replaced with '.avf-layout--id--{x} .avf-layout__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-layout__element' <br> Note: all the shortcuts are compatible with the BEM name option.
+	 */
+	public string $css_code;
+	/**
+	 * @a-type textarea
+	 * @label JavaScript Code
+	 * @instructions Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
+	 * @a-pro The field must be not required or have default value!
+	 */
+	public string $js_code;
+
+	/**
+	 * @a-type tab
+	 * @label Visibility by Role
 	 * @a-order 2
 	 */
 	public bool $permissions_tab;
 	/**
 	 * @a-type message
 	 * @label Visiblity Options
-	 * @message You can restrict the Layout's visibility by user role. <br> Role-based access is checked server-side, before rendering, ensuring that no HTML is ever delivered to other users.
+	 * @message You can restrict the Layout's visibility by user role: role-based access is checked server-side, before rendering, ensuring that no HTML is ever delivered to other users. <br> By default, the Layout is visible to all the users.
 	 * @a-order 2
 	 */
 	public string $visibility_fields;
@@ -294,14 +280,14 @@ class Layout_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type tab
-	 * @label Mount Points
+	 * @label Persistent Mounting
 	 * @a-order 2
 	 */
-	public bool $mount_points_tab;
+	public bool $persistent_mounting_tab;
 	/**
 	 * @a-type message
-	 * @label Mount Options
-	 * @message Mount Points are designed for complex, specific cases, when direct shortcode embedding is not possible.
+	 * @label Persistent Mounting
+	 * @message Shortcodes are the recommended embedding method. However, in some cases, inserting a shortcode in the exact location needed may be difficult — <br> for example, when a plugin or page builder doesn’t allow editing a particular section or doesn’t provide a suitable hook. <br><br> Mount Points provide an alternative by defining persistent locations where the Layout is automatically inserted.
 	 * @a-order 2
 	 */
 	public string $mount_info;
@@ -318,17 +304,17 @@ class Layout_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type tab
-	 * @label Embed Options
+	 * @label Embedding Shortcode
 	 * @a-order 2
 	 */
-	public bool $embed_options_tab;
+	public bool $embedding_shortcode;
 	/**
 	 * @a-type message
-	 * @label Embedding Options
-	 * @message All the settings on this tab affect only the embedding shortcode. <br> After saving and copying the shortcode, you can change the settings again: the same Layout can be loaded from various sources and have multiple shortcode versions.
+	 * @label Shortcode Arguments
+	 * @message Shortcode arguments control the data source, allowing the same Layout to be loaded from different sources. <br> After saving and copying the shortcode, you can change the settings again: the same Layout can be loaded from various sources and have multiple shortcode versions.
 	 * @a-order 2
 	 */
-	public string $embed_options;
+	public string $shortcode_arguments;
 	/**
 	 * @a-type select
 	 * @label Source Type

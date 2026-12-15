@@ -35,7 +35,7 @@ abstract class Cpt_Meta_Boxes extends Actor_Base implements Actor {
 	public function add_meta_boxes(): void {
 		$cpt_name      = $this->get_cpt_name();
 		$screens       = array( $cpt_name );
-		$support_title = __( 'Help & Documentation', 'acf-views' );
+		$support_title = __( 'Support', 'acf-views' );
 
 		add_meta_box(
 			'acf-views_support',

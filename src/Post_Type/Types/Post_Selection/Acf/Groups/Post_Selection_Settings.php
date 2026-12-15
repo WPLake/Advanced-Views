@@ -53,6 +53,12 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 */
 	public string $title;
 	/**
+	 * @label Admin Note
+	 * @instructions A private note, shown only in the Post Selections list.
+	 * @a-order 15
+	 */
+	public string $description;
+	/**
 	 * @a-type tab
 	 * @label Basics
 	 * @a-order 20
@@ -68,13 +74,6 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @a-order 30
 	 */
 	public string $items_source;
-	/**
-	 * @a-type textarea
-	 * @label Admin Note
-	 * @instructions A private note, shown only in the Post Selections list.
-	 * @a-order 35
-	 */
-	public string $description;
 	/**
 	 * @a-type select
 	 * @required 1

@@ -83,7 +83,7 @@ class Postbox_Printer {
 
 		$button_label = __( 'Upgrade to Pro', 'acf-views' );
 		$tags         = self::support_postbox_tags(
-			$description,
+			array( $description ),
 			External_Links::PRO_VERSION_URL,
 			$button_label
 		);
@@ -92,14 +92,12 @@ class Postbox_Printer {
 	}
 
 	public function print_postbox_support(): void {
-		$description = __(
-			"We're here to help you with your questions. Support is handled through Wordpress.org",
-			'acf-views'
-		);
+		$description = __( "We're here to help you with your questions.", 'acf-views' );
+		$free_note   = __( 'Free support is handled through the WordPress.org forum.', 'acf-views' );
 
 		$button_label = __( 'Get support', 'acf-views' );
 		$tags         = self::support_postbox_tags(
-			$description,
+			array( $description, tag( 'br' ), $free_note ),
 			'https://wordpress.org/support/plugin/acf-views/',
 			$button_label
 		);
@@ -173,11 +171,14 @@ class Postbox_Printer {
 			);
 	}
 
-	protected static function support_postbox_tags( string $description, string $url, string $button_label ): Html_Tag {
+	/**
+	 * @param Html_Node[] $description
+	 */
+	protected static function support_postbox_tags( array $description, string $url, string $button_label ): Html_Tag {
 		$button    = self::button_link_tags( $url, $button_label );
 		$paragraph = tag( 'p' )
 			->content(
-				$description
+				...$description
 			);
 
 		return tag( 'div' )
