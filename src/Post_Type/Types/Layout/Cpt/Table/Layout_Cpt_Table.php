@@ -25,12 +25,11 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\any;
  * @phpstan-import-type Html_Node from Html_Tag
  */
 class Layout_Cpt_Table extends Cpt_Table {
-	const COLUMN_TYPE          = self::COLUMN_PREFIX . 'type';
-	const COLUMN_DESCRIPTION   = self::COLUMN_PREFIX . 'description';
-	const COLUMN_SHORTCODE     = self::COLUMN_PREFIX . 'shortcode';
-	const COLUMN_LAST_MODIFIED = self::COLUMN_PREFIX . 'lastModified';
-	const COLUMN_RELATIONS     = self::COLUMN_PREFIX . 'relations';
-	const RELATIONS_BR_COUNT   = 1;
+	const COLUMN_TYPE                = self::COLUMN_PREFIX . 'type';
+	const COLUMN_DESCRIPTION         = self::COLUMN_PREFIX . 'description';
+	const COLUMN_SHORTCODE           = self::COLUMN_PREFIX . 'shortcode';
+	const COLUMN_LAST_MODIFIED       = self::COLUMN_PREFIX . 'lastModified';
+	const COLUMN_RELATIONS           = self::COLUMN_PREFIX . 'relations';
 
 	private Postbox_Printer $postbox;
 	private Relation_Html_Printer $relation_printer;
@@ -78,7 +77,7 @@ class Layout_Cpt_Table extends Cpt_Table {
 
 		$own_columns = array(
 			self::COLUMN_DESCRIPTION   => __( 'Description', 'acf-views' ),
-			self::COLUMN_RELATIONS     => __( 'Relations', 'acf-views' ),
+			self::COLUMN_RELATIONS     => __( 'Structure', 'acf-views' ),
 			self::COLUMN_SHORTCODE     => __( 'Embed the Layout', 'acf-views' ),
 			self::COLUMN_LAST_MODIFIED => __( 'Modified', 'acf-views' ),
 		);
@@ -170,7 +169,7 @@ class Layout_Cpt_Table extends Cpt_Table {
 	 * @return Html_Node[]
 	 */
 	protected function relation_nodes( Layout_Settings $layout_settings ): array {
-		return $this->relation_printer->compose_relation_nodes( $layout_settings, self::RELATIONS_BR_COUNT );
+		return $this->relation_printer->compose_relations_column( $layout_settings );
 	}
 
 	protected function get_unique_id_prefix(): string {

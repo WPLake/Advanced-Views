@@ -18,8 +18,6 @@ use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Post;
 
 class Layout_Meta_Boxes extends Cpt_Meta_Boxes {
-	const META_BOX_BR_COUNT = 2;
-
 	private Relation_Html_Printer $relation_printer;
 	private Layout_Settings_Storage $layouts_settings_storage;
 	private Layout_Cpt $layouts_cpt;
@@ -40,7 +38,7 @@ class Layout_Meta_Boxes extends Cpt_Meta_Boxes {
 	}
 
 	public function print_relations_meta_box( Layout_Settings $layout_settings ): void {
-		$nodes = $this->relation_printer->compose_relation_nodes( $layout_settings, self::META_BOX_BR_COUNT );
+		$nodes = $this->relation_printer->compose_relations_box( $layout_settings );
 
 		$this->html_renderer->print_html( ...$nodes );
 	}

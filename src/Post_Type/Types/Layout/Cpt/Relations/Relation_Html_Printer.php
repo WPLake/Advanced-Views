@@ -16,6 +16,9 @@ use function Org\Wplake\Advanced_Views\Template\Html\tag;
  * @phpstan-import-type Relation_Link from Relation_Resolver
  */
 final class Relation_Html_Printer {
+	const BOX_BR_COUNT    = 2;
+	const COLUMN_BR_COUNT = 2;
+
 	private Relation_Resolver $relation_resolver;
 	private Layout_Cpt $layouts_cpt;
 
@@ -25,30 +28,57 @@ final class Relation_Html_Printer {
 	}
 
 	/**
-	 * @param int $br_count how many line breaks follow a label and separate the sections
+	 * Label, line breaks, links; the sections are separated by line breaks.
 	 *
 	 * @return Html_Node[]
 	 */
-	public function compose_relation_nodes( Layout_Settings $layout_settings, int $br_count ): array {
-		$groups_label  = __( 'Field Groups:', 'acf-views' );
-		$layouts_label = $this->compose_layouts_label();
+	public function compose_relations_box( Layout_Settings $layout_settings ): array {
+		$nodes = array();
 
-		$group_links  = $this->relation_resolver->resolve_group_links( $layout_settings );
-		$layout_links = $this->relation_resolver->resolve_layout_links( $layout_settings );
-
-		$group_section  = self::compose_section( $groups_label, $group_links, $br_count );
-		$layout_section = self::compose_section( $layouts_label, $layout_links, $br_count );
-
-		$sections = array( $group_section, $layout_section );
-		$nodes    = self::join_sections( $sections, $br_count );
-
-		$is_filled = count( $nodes ) > 0;
-
-		if ( $is_filled ) {
-			return $nodes;
+		foreach ( $this->resolve_relations( $layout_settings ) as $label => $links ) {
+			$separator = count( $nodes ) > 0 ?
+				self::compose_breaks( self::BOX_BR_COUNT ) :
+				array();
+			$heading   = array_merge(
+				array( tag( 'strong' )->content( $label ) ),
+				self::compose_breaks( self::BOX_BR_COUNT )
+			);
+			$nodes     = array_merge( $nodes, $separator, $heading, self::compose_links( $links ) );
 		}
 
-		return array( __( 'No relations.', 'acf-views' ) );
+		return count( $nodes ) > 0 ?
+			$nodes :
+			array( __( 'No relations.', 'acf-views' ) );
+	}
+
+	/**
+	 * Every section is a paragraph label followed by links; the sections are separated by line breaks.
+	 *
+	 * @return Html_Node[]
+	 */
+	public function compose_relations_column( Layout_Settings $layout_settings ): array {
+		$nodes = array();
+
+		foreach ( $this->resolve_relations( $layout_settings ) as $label => $links ) {
+			$separator = count( $nodes ) > 0 ?
+				self::compose_breaks( self::COLUMN_BR_COUNT ) :
+				array();
+			$nodes     = array_merge( $nodes, $separator, array( tag( 'p' )->content( $label ) ), self::compose_links( $links ) );
+		}
+
+		return $nodes;
+	}
+
+	/**
+	 * @return array<string, Relation_Link[]> label => links, only the filled sections
+	 */
+	protected function resolve_relations( Layout_Settings $layout_settings ): array {
+		$relations = array(
+			__( 'Field Groups:', 'acf-views' )  => $this->relation_resolver->resolve_group_links( $layout_settings ),
+			$this->compose_layouts_label() => $this->relation_resolver->resolve_layout_links( $layout_settings ),
+		);
+
+		return array_filter( $relations );
 	}
 
 	protected function compose_layouts_label(): string {
@@ -59,25 +89,6 @@ final class Relation_Html_Printer {
 		$label_template = __( 'Nested %s:', 'acf-views' );
 
 		return sprintf( $label_template, $plural_name );
-	}
-
-	/**
-	 * @param Relation_Link[] $links
-	 *
-	 * @return Html_Node[]
-	 */
-	protected static function compose_section( string $label, array $links, int $br_count ): array {
-		$is_filled = count( $links ) > 0;
-
-		if ( $is_filled ) {
-			$bold_label = tag( 'strong' )->content( $label );
-			$breaks     = self::compose_breaks( $br_count );
-			$link_nodes = self::compose_links( $links );
-
-			return array_merge( array( $bold_label ), $breaks, $link_nodes );
-		}
-
-		return array();
 	}
 
 	/**
@@ -122,42 +133,6 @@ final class Relation_Html_Printer {
 		return $is_last ?
 			array( $link ) :
 			array( $link, ', ' );
-	}
-
-	/**
-	 * @param Html_Node[] $section
-	 *
-	 * @return Html_Node[]
-	 */
-	protected static function compose_closed_section( array $section, int $br_count ): array {
-		$is_filled = count( $section ) > 0;
-
-		if ( $is_filled ) {
-			$breaks = self::compose_breaks( $br_count );
-
-			return array_merge( $section, $breaks );
-		}
-
-		return array();
-	}
-
-	/**
-	 * @param array<int, Html_Node[]> $sections
-	 *
-	 * @return Html_Node[]
-	 */
-	protected static function join_sections( array $sections, int $br_count ): array {
-		$nodes = array();
-
-		foreach ( $sections as $section ) {
-			$closed_section = self::compose_closed_section( $section, $br_count );
-			$nodes          = array_merge( $nodes, $closed_section );
-		}
-
-		// drops the separator that trails the last section.
-		array_splice( $nodes, - $br_count );
-
-		return $nodes;
 	}
 
 	/**
