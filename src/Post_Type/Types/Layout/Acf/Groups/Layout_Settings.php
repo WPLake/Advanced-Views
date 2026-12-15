@@ -67,11 +67,6 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-html-class advanced-views__title
 	 */
 	public string $title;
-	/**
-	 * @label Admin Note
-	 * @instructions Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.
-	 */
-	public string $description;
 
 	/**
 	 * @a-type tab
@@ -139,6 +134,12 @@ class Layout_Settings extends Cpt_Settings {
 	 * @conditional_logic [[{"field": "local_acf_views_view__group","operator": "!=","value": ""}]]
 	 */
 	public string $parent_field;
+	/**
+	 * @a-type textarea
+	 * @label Admin Note
+	 * @instructions Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.
+	 */
+	public string $description;
 
 	/**
 	 * @a-type tab
