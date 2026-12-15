@@ -22,22 +22,16 @@ class Layout_Cpt extends Cpt {
 	}
 
 	public function add_cpt(): void {
-		$labels        = $this->plugin_cpt->labels();
-		$singular_name = $labels->singular_name();
-		$plural_name   = $labels->plural_name();
+		$plural_name = $this->plugin_cpt->labels()->plural_name();
 
-		$use_label      = __( 'Use a', 'acf-views' );
-		$directly_label = __( 'directly, or use it to display each result in a Post Selection.', 'acf-views' );
-		$use_text       = sprintf( '%s ', $use_label );
-		$directly_text  = sprintf( ' %s', $directly_label );
-		$layout_link    = self::link_tags( 'https://wplake.gitbook.io/advanced-views/getting-started/first-layout', $singular_name );
+		$line_break = tag( 'br' );
 
 		$tags = array(
-			__( 'Create reusable displays for WordPress and custom-field data.', 'acf-views' ),
-			tag( 'br' ),
-			$use_text,
-			$layout_link,
-			$directly_text,
+			__( 'Layout defines a reusable template of a specific type and format, such as "Post / Multiple" or "User / Single".', 'acf-views' ),
+			$line_break,
+			__( 'Shortcode arguments control the data source, allowing the same Layout to be loaded from different sources.', 'acf-views' ),
+			$line_break,
+			__( 'If no shortcode arguments are provided, the Layout uses the context item(s).', 'acf-views' ),
 		);
 
 		$description  = $this->html_renderer->render_html( ...$tags );

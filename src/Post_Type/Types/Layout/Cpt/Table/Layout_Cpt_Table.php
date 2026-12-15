@@ -77,11 +77,11 @@ class Layout_Cpt_Table extends Cpt_Table {
 
 		$own_columns = array(
 			self::COLUMN_DESCRIPTION   => __( 'Description', 'acf-views' ),
-			self::COLUMN_RELATIONS     => __( 'Structure', 'acf-views' ),
+			self::COLUMN_RELATIONS     => __( 'Inner Structure', 'acf-views' ),
 			self::COLUMN_SHORTCODE     => __( 'Embed the Layout', 'acf-views' ),
 			self::COLUMN_LAST_MODIFIED => __( 'Modified', 'acf-views' ),
 		);
-		$type_column = array( self::COLUMN_TYPE => __( 'Type', 'acf-views' ) );
+		$type_column = array( self::COLUMN_TYPE => __( 'Type / Format', 'acf-views' ) );
 
 		$title_end_position = self::get_title_end_position( $columns );
 		$before_columns     = array_slice( $columns, 0, $title_end_position, true );
@@ -205,6 +205,6 @@ class Layout_Cpt_Table extends Cpt_Table {
 
 		return $is_typeless ?
 			$type :
-			sprintf( '%s (%s)', $type, $layout_settings->item_format );
+			sprintf( '%s / %s', $type, ucfirst( $layout_settings->item_format ) );
 	}
 }
