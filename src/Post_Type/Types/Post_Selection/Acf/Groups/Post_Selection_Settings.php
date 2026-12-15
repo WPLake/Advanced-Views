@@ -238,7 +238,7 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	/**
 	 * @a-type tab
 	 * @label Preview
-	 * @a-order 251
+	 * @a-order 181
 	 */
 	public bool $preview_tab;
 	/**
@@ -248,7 +248,7 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @label Context post
 	 * @instructions Optional. The post used as the page context in the preview, for Selections that depend on it (e.g. dynamic filter values). Update the Post Selection to refresh.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
-	 * @a-order 252
+	 * @a-order 182
 	 */
 	public int $preview_context_post;
 	/**
@@ -257,7 +257,7 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @instructions The first 20 matched posts.
 	 * @message Click Save to preview the results.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
-	 * @a-order 253
+	 * @a-order 183
 	 */
 	public string $preview_results;
 	/**
@@ -265,7 +265,7 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 * @label Query arguments
 	 * @instructions The resulting WP_Query arguments (read-only). Update the Post Selection to refresh.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
-	 * @a-order 255
+	 * @a-order 184
 	 */
 	public string $query_preview;
 

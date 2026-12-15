@@ -106,16 +106,30 @@ class Postbox_Printer {
 			'full';
 		$container_class = sprintf( 'av-shortcodes av-shortcodes--type--%s', $type );
 		$code            = tag( 'span' )
-			->attributes( array( 'class' => 'av-sortcodes__code av-shortcodes__code--type--short' ) )
+			->attributes(
+				array(
+					'class' => 'av-shortcodes__code av-shortcodes__code--type--short',
+					'title' => __( 'Click to copy', 'acf-views' ),
+				)
+			)
 			->content(
 				$shortcode
 			);
 		$details         = $is_short ?
 			array() :
-			self::shortcode_details_tags( $is_single );
+			array(
+				tag( 'hr' )
+					->attributes( array( 'class' => 'av-shortcodes__delimiter' ) ),
+				...self::shortcode_details_tags( $is_single ),
+			);
 
 		return tag( 'av-shortcodes' )
-			->attributes( array( 'class' => $container_class ) )
+			->attributes(
+				array(
+					'class'             => $container_class,
+					'data-copied-label' => __( 'Copied!', 'acf-views' ),
+				)
+			)
 			->content(
 				$code,
 				...$details
@@ -126,17 +140,6 @@ class Postbox_Printer {
 	 * @return Html_Node[]
 	 */
 	protected static function shortcode_details_tags( bool $is_single ): array {
-		$copy_button = tag( 'button' )
-			->attributes(
-				array(
-					'class'       => 'av-shortcodes__copy-button button button-primary button-large',
-					'data-target' => '.av-shortcodes__code--type--short',
-				)
-			)
-			->content(
-				__( 'Copy Shortcode', 'acf-views' )
-			);
-
 		$gutenberg_answer = $is_single ?
 			__( 'Embed with the AV Post Selection block.', 'acf-views' ) :
 			__( 'Paste into the AV Layout block.', 'acf-views' );
@@ -148,7 +151,6 @@ class Postbox_Printer {
 		$elementor_question = __( 'Using Elementor?', 'acf-views' );
 
 		return array(
-			$copy_button,
 			self::embed_hint_tags( $gutenberg_question, $gutenberg_answer ),
 			self::embed_hint_tags( $elementor_question, $elementor_answer ),
 		);
@@ -156,6 +158,7 @@ class Postbox_Printer {
 
 	protected static function embed_hint_tags( string $question, string $answer ): Html_Tag {
 		return tag( 'p' )
+			->attributes( array( 'class' => 'av-shortcodes__hint' ) )
 			->content(
 				$question,
 				tag( 'br' ),

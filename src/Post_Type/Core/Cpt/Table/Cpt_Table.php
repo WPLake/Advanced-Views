@@ -30,6 +30,7 @@ defined( 'ABSPATH' ) || exit;
  */
 abstract class Cpt_Table extends Actor_Base implements Actor {
 	const COLUMN_PREFIX = Hard_Layout_Cpt::NAME . '_';
+	const NOTICE_ANCHOR_CLASS = 'av-notice-anchor';
 
 	private Cpt_Settings_Storage $cpt_settings_storage;
 	private string $cpt_name;
@@ -610,6 +611,7 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	 */
 	protected function compose_copyable_column( array $nodes ): array {
 		$attributes = array(
+			'class' => self::NOTICE_ANCHOR_CLASS,
 			'title' => __( 'Click to copy', 'acf-views' ),
 		);
 
