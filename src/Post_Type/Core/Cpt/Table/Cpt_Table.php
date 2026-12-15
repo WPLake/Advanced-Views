@@ -470,7 +470,9 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		$unique_id = get_post( $post_id )->post_name ?? '';
 		$cpt_data  = $this->cpt_settings_storage->get( $unique_id );
 
-		$this->html_renderer->print_html( ...$this->column_nodes( $column_name, $cpt_data ) );
+		$nodes = $this->get_column_nodes( $column_name, $cpt_data );
+
+		$this->html_renderer->print_html( ...$nodes );
 	}
 
 	/**
@@ -587,6 +589,38 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	}
 
 	/**
+	 * @return Html_Node[]
+	 */
+	protected function get_column_nodes( string $column_name, Cpt_Settings $cpt_settings ): array {
+		$nodes          = $this->column_nodes( $column_name, $cpt_settings );
+		$copyable       = $this->get_copyable_columns();
+		$is_copyable    = in_array( $column_name, $copyable, true );
+		$has_nodes      = count( $nodes ) > 0;
+		$is_with_titled = $is_copyable && $has_nodes;
+
+		return $is_with_titled ?
+			$this->compose_copyable_column( $nodes ) :
+			$nodes;
+	}
+
+	/**
+	 * @param Html_Node[] $nodes
+	 *
+	 * @return Html_Node[]
+	 */
+	protected function compose_copyable_column( array $nodes ): array {
+		$attributes = array(
+			'title' => __( 'Click to copy', 'acf-views' ),
+		);
+
+		$wrapper = tag( 'p' )
+			->attributes( $attributes )
+			->content( ...$nodes );
+
+		return array( $wrapper );
+	}
+
+	/**
 	 * @param string[] $hidden_columns
 	 */
 	protected function table_cell(
@@ -611,7 +645,7 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 			'cb'    => fn() => $this->checkbox_cell_content( $cpt_settings->get_unique_id(), $cpt_settings->title ),
 			'title' => fn() => $tab_data->row_title_nodes( $cpt_settings ),
 		);
-		$resolve_content   = $content_resolvers[ $column_name ] ?? fn() => $this->column_nodes( $column_name, $cpt_settings );
+		$resolve_content   = $content_resolvers[ $column_name ] ?? fn() => $this->get_column_nodes( $column_name, $cpt_settings );
 		$content           = $resolve_content();
 
 		$tag_name = $is_checkbox ?

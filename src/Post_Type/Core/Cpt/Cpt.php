@@ -36,7 +36,7 @@ abstract class Cpt extends Actor_Base implements Actor {
 		self::add_action( 'init', array( $this, 'add_cpt' ) );
 
 		if ( $route_detector->is_admin_route() ) {
-			self::add_filter( 'admin_footer_text', array( $this, 'print_survey_link' ) );
+			self::add_filter( 'admin_footer_text', array( $this, 'print_footer_text' ) );
 			self::add_filter( 'post_updated_messages', array( $this, 'replace_post_updated_message' ) );
 			self::add_filter( 'enter_title_here', array( $this, 'get_title_placeholder' ) );
 		}
@@ -65,7 +65,7 @@ abstract class Cpt extends Actor_Base implements Actor {
 		);
 	}
 
-	public function print_survey_link( string $html ): string {
+	public function print_footer_text( string $html ): string {
 		$current_screen = get_current_screen();
 
 		if ( null === $current_screen ||
@@ -73,27 +73,14 @@ abstract class Cpt extends Actor_Base implements Actor {
 			return $html;
 		}
 
-		$take_label      = __( 'Take', 'acf-views' );
-		$survey_label    = __( '2 minute survey', 'acf-views' );
-		$improve_label   = __( 'to improve Advanced Views.', 'acf-views' );
 		$thank_label     = __( 'Thank you for creating with', 'acf-views' );
 		$wordpress_label = __( 'WordPress', 'acf-views' );
 		$and_label       = __( 'and', 'acf-views' );
 		$plugin_label    = __( 'Advanced Views', 'acf-views' );
-		$take_text       = sprintf( '%s ', $take_label );
-		$improve_text    = sprintf( ' %s', $improve_label );
 		$thank_text      = sprintf( '%s ', $thank_label );
 		$and_text        = sprintf( ' %s ', $and_label );
-		$survey_link     = self::link_tags( External_Links::SURVEY_URL, $survey_label );
 		$wordpress_link  = self::link_tags( 'https://wordpress.org/', $wordpress_label );
 		$plugin_link     = self::link_tags( External_Links::BASIC_VERSION_URL, $plugin_label );
-
-		$survey = tag( 'span' )
-			->content(
-				$take_text,
-				$survey_link,
-				$improve_text
-			);
 
 		$tags = tag( 'span' )
 			->attributes( array( 'id' => 'footer-thankyou' ) )
@@ -102,8 +89,7 @@ abstract class Cpt extends Actor_Base implements Actor {
 				$wordpress_link,
 				$and_text,
 				$plugin_link,
-				'. ',
-				$survey
+				'.'
 			);
 
 		return $this->html_renderer->render_html( $tags );
