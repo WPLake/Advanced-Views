@@ -206,17 +206,17 @@ class Fs_Only_Tab extends Cpt_Table_Tab {
 
 		return array(
 			__(
-				'The "FS only" tab displays a list of items that do not have a record in the WordPress posts table and cannot be edited using the UI.',
+				'These items exist only as files in your theme, so they cannot be edited in the UI.',
 				'acf-views'
 			),
 			tag( 'br' ),
 			__(
-				'If you need to amend such an item, you should "sync" it using the "sync" row or a bulk action.',
+				'To edit one, import it with the "Sync" row action or the bulk action.',
 				'acf-views'
 			),
 			tag( 'br' ),
 			__(
-				'After doing so, the items will become editable using the UI (but the item data will still be stored in FS).',
+				'Afterwards it is editable in the UI, and its data is still stored in the files.',
 				'acf-views'
 			),
 			' ',

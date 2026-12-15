@@ -107,13 +107,13 @@ abstract class Git_Tabs extends External_Storage_Tab {
 
 		return array(
 			__(
-				'By saving items in your GitLab repository, you can create your own library and reuse them on other websites.',
+				'Save items to your repository to build your own library and reuse it on other websites.',
 				'acf-views'
 			),
 			' ',
 			$read_more_link,
 			tag( 'br' ),
-			__( 'If you have made any external changes to this repository, please click', 'acf-views' ),
+			__( 'If this repository was changed externally, click', 'acf-views' ),
 			' ',
 			$reset_link,
 			' ',

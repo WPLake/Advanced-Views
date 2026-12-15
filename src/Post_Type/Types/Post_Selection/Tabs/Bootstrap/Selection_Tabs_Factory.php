@@ -20,9 +20,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Sel
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Table\Selection_Cpt_Table;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Post_Selection_Fs_Fields;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Cpt;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Tabs\Post_Selection_Bulk_Validation_Tab;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Tabs\Post_Selection_Pre_Built_Tab;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
@@ -38,22 +36,6 @@ class Selection_Tabs_Factory extends Factory_Base {
 			$cpt_table,
 			$settings_storage,
 			$html_renderer,
-			$row_title
-		);
-	}
-
-	public function bulk_validation_tab(): Post_Selection_Bulk_Validation_Tab {
-		$cpt_table         = $this->resolve( Selection_Cpt_Table::class );
-		$settings_storage  = $this->resolve( Selection_Settings_Storage::class );
-		$fs_only_tab       = $this->fs_only_tab();
-		$selection_factory = $this->resolve( Selection_Factory::class );
-		$row_title         = $this->resolve( Row_Title_Printer::class );
-
-		return new Post_Selection_Bulk_Validation_Tab(
-			$cpt_table,
-			$settings_storage,
-			$fs_only_tab,
-			$selection_factory,
 			$row_title
 		);
 	}
