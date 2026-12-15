@@ -202,11 +202,10 @@ class Layout_Cpt_Table extends Cpt_Table {
 	protected static function type_label( Layout_Settings $layout_settings ): string {
 		$typeless_types = array( Layout_Settings::ITEM_TYPE_CUSTOM, Layout_Settings::ITEM_TYPE_OPTIONS );
 		$is_typeless    = in_array( $layout_settings->item_type, $typeless_types, true );
-		$parts          = $is_typeless ?
-			array( $layout_settings->item_type ) :
-			array( $layout_settings->item_format, $layout_settings->item_type );
-		$capitalized    = array_map( 'ucfirst', $parts );
+		$type           = ucfirst( $layout_settings->item_type );
 
-		return implode( ' ', $capitalized );
+		return $is_typeless ?
+			$type :
+			sprintf( '%s (%s)', $type, $layout_settings->item_format );
 	}
 }

@@ -118,8 +118,8 @@ class Selection_Meta_Boxes extends Cpt_Meta_Boxes {
 		add_meta_box(
 			'acf-cards_displaying_results',
 			__( 'Displaying results', 'acf-views' ),
-			function (): void {
-				echo esc_html__( 'Post Layout displays the matching posts when you add the Selection to its Embedding options.', 'acf-views' );
+			function ( ?WP_Post $post ): void {
+				$this->print_displaying_results_box( $post );
 			},
 			array(
 				Hard_Post_Selection_Cpt::cpt_name(),
@@ -127,6 +127,22 @@ class Selection_Meta_Boxes extends Cpt_Meta_Boxes {
 			'side',
 			'high'
 		);
+	}
+
+	protected function print_displaying_results_box( ?WP_Post $post ): void {
+		$message  = __( 'To display matching posts add the following argument to any Post Layout shortcode:', 'acf-views' );
+		$argument = $post instanceof WP_Post ?
+			$this->post_selections_settings_storage->get( $post->post_name )->get_layout_argument() :
+			'';
+
+		$nodes = array(
+			tag( 'p' )->content( $message ),
+			...( '' !== $argument ?
+				$this->get_postbox()->postbox_argument_nodes( $argument ) :
+				array() ),
+		);
+
+		$this->html_renderer->print_html( ...$nodes );
 	}
 
 	protected function add_shortcode_meta_box(): void {

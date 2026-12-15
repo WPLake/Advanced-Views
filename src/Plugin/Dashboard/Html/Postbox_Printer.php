@@ -68,6 +68,13 @@ class Postbox_Printer {
 		return array( self::shortcode_tags( $shortcode, $is_short, $is_single ) );
 	}
 
+	/**
+	 * @return Html_Node[]
+	 */
+	public function postbox_argument_nodes( string $argument ): array {
+		return array( self::shortcode_tags( $argument, true, true ) );
+	}
+
 	public function print_postbox_upgrade(): void {
 		$description = __(
 			'Enable advanced features like repeater fields, AJAX pagination, sliders, and lightboxes.',

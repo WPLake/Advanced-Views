@@ -386,4 +386,11 @@ return new class extends Selection_Controller_Base {
 	public function get_tag_name( string $prefix = '' ): string {
 		return parent::get_tag_name( Hard_Post_Selection_Cpt::markup_name() );
 	}
+
+	/**
+	 * The Layout shortcode argument that uses the Selection as the source (a literal, as Layout is not an allowed dependency).
+	 */
+	public function get_layout_argument(): string {
+		return sprintf( 'post-selections="%s"', $this->get_unique_id( true ) );
+	}
 }

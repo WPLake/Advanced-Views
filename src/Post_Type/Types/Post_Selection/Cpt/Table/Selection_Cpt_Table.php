@@ -109,7 +109,7 @@ class Selection_Cpt_Table extends Cpt_Table {
 			$builders = array(
 				self::COLUMN_POST_TYPES    => fn() => array( self::post_type_labels( $cpt_settings ) ),
 				self::COLUMN_DESCRIPTION   => fn() => array( $cpt_settings->description ),
-				self::COLUMN_ID            => fn() => array( self::layout_argument( $cpt_settings ) ),
+				self::COLUMN_ID            => fn() => array( $cpt_settings->get_layout_argument() ),
 				self::COLUMN_LAST_MODIFIED => fn() => self::get_date_column( $cpt_settings, 'modified' ),
 				self::COLUMN_CREATED       => fn() => self::get_date_column( $cpt_settings, 'date' ),
 			);
@@ -124,13 +124,6 @@ class Selection_Cpt_Table extends Cpt_Table {
 
 	protected function get_unique_id_prefix(): string {
 		return Post_Selection_Settings::UNIQUE_ID_PREFIX;
-	}
-
-	/**
-	 * The Layout shortcode argument that uses the Selection as the source (a literal, as Layout is not an allowed dependency).
-	 */
-	protected static function layout_argument( Cpt_Settings $cpt_settings ): string {
-		return sprintf( 'post-selections="%s"', $cpt_settings->get_unique_id( true ) );
 	}
 
 	protected static function post_type_labels( Post_Selection_Settings $selection_settings ): string {
