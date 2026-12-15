@@ -102,14 +102,14 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	 * @a-type tab
 	 * @label Pagination
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"},{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
-	 * @a-order 260
+	 * @a-order 441
 	 */
 	public bool $pagination_tab;
 	/**
 	 * @label With Pagination
 	 * @instructions If enabled then the selected pagination type is applied and the 'Posts per page' rule takes effect. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/features/posts-pagination'>Read more</a>.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"},{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
-	 * @a-order 270
+	 * @a-order 442
 	 */
 	public bool $is_with_pagination;
 	/**
@@ -120,7 +120,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	 * @default_value load_more_button
 	 * @a-pro-choices ["load_more_button","infinity_scroll"]
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"},{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
-	 * @a-order 280
+	 * @a-order 443
 	 */
 	public string $pagination_type;
 	/**
@@ -129,7 +129,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	 * @default_value Load more
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__pagination-type","operator": "==","value": "load_more_button"},{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"},{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
-	 * @a-order 290
+	 * @a-order 444
 	 */
 	public string $load_more_button_label;
 	/**
@@ -137,7 +137,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	 * @instructions Controls how many posts will be displayed initially and how many posts will be appended every time when user triggers 'Load More'. Total amount of posts is limited by the 'Posts limit' field in the 'Basics' tab.
 	 * @default_value 9
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"},{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
-	 * @a-order 300
+	 * @a-order 445
 	 */
 	public int $pagination_per_page;
 	/**
