@@ -334,7 +334,7 @@ __("Shortcode argument name", "acf-views");
 // Meta_Field_Settings.php : descriptions
 
 __("The field whose value is compared.", "acf-views");
-__("Static: a fixed value. Dynamic: resolved when the page is shown.", "acf-views");
+__("Static: a fixed value. <br> Dynamic: resolved when the page is shown.", "acf-views");
 __("Can be empty, to compare with an empty string.", "acf-views");
 __("The group of the current post's field to use.", "acf-views");
 __("The field of the current post whose value is used.", "acf-views");
@@ -501,7 +501,7 @@ __("Shortcode argument name", "acf-views");
 // Tax_Field_Settings.php : descriptions
 
 __("The posts must have, or must not have, the term.", "acf-views");
-__("Static: a fixed term. Dynamic: resolved when the page is shown.", "acf-views");
+__("Static: a fixed term. <br> Dynamic: resolved when the page is shown.", "acf-views");
 __("The group of the field that holds the term ID.", "acf-views");
 __("A field of the current post that stores term IDs (e.g. an ACF Taxonomy field).", "acf-views");
 __("Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> that passes the term ID.", "acf-views");

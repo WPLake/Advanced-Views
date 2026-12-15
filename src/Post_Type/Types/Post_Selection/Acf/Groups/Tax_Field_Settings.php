@@ -43,7 +43,7 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	/**
 	 * @a-type select
 	 * @label Term source
-	 * @instructions Static: a fixed term. Dynamic: resolved when the page is shown.
+	 * @instructions Static: a fixed term. <br> Dynamic: resolved when the page is shown.
 	 * @default_value static
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__comparison","operator": "!=","value": "EXISTS"},{"field": "local_acf_views_tax-field__comparison","operator": "!=","value": "NOT EXISTS"}]]
 	 */

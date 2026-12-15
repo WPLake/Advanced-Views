@@ -52,7 +52,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	/**
 	 * @a-type select
 	 * @label Value source
-	 * @instructions Static: a fixed value. Dynamic: resolved when the page is shown.
+	 * @instructions Static: a fixed value. <br> Dynamic: resolved when the page is shown.
 	 * @default_value literal
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__comparison","operator": "!=","value": "EXISTS"},{"field": "local_acf_views_meta-field__comparison","operator": "!=","value": "NOT EXISTS"}]]
 	 */
