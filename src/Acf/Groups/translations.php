@@ -18,7 +18,7 @@ __("Assign a name to your repository, which will appear as a new tab in the list
 
 // Mount_Point_Settings.php : labels
 
-__("Specific posts", "acf-views");
+__("Specific Posts", "acf-views");
 __("Post Types", "acf-views");
 __("Mount Point", "acf-views");
 __("Mount Position", "acf-views");
@@ -41,18 +41,18 @@ __("Instead (replace)", "acf-views");
 // Plugin_Settings.php : labels
 
 __("General", "acf-views");
-__("Development mode", "acf-views");
-__("Theme storage", "acf-views");
-__("Live Reload mode: interval (in seconds)", "acf-views");
-__("Live Reload mode: inactive delay (in seconds)", "acf-views");
-__("Optimize Layout and Post Selection admin screen performance", "acf-views");
-__("Disable automatic reports", "acf-views");
+__("Development Mode", "acf-views");
+__("Theme Storage", "acf-views");
+__("Live Reload Mode: Interval (in Seconds)", "acf-views");
+__("Live Reload Mode: Inactive Delay (in Seconds)", "acf-views");
+__("Optimize Layout and Post Selection Admin Screen Performance", "acf-views");
+__("Disable Automatic Reports", "acf-views");
 __("Defaults", "acf-views");
-__("Template engine", "acf-views");
-__("Web components type", "acf-views");
-__("Classes generation", "acf-views");
-__("Sass Template (for Theme storage)", "acf-views");
-__("Git repositories", "acf-views");
+__("Template Engine", "acf-views");
+__("Web Components Type", "acf-views");
+__("Classes Generation", "acf-views");
+__("Sass Template (for Theme Storage)", "acf-views");
+__("Git Repositories", "acf-views");
 __("Git Repositories", "acf-views");
 
 // Plugin_Settings.php : descriptions
@@ -90,15 +90,15 @@ __("Export All Post Selections", "acf-views");
 __("Export Layout", "acf-views");
 __("Export Post Selections", "acf-views");
 __("Import", "acf-views");
-__("Select a file to import", "acf-views");
+__("Select a File to Import", "acf-views");
 __("Debugging", "acf-views");
-__("Error logs", "acf-views");
-__("Internal logs", "acf-views");
-__("Generate debug dump", "acf-views");
-__("Include specific Layouts data in your debug dump", "acf-views");
-__("Include specific Post Selections data in your debug dump", "acf-views");
-__("Upgrade from version", "acf-views");
-__("Flush caches", "acf-views");
+__("Error Logs", "acf-views");
+__("Internal Logs", "acf-views");
+__("Generate Debug Dump", "acf-views");
+__("Include Specific Layouts Data in Your Debug Dump", "acf-views");
+__("Include Specific Post Selections Data in Your Debug Dump", "acf-views");
+__("Upgrade from Version", "acf-views");
+__("Flush Caches", "acf-views");
 
 // Tools_Settings.php : descriptions
 
@@ -120,20 +120,20 @@ __("Label", "acf-views");
 __("Link Label", "acf-views");
 __("Image Size", "acf-views");
 __("Object Layout", "acf-views");
-__("Gallery layout", "acf-views");
+__("Gallery Layout", "acf-views");
 __("Enable Lightbox", "acf-views");
 __("Enable Slider", "acf-views");
 __("Field Options", "acf-views");
 __("Identifier", "acf-views");
 __("Default Value", "acf-views");
 __("Show When Empty", "acf-views");
-__("Open link in a new tab", "acf-views");
+__("Open Link in a New Tab", "acf-views");
 __("Map Marker Icon", "acf-views");
-__("Map Marker icon title", "acf-views");
+__("Map Marker Icon Title", "acf-views");
 __("Hide Map", "acf-views");
-__("Show address from the map", "acf-views");
-__("Values delimiter", "acf-views");
-__("Map address format", "acf-views");
+__("Show Address from the Map", "acf-views");
+__("Values Delimiter", "acf-views");
+__("Map Address Format", "acf-views");
 __("Masonry: Row Min Height", "acf-views");
 __("Masonry: Gutter", "acf-views");
 __("Masonry: Mobile Gutter", "acf-views");
@@ -181,7 +181,7 @@ __("Splide v4 (29.8KB js", "acf-views");
 __("Field", "acf-views");
 __("Group", "acf-views");
 __("Sub Fields", "acf-views");
-__("Sub fields", "acf-views");
+__("Sub Fields", "acf-views");
 
 // Item_Settings.php : descriptions
 
@@ -196,42 +196,42 @@ __("Add Sub Field", "acf-views");
 
 __("Layout Name", "acf-views");
 __("Item Settings", "acf-views");
-__("Item type", "acf-views");
-__("Item format", "acf-views");
+__("Item Type", "acf-views");
+__("Item Format", "acf-views");
 __("Item Fields", "acf-views");
-__("Parent group (for Nested repeater or Flexible layout)", "acf-views");
-__("Parent field", "acf-views");
+__("Parent Group (for Nested Repeater or Flexible Layout)", "acf-views");
+__("Parent Field", "acf-views");
 __("Template", "acf-views");
 __("Default Template", "acf-views");
 __("Custom Template", "acf-views");
 __("Template Engine", "acf-views");
 __("Styles & Scripts", "acf-views");
 __("CSS Code", "acf-views");
-__("JavaScript code", "acf-views");
+__("JavaScript Code", "acf-views");
 __("Output", "acf-views");
-__("Editorial description", "acf-views");
-__("Register custom Gutenberg Block", "acf-views");
-__("Render template when it's empty", "acf-views");
+__("Editorial Description", "acf-views");
+__("Register Custom Gutenberg Block", "acf-views");
+__("Render Template When It's Empty", "acf-views");
 __("Developer", "acf-views");
 __("PHP Controller", "acf-views");
 __("Web Component Type", "acf-views");
-__("Classes generation", "acf-views");
+__("Classes Generation", "acf-views");
 __("BEM Unique Name", "acf-views");
-__("CSS classes", "acf-views");
-__("Add classification classes to the markup", "acf-views");
-__("Do not skip unused wrappers", "acf-views");
-__("Use the Post ID as the Layout ID in the markup", "acf-views");
+__("CSS Classes", "acf-views");
+__("Add Classification Classes to the Markup", "acf-views");
+__("Do Not Skip Unused Wrappers", "acf-views");
+__("Use the Post ID as the Layout ID in the Markup", "acf-views");
 __("Permissions", "acf-views");
-__("Visiblity options", "acf-views");
-__("Limit visibility only to roles", "acf-views");
-__("Hide only from roles", "acf-views");
+__("Visiblity Options", "acf-views");
+__("Limit Visibility Only to Roles", "acf-views");
+__("Hide Only from Roles", "acf-views");
 __("Mount Points", "acf-views");
 __("Mount Options", "acf-views");
 __("Mount Points", "acf-views");
 __("Embed Options", "acf-views");
-__("Embedding options", "acf-views");
-__("Source type", "acf-views");
-__("Options page", "acf-views");
+__("Embedding Options", "acf-views");
+__("Source Type", "acf-views");
+__("Options Page", "acf-views");
 __("Post Selections", "acf-views");
 __("Posts", "acf-views");
 __("Users", "acf-views");
@@ -239,7 +239,7 @@ __("Terms", "acf-views");
 __("Comment", "acf-views");
 __("Menus", "acf-views");
 __("With Gutenberg Block", "acf-views");
-__("Use the Post ID in the Gutenberg block's name", "acf-views");
+__("Use the Post ID in the Gutenberg Block's Name", "acf-views");
 
 // Layout_Settings.php : descriptions
 
@@ -319,17 +319,17 @@ __("This list contains fields for the selected repeater or group. <a target='_bl
 
 // Meta_Field_Settings.php : labels
 
-__("Field group", "acf-views");
+__("Field Group", "acf-views");
 __("Field", "acf-views");
 __("Comparison", "acf-views");
-__("Value source", "acf-views");
+__("Value Source", "acf-views");
 __("Value", "acf-views");
-__("Dynamic source", "acf-views");
-__("Source field group", "acf-views");
-__("Source field", "acf-views");
-__("Date modifier", "acf-views");
-__("URL parameter name", "acf-views");
-__("Shortcode argument name", "acf-views");
+__("Dynamic Source", "acf-views");
+__("Source Field Group", "acf-views");
+__("Source Field", "acf-views");
+__("Date Modifier", "acf-views");
+__("URL Parameter Name", "acf-views");
+__("Shortcode Argument Name", "acf-views");
 
 // Meta_Field_Settings.php : descriptions
 
@@ -357,7 +357,7 @@ __("Does not exist", "acf-views");
 
 // Meta_Filter_Settings.php : labels
 
-__("Match rules", "acf-views");
+__("Match Rules", "acf-views");
 __("Rules", "acf-views");
 
 // Meta_Filter_Settings.php : descriptions
@@ -376,7 +376,7 @@ __("Match ANY", "acf-views");
 
 // Meta_Rule_Settings.php : labels
 
-__("Match items", "acf-views");
+__("Match Items", "acf-views");
 __("Fields", "acf-views");
 
 // Meta_Rule_Settings.php : descriptions
@@ -398,8 +398,8 @@ __("Match ANY", "acf-views");
 __("Screen Size", "acf-views");
 __("Arrange", "acf-views");
 __("Amount of Columns", "acf-views");
-__("Horizontal gap", "acf-views");
-__("Vertical gap", "acf-views");
+__("Horizontal Gap", "acf-views");
+__("Vertical Gap", "acf-views");
 
 // Post_Selection_Layout_Settings.php : descriptions
 
@@ -423,13 +423,13 @@ __("Grid", "acf-views");
 
 __("Selection Name", "acf-views");
 __("Basics", "acf-views");
-__("Posts source", "acf-views");
-__("Admin note", "acf-views");
+__("Posts Source", "acf-views");
+__("Admin Note", "acf-views");
 __("Post Types", "acf-views");
 __("Post Statuses", "acf-views");
-__("Posts limit", "acf-views");
-__("Use only these posts", "acf-views");
-__("Exclude posts", "acf-views");
+__("Posts Limit", "acf-views");
+__("Use Only These Posts", "acf-views");
+__("Exclude Posts", "acf-views");
 __("Taxonomy Filters", "acf-views");
 __("Taxonomy Filters", "acf-views");
 __("Meta Filters", "acf-views");
@@ -437,14 +437,14 @@ __("Custom Filters", "acf-views");
 __("PHP Controller", "acf-views");
 __("Sorting", "acf-views");
 __("Sort by", "acf-views");
-__("Field group", "acf-views");
+__("Field Group", "acf-views");
 __("Field", "acf-views");
-__("Sort order", "acf-views");
-__("Ignore sticky posts", "acf-views");
+__("Sort Order", "acf-views");
+__("Ignore Sticky Posts", "acf-views");
 __("Preview", "acf-views");
-__("Context post", "acf-views");
+__("Context Post", "acf-views");
 __("Results", "acf-views");
-__("Query arguments", "acf-views");
+__("WP_Query Preview", "acf-views");
 
 // Post_Selection_Settings.php : descriptions
 
@@ -490,13 +490,13 @@ __("Descending", "acf-views");
 // Tax_Field_Settings.php : labels
 
 __("Taxonomy", "acf-views");
-__("Match type", "acf-views");
-__("Term source", "acf-views");
+__("Match Type", "acf-views");
+__("Term Source", "acf-views");
 __("Term", "acf-views");
-__("Dynamic source", "acf-views");
-__("Source field group", "acf-views");
-__("Source field", "acf-views");
-__("Shortcode argument name", "acf-views");
+__("Dynamic Source", "acf-views");
+__("Source Field Group", "acf-views");
+__("Source Field", "acf-views");
+__("Shortcode Argument Name", "acf-views");
 
 // Tax_Field_Settings.php : descriptions
 
@@ -515,7 +515,7 @@ __("Has no terms", "acf-views");
 
 // Tax_Filter_Settings.php : labels
 
-__("Match rules", "acf-views");
+__("Match Rules", "acf-views");
 __("Rules", "acf-views");
 
 // Tax_Filter_Settings.php : descriptions
@@ -534,7 +534,7 @@ __("Match ANY", "acf-views");
 
 // Tax_Rule_Settings.php : labels
 
-__("Match items", "acf-views");
+__("Match Items", "acf-views");
 __("Taxonomies", "acf-views");
 
 // Tax_Rule_Settings.php : descriptions
@@ -559,12 +559,12 @@ __("Output", "acf-views");
 __("Layout for Results", "acf-views");
 __("No Posts Found Message", "acf-views");
 __("Enable Slider", "acf-views");
-__("Enable Responsive rules", "acf-views");
+__("Enable Responsive Rules", "acf-views");
 __("Responsive Rules", "acf-views");
 __("Pagination", "acf-views");
 __("With Pagination", "acf-views");
 __("Pagination Type", "acf-views");
-__("'Load More' button label", "acf-views");
+__("'Load More' Button Label", "acf-views");
 __("Posts Per Page", "acf-views");
 __("Template", "acf-views");
 __("Default Selection Template", "acf-views");
@@ -574,10 +574,10 @@ __("Styles & Scripts", "acf-views");
 __("CSS Code", "acf-views");
 __("JavaScript Code", "acf-views");
 __("Web Component Type", "acf-views");
-__("Classes generation", "acf-views");
+__("Classes Generation", "acf-views");
 __("BEM Unique Name", "acf-views");
-__("CSS classes", "acf-views");
-__("Use the Post ID as the Post Selection ID in the markup", "acf-views");
+__("CSS Classes", "acf-views");
+__("Use the Post ID as the Post Selection ID in the Markup", "acf-views");
 
 // Templated_Selection_Settings.php : descriptions
 

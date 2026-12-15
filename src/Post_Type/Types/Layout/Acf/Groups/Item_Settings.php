@@ -49,7 +49,7 @@ class Item_Settings extends Group {
 	/**
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Repeater_Field_Settings
 	 * @var Repeater_Field_Settings[]
-	 * @label Sub fields
+	 * @label Sub Fields
 	 * @instructions Setup sub fields here
 	 * @button_label Add Sub Field
 	 * @layout block

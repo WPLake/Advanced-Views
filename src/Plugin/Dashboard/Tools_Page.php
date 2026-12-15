@@ -248,7 +248,7 @@ final class Tools_Page extends Actor_Base implements Actor {
 				'page_title'      => __( 'Tools', 'acf-views' ),
 				'menu_title'      => __( 'Tools', 'acf-views' ),
 				'parent_slug'     => sprintf( 'edit.php?post_type=%s', Hard_Layout_Cpt::cpt_name() ),
-				'position'        => 2,
+				'position'        => 3,
 				'update_button'   => __( 'Process', 'acf-views' ),
 				'updated_message' => $updated_message,
 			)

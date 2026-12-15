@@ -58,7 +58,7 @@ class Layout_Meta_Boxes extends Cpt_Meta_Boxes {
 
 		add_meta_box(
 			'acf-views_relations',
-			__( 'Layout relations', 'acf-views' ),
+			__( 'Inner Structure', 'acf-views' ),
 			fn( WP_Post $wp_post ) => $this->print_relations_meta_box_for_post( $wp_post ),
 			$cpt_names,
 			'side',

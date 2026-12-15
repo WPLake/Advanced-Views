@@ -78,7 +78,7 @@ class Layout_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type select
-	 * @label Item type
+	 * @label Item Type
 	 * @instructions The type of the data object the Layout displays.
 	 * @choices {"post":"Post (incl. pages, products & CPTs)","user":"User","term":"Taxonomy term","comment":"Comment","menu":"Menu","options":"Options page","custom":"Custom"}
 	 * @default_value post
@@ -86,7 +86,7 @@ class Layout_Settings extends Cpt_Settings {
 	public string $item_type;
 	/**
 	 * @a-type select
-	 * @label Item format
+	 * @label Item Format
 	 * @instructions 'Single item' Layout displays one object, 'Multiple items' displays a set of the objects.
 	 * @choices {"single":"Single item","multiple":"Multiple items (loop)"}
 	 * @default_value single
@@ -110,7 +110,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @return_format value
 	 * @allow_null 1
 	 * @ui 1
-	 * @label Parent group (for Nested repeater or Flexible layout)
+	 * @label Parent Group (for Nested Repeater or Flexible Layout)
 	 * @instructions Choose a Parent group when setting up Nested repeater or Flexible layout.
 	 */
 	public string $group;
@@ -119,7 +119,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type select
 	 * @return_format value
 	 * @allow_null 1
-	 * @label Parent field
+	 * @label Parent Field
 	 * @instructions If you're making an internal Layout for the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/flexible-field'>flexible</a> field, then fill out this field.
 	 * @a-pro The field must be not required or have default value!
 	 * @conditional_logic [[{"field": "local_acf_views_view__group","operator": "!=","value": ""}]]
@@ -166,7 +166,7 @@ class Layout_Settings extends Cpt_Settings {
 	public string $css_code;
 	/**
 	 * @a-type textarea
-	 * @label JavaScript code
+	 * @label JavaScript Code
 	 * @instructions Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
 	 * @a-pro The field must be not required or have default value!
 	 */
@@ -179,13 +179,13 @@ class Layout_Settings extends Cpt_Settings {
 	public bool $options_tab;
 	/**
 	 * @a-type textarea
-	 * @label Editorial description
+	 * @label Editorial Description
 	 * @instructions Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.
 	 */
 	public string $description;
 	/**
 	 * @a-type select
-	 * @label Register custom Gutenberg Block
+	 * @label Register Custom Gutenberg Block
 	 * @instructions If a block vendor is selected then a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block.
 	 * @choices {"off":"Off","acf":"ACF Block","meta-box":"Meta Box Block","pods":"Pods Block"}
 	 * @default_value off
@@ -195,7 +195,7 @@ class Layout_Settings extends Cpt_Settings {
 	public string $gutenberg_block_vendor;
 	/**
 	 * @a-type true_false
-	 * @label Render template when it's empty
+	 * @label Render Template When It's Empty
 	 * @instructions By default, if all the selected fields are empty, the template won't be rendered. <br> Enable this option if you have specific logic inside the template and you want to render it even when all the fields are empty.
 	 */
 	public bool $is_render_when_empty;
@@ -221,7 +221,7 @@ class Layout_Settings extends Cpt_Settings {
 	public string $web_component;
 	/**
 	 * @a-type select
-	 * @label Classes generation
+	 * @label Classes Generation
 	 * @instructions Controls classes generation in the Default Template.
 	 * @choices {"bem":"BEM style","none":"None"}
 	 * @default_value bem
@@ -233,25 +233,25 @@ class Layout_Settings extends Cpt_Settings {
 	 */
 	public string $bem_name;
 	/**
-	 * @label CSS classes
+	 * @label CSS Classes
 	 * @instructions Add a class name without a dot (e.g. “class-name”) or multiple classes with single space as a delimiter (e.g. “class-name1 class-name2”). <br> These classes are added to the wrapping HTML element. <a target='_blank' href='https://www.w3schools.com/cssref/sel_class.asp'>Learn more about CSS Classes</a>.
 	 */
 	public string $css_classes;
 	/**
 	 * @a-type true_false
-	 * @label Add classification classes to the markup
+	 * @label Add Classification Classes to the Markup
 	 * @instructions By default, the field name is added as a prefix to all inner classes. For example, the image within the 'avatar' field will have the '__avatar-image' class. <br> Enabling this setting adds the generic class as well, such as '__image'. This feature can be useful if you want to apply styles based on field types.
 	 */
 	public bool $is_with_common_classes;
 	/**
 	 * @a-type true_false
-	 * @label Do not skip unused wrappers
+	 * @label Do Not Skip Unused Wrappers
 	 * @instructions By default, empty wrappers in the markup are skipped to optimize the output. For example, the '__row' wrapper will be skipped if there is no field label. <br> Enable this feature if you need all the wrappers in the output.
 	 */
 	public bool $is_with_unnecessary_wrappers;
 	/**
 	 * @a-type true_false
-	 * @label Use the Post ID as the Layout ID in the markup
+	 * @label Use the Post ID as the Layout ID in the Markup
 	 * @instructions Note: For backward compatibility purposes only. Enable this option if you have external CSS selectors that rely on outdated digital IDs.
 	 */
 	public bool $is_markup_with_digital_id;
@@ -264,7 +264,7 @@ class Layout_Settings extends Cpt_Settings {
 	public bool $permissions_tab;
 	/**
 	 * @a-type message
-	 * @label Visiblity options
+	 * @label Visiblity Options
 	 * @message You can restrict the Layout's visibility by user role. <br> Role-based access is checked server-side, before rendering, ensuring that no HTML is ever delivered to other users.
 	 * @a-order 2
 	 */
@@ -274,7 +274,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @multiple 1
 	 * @ui 1
 	 * @return_format value
-	 * @label Limit visibility only to roles
+	 * @label Limit Visibility Only to Roles
 	 * @instructions The Layout is shown only to users with the selected roles. Leave empty for no limits.
 	 * @var string[]
 	 * @a-order 2
@@ -285,7 +285,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @multiple 1
 	 * @ui 1
 	 * @return_format value
-	 * @label Hide only from roles
+	 * @label Hide Only from Roles
 	 * @instructions The Layout is hidden from users with the selected roles. Leave empty for no limits.
 	 * @var string[]
 	 * @a-order 2
@@ -324,14 +324,14 @@ class Layout_Settings extends Cpt_Settings {
 	public bool $embed_options_tab;
 	/**
 	 * @a-type message
-	 * @label Embedding options
+	 * @label Embedding Options
 	 * @message All the settings on this tab affect only the embedding shortcode. <br> After saving and copying the shortcode, you can change the settings again: the same Layout can be loaded from various sources and have multiple shortcode versions.
 	 * @a-order 2
 	 */
 	public string $embed_options;
 	/**
 	 * @a-type select
-	 * @label Source type
+	 * @label Source Type
 	 * @instructions 'Context-driven' takes the item(s) from the current context (the current page, user or loop item, the main query posts). 'Defined' sets the source explicitly in the shortcode.
 	 * @choices {"context":"Context-driven","defined":"Defined"}
 	 * @default_value context
@@ -340,7 +340,7 @@ class Layout_Settings extends Cpt_Settings {
 	 */
 	public string $source_type;
 	/**
-	 * @label Options page
+	 * @label Options Page
 	 * @instructions The options page slug (or ACF post id), the fields are loaded from.
 	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "options"}]]
 	 * @a-order 2
@@ -415,7 +415,7 @@ class Layout_Settings extends Cpt_Settings {
 	public bool $is_has_gutenberg_block;
 	/**
 	 * @a-type true_false
-	 * @label Use the Post ID in the Gutenberg block's name
+	 * @label Use the Post ID in the Gutenberg Block's Name
 	 * @instructions Note: For backward compatibility purposes only.
 	 * @a-deprecated IT'S INVISIBLE FIELD FOR BACK COMPATIBILITY ONLY
 	 */

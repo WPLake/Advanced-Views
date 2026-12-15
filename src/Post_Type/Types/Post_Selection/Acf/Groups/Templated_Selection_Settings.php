@@ -81,7 +81,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	 */
 	public string $slider_type;
 	/**
-	 * @label Enable Responsive rules
+	 * @label Enable Responsive Rules
 	 * @instructions When enabled responsive CSS styles are added to the CSS Code field. These styles are automatically updated each time you save. <br>Tip: If you’d like to edit the Post Selection CSS manually, simply disable this option. Disabling this does not remove the previously added CSS Code.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 240
@@ -124,7 +124,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	 */
 	public string $pagination_type;
 	/**
-	 * @label 'Load More' button label
+	 * @label 'Load More' Button Label
 	 * @instructions Define a Custom label for the load more button.
 	 * @default_value Load more
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__pagination-type","operator": "==","value": "load_more_button"},{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
@@ -210,7 +210,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	public string $web_component;
 	/**
 	 * @a-type select
-	 * @label Classes generation
+	 * @label Classes Generation
 	 * @instructions Controls classes generation in the Default Template.
 	 * @choices {"bem":"BEM style","none":"None"}
 	 * @default_value bem
@@ -226,7 +226,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	 */
 	public string $bem_name;
 	/**
-	 * @label CSS classes
+	 * @label CSS Classes
 	 * @instructions Add a class name without a dot (e.g. 'class-name') or multiple classes with single space as a delimiter (e.g. 'class-name1 class-name2'). These classes are added to the wrapping HTML element. <a target='_blank' href='https://www.w3schools.com/cssref/sel_class.asp'>Learn more about CSS Classes</a>.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 430
@@ -234,7 +234,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	public string $css_classes;
 	/**
 	 * @a-type true_false
-	 * @label Use the Post ID as the Post Selection ID in the markup
+	 * @label Use the Post ID as the Post Selection ID in the Markup
 	 * @instructions Note: For backward compatibility purposes only. Enable this option if you have external CSS selectors that rely on outdated digital IDs.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 440

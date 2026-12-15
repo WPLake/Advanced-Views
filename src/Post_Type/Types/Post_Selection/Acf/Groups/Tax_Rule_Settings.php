@@ -17,7 +17,7 @@ class Tax_Rule_Settings extends Group implements Tax_Rule {
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Match items
+	 * @label Match Items
 	 * @instructions ALL: a post must match every taxonomy below. ANY: at least one is enough. <br> Rules themselves are combined by the filter's 'Match rules' option.
 	 * @choices {"AND":"Match ALL","OR":"Match ANY"}
 	 * @default_value AND

@@ -20,7 +20,7 @@ class Mount_Point_Settings extends Group {
 	/**
 	 * @a-type post_object
 	 * @return_format id
-	 * @label Specific posts
+	 * @label Specific Posts
 	 * @multiple 1
 	 * @instructions Limit the mount point to only specific posts. Leave empty and use the 'Post Types' field to limit to specific post types
 	 * @var int[]

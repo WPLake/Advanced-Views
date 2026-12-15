@@ -7,7 +7,6 @@ namespace Org\Wplake\Advanced_Views\Plugin\Dashboard;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
-use Org\Wplake\Advanced_Views\Plugin\Core\Avf_User;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Post_Selection_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt;
@@ -20,13 +19,11 @@ use Org\Wplake\Advanced_Views\Plugin\Utils\Query_Arguments;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Screen;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
-use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 defined( 'ABSPATH' ) || exit;
 
 class Admin_Pages extends Actor_Base implements Actor {
 
-	const PAGE_DOCS        = 'docs';
 	// constant is in use in Lite too, so should be here, not in Pro.
 	const PAGE_PRO    = 'pro';
 	const URL_SUPPORT = 'https://wordpress.org/support/plugin/acf-views/';
@@ -64,8 +61,6 @@ class Admin_Pages extends Actor_Base implements Actor {
 	public function set_route_hooks( Route_Detector $route_detector ): void {
 		$plugin_slug = $this->plugin_meta->get_slug();
 
-		self::add_action( 'admin_menu', array( $this, 'add_subpages' ) );
-
 		self::add_action(
 			'current_screen',
 			function ( WP_Screen $wp_screen ): void {
@@ -78,42 +73,6 @@ class Admin_Pages extends Actor_Base implements Actor {
 		);
 
 		self::add_filter( "plugin_action_links_{$plugin_slug}", array( $this, 'extend_plugin_action_links' ) );
-	}
-
-	public function add_subpages(): void {
-		$parent_slug = sprintf( 'edit.php?post_type=%s', Hard_Layout_Cpt::cpt_name() );
-
-		$page_titles = array(
-			self::PAGE_DOCS        => __( 'Docs', 'acf-views' ),
-		);
-
-		$iframe_attrs = array(
-			'src'   => External_Links::DOCS_URL,
-			'style' => array(
-				'border'      => '0',
-				'width'       => 'calc(100% + 20px)',
-				'height'      => 'calc(100vh - 32px - 65px)',
-				'margin-left' => '-20px',
-			),
-		);
-
-		$print_docs_page = function () use ( $iframe_attrs ): void {
-			$tags = tag( 'iframe' )
-				->attributes( $iframe_attrs );
-
-			$this->html_renderer->print_html( $tags );
-		};
-
-		add_submenu_page(
-			$parent_slug,
-			$page_titles[ self::PAGE_DOCS ],
-			$page_titles[ self::PAGE_DOCS ],
-			Avf_User::get_manage_capability(),
-			self::PAGE_DOCS,
-			$print_docs_page
-		);
-
-		$this->hide_subpages_from_menu( $parent_slug, $page_titles );
 	}
 
 	public function get_header(): void {
@@ -177,14 +136,6 @@ class Admin_Pages extends Actor_Base implements Actor {
 	 * @return array<int, array<string,mixed>>
 	 */
 	protected function get_pages(): array {
-		// iframe with https isn't supported on localhost (and websites with http).
-		$is_https = wp_is_using_https();
-
-		$docs_url      = $is_https ?
-			Plugin::get_admin_url( self::PAGE_DOCS ) :
-			External_Links::DOCS_URL;
-		$is_docs_blank = false === $is_https;
-
 		$cpts_labels = array_map(
 			fn( Plugin_Cpt $plugin_cpt )=>
 			array(
@@ -209,13 +160,6 @@ class Admin_Pages extends Actor_Base implements Actor {
 				),
 				array(
 					'isLeftBlock' => true,
-					'url'         => Plugin::get_admin_url( Tools_Page::SLUG ),
-					'label'       => __( 'Tools', 'acf-views' ),
-					'isActive'    => false,
-					'isSecondary' => false,
-				),
-				array(
-					'isLeftBlock' => true,
 					'url'         => External_Links::PRO_VERSION_URL,
 					'isBlank'     => true,
 					'label'       => __( 'Upgrade to Pro', 'acf-views' ),
@@ -225,11 +169,19 @@ class Admin_Pages extends Actor_Base implements Actor {
 				),
 				array(
 					'isRightBlock' => true,
-					'url'          => $docs_url,
+					'url'          => Plugin::get_admin_url( Tools_Page::SLUG ),
+					'label'        => __( 'Tools', 'acf-views' ),
+					'isActive'     => false,
+					'isSecondary'  => false,
+				),
+				array(
+					'isRightBlock' => true,
+					'url'          => External_Links::DOCS_URL,
 					'label'        => __( 'Docs', 'acf-views' ),
 					'isActive'     => false,
 					'isSecondary'  => false,
-					'isBlank'      => $is_docs_blank,
+					'iconClasses'  => 'av-toolbar__license-icon dashicons dashicons-external',
+					'isBlank'      => true,
 				),
 				array(
 					'isRightBlock' => true,
@@ -243,40 +195,6 @@ class Admin_Pages extends Actor_Base implements Actor {
 				),
 			)
 		);
-	}
-
-	/**
-	 * @param array<string,string> $subpages slug => title.
-	 */
-	protected function hide_subpages_from_menu( string $parent_slug, array $subpages ): void {
-		$page_slugs = array_keys( $subpages );
-
-		// 1. trick to hide the subpages from the menu (it keeps the url & permissions check).
-		foreach ( $page_slugs as $page_slug ) {
-			remove_submenu_page( $parent_slug, $page_slug );
-		}
-
-		// 2. trick to define the subpage title (otherwise it's empty after the remove_submenu_page).
-		$current_uri = Query_Arguments::get_string_for_non_action(
-			'REQUEST_URI',
-			Query_Arguments::SOURCE_SERVER
-		);
-
-		$active_page_slugs = array_filter(
-			$page_slugs,
-			function ( $page_slug ) use ( $current_uri, $parent_slug ) {
-				$page_uri = sprintf( '%s&page=%s', $parent_slug, $page_slug );
-
-				return false !== strpos( $current_uri, $page_uri );
-			}
-		);
-		$active_page_slug  = array_pop( $active_page_slugs );
-
-		if ( is_string( $active_page_slug ) ) {
-			global $title;
-			// phpcs:ignore
-			$title = string( $subpages, $active_page_slug );
-		}
 	}
 
 	protected function get_current_admin_url(): string {

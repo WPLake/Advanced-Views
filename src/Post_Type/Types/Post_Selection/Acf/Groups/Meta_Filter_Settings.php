@@ -17,7 +17,7 @@ class Meta_Filter_Settings extends Group implements Meta_Filter {
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Match rules
+	 * @label Match Rules
 	 * @instructions ALL: a post must satisfy every rule. ANY: at least one rule is enough.
 	 * @choices {"AND":"Match ALL","OR":"Match ANY"}
 	 * @default_value AND

@@ -32,35 +32,35 @@ class Plugin_Settings extends Group {
 	 */
 	public bool $general;
 	/**
-	 * @label Development mode
+	 * @label Development Mode
 	 * @instructions Enable to display quick access links on the front and make error messages more detailed (both for admins only).
 	 */
 	public bool $is_dev_mode;
 	/**
-	 * @label Theme storage
+	 * @label Theme Storage
 	 * @instructions Enable to store Layout and Post Selection data inside the child theme folder (instead of the database). <br> This allows you to edit files using your favourite editor (IDE), and do version control with auto sync. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage'>Read more</a> <br> Important: you should use a <a target='_blank' href='https://developer.wordpress.org/themes/advanced-topics/child-themes/'>child theme</a>, otherwise automatic theme updates will erase the data.
 	 */
 	public bool $is_file_system_storage;
 
 	/**
-	 * @label Live Reload mode: interval (in seconds)
+	 * @label Live Reload Mode: Interval (in Seconds)
 	 * @instructions Controls how often the refresh requests are sent when on-page Live Reload Mode is enabled. A smaller number means faster updates, but it also increases server load.
 	 * Default value is defined by the Settings_Storage.
 	 */
 	public int $live_reload_interval_seconds;
 	/**
-	 * @label Live Reload mode: inactive delay (in seconds)
+	 * @label Live Reload Mode: Inactive Delay (in Seconds)
 	 * @instructions Controls the period after which Live Reload Mode is paused when no mouse events are registered. A smaller number decreases server load but may increase your waiting time.
 	 * Default value is defined by the Settings_Storage.
 	 */
 	public int $live_reload_inactive_delay_seconds;
 	/**
-	 * @label Optimize Layout and Post Selection admin screen performance
+	 * @label Optimize Layout and Post Selection Admin Screen Performance
 	 * @instructions Enable this setting to improve loading speed by disabling third-party scripts on Layout and Post Selection screens. <br> Note: This can significantly reduce load times on plugin-heavy sites. However, with some themes, it may cause layout issues on these admin screens.
 	 */
 	public bool $is_cpt_admin_optimization_enabled;
 	/**
-	 * @label Disable automatic reports
+	 * @label Disable Automatic Reports
 	 * @instructions Automatic error and usage reports to developers, enabling faster issue resolution and plugin improvement. <br> The reports do not include any private or sensitive information. <br> Note: In Advanced Views Pro, the license key/domain pair is always sent, regardless of this setting.
 	 */
 	public bool $is_automatic_reports_disabled;
@@ -72,7 +72,7 @@ class Plugin_Settings extends Group {
 
 	/**
 	 * @a-type select
-	 * @label Template engine
+	 * @label Template Engine
 	 * @instructions Controls the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>template engine</a> setting for new Layouts and Post Selections.
 	 * Default value is defined by the Settings_Storage.
 	 */
@@ -80,7 +80,7 @@ class Plugin_Settings extends Group {
 
 	/**
 	 * @a-type select
-	 * @label Web components type
+	 * @label Web Components Type
 	 * @instructions Controls the web component setting for new Layouts and Post Selections.
 	 * @choices {"classic":"Classic (no CSS isolation)","shadow_root_template":"Declarative Shadow DOM (CSS isolated, server-side)","shadow_dom":"JS Shadow DOM (CSS isolated, client-side)","none":"None"}
 	 * Default value is defined by the Settings_Storage.
@@ -88,14 +88,14 @@ class Plugin_Settings extends Group {
 	public string $web_components_type;
 	/**
 	 * @a-type select
-	 * @label Classes generation
+	 * @label Classes Generation
 	 * @instructions Controls classes generation in the Default Template for new Layouts and Post Selections.
 	 * @choices {"bem":"BEM style","none":"None"}
 	 * Default value is defined by the Settings_Storage.
 	 */
 	public string $classes_generation;
 	/**
-	 * @label Sass Template (for Theme storage)
+	 * @label Sass Template (for Theme Storage)
 	 * @instructions When present, this value is used as the default for the 'style.scss' file of Layout and Post Selection, which is useful e.g. when <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage/advanced-usage'>Tailwind is in use</a>. <br> If skipped, 'style.scss' creation will be omitted.
 	 * @a-type textarea
 	 */
@@ -103,7 +103,7 @@ class Plugin_Settings extends Group {
 
 	/**
 	 * @a-type tab
-	 * @label Git repositories
+	 * @label Git Repositories
 	 * @a-pro The field must be not required or have default value!
 	 */
 	public bool $git_repositories_tab;

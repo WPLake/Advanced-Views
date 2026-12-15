@@ -34,7 +34,7 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Match type
+	 * @label Match Type
 	 * @instructions The posts must have, or must not have, the term.
 	 * @choices {"IN":"Has term","NOT IN":"Doesn't have term","EXISTS":"Has any term","NOT EXISTS":"Has no terms"}
 	 * @default_value IN
@@ -42,7 +42,7 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	public string $comparison;
 	/**
 	 * @a-type select
-	 * @label Term source
+	 * @label Term Source
 	 * @instructions Static: a fixed term. <br> Dynamic: resolved when the page is shown.
 	 * @default_value static
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__comparison","operator": "!=","value": "EXISTS"},{"field": "local_acf_views_tax-field__comparison","operator": "!=","value": "NOT EXISTS"}]]
@@ -58,14 +58,14 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Dynamic source
+	 * @label Dynamic Source
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__value-type","operator": "==","value": "dynamic"}]]
 	 */
 	public string $dynamic_term;
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Source field group
+	 * @label Source Field Group
 	 * @instructions The group of the field that holds the term ID.
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__dynamic-term","operator": "==","value": "$meta$"}]]
 	 */
@@ -73,13 +73,13 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Source field
+	 * @label Source Field
 	 * @instructions A field of the current post that stores term IDs (e.g. an ACF Taxonomy field).
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__dynamic-term","operator": "==","value": "$meta$"}]]
 	 */
 	public string $meta_field;
 	/**
-	 * @label Shortcode argument name
+	 * @label Shortcode Argument Name
 	 * @instructions Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> that passes the term ID.
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__dynamic-term","operator": "==","value": "$custom-argument$"}]]
 	 */

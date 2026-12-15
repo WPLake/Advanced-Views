@@ -49,7 +49,7 @@ class Post_Selection_Layout_Settings extends Group {
 	 */
 	public int $amount_of_columns;
 	/**
-	 * @label Horizontal gap
+	 * @label Horizontal Gap
 	 * @instructions Horizontal gap between items. Format: '10px'. Possible units are 'px', '%', 'em/rem'
 	 * @required 1
 	 * @default_value 0px
@@ -57,7 +57,7 @@ class Post_Selection_Layout_Settings extends Group {
 	 */
 	public string $horizontal_gap;
 	/**
-	 * @label Vertical gap
+	 * @label Vertical Gap
 	 * @instructions Vertical gap between items. Format: '10px'. Possible units are 'px', '%', 'em/rem'
 	 * @required 1
 	 * @default_value 0px

@@ -28,7 +28,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	 * @return_format value
 	 * @required 1
 	 * @ui 1
-	 * @label Field group
+	 * @label Field Group
 	 */
 	public string $group;
 	/**
@@ -51,7 +51,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	// not required, as it's user should be able to select != ''.
 	/**
 	 * @a-type select
-	 * @label Value source
+	 * @label Value Source
 	 * @instructions Static: a fixed value. <br> Dynamic: resolved when the page is shown.
 	 * @default_value literal
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__comparison","operator": "!=","value": "EXISTS"},{"field": "local_acf_views_meta-field__comparison","operator": "!=","value": "NOT EXISTS"}]]
@@ -66,7 +66,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Dynamic source
+	 * @label Dynamic Source
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__value-type","operator": "==","value": "dynamic"}]]
 	 */
 	public string $dynamic_source;
@@ -74,7 +74,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	 * @a-type select
 	 * @return_format value
 	 * @ui 1
-	 * @label Source field group
+	 * @label Source Field Group
 	 * @instructions The group of the current post's field to use.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$post$."}]]
 	 */
@@ -82,25 +82,25 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	/**
 	 * @a-type select
 	 * @return_format value
-	 * @label Source field
+	 * @label Source Field
 	 * @instructions The field of the current post whose value is used.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$post$."}]]
 	 */
 	public string $dynamic_post_field;
 	/**
-	 * @label Date modifier
+	 * @label Date Modifier
 	 * @instructions Optionally enter a <a target='_blank' href='https://www.php.net/manual/en/function.strtotime.php'>relative date modifier</a> (e.g. <strong>+1 day</strong>, <strong>-1 week</strong>) to offset the current date/time. Leave empty to use the current date/time as-is.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$now$"}]]
 	 */
 	public string $dynamic_date_modifier;
 	/**
-	 * @label URL parameter name
+	 * @label URL Parameter Name
 	 * @instructions Name of the URL parameter (from &#36;_GET) whose value is used.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$query$."}]]
 	 */
 	public string $dynamic_query_field;
 	/**
-	 * @label Shortcode argument name
+	 * @label Shortcode Argument Name
 	 * @instructions Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> whose value is used.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$custom-arguments$."}]]
 	 */

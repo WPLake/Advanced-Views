@@ -77,7 +77,7 @@ class Field_Settings extends Group {
 	public string $acf_view_id;
 	/**
 	 * @a-type select
-	 * @label Gallery layout
+	 * @label Gallery Layout
 	 * @instructions Select the gallery layout type. Customize the layout after saving, by editing the JS Code in the Styles & Scripts tab
 	 * @choices {"plain":"None","macy_v2":"Classic Masonry (macy v2, 10.6KB js)", "masonry":"Flat Masonry (acf-views, 4.9KB js)", "lightgallery_v2":"Inline-Gallery (lightgallery v2, 47.1KB js, 9.2KB css)"}
 	 * @default_value plain
@@ -128,7 +128,7 @@ class Field_Settings extends Group {
 	 */
 	public bool $is_visible_when_empty;
 	/**
-	 * @label Open link in a new tab
+	 * @label Open Link in a New Tab
 	 * @instructions By default, this setting is inherited from ACF, if available. Turn it on to always open in a new tab
 	 * @a-order 6
 	 */
@@ -143,7 +143,7 @@ class Field_Settings extends Group {
 	 */
 	public int $map_marker_icon;
 	/**
-	 * @label Map Marker icon title
+	 * @label Map Marker Icon Title
 	 * @instructions Shown when mouse hovers on Map Marker
 	 * @a-order 6
 	 * @a-pro The field must be not required or have default value!
@@ -157,14 +157,14 @@ class Field_Settings extends Group {
 	 */
 	public bool $is_map_without_google_map;
 	/**
-	 * @label Show address from the map
+	 * @label Show Address from the Map
 	 * @instructions The address is hidden by default. Turn this on to show the address from the map
 	 * @a-order 6
 	 * @a-pro The field must be not required or have default value!
 	 */
 	public bool $is_map_with_address;
 	/**
-	 * @label Values delimiter
+	 * @label Values Delimiter
 	 * @instructions If multiple values are chosen, you can define their delimiter here. HTML is supported
 	 * @a-order 6
 	 */
@@ -172,7 +172,7 @@ class Field_Settings extends Group {
 
 	// DO NOT USE THESE FIELDS, THEY'RE DEPRECATED!
 	/**
-	 * @label Map address format
+	 * @label Map Address Format
 	 * @instructions Use these variables to format your map address: <br> &#36;street_number&#36;, &#36;street_name&#36;, &#36;city&#36;, &#36;state&#36;, &#36;post_code&#36;, &#36;country&#36; <br> HTML is also supported. If left empty the address is not shown.
 	 * @a-order 6
 	 * @a-pro The field must be not required or have default value!

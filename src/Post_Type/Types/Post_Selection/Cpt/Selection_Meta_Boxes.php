@@ -130,7 +130,7 @@ class Selection_Meta_Boxes extends Cpt_Meta_Boxes {
 	}
 
 	protected function print_displaying_results_box( ?WP_Post $post ): void {
-		$message  = __( 'To display matching posts add the following argument to any Post Layout shortcode:', 'acf-views' );
+		$message  = __( 'To display matching posts add the following argument to a Post Layout shortcode:', 'acf-views' );
 		$argument = $post instanceof WP_Post ?
 			$this->post_selections_settings_storage->get( $post->post_name )->get_layout_argument() :
 			'';
