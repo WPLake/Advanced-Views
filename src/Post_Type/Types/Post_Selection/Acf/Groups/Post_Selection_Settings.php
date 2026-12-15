@@ -262,7 +262,7 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	public string $preview_results;
 	/**
 	 * @a-type textarea
-	 * @label Query arguments
+	 * @label WP_Query preview
 	 * @instructions The resulting WP_Query arguments (read-only). Update the Post Selection to refresh.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 184

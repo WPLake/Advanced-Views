@@ -11,10 +11,10 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Cpt;
+use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Post_Type;
 use WP_Query;
-use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -64,7 +64,7 @@ class Selection_Cpt_Table extends Cpt_Table {
 		$own_columns = array(
 			self::COLUMN_POST_TYPES    => __( 'Post Types', 'acf-views' ),
 			self::COLUMN_DESCRIPTION   => __( 'Description', 'acf-views' ),
-			self::COLUMN_ID            => __( 'Unique ID', 'acf-views' ),
+			self::COLUMN_ID            => __( 'Shortcode argument', 'acf-views' ),
 			self::COLUMN_LAST_MODIFIED => __( 'Modified', 'acf-views' ),
 			self::COLUMN_CREATED       => __( 'Created', 'acf-views' ),
 		);
@@ -109,7 +109,7 @@ class Selection_Cpt_Table extends Cpt_Table {
 			$builders = array(
 				self::COLUMN_POST_TYPES    => fn() => array( self::post_type_labels( $cpt_settings ) ),
 				self::COLUMN_DESCRIPTION   => fn() => array( $cpt_settings->description ),
-				self::COLUMN_ID            => fn() => array( $cpt_settings->get_unique_id( true ) ),
+				self::COLUMN_ID            => fn() => array( self::layout_argument( $cpt_settings ) ),
 				self::COLUMN_LAST_MODIFIED => fn() => self::get_date_column( $cpt_settings, 'modified' ),
 				self::COLUMN_CREATED       => fn() => self::get_date_column( $cpt_settings, 'date' ),
 			);
@@ -124,6 +124,13 @@ class Selection_Cpt_Table extends Cpt_Table {
 
 	protected function get_unique_id_prefix(): string {
 		return Post_Selection_Settings::UNIQUE_ID_PREFIX;
+	}
+
+	/**
+	 * The Layout shortcode argument that uses the Selection as the source (a literal, as Layout is not an allowed dependency).
+	 */
+	protected static function layout_argument( Cpt_Settings $cpt_settings ): string {
+		return sprintf( 'post-selections="%s"', $cpt_settings->get_unique_id( true ) );
 	}
 
 	protected static function post_type_labels( Post_Selection_Settings $selection_settings ): string {
