@@ -82,54 +82,11 @@ class Field_Settings extends Group {
 	 */
 	public string $acf_view_id;
 	/**
-	 * @a-type select
-	 * @label Gallery Layout
-	 * @instructions Select the gallery layout type. Customize the layout after saving, by editing the JS Code in the Frontend tab
-	 * @choices {"plain":"None","macy_v2":"Classic Masonry (macy v2, 10.6KB js)", "masonry":"Flat Masonry (acf-views, 4.9KB js)", "lightgallery_v2":"Inline-Gallery (lightgallery v2, 47.1KB js, 9.2KB css)"}
-	 * @default_value plain
-	 * @a-order 3
-	 */
-	public string $gallery_type;
-	/**
-	 * @a-type select
-	 * @label Enable Lightbox
-	 * @instructions Select the lightbox library to enable. Customize the lightbox after saving, by editing the JS Code in the Frontend tab
-	 * @choices {"none":"None","lightgallery_v2":"LightGallery v2 (47.1KB js, 9.2KB css)", "simple":"Simple (no settings, 5.2KB js)"}
-	 * @default_value none
-	 * @a-order 3
-	 */
-	public string $lightbox_type;
-	/**
-	 * @a-type select
-	 * @label Enable Slider
-	 * @instructions Select the slider library to enable. <br> Customize the slider after saving, by editing the JS Code in the Frontend tab
-	 * @choices {"none":"None","splide_v4":"Splide v4 (29.8KB js, 5KB css)"}
-	 * @default_value none
-	 * @a-order 3
-	 */
-	public string $slider_type;
-	/**
 	 * @label Open Link in a New Tab
 	 * @instructions By default, this setting is inherited from ACF, if available. Turn it on to always open in a new tab
 	 * @a-order 3
 	 */
 	public bool $is_link_target_blank;
-	/**
-	 * @label Map Marker Icon
-	 * @instructions Customize the Map Marker by using your own icon or uploading an image from <a target='_blank' href='https://www.flaticon.com/free-icons/google-maps'>Flaticon</a> (.png, .jpg allowed). <br> Dimensions of 32x32px is recommended
-	 * @a-type image
-	 * @return_format id
-	 * @a-order 3
-	 * @a-pro The field must be not required or have default value!
-	 */
-	public int $map_marker_icon;
-	/**
-	 * @label Map Marker Icon Title
-	 * @instructions Shown when mouse hovers on Map Marker
-	 * @a-order 3
-	 * @a-pro The field must be not required or have default value!
-	 */
-	public string $map_marker_icon_title;
 	/**
 	 * @label Hide Map
 	 * @instructions The Map is shown by default. Turn this on to hide the map
@@ -137,22 +94,7 @@ class Field_Settings extends Group {
 	 * @a-pro The field must be not required or have default value!
 	 */
 	public bool $is_map_without_google_map;
-	/**
-	 * @label Show Address from the Map
-	 * @instructions The address is hidden by default. Turn this on to show the address from the map
-	 * @a-order 3
-	 * @a-pro The field must be not required or have default value!
-	 */
-	public bool $is_map_with_address;
 	// DO NOT USE THESE FIELDS, THEY'RE DEPRECATED!
-	/**
-	 * @label Map Address Format
-	 * @instructions Use these variables to format your map address: <br> &#36;street_number&#36;, &#36;street_name&#36;, &#36;city&#36;, &#36;state&#36;, &#36;post_code&#36;, &#36;country&#36; <br> HTML is also supported. If left empty the address is not shown.
-	 * @a-order 3
-	 * @a-pro The field must be not required or have default value!
-	 * @a-deprecated DO NOT USE THIS FIELD, IT'S DEPRECATED!
-	 */
-	public string $map_address_format;
 	/**
 	 * @label Masonry: Row Min Height
 	 * @instructions Minimum height of a row in px
@@ -177,14 +119,6 @@ class Field_Settings extends Group {
 	 * @a-deprecated DO NOT USE THIS FIELD, IT'S DEPRECATED!
 	 */
 	public int $masonry_mobile_gutter;
-	/**
-	 * @label With Lightbox
-	 * @instructions If enabled, image(s) will include a zoom icon on hover, and when clicked, a popup with a larger image will appear
-	 * @a-order 3
-	 * @a-pro The field must be not required or have default value!
-	 * @a-deprecated DO NOT USE THIS FIELD, IT'S DEPRECATED!
-	 */
-	public bool $gallery_with_light_box;
 	/**
 	 * @a-type tab
 	 * @label Template
@@ -215,6 +149,78 @@ class Field_Settings extends Group {
 	 * @a-order 4
 	 */
 	public string $options_delimiter;
+	/**
+	 * @label Show Address from the Map
+	 * @instructions The address is hidden by default. Turn this on to show the address from the map
+	 * @a-order 4
+	 * @a-pro The field must be not required or have default value!
+	 */
+	public bool $is_map_with_address;
+	/**
+	 * @label Map Address Format
+	 * @instructions Use these variables to format your map address: <br> &#36;street_number&#36;, &#36;street_name&#36;, &#36;city&#36;, &#36;state&#36;, &#36;post_code&#36;, &#36;country&#36; <br> HTML is also supported. If left empty the address is not shown.
+	 * @a-order 4
+	 * @a-pro The field must be not required or have default value!
+	 * @a-deprecated DO NOT USE THIS FIELD, IT'S DEPRECATED!
+	 */
+	public string $map_address_format;
+	/**
+	 * @a-type tab
+	 * @label Frontend
+	 * @a-order 5
+	 */
+	public bool $frontend_tab;
+	/**
+	 * @a-type select
+	 * @label Gallery Layout
+	 * @instructions Select the gallery layout type. Customize the layout after saving, by editing the JS Code in the Frontend tab
+	 * @choices {"plain":"None","macy_v2":"Classic Masonry (macy v2, 10.6KB js)", "masonry":"Flat Masonry (acf-views, 4.9KB js)", "lightgallery_v2":"Inline-Gallery (lightgallery v2, 47.1KB js, 9.2KB css)"}
+	 * @default_value plain
+	 * @a-order 5
+	 */
+	public string $gallery_type;
+	/**
+	 * @a-type select
+	 * @label Enable Lightbox
+	 * @instructions Select the lightbox library to enable. Customize the lightbox after saving, by editing the JS Code in the Frontend tab
+	 * @choices {"none":"None","lightgallery_v2":"LightGallery v2 (47.1KB js, 9.2KB css)", "simple":"Simple (no settings, 5.2KB js)"}
+	 * @default_value none
+	 * @a-order 5
+	 */
+	public string $lightbox_type;
+	/**
+	 * @a-type select
+	 * @label Enable Slider
+	 * @instructions Select the slider library to enable. <br> Customize the slider after saving, by editing the JS Code in the Frontend tab
+	 * @choices {"none":"None","splide_v4":"Splide v4 (29.8KB js, 5KB css)"}
+	 * @default_value none
+	 * @a-order 5
+	 */
+	public string $slider_type;
+	/**
+	 * @label With Lightbox
+	 * @instructions If enabled, image(s) will include a zoom icon on hover, and when clicked, a popup with a larger image will appear
+	 * @a-order 5
+	 * @a-pro The field must be not required or have default value!
+	 * @a-deprecated DO NOT USE THIS FIELD, IT'S DEPRECATED!
+	 */
+	public bool $gallery_with_light_box;
+	/**
+	 * @label Map Marker Icon
+	 * @instructions Customize the Map Marker by using your own icon or uploading an image from <a target='_blank' href='https://www.flaticon.com/free-icons/google-maps'>Flaticon</a> (.png, .jpg allowed). <br> Dimensions of 32x32px is recommended
+	 * @a-type image
+	 * @return_format id
+	 * @a-order 5
+	 * @a-pro The field must be not required or have default value!
+	 */
+	public int $map_marker_icon;
+	/**
+	 * @label Map Marker Icon Title
+	 * @instructions Shown when mouse hovers on Map Marker
+	 * @a-order 5
+	 * @a-pro The field must be not required or have default value!
+	 */
+	public string $map_marker_icon_title;
 
 	// cache.
 	private string $label_translation;

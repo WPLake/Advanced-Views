@@ -105,6 +105,16 @@ class Layout_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type select
+	 * @return_format value
+	 * @allow_null 1
+	 * @ui 1
+	 * @label Parent Group (for Nested Repeater or Flexible Layout)
+	 * @instructions Choose a Parent group when setting up Nested repeater or Flexible layout.
+	 */
+	public string $group;
+
+	/**
+	 * @a-type select
 	 * @label Register Custom Gutenberg Block
 	 * @instructions If a block vendor is selected then a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block.
 	 * @choices {"off":"Off","acf":"ACF Block","meta-box":"Meta Box Block","pods":"Pods Block"}
@@ -113,16 +123,6 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-pro The field must be not required or have default value!
 	 */
 	public string $gutenberg_block_vendor;
-
-	/**
-	 * @a-type select
-	 * @return_format value
-	 * @allow_null 1
-	 * @ui 1
-	 * @label Parent Group (for Nested Repeater or Flexible Layout)
-	 * @instructions Choose a Parent group when setting up Nested repeater or Flexible layout.
-	 */
-	public string $group;
 
 	/**
 	 * @a-type select
