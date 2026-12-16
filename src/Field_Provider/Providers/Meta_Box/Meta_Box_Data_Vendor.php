@@ -55,6 +55,10 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 		return static::NAME;
 	}
 
+	public function get_label(): string {
+		return __( 'Meta Box', 'acf-views' );
+	}
+
 	public function is_meta_vendor(): bool {
 		return true;
 	}
@@ -151,7 +155,6 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 	 * @return array<string, string>
 	 */
 	public function get_group_choices(): array {
-		$source_label = __( '(Meta Box)', 'acf-views' );
 		$groups       = array();
 		$groups_info  = $this->get_groups();
 
@@ -159,13 +162,7 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 			$group_id = string( $group_info, 'id' );
 			$title    = string( $group_info, 'title' );
 
-			$group_key = $this->get_group_key( $group_id );
-			$parts     = array(
-				$title,
-				$source_label,
-			);
-
-			$groups[ $group_key ] = join( ' ', $parts );
+			$groups[ $this->get_group_key( $group_id ) ] = $title;
 		}
 
 		return $groups;

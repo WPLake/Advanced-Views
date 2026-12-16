@@ -39,6 +39,10 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 		return self::NAME;
 	}
 
+	public function get_label(): string {
+		return __( 'WooCommerce', 'acf-views' );
+	}
+
 	public function is_meta_vendor(): bool {
 		return true;
 	}
@@ -58,7 +62,7 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 		$group_key = $this->get_group_key( Woo_Fields::GROUP_NAME );
 
 		return array(
-			$group_key => __( 'Product specific fields (WooCommerce)', 'acf-views' ),
+			$group_key => __( 'Product specific fields', 'acf-views' ),
 		);
 	}
 

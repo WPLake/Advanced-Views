@@ -4,46 +4,45 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Acf;
 
-use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use DateTime;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Group;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Base;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Date_Picker_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Html_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Plain_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Pro_Stub_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Tab_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\True_False_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Url_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Post_Object_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Select_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Taxonomy_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\User_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Gallery_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Acf\Fields\Color_Picker_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Acf\Fields\Icon_Picker_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Acf\Fields\Map_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Acf\Fields\Page_Link_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Date_Picker_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Gallery_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Html_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Plain_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Post_Object_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Pro_Stub_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Select_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Tab_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Taxonomy_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\True_False_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Url_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\User_Field;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Save_Actions;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layout_Shortcode_Renderer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Renderer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Block\Block_Item;
-
+use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\boolExtended;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
@@ -57,6 +56,10 @@ class Acf_Data_Vendor extends Field_Provider_Base {
 
 	public function get_name(): string {
 		return static::NAME;
+	}
+
+	public function get_label(): string {
+		return __( 'Advanced Custom Fields', 'acf-views' );
 	}
 
 	public function is_meta_vendor(): bool {
@@ -153,8 +156,7 @@ class Acf_Data_Vendor extends Field_Provider_Base {
 	 */
 	public function get_group_choices(): array {
 		if ( function_exists( 'acf_get_field_groups' ) ) {
-			$acf_source_label = __( '(ACF)', 'acf-views' );
-			$acf_groups       = $this->get_groups();
+			$acf_groups = $this->get_groups();
 
 			$group_choices = array();
 
@@ -162,13 +164,7 @@ class Acf_Data_Vendor extends Field_Provider_Base {
 				$key   = string( $acf_group, 'key' );
 				$title = string( $acf_group, 'title' );
 
-				$group_key = $this->get_group_key( $key );
-				$parts     = array(
-					$title,
-					$acf_source_label,
-				);
-
-				$group_choices[ $group_key ] = join( ' ', $parts );
+				$group_choices[ $this->get_group_key( $key ) ] = $title;
 			}
 
 			return $group_choices;

@@ -112,7 +112,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 	}
 
 	/**
-	 * @return array<string, string>
+	 * @return array<string, string|array<string, string>> the vendor label => group choices (an ACF optgroup)
 	 */
 	public function get_group_choices( bool $is_only_meta_vendors = false ): array {
 		$choices = array(
@@ -127,7 +127,11 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 			}
 
 			$vendor_choices = $data_vendor->get_group_choices();
-			$choices        = array_merge( $choices, $vendor_choices );
+
+			// an empty optgroup would show a lonely label.
+			if ( array() !== $vendor_choices ) {
+				$choices[ $data_vendor->get_label() ] = $vendor_choices;
+			}
 		}
 
 		return $choices;

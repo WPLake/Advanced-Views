@@ -36,7 +36,7 @@ final class Layout_Settings_Integration extends Acf_Integration_Base {
 	}
 
 	/**
-	 * @return array<string,callable(): array<int|string,string>>
+	 * @return array<string,callable(): array<int|string,string|array<string,string>>>
 	 */
 	protected function get_choices_callbacks(): array {
 		return array(

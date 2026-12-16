@@ -72,6 +72,10 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		return static::NAME;
 	}
 
+	public function get_label(): string {
+		return __( 'WordPress', 'acf-views' );
+	}
+
 	public function is_meta_vendor(): bool {
 		return false;
 	}
@@ -89,14 +93,14 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	 */
 	public function get_group_choices(): array {
 		$groups = array(
-			Post_Fields::GROUP_NAME          => __( 'Post & Product fields (WordPress, WooCommerce)', 'acf-views' ),
-			Taxonomy_Term_Fields::GROUP_NAME => __( 'Taxonomy terms (WordPress)', 'acf-views' ),
-			Term_Fields::GROUP_NAME          => __( 'Term (WordPress)', 'acf-views' ),
-			User_Fields::GROUP_NAME          => __( 'User (WordPress)', 'acf-views' ),
-			Comment_Item_Fields::GROUP_NAME  => __( 'Comments & Reviews (WordPress, WooCommerce)', 'acf-views' ),
-			Comment_Fields::GROUP_NAME       => __( 'Comment & Review fields (WordPress, WooCommerce)', 'acf-views' ),
-			Menu_Fields::GROUP_NAME          => __( 'Menu (WordPress)', 'acf-views' ),
-			Menu_Item_Fields::GROUP_NAME     => __( 'Menu item (WordPress)', 'acf-views' ),
+			Post_Fields::GROUP_NAME          => __( 'Post & Product fields', 'acf-views' ),
+			Taxonomy_Term_Fields::GROUP_NAME => __( 'Taxonomy terms', 'acf-views' ),
+			Term_Fields::GROUP_NAME          => __( 'Term', 'acf-views' ),
+			User_Fields::GROUP_NAME          => __( 'User', 'acf-views' ),
+			Comment_Item_Fields::GROUP_NAME  => __( 'Comments & Reviews', 'acf-views' ),
+			Comment_Fields::GROUP_NAME       => __( 'Comment & Review fields', 'acf-views' ),
+			Menu_Fields::GROUP_NAME          => __( 'Menu', 'acf-views' ),
+			Menu_Item_Fields::GROUP_NAME     => __( 'Menu item', 'acf-views' ),
 		);
 
 		$group_choices = array();

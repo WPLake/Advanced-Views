@@ -85,6 +85,10 @@ class Pods_Data_Vendor extends Field_Provider_Base {
 		return static::NAME;
 	}
 
+	public function get_label(): string {
+		return __( 'Pods', 'acf-views' );
+	}
+
 	public function is_meta_vendor(): bool {
 		return true;
 	}
@@ -163,7 +167,6 @@ class Pods_Data_Vendor extends Field_Provider_Base {
 	 * @return array<string, string>
 	 */
 	public function get_group_choices(): array {
-		$source_label  = __( '(Pods)', 'acf-views' );
 		$group_choices = array();
 		$groups_by_pod = self::get_groups();
 
@@ -181,12 +184,7 @@ class Pods_Data_Vendor extends Field_Provider_Base {
 				$pods_group_id = self::get_pods_group_id( $type, $group_id );
 				$group_key     = $this->get_group_key( $pods_group_id );
 
-				$group_choices[ $group_key ] = sprintf(
-					'[%s] %s %s',
-					$type,
-					$group_title,
-					$source_label
-				);
+				$group_choices[ $group_key ] = sprintf( '[%s] %s', $type, $group_title );
 			}
 		}
 

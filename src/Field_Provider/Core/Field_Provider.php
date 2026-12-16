@@ -17,6 +17,8 @@ defined( 'ABSPATH' ) || exit;
 interface Field_Provider {
 	public function get_name(): string;
 
+	public function get_label(): string;
+
 	public function is_meta_vendor(): bool;
 
 	public function is_available(): bool;
