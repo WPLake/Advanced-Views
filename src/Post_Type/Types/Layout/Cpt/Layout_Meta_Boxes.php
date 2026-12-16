@@ -8,7 +8,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Html\Postbox_Printer;
-use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Meta_Boxes;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Relations\Relation_Html_Printer;
@@ -24,13 +23,12 @@ class Layout_Meta_Boxes extends Cpt_Meta_Boxes {
 
 	public function __construct(
 		Postbox_Printer $postbox,
-		Plugin $plugin,
 		Layout_Settings_Storage $layouts_settings_storage,
 		Relation_Html_Printer $relation_printer,
 		Layout_Cpt $public_cpt,
 		Html_Renderer $html_renderer
 	) {
-		parent::__construct( $postbox, $plugin, $html_renderer );
+		parent::__construct( $postbox, $html_renderer );
 
 		$this->layouts_settings_storage = $layouts_settings_storage;
 		$this->relation_printer         = $relation_printer;

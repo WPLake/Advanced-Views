@@ -8,7 +8,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Post_Selection_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Html\Postbox_Printer;
-use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Meta_Boxes;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
@@ -31,14 +30,13 @@ class Selection_Meta_Boxes extends Cpt_Meta_Boxes {
 
 	public function __construct(
 		Postbox_Printer $postbox,
-		Plugin $plugin,
 		Selection_Settings_Storage $post_selections_settings_storage,
 		Layout_Settings_Storage $layouts_settings_storage,
 		Selection_Cpt $public_cpt,
 		Layout_Cpt $layout_cpt,
 		Html_Renderer $html_renderer
 	) {
-		parent::__construct( $postbox, $plugin, $html_renderer );
+		parent::__construct( $postbox, $html_renderer );
 
 		$this->post_selections_settings_storage = $post_selections_settings_storage;
 		$this->layouts_settings_storage         = $layouts_settings_storage;

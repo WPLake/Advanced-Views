@@ -404,18 +404,18 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 	 *
 	 * @return string[]
 	 */
-	protected function get_related_view_links_with_invalid_custom_markup( array $related_views ): array {
-		$views_with_invalid_custom_markup = array();
+	protected function get_related_view_links_with_invalid_markup( array $related_views ): array {
+		$views_with_invalid_markup = array();
 
 		foreach ( $related_views as $related_view_data ) {
 			$invalid_link = $this->create_invalid_markup_link( $related_view_data );
 
 			if ( is_string( $invalid_link ) ) {
-				$views_with_invalid_custom_markup[] = $invalid_link;
+				$views_with_invalid_markup[] = $invalid_link;
 			}
 		}
 
-		return $views_with_invalid_custom_markup;
+		return $views_with_invalid_markup;
 	}
 
 	protected function get_tab_label(): string {
@@ -551,7 +551,7 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 		if ( $this->is_group_post_published( $group_post ) ) {
 			$related_views = $this->get_group_related_views( $group_post );
 
-			$invalid_links = $this->get_related_view_links_with_invalid_custom_markup( $related_views );
+			$invalid_links = $this->get_related_view_links_with_invalid_markup( $related_views );
 
 			if ( array() !== $invalid_links ) {
 				return $this->render_invalid_markup_message( $invalid_links );
@@ -612,20 +612,12 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 	}
 
 	protected function get_markup_error( Layout_Settings $layout_settings ): string {
-		$custom_markup = trim( $layout_settings->custom_markup );
-		$is_filled     = strlen( $custom_markup ) > 0;
+		$view = $this->layout_factory->create_layout(
+			new Post_Source(),
+			$layout_settings->get_unique_id()
+		);
 
-		if ( $is_filled ) {
-			$unique_id = $layout_settings->get_unique_id();
-			$view      = $this->layout_factory->create_layout(
-				new Post_Source(),
-				$unique_id
-			);
-
-			return $view->get_markup_validation_error();
-		}
-
-		return '';
+		return $view->get_markup_validation_error();
 	}
 
 	/**

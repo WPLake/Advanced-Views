@@ -38,17 +38,11 @@ abstract class Bulk_Validation_Tab extends Cpt_Table_Tab {
 	/**
 	 * @return Cpt_Settings[]
 	 */
-	protected function get_items_with_wrong_custom_template( string $search_value ): array {
-		$cpt_data_items_with_wrong_custom_template = array();
+	protected function get_items_with_wrong_template( string $search_value ): array {
+		$cpt_data_items_with_wrong_template = array();
 
 		foreach ( $this->cpt_settings_storage->get_db_management()->get_post_ids() as $unique_id => $post_id ) {
 			$cpt_data = $this->cpt_settings_storage->get( $unique_id );
-
-			$is_empty_custom_markup = '' === trim( $cpt_data->custom_markup );
-
-			if ( $is_empty_custom_markup ) {
-				continue;
-			}
 
 			$instance = $this->make_validation_instance( $unique_id );
 
@@ -61,24 +55,24 @@ abstract class Bulk_Validation_Tab extends Cpt_Table_Tab {
 				continue;
 			}
 
-			$cpt_data_items_with_wrong_custom_template[] = $cpt_data;
+			$cpt_data_items_with_wrong_template[] = $cpt_data;
 		}
 
-		return $cpt_data_items_with_wrong_custom_template;
+		return $cpt_data_items_with_wrong_template;
 	}
 
 	protected function get_tab(): ?Tab_Data {
 		$is_tab_active = self::NAME === $this->get_cpt_table()->get_current_tab();
 
 		$items = $is_tab_active ?
-			$this->get_items_with_wrong_custom_template( $this->get_cpt_table()->get_current_search_value() ) :
+			$this->get_items_with_wrong_template( $this->get_cpt_table()->get_current_search_value() ) :
 			array();
 
 		$tab_data = new Tab_Data( $this );
 		$tab_data->set_name( self::NAME );
 		$tab_data->set_label( __( 'Bulk validation', 'acf-views' ) );
 		$description = __(
-			'Bulk validation - Used to validate the Custom Template field of all existing items and displays items that have failed validation.',
+			'Bulk validation - Used to validate the template of all existing items and displays items that have failed validation.',
 			'acf-views'
 		);
 

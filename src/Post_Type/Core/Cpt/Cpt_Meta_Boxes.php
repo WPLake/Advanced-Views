@@ -8,7 +8,6 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Html\Postbox_Printer;
-use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Post;
 
@@ -16,12 +15,10 @@ defined( 'ABSPATH' ) || exit;
 
 abstract class Cpt_Meta_Boxes extends Actor_Base implements Actor {
 	private Postbox_Printer $postbox;
-	private Plugin $plugin;
 	protected Html_Renderer $html_renderer;
 
-	public function __construct( Postbox_Printer $postbox, Plugin $plugin, Html_Renderer $html_renderer ) {
+	public function __construct( Postbox_Printer $postbox, Html_Renderer $html_renderer ) {
 		$this->postbox       = $postbox;
-		$this->plugin        = $plugin;
 		$this->html_renderer = $html_renderer;
 	}
 
@@ -81,7 +78,7 @@ abstract class Cpt_Meta_Boxes extends Actor_Base implements Actor {
 	 * @param callable(WP_Post): void $print_published
 	 */
 	protected function print_if_published( ?WP_Post $post, callable $print_published ): void {
-		if ( self::is_published( $post ) ) {
+		if ( $post instanceof WP_Post && self::is_published( $post ) ) {
 			$print_published( $post );
 
 			return;
