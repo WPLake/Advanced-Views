@@ -642,7 +642,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 		$is_typed   = strlen( $type_label ) > 0;
 
 		if ( $is_typed ) {
-			$label = sprintf( '%s (%s)', $label, $type_label );
+			$label = sprintf( '%s [%s]', $label, $type_label );
 		}
 
 		if ( $field_meta->is_pro_only() ) {

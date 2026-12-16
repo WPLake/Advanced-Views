@@ -59,7 +59,7 @@ class Acf_Data_Vendor extends Field_Provider_Base {
 	}
 
 	public function get_label(): string {
-		return __( 'Advanced Custom Fields', 'acf-views' );
+		return __( 'ACF', 'acf-views' );
 	}
 
 	public function is_meta_vendor(): bool {

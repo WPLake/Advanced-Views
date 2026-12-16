@@ -93,10 +93,52 @@ class Field_Settings extends Group {
 	public string $map_address_format;
 	/**
 	 * @a-type tab
-	 * @label Frontend
+	 * @label Options
 	 * @a-order 4
 	 */
-	public bool $frontend_tab;
+	public bool $settings_tab;
+	/**
+	 * @label Label
+	 * @instructions If filled will be added to the markup as a prefix label of the field above
+	 * @a-order 4
+	 */
+	public string $label;
+	/**
+	 * @label Link Label
+	 * @instructions You can set the link label here. Leave empty to use the default
+	 * @a-order 4
+	 */
+	public string $link_label;
+	/**
+	 * @label Image Size
+	 * @instructions Controls the size of the image, it changes the image src
+	 * @a-type select
+	 * @default_value full
+	 * @a-order 4
+	 */
+	public string $image_size;
+	/**
+	 * @a-type av_ajax_select
+	 * @source layouts
+	 * @allow_null 1
+	 * @label Object Layout
+	 * @instructions By default, an Object field is rendered in the Layout template as an HTML link to the selected object. <br><br> To display fields from within the selected object, assign a separate Layout with the target object fields. <br><br> Example: To display an excerpt from a Post Object, create a separate Layout with the Post Excerpt field and assign it here. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/relational/relationship-field'>Read more</a>
+	 * @a-order 4
+	 */
+	public string $acf_view_id;
+	/**
+	 * @label Open Link in a New Tab
+	 * @instructions By default, this setting is inherited from ACF, if available. Turn it on to always open in a new tab
+	 * @a-order 4
+	 */
+	public bool $is_link_target_blank;
+	/**
+	 * @label Hide Map
+	 * @instructions The Map is shown by default. Turn this on to hide the map
+	 * @a-order 4
+	 * @a-pro The field must be not required or have default value!
+	 */
+	public bool $is_map_without_google_map;
 	/**
 	 * @a-type select
 	 * @label Gallery Layout
@@ -125,14 +167,6 @@ class Field_Settings extends Group {
 	 */
 	public string $slider_type;
 	/**
-	 * @label With Lightbox
-	 * @instructions If enabled, image(s) will include a zoom icon on hover, and when clicked, a popup with a larger image will appear
-	 * @a-order 4
-	 * @a-pro The field must be not required or have default value!
-	 * @a-deprecated DO NOT USE THIS FIELD, IT'S DEPRECATED!
-	 */
-	public bool $gallery_with_light_box;
-	/**
 	 * @label Map Marker Icon
 	 * @instructions Customize the Map Marker by using your own icon or uploading an image from <a target='_blank' href='https://www.flaticon.com/free-icons/google-maps'>Flaticon</a> (.png, .jpg allowed). <br> Dimensions of 32x32px is recommended
 	 * @a-type image
@@ -148,59 +182,19 @@ class Field_Settings extends Group {
 	 * @a-pro The field must be not required or have default value!
 	 */
 	public string $map_marker_icon_title;
-	/**
-	 * @a-type tab
-	 * @label Options
-	 * @a-order 5
-	 */
-	public bool $settings_tab;
-	/**
-	 * @label Label
-	 * @instructions If filled will be added to the markup as a prefix label of the field above
-	 * @a-order 5
-	 */
-	public string $label;
-	/**
-	 * @label Link Label
-	 * @instructions You can set the link label here. Leave empty to use the default
-	 * @a-order 5
-	 */
-	public string $link_label;
-	/**
-	 * @label Image Size
-	 * @instructions Controls the size of the image, it changes the image src
-	 * @a-type select
-	 * @default_value full
-	 * @a-order 5
-	 */
-	public string $image_size;
-	/**
-	 * @a-type av_ajax_select
-	 * @source layouts
-	 * @allow_null 1
-	 * @label Object Layout
-	 * @instructions By default, an Object field is rendered in the Layout template as an HTML link to the selected object. <br><br> To display fields from within the selected object, assign a separate Layout with the target object fields. <br><br> Example: To display an excerpt from a Post Object, create a separate Layout with the Post Excerpt field and assign it here. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/relational/relationship-field'>Read more</a>
-	 * @a-order 5
-	 */
-	public string $acf_view_id;
-	/**
-	 * @label Open Link in a New Tab
-	 * @instructions By default, this setting is inherited from ACF, if available. Turn it on to always open in a new tab
-	 * @a-order 5
-	 */
-	public bool $is_link_target_blank;
-	/**
-	 * @label Hide Map
-	 * @instructions The Map is shown by default. Turn this on to hide the map
-	 * @a-order 5
-	 * @a-pro The field must be not required or have default value!
-	 */
-	public bool $is_map_without_google_map;
 	// DO NOT USE THESE FIELDS, THEY'RE DEPRECATED!
+	/**
+	 * @label With Lightbox
+	 * @instructions If enabled, image(s) will include a zoom icon on hover, and when clicked, a popup with a larger image will appear
+	 * @a-order 4
+	 * @a-pro The field must be not required or have default value!
+	 * @a-deprecated DO NOT USE THIS FIELD, IT'S DEPRECATED!
+	 */
+	public bool $gallery_with_light_box;
 	/**
 	 * @label Masonry: Row Min Height
 	 * @instructions Minimum height of a row in px
-	 * @a-order 5
+	 * @a-order 4
 	 * @a-pro The field must be not required or have default value!
 	 * @a-deprecated DO NOT USE THIS FIELD, IT'S DEPRECATED!
 	 */
@@ -208,7 +202,7 @@ class Field_Settings extends Group {
 	/**
 	 * @label Masonry: Gutter
 	 * @instructions Margin between items in px
-	 * @a-order 5
+	 * @a-order 4
 	 * @a-pro The field must be not required or have default value!
 	 * @a-deprecated DO NOT USE THIS FIELD, IT'S DEPRECATED!
 	 */
@@ -216,7 +210,7 @@ class Field_Settings extends Group {
 	/**
 	 * @label Masonry: Mobile Gutter
 	 * @instructions Margin between items on mobile in px
-	 * @a-order 5
+	 * @a-order 4
 	 * @a-pro The field must be not required or have default value!
 	 * @a-deprecated DO NOT USE THIS FIELD, IT'S DEPRECATED!
 	 */
