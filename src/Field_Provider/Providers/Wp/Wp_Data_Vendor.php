@@ -7,13 +7,11 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp;
 defined( 'ABSPATH' ) || exit;
 
 use DateTime;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\{Comment_Date_Field};
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Email_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Name_Field;
@@ -56,20 +54,22 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Field
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_First_Name_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Last_Name_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Website_Field;
+use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Block\Block_Item;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Comment\Comment_Item;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Options\Options_Item;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Term\Term_Item;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\User\User_Item;
-use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 
 final class Wp_Data_Vendor extends Field_Provider_Base {
 	// for back compatibility only.
 	const NAME = 'wp';
 
 	public function get_name(): string {
-		return static::NAME;
+		return self::NAME;
 	}
 
 	public function get_label(): string {
@@ -93,14 +93,14 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	 */
 	public function get_group_choices(): array {
 		$groups = array(
-			Post_Fields::GROUP_NAME          => __( 'Post & Product fields', 'acf-views' ),
-			Taxonomy_Term_Fields::GROUP_NAME => __( 'Taxonomy terms', 'acf-views' ),
-			Term_Fields::GROUP_NAME          => __( 'Term', 'acf-views' ),
+			Post_Fields::GROUP_NAME          => __( 'Post (Any Type)', 'acf-views' ),
 			User_Fields::GROUP_NAME          => __( 'User', 'acf-views' ),
-			Comment_Item_Fields::GROUP_NAME  => __( 'Comments & Reviews', 'acf-views' ),
-			Comment_Fields::GROUP_NAME       => __( 'Comment & Review fields', 'acf-views' ),
+			Taxonomy_Term_Fields::GROUP_NAME => __( 'Taxonomy', 'acf-views' ),
+			Term_Fields::GROUP_NAME          => __( 'Term', 'acf-views' ),
+			Comment_Fields::GROUP_NAME       => __( 'Comment/Review', 'acf-views' ),
+			Comment_Item_Fields::GROUP_NAME  => __( 'Comments List', 'acf-views' ),
 			Menu_Fields::GROUP_NAME          => __( 'Menu', 'acf-views' ),
-			Menu_Item_Fields::GROUP_NAME     => __( 'Menu item', 'acf-views' ),
+			Menu_Item_Fields::GROUP_NAME     => __( 'Menu Item', 'acf-views' ),
 		);
 
 		$group_choices = array();
@@ -438,15 +438,15 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'post_title',
 				),
 				Post_Fields::FIELD_TITLE_LINK       => array(
-					'label'      => __( 'Title with link', 'acf-views' ),
+					'label'      => __( 'Title With Link', 'acf-views' ),
 					'identifier' => 'post_title_link',
 				),
 				Post_Fields::FIELD_CONTENT          => array(
-					'label'      => __( 'Post Content / Product Description', 'acf-views' ),
+					'label'      => __( 'Content/Description', 'acf-views' ),
 					'identifier' => 'post_content',
 				),
 				Post_Fields::FIELD_EXCERPT          => array(
-					'label'      => __( 'Post Excerpt / Short Product Description', 'acf-views' ),
+					'label'      => __( 'Excerpt/Short Description', 'acf-views' ),
 					'identifier' => 'post_excerpt',
 				),
 				Post_Fields::FIELD_THUMBNAIL        => array(
@@ -454,7 +454,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'post_featured_image',
 				),
 				Post_Fields::FIELD_THUMBNAIL_LINK   => array(
-					'label'      => __( 'Featured Image with link', 'acf-views' ),
+					'label'      => __( 'Featured Image With Link', 'acf-views' ),
 					'identifier' => 'post_featured_image_link',
 				),
 				Post_Fields::FIELD_AUTHOR           => array(
@@ -462,19 +462,19 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'post_author',
 				),
 				Post_Fields::FIELD_DATE             => array(
-					'label'      => __( 'Published date', 'acf-views' ),
+					'label'      => __( 'Published Date', 'acf-views' ),
 					'identifier' => 'post_date',
 				),
 				Post_Fields::FIELD_MODIFIED         => array(
-					'label'      => __( 'Modified date', 'acf-views' ),
+					'label'      => __( 'Modified Date', 'acf-views' ),
 					'identifier' => 'post_modified',
 				),
 				Post_Fields::FIELD_ATTACHMENT_LINK  => array(
-					'label'      => __( 'Attachment link', 'acf-views' ),
+					'label'      => __( 'Attachment Link', 'acf-views' ),
 					'identifier' => 'post_attachment_link',
 				),
 				Post_Fields::FIELD_ATTACHMENT_VIDEO => array(
-					'label'      => __( 'Attachment video', 'acf-views' ),
+					'label'      => __( 'Attachment Video', 'acf-views' ),
 					'identifier' => 'post_attachment_video',
 				),
 			),
@@ -500,7 +500,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'user_email',
 				),
 				User_Fields::FIELD_AUTHOR_LINK  => array(
-					'label'      => __( 'Author link', 'acf-views' ),
+					'label'      => __( 'Author Link', 'acf-views' ),
 					'identifier' => 'user_author_link',
 				),
 				User_Fields::FIELD_WEBSITE      => array(
@@ -524,7 +524,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'comment_author_name',
 				),
 				Comment_Fields::FIELD_AUTHOR_NAME_LINK => array(
-					'label'      => __( 'Author Name link', 'acf-views' ),
+					'label'      => __( 'Author Name Link', 'acf-views' ),
 					'identifier' => 'comment_author_name_link',
 				),
 				Comment_Fields::FIELD_CONTENT          => array(
@@ -562,7 +562,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'term_description',
 				),
 				Term_Fields::FIELD_NAME_LINK   => array(
-					'label'      => __( 'Name link', 'acf-views' ),
+					'label'      => __( 'Name Link', 'acf-views' ),
 					'identifier' => 'term_name_link',
 				),
 			),

@@ -62,7 +62,7 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 		$group_key = $this->get_group_key( Woo_Fields::GROUP_NAME );
 
 		return array(
-			$group_key => __( 'Product specific fields', 'acf-views' ),
+			$group_key => __( 'Product-Specific', 'acf-views' ),
 		);
 	}
 
@@ -210,11 +210,11 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 				'identifier' => 'price',
 			),
 			Woo_Fields::FIELD_REGULAR_PRICE  => array(
-				'label'      => __( 'Regular price', 'acf-views' ),
+				'label'      => __( 'Regular Price', 'acf-views' ),
 				'identifier' => 'regular_price',
 			),
 			Woo_Fields::FIELD_SALE_PRICE     => array(
-				'label'      => __( 'Sale price', 'acf-views' ),
+				'label'      => __( 'Sale Price', 'acf-views' ),
 				'identifier' => 'sale_price',
 			),
 			Woo_Fields::FIELD_SKU            => array(
@@ -222,11 +222,11 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 				'identifier' => 'sku',
 			),
 			Woo_Fields::FIELD_STOCK_STATUS   => array(
-				'label'      => __( 'Stock status', 'acf-views' ),
+				'label'      => __( 'Stock Status', 'acf-views' ),
 				'identifier' => 'stock_status',
 			),
 			Woo_Fields::FIELD_STOCK_QUANTITY => array(
-				'label'      => __( 'Stock quantity', 'acf-views' ),
+				'label'      => __( 'Stock Quantity', 'acf-views' ),
 				'identifier' => 'stock_quantity',
 			),
 			Woo_Fields::FIELD_WEIGHT         => array(

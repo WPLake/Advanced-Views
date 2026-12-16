@@ -78,7 +78,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type select
 	 * @label Item Type
 	 * @instructions The type of the data object the Layout displays.
-	 * @choices {"post":"Post (incl. pages, products & CPTs)","user":"User","term":"Taxonomy term","comment":"Comment","menu":"Menu","options":"Options page","custom":"Custom"}
+	 * @choices {"post":"Post (Any Type)","user":"User","term":"Taxonomy Term","comment":"Comment","menu":"Menu","options":"Options Page","custom":"Custom"}
 	 * @default_value post
 	 */
 	public string $item_type;
@@ -86,7 +86,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type select
 	 * @label Item Format
 	 * @instructions 'Single item' Layout displays one object, 'Multiple items' displays a set of the objects.
-	 * @choices {"single":"Single item","multiple":"Multiple items (loop)"}
+	 * @choices {"single":"Single item","multiple":"Multiple items (Loop)"}
 	 * @default_value single
 	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "!=","value": "custom"}, {"field": "local_acf_views_view__item-type","operator": "!=","value": "options"}]]
 	 */

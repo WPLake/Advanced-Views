@@ -285,12 +285,12 @@ __("Add Mount Point", "acf-views");
 
 // Layout_Settings.php : choices
 
-__("Post (incl. pages", "acf-views");
+__("Post (Any Type)", "acf-views");
 __("User", "acf-views");
-__("Taxonomy term", "acf-views");
+__("Taxonomy Term", "acf-views");
 __("Comment", "acf-views");
 __("Menu", "acf-views");
-__("Options page", "acf-views");
+__("Options Page", "acf-views");
 __("Custom", "acf-views");
 __("Single item", "acf-views");
 __("Multiple items (loop)", "acf-views");
