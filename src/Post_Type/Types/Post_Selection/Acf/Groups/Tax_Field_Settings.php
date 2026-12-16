@@ -23,6 +23,11 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	const VALUE_TYPE_STATIC  = 'static';
 
 	/**
+	 * @a-type tab
+	 * @label Condition
+	 */
+	public bool $taxonomy_tab;
+	/**
 	 * @a-type select
 	 * @return_format value
 	 * @required 1
@@ -36,10 +41,16 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	 * @required 1
 	 * @label Match Type
 	 * @instructions The posts must have, or must not have, the term.
-	 * @choices {"IN":"Has term","NOT IN":"Doesn't have term","EXISTS":"Has any term","NOT EXISTS":"Has no terms"}
-	 * @default_value IN
+	 * @choices {"EXISTS":"Has any term","NOT EXISTS":"Has no terms","IN":"Has a specific term","NOT IN":"Doesn't have a specific term"}
+	 * @default_value EXISTS
 	 */
 	public string $comparison;
+	/**
+	 * @a-type tab
+	 * @label Term
+	 * @conditional_logic [[{"field": "local_acf_views_tax-field__comparison","operator": "!=","value": "EXISTS"},{"field": "local_acf_views_tax-field__comparison","operator": "!=","value": "NOT EXISTS"}]]
+	 */
+	public bool $term_value_tab;
 	/**
 	 * @a-type select
 	 * @label Term Source

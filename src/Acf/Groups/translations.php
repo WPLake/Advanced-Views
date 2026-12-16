@@ -197,13 +197,13 @@ __("Add Sub Field", "acf-views");
 
 __("Layout Name", "acf-views");
 __("Basics", "acf-views");
-__("Admin Note", "acf-views");
 __("Item Type", "acf-views");
 __("Item Format", "acf-views");
 __("Item Fields", "acf-views");
 __("Register Custom Gutenberg Block", "acf-views");
 __("Parent Group (for Nested Repeater or Flexible Layout)", "acf-views");
 __("Parent Field", "acf-views");
+__("Admin Note", "acf-views");
 __("Template", "acf-views");
 __("Default Template", "acf-views");
 __("Custom Template", "acf-views");
@@ -243,13 +243,13 @@ __("Use the Post ID in the Gutenberg Block's Name", "acf-views");
 // Layout_Settings.php : descriptions
 
 __("The internal name of the Layout, visible on the list screen.", "acf-views");
-__("Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.", "acf-views");
 __("The type of the data object the Layout displays.", "acf-views");
 __("'Single item' Layout displays one object, 'Multiple items' displays a set of the objects.", "acf-views");
 __("Assigned fields automatically loaded into the template. <br> Tip: hover mouse on the field number column and drag to reorder.", "acf-views");
 __("If a block vendor is selected then a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block.", "acf-views");
 __("Choose a Parent group when setting up Nested repeater or Flexible layout.", "acf-views");
 __("If you're making an internal Layout for the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/flexible-field'>flexible</a> field, then fill out this field.", "acf-views");
+__("Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.", "acf-views");
 __("Output preview of the generated template, using the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>chosen template engine</a>. <br> Important! Publish or Update your Layout to see the latest markup.", "acf-views");
 __("Write your own template with full control over the HTML markup. <br> Copy the Default Template code and make your changes. <br><br> Check out our Docs to learn more about the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>available template engines</a>. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
 __("By customizing the PHP Controller instance you can add extra variables to the template and define the AJAX and REST API handlers. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/layout-controller'>Read more</a> <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
@@ -423,12 +423,12 @@ __("Grid", "acf-views");
 __("Selection Name", "acf-views");
 __("Basics", "acf-views");
 __("Posts Source", "acf-views");
-__("Admin Note", "acf-views");
 __("Post Types", "acf-views");
 __("Post Statuses", "acf-views");
 __("Posts Limit", "acf-views");
 __("Use Only These Posts", "acf-views");
 __("Exclude Posts", "acf-views");
+__("Admin Note", "acf-views");
 __("Taxonomy Filters", "acf-views");
 __("Taxonomy Filters", "acf-views");
 __("Meta Filters", "acf-views");
@@ -449,12 +449,12 @@ __("WP_Query Preview", "acf-views");
 
 __("The internal name of the Post Selection, visible on the list screen.", "acf-views");
 __("Posts Query: fetch posts by the filters in the tabs below. <br> Page context: use the posts of the page where this is inserted (archive, author, category).", "acf-views");
-__("A private note, shown only in the Post Selections list.", "acf-views");
 __("Only posts of the selected types are returned.", "acf-views");
 __("Only posts with the selected statuses are returned.", "acf-views");
 __("Maximum number of posts to return. Use -1 for no limit.", "acf-views");
 __("Limits the query to the selected posts; the other filters apply within them. <br> Choose 'Order of selected posts' in 'Sort by' to keep your order.", "acf-views");
 __("Posts to skip, even if they match the filters. <br> Ignored when 'Use only these posts' is set.", "acf-views");
+__("A private note, shown only in the Post Selections list.", "acf-views");
 __("Return additional <a target='_blank' href='https://developer.wordpress.org/reference/classes/wp_query/#parameters'>WP_Query arguments</a>; they are merged over the filters above, so a returned key replaces the same one from the filters. <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
 __("Default: newest first (sticky posts may come first). <br> Meta value: sort by a custom field, chosen below. <br> Order of selected posts: keeps the order from 'Use only these posts'.", "acf-views");
 __("The field whose value is used for sorting. Posts without a value for it are left out of the results.", "acf-views");
@@ -488,8 +488,10 @@ __("Descending", "acf-views");
 
 // Tax_Field_Settings.php : labels
 
+__("Condition", "acf-views");
 __("Taxonomy", "acf-views");
 __("Match Type", "acf-views");
+__("Term", "acf-views");
 __("Term Source", "acf-views");
 __("Term", "acf-views");
 __("Dynamic Source", "acf-views");
@@ -507,24 +509,24 @@ __("Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-view
 
 // Tax_Field_Settings.php : choices
 
-__("Has term", "acf-views");
-__("Doesn't have term", "acf-views");
 __("Has any term", "acf-views");
 __("Has no terms", "acf-views");
+__("Has a specific term", "acf-views");
+__("Doesn't have a specific term", "acf-views");
 
 // Tax_Filter_Settings.php : labels
 
-__("Match Rules", "acf-views");
-__("Rules", "acf-views");
+__("Condition Groups", "acf-views");
+__("Match Groups", "acf-views");
 
 // Tax_Filter_Settings.php : descriptions
 
-__("ALL: a post must satisfy every rule. ANY: at least one rule is enough.", "acf-views");
-__("Rules define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
+__("Condition groups define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
+__("ALL: a post must satisfy every group. ANY: at least one group is enough.", "acf-views");
 
 // Tax_Filter_Settings.php : buttons
 
-__("Add Rule", "acf-views");
+__("Add Condition Group", "acf-views");
 
 // Tax_Filter_Settings.php : choices
 
@@ -533,17 +535,17 @@ __("Match ANY", "acf-views");
 
 // Tax_Rule_Settings.php : labels
 
-__("Match Items", "acf-views");
-__("Taxonomies", "acf-views");
+__("Conditions", "acf-views");
+__("Match Conditions", "acf-views");
 
 // Tax_Rule_Settings.php : descriptions
 
-__("ALL: a post must match every taxonomy below. ANY: at least one is enough. <br> Rules themselves are combined by the filter's 'Match rules' option.", "acf-views");
-__("Taxonomy conditions grouped in this rule.", "acf-views");
+__("Taxonomy conditions of this group.", "acf-views");
+__("ALL: a post must meet every condition above. ANY: at least one is enough. <br> Groups themselves are combined by the filter's 'Match Groups' option.", "acf-views");
 
 // Tax_Rule_Settings.php : buttons
 
-__("Add Taxonomy", "acf-views");
+__("Add Condition", "acf-views");
 
 // Tax_Rule_Settings.php : choices
 
