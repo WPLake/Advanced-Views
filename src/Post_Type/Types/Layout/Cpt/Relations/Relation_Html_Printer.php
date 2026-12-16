@@ -48,7 +48,7 @@ final class Relation_Html_Printer {
 
 		return count( $nodes ) > 0 ?
 			$nodes :
-			array( __( 'No relations.', 'acf-views' ) );
+			array( __( 'No relations yet.', 'acf-views' ) );
 	}
 
 	/**
@@ -74,8 +74,8 @@ final class Relation_Html_Printer {
 	 */
 	protected function resolve_relations( Layout_Settings $layout_settings ): array {
 		$relations = array(
-			__( 'Field Groups:', 'acf-views' )  => $this->relation_resolver->resolve_group_links( $layout_settings ),
-			$this->compose_layouts_label() => $this->relation_resolver->resolve_layout_links( $layout_settings ),
+			__( 'Field Groups:', 'acf-views' ) => $this->relation_resolver->resolve_group_links( $layout_settings ),
+			$this->compose_layouts_label()     => $this->relation_resolver->resolve_layout_links( $layout_settings ),
 		);
 
 		return array_filter( $relations );

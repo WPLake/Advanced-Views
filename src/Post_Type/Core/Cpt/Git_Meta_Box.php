@@ -184,7 +184,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 
 		add_meta_box(
 			'acf-views_gitlab_repositories',
-			__( 'GitLab repositories', 'acf-views' ),
+			__( 'Cross-installation Library', 'acf-views' ),
 			function ( $post ): void {
 				if ( null === $post ||
 					'publish' !== $post->post_status ) {
@@ -254,9 +254,9 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 	}
 
 	protected function intro_tags(): Html_Tag {
-		$save_label    = __( 'Save the item', 'acf-views' );
-		$library_label = __( 'to your library', 'acf-views' );
-		$library_text  = sprintf( ' %s.', $library_label );
+		$intro_text = __( 'Besides manual item import/export, you can create your own', 'acf-views' );
+		$link_label = __( 'cross-installation Git library', 'acf-views' );
+		$intro      = sprintf( '%s ', $intro_text );
 
 		$docs_link = tag( 'a' )
 			->attributes(
@@ -266,13 +266,14 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 				)
 			)
 			->content(
-				$save_label
+				$link_label
 			);
 
 		return tag( 'p' )
 			->content(
+				$intro,
 				$docs_link,
-				$library_text
+				'.'
 			);
 	}
 

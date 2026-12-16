@@ -77,7 +77,7 @@ class Layout_Cpt_Table extends Cpt_Table {
 
 		$own_columns = array(
 			self::COLUMN_DESCRIPTION   => __( 'Admin Note', 'acf-views' ),
-			self::COLUMN_RELATIONS     => __( 'Inner Structure', 'acf-views' ),
+			self::COLUMN_RELATIONS     => __( 'Navigation', 'acf-views' ),
 			self::COLUMN_SHORTCODE     => __( 'Embedding Shortcode', 'acf-views' ),
 			self::COLUMN_LAST_MODIFIED => __( 'Modified', 'acf-views' ),
 		);
