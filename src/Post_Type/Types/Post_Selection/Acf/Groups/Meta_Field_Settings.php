@@ -24,6 +24,11 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	const VALUE_TYPE_DYNAMIC = 'dynamic';
 
 	/**
+	 * @a-type tab
+	 * @label Field
+	 */
+	public bool $condition_tab;
+	/**
 	 * @a-type select
 	 * @return_format value
 	 * @required 1
@@ -43,11 +48,17 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Comparison
+	 * @label Condition
 	 * @choices {"=":"Equal to","!=":"Not equal to",">":"Greater than",">=":"At least","<":"Less than","<=":"At most","LIKE":"Contains","NOT LIKE":"Does not contain","EXISTS":"Exists","NOT EXISTS":"Does not exist"}
 	 * @default_value =
 	 */
 	public string $comparison;
+	/**
+	 * @a-type tab
+	 * @label Value
+	 * @conditional_logic [[{"field": "local_acf_views_meta-field__comparison","operator": "!=","value": "EXISTS"},{"field": "local_acf_views_meta-field__comparison","operator": "!=","value": "NOT EXISTS"}]]
+	 */
+	public bool $value_tab;
 	// not required, as it's user should be able to select != ''.
 	/**
 	 * @a-type select

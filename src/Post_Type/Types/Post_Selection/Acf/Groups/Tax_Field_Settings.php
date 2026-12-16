@@ -24,7 +24,7 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 
 	/**
 	 * @a-type tab
-	 * @label Condition
+	 * @label Taxonomy
 	 */
 	public bool $taxonomy_tab;
 	/**
@@ -39,10 +39,10 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Match Type
+	 * @label Condition
 	 * @instructions The posts must have, or must not have, the term.
 	 * @choices {"EXISTS":"Has any term","NOT EXISTS":"Has no terms","IN":"Has a specific term","NOT IN":"Doesn't have a specific term"}
-	 * @default_value EXISTS
+	 * @default_value IN
 	 */
 	public string $comparison;
 	/**

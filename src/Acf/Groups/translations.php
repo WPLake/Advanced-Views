@@ -318,9 +318,11 @@ __("This list contains fields for the selected repeater or group. <a target='_bl
 
 // Meta_Field_Settings.php : labels
 
+__("Field", "acf-views");
 __("Field Group", "acf-views");
 __("Field", "acf-views");
-__("Comparison", "acf-views");
+__("Condition", "acf-views");
+__("Value", "acf-views");
 __("Value Source", "acf-views");
 __("Value", "acf-views");
 __("Dynamic Source", "acf-views");
@@ -356,41 +358,41 @@ __("Does not exist", "acf-views");
 
 // Meta_Filter_Settings.php : labels
 
-__("Match Rules", "acf-views");
-__("Rules", "acf-views");
+__("Condition Groups", "acf-views");
+__("Match Policy", "acf-views");
 
 // Meta_Filter_Settings.php : descriptions
 
-__("ALL: a post must satisfy every rule. ANY: at least one rule is enough.", "acf-views");
-__("Rules define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
+__("Condition groups define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
+__("All: a post must satisfy every group. Any: at least one group is enough.", "acf-views");
 
 // Meta_Filter_Settings.php : buttons
 
-__("Add Rule", "acf-views");
+__("Add Condition Group", "acf-views");
 
 // Meta_Filter_Settings.php : choices
 
-__("Match ALL", "acf-views");
-__("Match ANY", "acf-views");
+__("Match All Groups", "acf-views");
+__("Match Any Group", "acf-views");
 
 // Meta_Rule_Settings.php : labels
 
-__("Match Items", "acf-views");
-__("Fields", "acf-views");
+__("Condition Group", "acf-views");
+__("Match Policy", "acf-views");
 
 // Meta_Rule_Settings.php : descriptions
 
-__("ALL: a post must match every field below. ANY: at least one is enough. <br> Rules themselves are combined by the filter's 'Match rules' option.", "acf-views");
-__("Field conditions grouped in this rule.", "acf-views");
+__("Field conditions of this group.", "acf-views");
+__("All: a post must meet every condition above. Any: at least one is enough. <br> Groups themselves are combined by the filter's 'Match Groups' option.", "acf-views");
 
 // Meta_Rule_Settings.php : buttons
 
-__("Add Field", "acf-views");
+__("Add Condition", "acf-views");
 
 // Meta_Rule_Settings.php : choices
 
-__("Match ALL", "acf-views");
-__("Match ANY", "acf-views");
+__("Match All Conditions", "acf-views");
+__("Match Any Condition", "acf-views");
 
 // Post_Selection_Layout_Settings.php : labels
 
@@ -488,9 +490,9 @@ __("Descending", "acf-views");
 
 // Tax_Field_Settings.php : labels
 
-__("Condition", "acf-views");
 __("Taxonomy", "acf-views");
-__("Match Type", "acf-views");
+__("Taxonomy", "acf-views");
+__("Condition", "acf-views");
 __("Term", "acf-views");
 __("Term Source", "acf-views");
 __("Term", "acf-views");
@@ -517,12 +519,12 @@ __("Doesn't have a specific term", "acf-views");
 // Tax_Filter_Settings.php : labels
 
 __("Condition Groups", "acf-views");
-__("Match Groups", "acf-views");
+__("Match Policy", "acf-views");
 
 // Tax_Filter_Settings.php : descriptions
 
 __("Condition groups define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
-__("ALL: a post must satisfy every group. ANY: at least one group is enough.", "acf-views");
+__("All: a post must satisfy every group. Any: at least one group is enough.", "acf-views");
 
 // Tax_Filter_Settings.php : buttons
 
@@ -530,18 +532,18 @@ __("Add Condition Group", "acf-views");
 
 // Tax_Filter_Settings.php : choices
 
-__("Match ALL", "acf-views");
-__("Match ANY", "acf-views");
+__("Match All Groups", "acf-views");
+__("Match Any Group", "acf-views");
 
 // Tax_Rule_Settings.php : labels
 
-__("Conditions", "acf-views");
-__("Match Conditions", "acf-views");
+__("Condition Group", "acf-views");
+__("Match Policy", "acf-views");
 
 // Tax_Rule_Settings.php : descriptions
 
 __("Taxonomy conditions of this group.", "acf-views");
-__("ALL: a post must meet every condition above. ANY: at least one is enough. <br> Groups themselves are combined by the filter's 'Match Groups' option.", "acf-views");
+__("All: a post must meet every condition above. Any: at least one is enough. <br> Groups themselves are combined by the filter's 'Match Groups' option.", "acf-views");
 
 // Tax_Rule_Settings.php : buttons
 
@@ -549,8 +551,8 @@ __("Add Condition", "acf-views");
 
 // Tax_Rule_Settings.php : choices
 
-__("Match ALL", "acf-views");
-__("Match ANY", "acf-views");
+__("Match All Conditions", "acf-views");
+__("Match Any Condition", "acf-views");
 
 // Templated_Selection_Settings.php : labels
 
