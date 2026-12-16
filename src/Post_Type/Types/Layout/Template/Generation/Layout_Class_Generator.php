@@ -19,7 +19,7 @@ use function Org\Wplake\Advanced_Views\Template\Html\compose_attribute;
  */
 final class Layout_Class_Generator {
 	/**
-	 * @param Variable_Token $variable The root variable, its 'classes', 'id' and 'object_id' items are used.
+	 * @param Variable_Token $variable The root variable, its 'classes', 'id' and 'object_id' (not for a multiple Layout) items are used.
 	 */
 	public static function generate_root_class( Layout_Settings $layout_settings, Variable_Token $variable ): Composite_Attribute {
 		$parts = $layout_settings->is_classes_generation_enabled() ?
@@ -182,11 +182,14 @@ final class Layout_Class_Generator {
 			$parts[] = $id_item;
 		}
 
-		$object_id_item = $variable
-			->clone()
-			->add_item_path( 'object_id' );
-		$parts[]        = sprintf( ' %s--object-id--', $bem_name );
-		$parts[]        = $object_id_item;
+		// a multiple Layout has no single object, so no object id.
+		if ( ! $layout_settings->is_multiple() ) {
+			$object_id_item = $variable
+				->clone()
+				->add_item_path( 'object_id' );
+			$parts[]        = sprintf( ' %s--object-id--', $bem_name );
+			$parts[]        = $object_id_item;
+		}
 
 		return $parts;
 	}
