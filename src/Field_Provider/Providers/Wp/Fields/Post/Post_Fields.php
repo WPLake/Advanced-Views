@@ -20,4 +20,5 @@ final class Post_Fields {
 	public const FIELD_EXCERPT          = '_post_excerpt';
 	public const FIELD_DATE             = '_post_date';
 	public const FIELD_MODIFIED         = '_post_modified';
+	public const FIELD_MENU_LINK        = '_post_menu_link';
 }

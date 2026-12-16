@@ -25,8 +25,6 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment_Items\{
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment_Items\Comment_Items_List_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu\{Menu_Fields};
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu\Menu_Items_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu_Item\{Menu_Item_Fields};
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu_Item\Menu_Item_Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\{Post_Attachment_Link};
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Attachment_Video;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Author_Field;
@@ -34,6 +32,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Conte
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Date_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Excerpt_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Fields;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Menu_Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Modified_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Thumbnail_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Thumbnail_Link_Field;
@@ -100,7 +99,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			Comment_Fields::GROUP_NAME       => __( 'Comment/Review', 'acf-views' ),
 			Comment_Item_Fields::GROUP_NAME  => __( 'Comments List', 'acf-views' ),
 			Menu_Fields::GROUP_NAME          => __( 'Menu', 'acf-views' ),
-			Menu_Item_Fields::GROUP_NAME     => __( 'Menu Item', 'acf-views' ),
 		);
 
 		$group_choices = array();
@@ -166,10 +164,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		$is_options = $source instanceof Options_Item;
 
 		$is_post_group      = 0 === strpos( $field_id, Post_Fields::PREFIX );
-		$is_menu_item_group = 0 === strpos( $field_id, Menu_Item_Fields::PREFIX );
-		// only if not menuItemGroup, as prefixes have the same root.
-		$is_menu_group           = ! $is_menu_item_group &&
-									0 === strpos( $field_id, Menu_Fields::PREFIX );
+		$is_menu_group           = 0 === strpos( $field_id, Menu_Fields::PREFIX );
 		$is_taxonomy_terms_group = 0 === strpos( $field_id, Taxonomy_Term_Fields::PREFIX );
 		$is_user_group           = 0 === strpos( $field_id, User_Fields::PREFIX );
 		$is_term_group           = 0 === strpos( $field_id, Term_Fields::PREFIX );
@@ -180,7 +175,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 
 		$is_id_group = $is_post_group ||
 						$is_taxonomy_terms_group ||
-						$is_menu_item_group ||
 						$is_comment_items_group;
 		$is_id_used  = ! $is_options && $is_id_group;
 
@@ -276,10 +270,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			Menu_Fields::FIELD_ITEMS => new Menu_Items_Field( new Link_Field() ),
 		);
 
-		$menu_item = array(
-			Menu_Item_Fields::FIELD_LINK => new Menu_Item_Link_Field(),
-		);
-
 		$post = array(
 			Post_Fields::FIELD_ATTACHMENT_LINK  => new Post_Attachment_Link(),
 			Post_Fields::FIELD_ATTACHMENT_VIDEO => new Post_Attachment_Video(),
@@ -292,6 +282,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			Post_Fields::FIELD_AUTHOR           => new Post_Author_Field( new Link_Field() ),
 			Post_Fields::FIELD_DATE             => new Post_Date_Field(),
 			Post_Fields::FIELD_MODIFIED         => new Post_Modified_Field(),
+			Post_Fields::FIELD_MENU_LINK        => new Post_Menu_Link_Field(),
 		);
 
 		$taxonomy_terms = array(
@@ -315,7 +306,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			User_Fields::FIELD_WEBSITE      => new User_Website_Field(),
 		);
 
-		return array_merge( $post, $user, $comment_item, $comment, $taxonomy_terms, $term, $menu, $menu_item );
+		return array_merge( $post, $user, $comment_item, $comment, $taxonomy_terms, $term, $menu );
 	}
 
 	/**
@@ -477,6 +468,10 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'label'      => __( 'Attachment Video', 'acf-views' ),
 					'identifier' => 'post_attachment_video',
 				),
+				Post_Fields::FIELD_MENU_LINK        => array(
+					'label'      => __( 'Menu Link', 'acf-views' ),
+					'identifier' => 'post_menu_link',
+				),
 			),
 			User_Fields::GROUP_NAME         => array(
 				User_Fields::FIELD_FIRST_NAME   => array(
@@ -570,12 +565,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 				Menu_Fields::FIELD_ITEMS => array(
 					'label'      => __( 'Items', 'acf-views' ),
 					'identifier' => 'menu_items',
-				),
-			),
-			Menu_Item_Fields::GROUP_NAME    => array(
-				Menu_Item_Fields::FIELD_LINK => array(
-					'label'      => __( 'Link', 'acf-views' ),
-					'identifier' => 'menu_item_link',
 				),
 			),
 		);

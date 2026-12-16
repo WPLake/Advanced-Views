@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu_Item;
+namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Custom_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link_Field;
@@ -10,7 +10,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Va
 
 defined( 'ABSPATH' ) || exit;
 
-final class Menu_Item_Link_Field extends Link_Field {
+final class Post_Menu_Link_Field extends Link_Field {
 	use Custom_Field;
 
 	/**
