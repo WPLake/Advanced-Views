@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Template\Template_Engine\Engines\Blade;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Template\Html\Escaping\Html_Escaper;
+use Org\Wplake\Advanced_Views\Optional_Vendors\Jenssegers\Blade\Blade as Blade_Engine;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Utils\WP_Filesystem_Factory;
@@ -34,7 +35,10 @@ final class Blade_Template_Engine implements Template_Engine {
 	}
 
 	public function get_label(): string {
-		return __( 'Blade (requires PHP >= 8.2.0)', 'acf-views' );
+		// the Blade vendor is loaded only on PHP >= 8.2.
+		return class_exists( Blade_Engine::class ) ?
+			__( 'Blade', 'acf-views' ) :
+			__( 'Blade (not available, PHP < 8.2)', 'acf-views' );
 	}
 
 	public function create_renderer( string $render_folder ): Template_Renderer {
