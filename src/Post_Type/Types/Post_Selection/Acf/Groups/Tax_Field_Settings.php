@@ -85,7 +85,7 @@ class Tax_Field_Settings extends Group implements Term_Settings {
 	 * @a-type select
 	 * @return_format value
 	 * @label Source Field
-	 * @instructions A field of the current post that stores term IDs (e.g. an ACF Taxonomy field).
+	 * @instructions A field of the context post that stores term IDs (e.g. an ACF Taxonomy field).
 	 * @conditional_logic [[{"field": "local_acf_views_tax-field__dynamic-term","operator": "==","value": "$meta$"}]]
 	 */
 	public string $meta_field;

@@ -85,7 +85,7 @@ class Tax_Field_Settings_Integration extends Acf_Integration_Base {
 	 */
 	protected static function get_dynamic_term_choices(): array {
 		return array(
-			'$current$'         => __( 'Current term (archive and category pages)', 'acf-views' ),
+			'$current$'         => __( 'Context term (archive and category pages)', 'acf-views' ),
 			'$meta$'            => __( 'Meta field value', 'acf-views' ),
 			'$custom-argument$' => __( 'Custom shortcode argument', 'acf-views' ),
 		);

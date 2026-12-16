@@ -337,8 +337,8 @@ __("Shortcode Argument Name", "acf-views");
 __("The field whose value is compared.", "acf-views");
 __("Static: a fixed value. <br> Dynamic: resolved when the page is shown.", "acf-views");
 __("Can be empty, to compare with an empty string.", "acf-views");
-__("The group of the current post's field to use.", "acf-views");
-__("The field of the current post whose value is used.", "acf-views");
+__("The group of the context post's field to use.", "acf-views");
+__("The field of the context post whose value is used.", "acf-views");
 __("Optionally enter a <a target='_blank' href='https://www.php.net/manual/en/function.strtotime.php'>relative date modifier</a> (e.g. <strong>+1 day</strong>, <strong>-1 week</strong>) to offset the current date/time. Leave empty to use the current date/time as-is.", "acf-views");
 __("Name of the URL parameter (from &#36;_GET) whose value is used.", "acf-views");
 __("Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> whose value is used.", "acf-views");
@@ -506,7 +506,7 @@ __("Shortcode Argument Name", "acf-views");
 __("The posts must have, or must not have, the term.", "acf-views");
 __("Static: a fixed term. <br> Dynamic: resolved when the page is shown.", "acf-views");
 __("The group of the field that holds the term ID.", "acf-views");
-__("A field of the current post that stores term IDs (e.g. an ACF Taxonomy field).", "acf-views");
+__("A field of the context post that stores term IDs (e.g. an ACF Taxonomy field).", "acf-views");
 __("Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> that passes the term ID.", "acf-views");
 
 // Tax_Field_Settings.php : choices

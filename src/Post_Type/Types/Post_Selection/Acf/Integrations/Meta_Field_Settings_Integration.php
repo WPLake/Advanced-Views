@@ -37,8 +37,8 @@ class Meta_Field_Settings_Integration extends Acf_Integration_Base {
 	protected static function get_dynamic_source_choices(): array {
 		return array(
 			''                                            => __( 'Select', 'acf-views' ),
-			Meta_Field_Settings::DYNAMIC_VALUE_POST       => __( 'Current post ID', 'acf-views' ),
-			Meta_Field_Settings::DYNAMIC_VALUE_POST_FIELD => __( 'Current post field', 'acf-views' ),
+			Meta_Field_Settings::DYNAMIC_VALUE_POST       => __( 'Context post ID', 'acf-views' ),
+			Meta_Field_Settings::DYNAMIC_VALUE_POST_FIELD => __( 'Context post field', 'acf-views' ),
 			Meta_Field_Settings::DYNAMIC_VALUE_NOW        => __( 'Current date/time', 'acf-views' ),
 			Meta_Field_Settings::DYNAMIC_VALUE_QUERY      => __( 'URL parameter', 'acf-views' ),
 			Meta_Field_Settings::DYNAMIC_VALUE_CUSTOM_ARGUMENT => __( 'Shortcode argument', 'acf-views' ),

@@ -86,7 +86,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	 * @return_format value
 	 * @ui 1
 	 * @label Source Field Group
-	 * @instructions The group of the current post's field to use.
+	 * @instructions The group of the context post's field to use.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$post$."}]]
 	 */
 	public string $dynamic_post_group;
@@ -94,7 +94,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	 * @a-type select
 	 * @return_format value
 	 * @label Source Field
-	 * @instructions The field of the current post whose value is used.
+	 * @instructions The field of the context post whose value is used.
 	 * @conditional_logic [[{"field": "local_acf_views_meta-field__dynamic-source","operator": "==","value": "$post$."}]]
 	 */
 	public string $dynamic_post_field;
