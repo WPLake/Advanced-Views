@@ -33,8 +33,10 @@ abstract class Cpt_Meta_Boxes extends Actor_Base implements Actor {
 	}
 
 	public function add_meta_boxes(): void {
-		$cpt_name      = $this->get_cpt_name();
-		$screens       = array( $cpt_name );
+		$cpt_name = $this->get_cpt_name();
+		$screens  = array( $cpt_name );
+
+		/*
 		$support_title = __( 'Support', 'acf-views' );
 
 		add_meta_box(
@@ -60,6 +62,7 @@ abstract class Cpt_Meta_Boxes extends Actor_Base implements Actor {
 				'core'
 			);
 		}
+		*/
 	}
 
 	abstract protected function get_cpt_name(): string;

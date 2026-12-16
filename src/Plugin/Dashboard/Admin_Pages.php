@@ -159,20 +159,12 @@ class Admin_Pages extends Actor_Base implements Actor {
 					'isSecondary' => false,
 				),
 				array(
-					'isLeftBlock' => true,
-					'url'         => External_Links::PRO_VERSION_URL,
-					'isBlank'     => true,
-					'label'       => __( 'Upgrade to Pro', 'acf-views' ),
-					'class'       => 'av-toolbar__upgrade-link',
-					'isActive'    => false,
-					'isSecondary' => false,
-				),
-				array(
 					'isRightBlock' => true,
 					'url'          => Plugin::get_admin_url( Tools_Page::SLUG ),
 					'label'        => __( 'Tools', 'acf-views' ),
 					'isActive'     => false,
 					'isSecondary'  => false,
+					'iconClasses'  => 'av-toolbar__license-icon dashicons dashicons-admin-tools',
 				),
 				array(
 					'isRightBlock' => true,
@@ -192,6 +184,15 @@ class Admin_Pages extends Actor_Base implements Actor {
 					'isSecondary'  => false,
 					'iconClasses'  => 'av-toolbar__license-icon dashicons dashicons-external',
 					'isBlank'      => true,
+				),
+				array(
+					'isRightBlock' => true,
+					'url'          => External_Links::PRO_VERSION_URL,
+					'isBlank'      => true,
+					'label'        => __( 'Upgrade to Pro', 'acf-views' ),
+					'class'        => 'av-toolbar__upgrade-link',
+					'isActive'     => false,
+					'isSecondary'  => false,
 				),
 			)
 		);
