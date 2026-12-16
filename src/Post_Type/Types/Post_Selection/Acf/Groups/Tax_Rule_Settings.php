@@ -16,9 +16,9 @@ class Tax_Rule_Settings extends Group implements Tax_Rule {
 	/**
 	 * @var Tax_Field_Settings[]
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Tax_Field_Settings
-	 * @button_label Add Condition
-	 * @label Condition Group
-	 * @instructions Taxonomy conditions of this group.
+	 * @button_label Add Filter Condition
+	 * @label Filter Conditions
+	 * @instructions Taxonomy conditions of this filter.
 	 * @a-no-tab 1
 	 * @required 1
 	 */
@@ -27,8 +27,8 @@ class Tax_Rule_Settings extends Group implements Tax_Rule {
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Match Policy
-	 * @instructions All: a post must meet every condition above. Any: at least one is enough. <br> Groups themselves are combined by the filter's 'Match Groups' option.
+	 * @label Condition Policy
+	 * @instructions All: a post must meet every condition above. Any: at least one is enough. <br> Filters themselves are combined by the outer 'Filter Policy' option.
 	 * @choices {"AND":"Match All Conditions","OR":"Match Any Condition"}
 	 * @default_value AND
 	 * @conditional_logic [[{"field": "local_acf_views_tax-rule__taxonomies","operator": ">","value": "1"}]]

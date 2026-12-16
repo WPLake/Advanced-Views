@@ -16,9 +16,9 @@ class Meta_Filter_Settings extends Group implements Meta_Filter {
 	/**
 	 * @var Meta_Rule_Settings[]
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Meta_Rule_Settings
-	 * @label Condition Groups
-	 * @instructions Condition groups define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.
-	 * @button_label Add Condition Group
+	 * @label Meta Filters
+	 * @instructions Filters define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.
+	 * @button_label Add Meta Filter
 	 * @a-no-tab 1
 	 * @layout block
 	 */
@@ -27,9 +27,9 @@ class Meta_Filter_Settings extends Group implements Meta_Filter {
 	 * @a-type select
 	 * @ui 1
 	 * @required 1
-	 * @label Match Policy
-	 * @instructions All: a post must satisfy every group. Any: at least one group is enough.
-	 * @choices {"AND":"Match All Groups","OR":"Match Any Group"}
+	 * @label Filter Policy
+	 * @instructions All: a post must satisfy every filter. Any: at least one filter is enough.
+	 * @choices {"AND":"Match All Filters","OR":"Match Any Filter"}
 	 * @default_value AND
 	 * @conditional_logic [[{"field": "local_acf_views_meta-filter__rules","operator": ">","value": "1"}]]
 	 */

@@ -49,7 +49,7 @@ class Meta_Field_Settings extends Group implements Meta_Field_Rule {
 	 * @ui 1
 	 * @required 1
 	 * @label Condition
-	 * @choices {"=":"Equal to","!=":"Not equal to",">":"Greater than",">=":"At least","<":"Less than","<=":"At most","LIKE":"Contains","NOT LIKE":"Does not contain","EXISTS":"Exists","NOT EXISTS":"Does not exist"}
+	 * @choices {"=":"Equal to (=)","!=":"Not equal to (!=)",">":"Greater than (>)",">=":"At least (>=)","<":"Less than (<)","<=":"At most (<=)","LIKE":"Contains","NOT LIKE":"Does not contain","EXISTS":"Exists","NOT EXISTS":"Does not exist"}
 	 * @default_value =
 	 */
 	public string $comparison;
