@@ -34,7 +34,6 @@ class Layout_Instance extends Instance {
 		Single_Variable_Builder $single_variable_builder,
 		Multiple_Variable_Builder $multiple_variable_builder,
 		Template_Renderer $template_renderer,
-		string $twig_template,
 		Layout_Settings $layout_settings,
 		Layout_Source $source,
 		Html_Renderer $html_renderer,
@@ -42,7 +41,6 @@ class Layout_Instance extends Instance {
 	) {
 		parent::__construct(
 			$layout_settings,
-			$twig_template,
 			$html_renderer,
 			$classes
 		);

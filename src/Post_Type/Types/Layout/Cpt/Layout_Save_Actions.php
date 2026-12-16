@@ -18,11 +18,11 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Post\Post_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Markup_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Layout_Template_Generator;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
 
 class Layout_Save_Actions extends Cpt_Save_Actions {
-	private Markup_Provider $markup_provider;
+	private Layout_Template_Generator $template_generator;
 	private Layout_Settings $layout_settings;
 	private Layout_Factory $layout_factory;
 	private Layout_Settings_Storage $layouts_settings_storage;
@@ -33,7 +33,7 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 		Plugin $plugin,
 		Layout_Settings $layout_settings,
 		Library_Cpt_Integrator $cpt_integrator,
-		Markup_Provider $markup_provider,
+		Layout_Template_Generator $template_generator,
 		Layout_Factory $layout_factory,
 		Template_Integration_Storage $template_integration_storage
 	) {
@@ -52,25 +52,8 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 
 		$this->layouts_settings_storage = $layouts_settings_storage;
 		$this->layout_settings          = $layout_settings;
-		$this->markup_provider          = $markup_provider;
+		$this->template_generator         = $template_generator;
 		$this->layout_factory           = $layout_factory;
-	}
-
-	public function update_markup( Cpt_Settings $cpt_settings ): void {
-		if ( $cpt_settings instanceof Layout_Settings ) {
-			ob_start();
-			// pageId 0, so without CSS, also skipCache and customMarkup.
-			$this->markup_provider->print_markup(
-				$cpt_settings,
-				0,
-				'',
-				true,
-				true
-			);
-			$view_markup = (string) ob_get_clean();
-
-			$cpt_settings->markup = $view_markup;
-		}
 	}
 
 	// public for tests.
@@ -114,7 +97,6 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 		return $this->layout_factory->create_layout(
 			new Post_Source(),
 			$view_unique_id,
-			0,
 			$this->layout_settings
 		);
 	}
@@ -184,6 +166,12 @@ class Layout_Save_Actions extends Cpt_Save_Actions {
 		}
 
 		return null;
+	}
+
+	protected function update_markup( Cpt_Settings $cpt_settings ): void {
+		if ( $cpt_settings instanceof Layout_Settings ) {
+			$cpt_settings->markup = $this->template_generator->generate_default_template( $cpt_settings );
+		}
 	}
 
 	protected function update_layout_settings( Layout_Settings $layout_settings ): void {

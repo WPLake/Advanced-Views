@@ -4,7 +4,6 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Integration;
 
-use Exception;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Theme_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
@@ -211,7 +210,6 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 		$html = $this->layout_renderer->render(
 			$layout_settings,
 			$source,
-			$post_id,
 			'',
 			array(),
 			$local_data
@@ -404,32 +402,12 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 	/**
 	 * @param Layout_Settings[] $related_views
 	 *
-	 * @throws Exception
-	 */
-	protected function update_markup_preview( array $related_views ): void {
-		foreach ( $related_views as $related_view_data ) {
-			// update the markup preview in all the cases (even if View has custom, Preview must be fresh for copy/paste).
-			$this->layouts_cpt_save_actions->update_markup( $related_view_data );
-			$this->layouts_settings_storage->save( $related_view_data );
-		}
-	}
-
-	/**
-	 * @param Layout_Settings[] $related_views
-	 *
 	 * @return string[]
-	 * @throws Exception
 	 */
 	protected function get_related_view_links_with_invalid_custom_markup( array $related_views ): array {
 		$views_with_invalid_custom_markup = array();
 
 		foreach ( $related_views as $related_view_data ) {
-			// update the markup preview in all the cases (even if View has custom, Preview must be fresh for copy/paste)
-			// also, it's necessary to update the markupPreview before the validation
-			// as the validation uses the markupPreview as 'canonical' for the 'array' type validation.
-			$this->layouts_cpt_save_actions->update_markup( $related_view_data );
-			$this->layouts_settings_storage->save( $related_view_data );
-
 			$invalid_link = $this->create_invalid_markup_link( $related_view_data );
 
 			if ( is_string( $invalid_link ) ) {
@@ -573,8 +551,6 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 		if ( $this->is_group_post_published( $group_post ) ) {
 			$related_views = $this->get_group_related_views( $group_post );
 
-			$this->update_markup_preview( $related_views );
-
 			$invalid_links = $this->get_related_view_links_with_invalid_custom_markup( $related_views );
 
 			if ( array() !== $invalid_links ) {
@@ -643,8 +619,7 @@ abstract class Settings_Vendor_Integration extends Cpt_Settings_Creator implemen
 			$unique_id = $layout_settings->get_unique_id();
 			$view      = $this->layout_factory->create_layout(
 				new Post_Source(),
-				$unique_id,
-				0
+				$unique_id
 			);
 
 			return $view->get_markup_validation_error();

@@ -15,14 +15,12 @@ use function Org\Wplake\Advanced_Views\Utils\eval_snippet;
 defined( 'ABSPATH' ) || exit;
 
 abstract class Instance {
-	private string $template;
 	private Cpt_Settings $cpt_settings;
 	private string $classes;
 	protected Html_Renderer $html_renderer;
 
-	public function __construct( Cpt_Settings $cpt_settings, string $template, Html_Renderer $html_renderer, string $classes = '' ) {
+	public function __construct( Cpt_Settings $cpt_settings, Html_Renderer $html_renderer, string $classes = '' ) {
 		$this->cpt_settings  = $cpt_settings;
-		$this->template      = $template;
 		$this->classes       = $classes;
 		$this->html_renderer = $html_renderer;
 	}
@@ -49,7 +47,7 @@ abstract class Instance {
 		$twig_variables_for_validation = $this->get_template_variables( true );
 
 		ob_start();
-		$this->render_template( $this->template, $twig_variables_for_validation, true );
+		$this->render_template( $this->get_template(), $twig_variables_for_validation, true );
 		$html = (string) ob_get_clean();
 
 		return Template_Renderer_Base::extract_error_message( $html );
@@ -106,11 +104,7 @@ abstract class Instance {
 	}
 
 	protected function get_template(): string {
-		return $this->template;
-	}
-
-	protected function set_template( string $template ): void {
-		$this->template = $template;
+		return trim( $this->cpt_settings->get_markup() );
 	}
 
 	/**

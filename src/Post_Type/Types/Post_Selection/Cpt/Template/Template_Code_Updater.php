@@ -21,7 +21,7 @@ final class Template_Code_Updater {
 
 	public function update_markup( Post_Selection_Settings $selection_settings ): void {
 		ob_start();
-		$this->post_selection_markup->print_markup( $selection_settings, false, true );
+		$this->post_selection_markup->print_full_markup( $selection_settings );
 
 		$selection_settings->markup = (string) ob_get_clean();
 	}

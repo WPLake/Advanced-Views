@@ -46,7 +46,6 @@ final class Layout_Renderer {
 	public function render(
 		Layout_Settings $layout_settings,
 		Layout_Source $source,
-		int $page_id,
 		string $classes = '',
 		array $custom_arguments = array(),
 		?array $local_data = null
@@ -54,7 +53,6 @@ final class Layout_Renderer {
 		$layout = $this->layout_factory->create_layout(
 			$source,
 			$layout_settings->get_unique_id(),
-			$page_id,
 			$layout_settings,
 			$classes,
 			$local_data

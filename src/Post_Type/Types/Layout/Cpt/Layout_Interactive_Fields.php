@@ -17,7 +17,7 @@ use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Interactive_Fields;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Markup_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Layout_Template_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
 use WP_Post;
@@ -27,7 +27,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 
 	protected Layout_Settings_Storage $layout_settings_storage;
 	protected Layout_Factory $layout_factory;
-	protected Markup_Provider $markup_provider;
+	protected Layout_Template_Generator $template_generator;
 	protected Layout_Meta_Boxes $layout_meta_boxes;
 	protected Layout_Git_Box $layout_git_box;
 
@@ -39,7 +39,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		Template_Integration_Storage $template_integration_storage,
 		Field_Provider_Cluster $provider_cluster,
 		Settings_Storage $settings,
-		Markup_Provider $markup_provider,
+		Layout_Template_Generator $template_generator,
 		Layout_Meta_Boxes $layout_meta_boxes,
 		Layout_Git_Box $layout_git_box
 	) {
@@ -55,7 +55,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 
 		$this->layout_settings_storage = $layout_settings_storage;
 		$this->layout_factory          = $layout_factory;
-		$this->markup_provider         = $markup_provider;
+		$this->template_generator        = $template_generator;
 		$this->layout_meta_boxes       = $layout_meta_boxes;
 		$this->layout_git_box          = $layout_git_box;
 	}
@@ -92,16 +92,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	 * @return array<string,mixed>
 	 */
 	protected function get_editor_field_values( Layout_Settings $layout_settings ): array {
-		ob_start();
-		// ignore customMarkup (we need the preview).
-		$this->markup_provider->print_markup(
-			$layout_settings,
-			0,
-			'',
-			false,
-			true
-		);
-		$markup = (string) ob_get_clean();
+		$markup = $this->template_generator->generate_default_template( $layout_settings );
 
 		return array(
 			// id => value.

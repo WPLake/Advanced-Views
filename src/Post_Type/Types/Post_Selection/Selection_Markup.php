@@ -307,31 +307,6 @@ class Selection_Markup {
 			);
 	}
 
-	public function print_markup(
-		Post_Selection_Settings $post_selection_settings,
-		bool $is_load_more = false,
-		bool $is_ignore_custom_markup = false
-	): void {
-		if ( ! $is_ignore_custom_markup &&
-			strlen( $post_selection_settings->custom_markup ) > 0 &&
-			! $is_load_more ) {
-			$custom_markup = trim( $post_selection_settings->custom_markup );
-
-			if ( strlen( $custom_markup ) > 0 ) {
-				// @phpcs:ignore WordPress.Security.EscapeOutput
-				echo $custom_markup;
-
-				return;
-			}
-		}
-
-		if ( $is_load_more ) {
-			$this->print_loop( $post_selection_settings );
-		} else {
-			$this->print_full_markup( $post_selection_settings );
-		}
-	}
-
 	public function print_layout_css( Post_Selection_Settings $post_selection_settings ): void {
 		if ( false === $post_selection_settings->is_use_layout_css ) {
 			return;
@@ -408,7 +383,7 @@ class Selection_Markup {
 		echo "\n/*END LAYOUT_RULES*/";
 	}
 
-	protected function print_full_markup( Post_Selection_Settings $post_selection_settings ): void {
+	public function print_full_markup( Post_Selection_Settings $post_selection_settings ): void {
 		$token_factory = $this->token_factory_storage->resolve_token_factory( $post_selection_settings->template_engine );
 
 		$items_branch = $this->items_branch( $token_factory, $post_selection_settings );
@@ -460,7 +435,7 @@ class Selection_Markup {
 			->content( ...$content );
 	}
 
-	protected function print_loop( Post_Selection_Settings $post_selection_settings ): void {
+	public function print_loop( Post_Selection_Settings $post_selection_settings ): void {
 		$token_factory = $this->token_factory_storage->resolve_token_factory( $post_selection_settings->template_engine );
 
 		$loop = $this->loop_token( $token_factory, $post_selection_settings );

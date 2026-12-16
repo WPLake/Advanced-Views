@@ -91,8 +91,7 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 	 */
 	protected function get_editor_field_values( Post_Selection_Settings $selection_settings ): array {
 		ob_start();
-		// ignore customMarkup.
-		$this->selection_markup->print_markup( $selection_settings, false, true );
+		$this->selection_markup->print_full_markup( $selection_settings );
 		$markup = (string) ob_get_clean();
 
 		return array(

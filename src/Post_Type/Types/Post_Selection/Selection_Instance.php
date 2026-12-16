@@ -41,7 +41,7 @@ class Selection_Instance extends Instance {
 		Html_Renderer $html_renderer,
 		string $classes = ''
 	) {
-		parent::__construct( $post_selection_settings, '', $html_renderer, $classes );
+		parent::__construct( $post_selection_settings, $html_renderer, $classes );
 
 		$this->settings                  = $post_selection_settings;
 		$this->post_query                = $post_query;
@@ -91,9 +91,9 @@ class Selection_Instance extends Instance {
 			$post_ids
 		);
 
-		ob_start();
-		$this->post_selection_markup->print_markup( $this->settings, $is_load_more );
-		$template = (string) ob_get_clean();
+		$template = $is_load_more ?
+			$this->get_loop_template() :
+			$this->get_template();
 
 		$twig_variables = $this->get_template_variables( false, $query_context->get_custom_arguments() );
 
@@ -107,14 +107,11 @@ class Selection_Instance extends Instance {
 		return $this->settings;
 	}
 
-	public function get_markup_validation_error(): string {
+	protected function get_loop_template(): string {
 		ob_start();
-		$this->post_selection_markup->print_markup( $this->settings );
-		$template = (string) ob_get_clean();
+		$this->post_selection_markup->print_loop( $this->settings );
 
-		$this->set_template( $template );
-
-		return parent::get_markup_validation_error();
+		return (string) ob_get_clean();
 	}
 
 	/**
