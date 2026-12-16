@@ -10,6 +10,7 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Html\Postbox_Printer;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
+use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -66,6 +67,28 @@ abstract class Cpt_Meta_Boxes extends Actor_Base implements Actor {
 	}
 
 	abstract protected function get_cpt_name(): string;
+
+	public static function is_published( ?WP_Post $post ): bool {
+		return $post instanceof WP_Post &&
+			'publish' === $post->post_status;
+	}
+
+	public static function unpublished_message(): string {
+		return __( 'Publish to see the item-specific information.', 'acf-views' );
+	}
+
+	/**
+	 * @param callable(WP_Post): void $print_published
+	 */
+	protected function print_if_published( ?WP_Post $post, callable $print_published ): void {
+		if ( self::is_published( $post ) ) {
+			$print_published( $post );
+
+			return;
+		}
+
+		$this->html_renderer->print_html( self::unpublished_message() );
+	}
 
 	protected function get_postbox(): Postbox_Printer {
 		return $this->postbox;

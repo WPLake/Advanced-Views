@@ -20,10 +20,12 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Git_Api\Git_Api_Interface;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
+use WP_Post;
 
 abstract class Git_Meta_Box extends Actor_Base implements Actor {
 
 	const NONCE_PUSH = 'av-git-item-push';
+	const BOX_ID     = 'acf-views_gitlab_repositories';
 
 	private Settings_Storage $settings;
 	private string $cpt_name;
@@ -183,22 +185,35 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 		// for feature-promotion, show the meta-box even there are no set repositories.
 
 		add_meta_box(
-			'acf-views_gitlab_repositories',
+			self::BOX_ID,
 			__( 'Cross-installation Library', 'acf-views' ),
-			function ( $post ): void {
-				if ( null === $post ||
-					'publish' !== $post->post_status ) {
-					echo esc_html( __( 'GitLab repository actions are available after publishing.', 'acf-views' ) );
-
-					return;
-				}
-
-				$this->print_git_lab_repositories_meta_box();
-			},
+			fn( ?WP_Post $post ) => $this->print_git_box( $post ),
 			array(
 				$this->cpt_name,
 			),
 			'side'
+		);
+	}
+
+	public function print_git_box( ?WP_Post $post ): void {
+		if ( Cpt_Meta_Boxes::is_published( $post ) ) {
+			$this->print_git_lab_repositories_meta_box();
+
+			return;
+		}
+
+		echo esc_html( Cpt_Meta_Boxes::unpublished_message() );
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	public function get_box_element_response( WP_Post $post ): array {
+		ob_start();
+		$this->print_git_box( $post );
+
+		return array(
+			sprintf( '#%s .inside', self::BOX_ID ) => (string) ob_get_clean(),
 		);
 	}
 

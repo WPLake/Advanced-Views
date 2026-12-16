@@ -72,32 +72,11 @@ class Layout_Meta_Boxes extends Cpt_Meta_Boxes {
 		return Hard_Layout_Cpt::cpt_name();
 	}
 
-	/**
-	 * @param WP_Post|null $post
-	 */
-	protected function print_embed_meta_box( $post ): void {
-		$is_published = $post instanceof WP_Post &&
-			'publish' === $post->post_status;
-
-		if ( $is_published ) {
-			$this->print_shortcode_postbox( $post );
-
-			return;
-		}
-
-		$message = $this->get_unpublished_message();
-
-		echo esc_html( $message );
-	}
-
-	protected function get_unpublished_message(): string {
-		$singular_name = $this->layouts_cpt
-			->labels()
-			->singular_name();
-		// translators: %s - singular name of the CPT.
-		$message_template = __( 'Your %s shortcode is available after publishing.', 'acf-views' );
-
-		return sprintf( $message_template, $singular_name );
+	protected function print_embed_meta_box( ?WP_Post $post ): void {
+		$this->print_if_published(
+			$post,
+			fn( WP_Post $published_post ) => $this->print_shortcode_postbox( $published_post )
+		);
 	}
 
 	protected function print_shortcode_postbox( WP_Post $post ): void {

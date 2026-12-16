@@ -29,6 +29,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	protected Layout_Factory $layout_factory;
 	protected Markup_Provider $markup_provider;
 	protected Layout_Meta_Boxes $layout_meta_boxes;
+	protected Layout_Git_Box $layout_git_box;
 
 	public function __construct(
 		Layout_Cpt $public_cpt,
@@ -39,7 +40,8 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		Field_Provider_Cluster $provider_cluster,
 		Settings_Storage $settings,
 		Markup_Provider $markup_provider,
-		Layout_Meta_Boxes $layout_meta_boxes
+		Layout_Meta_Boxes $layout_meta_boxes,
+		Layout_Git_Box $layout_git_box
 	) {
 		parent::__construct(
 			$public_cpt,
@@ -55,6 +57,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		$this->layout_factory          = $layout_factory;
 		$this->markup_provider         = $markup_provider;
 		$this->layout_meta_boxes       = $layout_meta_boxes;
+		$this->layout_git_box          = $layout_git_box;
 	}
 
 	protected function get_interactive_response( WP_Post $post ): array {
@@ -133,9 +136,12 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		$this->layout_meta_boxes->print_relations_meta_box( $layout_settings );
 		$relations_meta_box = (string) ob_get_clean();
 
-		return array(
-			'#acf-views_shortcode .inside' => $shortcodes,
-			'#acf-views_relations .inside' => $relations_meta_box,
+		return array_merge(
+			array(
+				'#acf-views_shortcode .inside' => $shortcodes,
+				'#acf-views_relations .inside' => $relations_meta_box,
+			),
+			$this->layout_git_box->get_box_element_response( $post )
 		);
 	}
 

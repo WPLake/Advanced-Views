@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment_Items;
+namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ use function Org\Wplake\Advanced_Views\Template\Html\tag;
 /**
  * @phpstan-import-type Html_Node from Html_Tag
  */
-final class Comment_Items_List_Field implements Markup_Field {
+final class Post_Comments_Field implements Markup_Field {
 	use Markup_Field_Base;
 	use Custom_Field;
 

@@ -97,6 +97,21 @@ class Selection_Meta_Boxes extends Cpt_Meta_Boxes {
 		);
 	}
 
+	public function print_displaying_results_box( ?WP_Post $post ): void {
+		$this->print_if_published(
+			$post,
+			function ( WP_Post $published_post ): void {
+				$message  = __( 'To display matching posts add the following argument to a Post Layout shortcode:', 'acf-views' );
+				$argument = $this->post_selections_settings_storage->get( $published_post->post_name )->get_layout_argument();
+
+				$this->html_renderer->print_html(
+					tag( 'p' )->content( $message ),
+					...$this->get_postbox()->postbox_argument_nodes( $argument )
+				);
+			}
+		);
+	}
+
 	public function add_meta_boxes(): void {
 		if ( $this->is_templated_post() ) {
 			$this->add_template_meta_boxes();
@@ -129,22 +144,6 @@ class Selection_Meta_Boxes extends Cpt_Meta_Boxes {
 		);
 	}
 
-	protected function print_displaying_results_box( ?WP_Post $post ): void {
-		$message  = __( 'To display matching posts add the following argument to a Post Layout shortcode:', 'acf-views' );
-		$argument = $post instanceof WP_Post ?
-			$this->post_selections_settings_storage->get( $post->post_name )->get_layout_argument() :
-			'';
-
-		$nodes = array(
-			tag( 'p' )->content( $message ),
-			...( '' !== $argument ?
-				$this->get_postbox()->postbox_argument_nodes( $argument ) :
-				array() ),
-		);
-
-		$this->html_renderer->print_html( ...$nodes );
-	}
-
 	protected function add_shortcode_meta_box(): void {
 		$print_box = fn( $post ) => $this->print_shortcode_box( $post );
 
@@ -161,33 +160,20 @@ class Selection_Meta_Boxes extends Cpt_Meta_Boxes {
 	}
 
 	protected function print_shortcode_box( ?WP_Post $post ): void {
-		if ( $post instanceof WP_Post &&
-			'publish' === $post->post_status ) {
-			$selection_settings = $this->post_selections_settings_storage->get( $post->post_name );
-			$card_unique_id     = $selection_settings->get_unique_id( true );
-			$title              = get_the_title( $post );
+		$this->print_if_published(
+			$post,
+			function ( WP_Post $published_post ): void {
+				$selection_settings = $this->post_selections_settings_storage->get( $published_post->post_name );
 
-			$this->get_postbox()->print_postbox_shortcode(
-				$card_unique_id,
-				false,
-				$this->public_cpt,
-				$title,
-				true
-			);
-
-			return;
-		}
-
-		$labels        = $this->public_cpt->labels();
-		$singular_name = $labels->singular_name();
-
-		$message = sprintf(
-			// translators: %s - singular name of the CPT.
-			__( 'Your %s shortcode is available after publishing.', 'acf-views' ),
-			$singular_name
+				$this->get_postbox()->print_postbox_shortcode(
+					$selection_settings->get_unique_id( true ),
+					false,
+					$this->public_cpt,
+					get_the_title( $published_post ),
+					true
+				);
+			}
 		);
-
-		echo esc_html( $message );
 	}
 
 	protected function add_template_meta_boxes(): void {

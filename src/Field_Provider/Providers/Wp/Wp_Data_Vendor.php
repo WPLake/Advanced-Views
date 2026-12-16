@@ -21,8 +21,6 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Parent_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Status_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_User_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment_Items\{Comment_Item_Fields};
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment_Items\Comment_Items_List_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu\{Menu_Fields};
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu\Menu_Items_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\{Post_Attachment_Link};
@@ -32,6 +30,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Conte
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Date_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Excerpt_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Fields;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Comments_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Menu_Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Modified_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Thumbnail_Field;
@@ -97,7 +96,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			Taxonomy_Term_Fields::GROUP_NAME => __( 'Taxonomy', 'acf-views' ),
 			Term_Fields::GROUP_NAME          => __( 'Term', 'acf-views' ),
 			Comment_Fields::GROUP_NAME       => __( 'Comment/Review', 'acf-views' ),
-			Comment_Item_Fields::GROUP_NAME  => __( 'Comments List', 'acf-views' ),
 			Menu_Fields::GROUP_NAME          => __( 'Menu', 'acf-views' ),
 		);
 
@@ -168,14 +166,10 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		$is_taxonomy_terms_group = 0 === strpos( $field_id, Taxonomy_Term_Fields::PREFIX );
 		$is_user_group           = 0 === strpos( $field_id, User_Fields::PREFIX );
 		$is_term_group           = 0 === strpos( $field_id, Term_Fields::PREFIX );
-		$is_comment_items_group  = 0 === strpos( $field_id, Comment_Item_Fields::PREFIX );
-		// only if not commentItemsGroup, as prefixes have the same root.
-		$is_comment_group = ! $is_comment_items_group &&
-							0 === strpos( $field_id, Comment_Fields::PREFIX );
+		$is_comment_group        = 0 === strpos( $field_id, Comment_Fields::PREFIX );
 
 		$is_id_group = $is_post_group ||
-						$is_taxonomy_terms_group ||
-						$is_comment_items_group;
+						$is_taxonomy_terms_group;
 		$is_id_used  = ! $is_options && $is_id_group;
 
 		if ( $is_id_used ) {
@@ -262,10 +256,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			Comment_Fields::FIELD_USER             => new Comment_User_Field(),
 		);
 
-		$comment_item = array(
-			Comment_Item_Fields::FIELD_LIST => new Comment_Items_List_Field(),
-		);
-
 		$menu = array(
 			Menu_Fields::FIELD_ITEMS => new Menu_Items_Field( new Link_Field() ),
 		);
@@ -283,6 +273,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			Post_Fields::FIELD_DATE             => new Post_Date_Field(),
 			Post_Fields::FIELD_MODIFIED         => new Post_Modified_Field(),
 			Post_Fields::FIELD_MENU_LINK        => new Post_Menu_Link_Field(),
+			Post_Fields::FIELD_COMMENTS         => new Post_Comments_Field(),
 		);
 
 		$taxonomy_terms = array(
@@ -306,7 +297,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			User_Fields::FIELD_WEBSITE      => new User_Website_Field(),
 		);
 
-		return array_merge( $post, $user, $comment_item, $comment, $taxonomy_terms, $term, $menu );
+		return array_merge( $post, $user, $comment, $taxonomy_terms, $term, $menu );
 	}
 
 	/**
@@ -460,6 +451,10 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'label'      => __( 'Modified Date', 'acf-views' ),
 					'identifier' => 'post_modified',
 				),
+				Post_Fields::FIELD_COMMENTS         => array(
+					'label'      => __( 'Comments/Reviews', 'acf-views' ),
+					'identifier' => 'post_comments',
+				),
 				Post_Fields::FIELD_ATTACHMENT_LINK  => array(
 					'label'      => __( 'Attachment Link', 'acf-views' ),
 					'identifier' => 'post_attachment_link',
@@ -501,12 +496,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 				User_Fields::FIELD_WEBSITE      => array(
 					'label'      => __( 'Website', 'acf-views' ),
 					'identifier' => 'user_website',
-				),
-			),
-			Comment_Item_Fields::GROUP_NAME => array(
-				Comment_Item_Fields::FIELD_LIST => array(
-					'label'      => __( 'List', 'acf-views' ),
-					'identifier' => 'comments_list',
 				),
 			),
 			Comment_Fields::GROUP_NAME      => array(

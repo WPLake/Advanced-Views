@@ -38,7 +38,7 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		 * New Post Selections are query-only, so the existing ones keep their templates explicitly.
 		 * New Layouts are strict about the Item type, so the existing ones get 'custom' to keep the legacy args.
 		 * The Post Selection controller.php is JSON-only now, so move the existing files into the JSON.
-		 * The Menu Item Link field moved into the Post group as the Menu Link.
+		 * The Menu Item Link and Comment Items List fields moved into the Post group.
 		 */
 		$this->migrations = array(
 			new Migration_Field_Values(
@@ -55,7 +55,7 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 			new Migration_Field_Values(
 				$logger,
 				$layouts_settings_storage,
-				fn ( Cpt_Settings $cpt_settings ) => self::move_menu_item_link_to_post( $cpt_settings )
+				fn ( Cpt_Settings $cpt_settings ) => self::move_fields_to_post_group( $cpt_settings )
 			),
 		);
 	}
@@ -91,19 +91,29 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		return false;
 	}
 
-	public static function move_menu_item_link_to_post( Cpt_Settings $cpt_settings ): bool {
+	/**
+	 * @return array<string, string> the old field key => the new field id in the Post group
+	 */
+	public static function get_post_group_moves(): array {
+		return array(
+			Field_Settings::create_field_key( '$menu_item$', '_menu_item_link' )      => Post_Fields::FIELD_MENU_LINK,
+			Field_Settings::create_field_key( '$comment_items$', '_comment_items_list' ) => Post_Fields::FIELD_COMMENTS,
+		);
+	}
+
+	public static function move_fields_to_post_group( Cpt_Settings $cpt_settings ): bool {
 		if ( ! $cpt_settings instanceof Layout_Settings ) {
 			return false;
 		}
 
-		$old_key = Field_Settings::create_field_key( '$menu_item$', '_menu_item_link' );
-		$new_key = Field_Settings::create_field_key( Post_Fields::GROUP_NAME, Post_Fields::FIELD_MENU_LINK );
-
+		$moves      = self::get_post_group_moves();
 		$is_changed = false;
 
 		foreach ( $cpt_settings->items as $item ) {
-			if ( $old_key === $item->field->key ) {
-				$item->field->key = $new_key;
+			$new_field_id = $moves[ $item->field->key ] ?? null;
+
+			if ( null !== $new_field_id ) {
+				$item->field->key = Field_Settings::create_field_key( Post_Fields::GROUP_NAME, $new_field_id );
 				$item->group      = Post_Fields::GROUP_NAME;
 				$is_changed       = true;
 			}

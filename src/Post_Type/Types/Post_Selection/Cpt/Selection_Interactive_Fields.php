@@ -29,6 +29,7 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 	protected Selection_Factory $selection_factory;
 	protected Selection_Meta_Boxes $selection_meta_boxes;
 	protected Selection_Results_Preview $results_preview;
+	protected Selection_Git_Box $selection_git_box;
 
 	public function __construct(
 		Selection_Cpt $public_cpt,
@@ -40,7 +41,8 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 		Field_Provider_Cluster $provider_cluster,
 		Settings_Storage $settings,
 		Selection_Meta_Boxes $selection_meta_boxes,
-		Selection_Results_Preview $results_preview
+		Selection_Results_Preview $results_preview,
+		Selection_Git_Box $selection_git_box
 	) {
 		parent::__construct(
 			$public_cpt,
@@ -57,6 +59,7 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 		$this->selection_factory          = $selection_factory;
 		$this->selection_meta_boxes       = $selection_meta_boxes;
 		$this->results_preview            = $results_preview;
+		$this->selection_git_box          = $selection_git_box;
 	}
 
 	protected function get_interactive_response( WP_Post $post ): array {
@@ -67,7 +70,7 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 			parent::get_interactive_response( $post ),
 			array(
 				'textareaItems'         => $this->get_editor_field_values( $selection_settings ),
-				'elements'              => $this->get_postbox_elements_response( $selection_settings ),
+				'elements'              => $this->get_postbox_elements_response( $post, $selection_settings ),
 				'autocompleteVariables' => $this->selection_factory->get_autocomplete_variables( $unique_id ),
 			)
 		);
@@ -109,12 +112,15 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 	/**
 	 * @return array<string,mixed>
 	 */
-	protected function get_postbox_elements_response( Post_Selection_Settings $selection_settings ): array {
+	protected function get_postbox_elements_response( WP_Post $post, Post_Selection_Settings $selection_settings ): array {
 		$field_name       = Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_PREVIEW_RESULTS );
 		$results_selector = sprintf( '.acf-field[data-name="%s"] .acf-input', $field_name );
 		$results_html     = $this->results_preview->render_results( $selection_settings );
 
-		$elements = array( $results_selector => $results_html );
+		$elements = array_merge(
+			array( $results_selector => $results_html ),
+			$this->selection_git_box->get_box_element_response( $post )
+		);
 
 		if ( $selection_settings->has_template() ) {
 			// the boxes exist only for templated Selections (see Selection_Meta_Boxes), otherwise the front reports them.
@@ -123,7 +129,20 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 			return array_merge( $template_elements, $elements );
 		}
 
-		return $elements;
+		return array_merge( $this->get_query_only_elements_response( $post ), $elements );
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	protected function get_query_only_elements_response( WP_Post $post ): array {
+		ob_start();
+		$this->selection_meta_boxes->print_displaying_results_box( $post );
+		$displaying_results = (string) ob_get_clean();
+
+		return array(
+			'#acf-cards_displaying_results .inside' => $displaying_results,
+		);
 	}
 
 	/**
