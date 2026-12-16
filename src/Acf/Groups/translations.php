@@ -116,20 +116,12 @@ __("Activate the option and click 'Process' to flush caches. Note: use separatel
 // Field_Settings.php : labels
 
 __("Field", "acf-views");
-__("Template", "acf-views");
-__("Identifier", "acf-views");
-__("Default Value", "acf-views");
-__("Show When Empty", "acf-views");
-__("Values Delimiter", "acf-views");
-__("Show Address from the Map", "acf-views");
-__("Map Address Format", "acf-views");
 __("Options", "acf-views");
 __("Label", "acf-views");
 __("Link Label", "acf-views");
-__("Image Size", "acf-views");
-__("Object Layout", "acf-views");
 __("Open Link in a New Tab", "acf-views");
 __("Hide Map", "acf-views");
+__("Image Size", "acf-views");
 __("Gallery Layout", "acf-views");
 __("Enable Lightbox", "acf-views");
 __("Enable Slider", "acf-views");
@@ -139,22 +131,23 @@ __("With Lightbox", "acf-views");
 __("Masonry: Row Min Height", "acf-views");
 __("Masonry: Gutter", "acf-views");
 __("Masonry: Mobile Gutter", "acf-views");
+__("Template", "acf-views");
+__("Identifier", "acf-views");
+__("Default Value", "acf-views");
+__("Show When Empty", "acf-views");
+__("Values Delimiter", "acf-views");
+__("Show Address from the Map", "acf-views");
+__("Map Address Format", "acf-views");
+__("Object Layout", "acf-views");
 
 // Field_Settings.php : descriptions
 
 __("Select a target field", "acf-views");
-__("Used in the markup. <br> Allowed symbols : letters, numbers, underline and dash. <br> Important! Should be unique within the View", "acf-views");
-__("Set up default value, only used when the field is empty", "acf-views");
-__("By default, empty fields are hidden. <br> Turn on to show even when field has no value", "acf-views");
-__("If multiple values are chosen, you can define their delimiter here. HTML is supported", "acf-views");
-__("The address is hidden by default. Turn this on to show the address from the map", "acf-views");
-__("Use these variables to format your map address: <br> &#36;street_number&#36;, &#36;street_name&#36;, &#36;city&#36;, &#36;state&#36;, &#36;post_code&#36;, &#36;country&#36; <br> HTML is also supported. If left empty the address is not shown.", "acf-views");
 __("If filled will be added to the markup as a prefix label of the field above", "acf-views");
 __("You can set the link label here. Leave empty to use the default", "acf-views");
-__("Controls the size of the image, it changes the image src", "acf-views");
-__("By default, an Object field is rendered in the Layout template as an HTML link to the selected object. <br><br> To display fields from within the selected object, assign a separate Layout with the target object fields. <br><br> Example: To display an excerpt from a Post Object, create a separate Layout with the Post Excerpt field and assign it here. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/relational/relationship-field'>Read more</a>", "acf-views");
 __("By default, this setting is inherited from ACF, if available. Turn it on to always open in a new tab", "acf-views");
 __("The Map is shown by default. Turn this on to hide the map", "acf-views");
+__("Controls the size of the image, it changes the image src", "acf-views");
 __("Select the gallery layout type. Customize the layout after saving, by editing the JS Code in the Frontend tab", "acf-views");
 __("Select the lightbox library to enable. Customize the lightbox after saving, by editing the JS Code in the Frontend tab", "acf-views");
 __("Select the slider library to enable. <br> Customize the slider after saving, by editing the JS Code in the Frontend tab", "acf-views");
@@ -164,6 +157,13 @@ __("If enabled, image(s) will include a zoom icon on hover, and when clicked, a 
 __("Minimum height of a row in px", "acf-views");
 __("Margin between items in px", "acf-views");
 __("Margin between items on mobile in px", "acf-views");
+__("Used in the markup. <br> Allowed symbols : letters, numbers, underline and dash. <br> Important! Should be unique within the View", "acf-views");
+__("Set up default value, only used when the field is empty", "acf-views");
+__("By default, empty fields are hidden. <br> Turn on to show even when field has no value", "acf-views");
+__("If multiple values are chosen, you can define their delimiter here. HTML is supported", "acf-views");
+__("The address is hidden by default. Turn this on to show the address from the map", "acf-views");
+__("Use these variables to format your map address: <br> &#36;street_number&#36;, &#36;street_name&#36;, &#36;city&#36;, &#36;state&#36;, &#36;post_code&#36;, &#36;country&#36; <br> HTML is also supported. If left empty the address is not shown.", "acf-views");
+__("By default, an Object field is rendered in the Layout template as an HTML link to the selected object. <br><br> To display fields from within the selected object, assign a separate Layout with the target object fields. <br><br> Example: To display an excerpt from a Post Object, create a separate Layout with the Post Excerpt field and assign it here. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/relational/relationship-field'>Read more</a>", "acf-views");
 
 // Field_Settings.php : choices
 
@@ -285,7 +285,7 @@ __("Add Mount Point", "acf-views");
 
 // Layout_Settings.php : choices
 
-__("Post (Any Type)", "acf-views");
+__("Post — Any Type", "acf-views");
 __("User", "acf-views");
 __("Taxonomy Term", "acf-views");
 __("Comment", "acf-views");
@@ -293,7 +293,7 @@ __("Menu", "acf-views");
 __("Options Page", "acf-views");
 __("Custom", "acf-views");
 __("Single item", "acf-views");
-__("Multiple items (loop)", "acf-views");
+__("Multiple items (Loop)", "acf-views");
 __("Off", "acf-views");
 __("ACF Block", "acf-views");
 __("Meta Box Block", "acf-views");
