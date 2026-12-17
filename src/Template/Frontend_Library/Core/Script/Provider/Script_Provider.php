@@ -31,4 +31,9 @@ interface Script_Provider {
 	 * @return array<string, array<string, mixed[]>> handle => [ JS object name => value ]
 	 */
 	public function get_script_variables(): array;
+
+	/**
+	 * Drops everything collected so far, so the next render starts from scratch.
+	 */
+	public function reset_scripts(): void;
 }

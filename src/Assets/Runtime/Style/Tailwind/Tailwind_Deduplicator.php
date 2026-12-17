@@ -27,6 +27,10 @@ final class Tailwind_Deduplicator {
 		return array() !== $this->css_rules;
 	}
 
+	public function reset_rules(): void {
+		$this->css_rules = array();
+	}
+
 	/**
 	 * @param string $tailwind_css must be minified, the parser relies on it.
 	 */

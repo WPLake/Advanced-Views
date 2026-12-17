@@ -23,6 +23,10 @@ final class Cpt_Asset_Collector {
 		$this->cpt_settings[ $cpt_settings->get_unique_id() ] = $cpt_settings;
 	}
 
+	public function reset_assets(): void {
+		$this->cpt_settings = array();
+	}
+
 	/**
 	 * @return array<string, string> raw, not minified
 	 */

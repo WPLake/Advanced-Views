@@ -19,6 +19,11 @@ final class Style_Provider extends Style_Provider_Base {
 		$this->is_active = true;
 	}
 
+	public function reset_styles(): void {
+		parent::reset_styles();
+		$this->is_active = false;
+	}
+
 	public function has_active_styles(): bool {
 		return $this->is_active;
 	}

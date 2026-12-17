@@ -25,6 +25,11 @@ final class Script_Provider extends Script_Provider_Base {
 		$this->enable_handles( array( self::HANDLE ) );
 	}
 
+	public function reset_scripts(): void {
+		parent::reset_scripts();
+		$this->pagination_instances = array();
+	}
+
 	/**
 	 * @param array<int,array<string,mixed>> $pagination_instances
 	 */

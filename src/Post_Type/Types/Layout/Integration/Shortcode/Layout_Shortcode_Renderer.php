@@ -50,6 +50,16 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 	}
 
 	/**
+	 * @return string[] All the attrs a flat source (e.g. a URL) can carry.
+	 */
+	public static function get_supported_args(): array {
+		$layout_args = Argument_Parser::get_supported_args();
+		$source_args = Source_Parser::get_supported_args();
+
+		return array_merge( array( 'id' ), $layout_args, $source_args );
+	}
+
+	/**
 	 * @param array<string,mixed> $attrs
 	 */
 	public function render_shortcode( array $attrs ): string {

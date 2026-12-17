@@ -24,6 +24,11 @@ final class Script_Provider extends Script_Provider_Base {
 		$this->enable_handles( array( self::HANDLE ) );
 	}
 
+	public function reset_scripts(): void {
+		parent::reset_scripts();
+		$this->light_boxes = array();
+	}
+
 	/**
 	 * @param array<int,array<string,mixed>> $light_boxes
 	 */

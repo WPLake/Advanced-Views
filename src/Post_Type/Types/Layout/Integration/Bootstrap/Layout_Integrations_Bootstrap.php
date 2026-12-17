@@ -15,6 +15,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Gutenberg\Layou
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Gutenberg\Shortcode_Gutenberg_Block;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Layout_Ajax_Handler;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Layout_Rest_Handler;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Layout_Preview_Page;
 
 final class Layout_Integrations_Bootstrap extends Bootstrap_Base {
 	public static function get_actor_classes(): array {
@@ -22,6 +23,7 @@ final class Layout_Integrations_Bootstrap extends Bootstrap_Base {
 			Shortcode_Gutenberg_Block::class,
 			Layout_Ajax_Handler::class,
 			Layout_Rest_Handler::class,
+			Layout_Preview_Page::class,
 		);
 	}
 

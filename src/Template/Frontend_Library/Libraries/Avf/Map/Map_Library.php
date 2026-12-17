@@ -59,6 +59,11 @@ class Map_Library extends Layout_Library_Base {
 		}
 	}
 
+	public function reset_library(): void {
+		parent::reset_library();
+		$this->maps = array();
+	}
+
 	protected function create_js_library(): Script_Provider {
 		return new Script_Provider();
 	}

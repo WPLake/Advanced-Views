@@ -38,6 +38,10 @@ abstract class Style_Provider_Base implements Style_Provider {
 		return array();
 	}
 
+	public function reset_styles(): void {
+		$this->active_handles = array();
+	}
+
 	/**
 	 * @param string[] $handles
 	 */

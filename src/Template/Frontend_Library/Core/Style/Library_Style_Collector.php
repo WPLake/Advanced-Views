@@ -44,6 +44,10 @@ final class Library_Style_Collector {
 		return $this->code;
 	}
 
+	public function reset_styles(): void {
+		$this->code = '';
+	}
+
 	protected function resolve_styles( Style_Provider $provider ): string {
 		$files_code = $this->read_files( $provider );
 

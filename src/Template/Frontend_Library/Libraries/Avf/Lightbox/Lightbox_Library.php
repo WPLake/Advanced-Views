@@ -99,6 +99,11 @@ class Lightbox_Library extends Layout_Library_Base {
 		}
 	}
 
+	public function reset_library(): void {
+		parent::reset_library();
+		$this->light_boxes = array();
+	}
+
 	public function get_template_pattern( Field_Settings $field_settings, Layout_Settings $layout_settings ): ?string {
 		return $field_settings->get_field_meta()->is_multiple() ?
 			Gallery_Pattern::class :

@@ -2,6 +2,7 @@
 
 namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout;
 
+use Org\Wplake\Advanced_Views\Assets\assets_domain;
 use Org\Wplake\Advanced_Views\Post_Query\Core\post_query_domain;
 use Org\Wplake\Advanced_Views\Post_Query\Provider\post_query_provider_domain;
 use Org\Wplake\Advanced_Views\Post_Type\Core\post_type_domain;
@@ -15,6 +16,8 @@ class layout_cpt_domain extends post_type_domain {
 	const WHITELIST_DOMAINS = [
 		parent::class,
 		...parent::WHITELIST_DOMAINS,
+		// todo break cycle-dependency (layouts <-> assets)
+		assets_domain::class,
 		frontend_library_domain::class,
 		layout_library_adapter_domain::class,
 		template_token_domain::class,

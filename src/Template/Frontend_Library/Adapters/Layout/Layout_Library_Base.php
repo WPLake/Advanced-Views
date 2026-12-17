@@ -48,6 +48,19 @@ abstract class Layout_Library_Base implements Layout_Library {
 		return null;
 	}
 
+	public function reset_library(): void {
+		$script_provider = $this->get_js_library();
+		$style_provider  = $this->get_css_library();
+
+		if ( $script_provider instanceof Script_Provider ) {
+			$script_provider->reset_scripts();
+		}
+
+		if ( $style_provider instanceof Style_Provider ) {
+			$style_provider->reset_styles();
+		}
+	}
+
 	protected function set_auto_discover_name( string $auto_discover_name ): void {
 		$this->auto_discover_name = $auto_discover_name;
 	}

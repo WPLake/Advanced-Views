@@ -36,6 +36,10 @@ abstract class Script_Provider_Base implements Script_Provider {
 		return array();
 	}
 
+	public function reset_scripts(): void {
+		$this->active_handles = array();
+	}
+
 	/**
 	 * @param string[] $handles
 	 */

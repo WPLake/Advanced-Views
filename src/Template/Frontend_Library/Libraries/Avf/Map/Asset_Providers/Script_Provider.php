@@ -25,6 +25,11 @@ class Script_Provider extends Script_Provider_Base {
 		$this->enable_handles( array( self::HANDLE ) );
 	}
 
+	public function reset_scripts(): void {
+		parent::reset_scripts();
+		$this->maps = array();
+	}
+
 	/**
 	 * @param string[] $maps
 	 */

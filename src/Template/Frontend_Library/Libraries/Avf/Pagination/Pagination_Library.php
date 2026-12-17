@@ -51,6 +51,11 @@ final class Pagination_Library implements Frontend_Library, Selection_Library {
 		}
 	}
 
+	public function reset_library(): void {
+		$this->pagination_instances = array();
+		$this->script_provider->reset_scripts();
+	}
+
 	/**
 	 * It adds no markup of its own, so the markup hooks and the code generation are never involved.
 	 */

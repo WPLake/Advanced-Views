@@ -39,4 +39,9 @@ interface Style_Provider {
 	 * @return array<string, array<string, string>>
 	 */
 	public function get_inline_styles(): array;
+
+	/**
+	 * Drops everything collected so far, so the next render starts from scratch.
+	 */
+	public function reset_styles(): void;
 }

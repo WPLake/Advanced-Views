@@ -17,4 +17,9 @@ interface Frontend_Library {
 	public function get_js_library(): ?Script_Provider;
 
 	public function get_css_library(): ?Style_Provider;
+
+	/**
+	 * Drops the state collected during rendering (active assets, instances), so the next render starts from scratch.
+	 */
+	public function reset_library(): void;
 }
