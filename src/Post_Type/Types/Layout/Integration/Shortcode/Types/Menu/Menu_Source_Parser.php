@@ -20,6 +20,13 @@ final class Menu_Source_Parser implements Source_Type_Parser {
 	const MENUS_ARG     = 'menus';
 	const MENU_SLUG_ARG = 'menu-slug';
 
+	public static function get_supported_args(): array {
+		return array(
+			self::MENUS_ARG,
+			self::MENU_SLUG_ARG,
+		);
+	}
+
 	public function parse_single_source( array $args ): ?Layout_Source {
 		$item_id = self::get_single_item_id( $args );
 

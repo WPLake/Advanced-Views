@@ -14,6 +14,13 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
  */
 final class Argument_Parser {
 	/**
+	 * @return string[] The scalar ones only: the 'local-data' array isn't supported by a flat source (e.g. a URL).
+	 */
+	public static function get_supported_args(): array {
+		return array( 'class', 'custom-arguments' );
+	}
+
+	/**
 	 * @param array<string,mixed> $attrs
 	 */
 	public function parse_common_arguments( array $attrs ): Common_Arguments {

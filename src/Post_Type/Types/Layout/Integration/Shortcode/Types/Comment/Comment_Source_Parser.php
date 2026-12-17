@@ -20,6 +20,13 @@ final class Comment_Source_Parser implements Source_Type_Parser {
 	const COMMENTS_ARG   = 'comments';
 	const COMMENT_ID_ARG = 'comment-id';
 
+	public static function get_supported_args(): array {
+		return array(
+			self::COMMENTS_ARG,
+			self::COMMENT_ID_ARG,
+		);
+	}
+
 	public function parse_single_source( array $args ): ?Layout_Source {
 		$item_id = self::get_single_item_id( $args );
 

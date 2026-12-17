@@ -37,6 +37,14 @@ final class Post_Source_Parser implements Source_Type_Parser {
 		$this->post_provider   = $post_provider;
 	}
 
+	public static function get_supported_args(): array {
+		return array(
+			self::POSTS_ARG,
+			self::POST_SELECTIONS_ARG,
+			self::POST_SLUG_ARG,
+		);
+	}
+
 	public function parse_single_source( array $args ): ?Layout_Source {
 		$item_id = $this->get_single_item_id( $args );
 
@@ -131,7 +139,9 @@ final class Post_Source_Parser implements Source_Type_Parser {
 		$raw_slug = string( $args, self::POST_SLUG_ARG );
 		$slug     = trim( $raw_slug );
 
-		return strlen( $slug ) > 0 ?
+		$is_filled = strlen( $slug ) > 0;
+
+		return $is_filled ?
 			array( (string) Post_Resolver::find_id_by_slug( $slug ) ) :
 			array();
 	}

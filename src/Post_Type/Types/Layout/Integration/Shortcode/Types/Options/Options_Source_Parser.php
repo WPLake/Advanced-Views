@@ -19,6 +19,10 @@ final class Options_Source_Parser implements Source_Type_Parser {
 	const DEFAULT_PAGE     = 'options';
 	const OPTIONS_PAGE_ARG = 'options-page';
 
+	public static function get_supported_args(): array {
+		return array( self::OPTIONS_PAGE_ARG );
+	}
+
 	public function parse_single_source( array $args ): Layout_Source {
 		$page = self::get_page( $args );
 

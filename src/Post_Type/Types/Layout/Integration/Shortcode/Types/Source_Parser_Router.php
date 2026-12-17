@@ -22,6 +22,25 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\stringOrNull;
  * the class is detected by the 'object-id' (and related) shortcode arguments.
  */
 final class Source_Parser_Router {
+	const OBJECT_ID_ARG = 'object-id';
+
+	/**
+	 * @return array<class-string<Source_Type_Parser>>
+	 */
+	public static function get_parser_classes(): array {
+		$type_classes   = self::type_classes();
+		$unique_classes = array_unique( $type_classes );
+
+		return array_values( $unique_classes );
+	}
+
+	/**
+	 * @return string[] The arguments the routing itself reads.
+	 */
+	public static function get_supported_args(): array {
+		return array( self::OBJECT_ID_ARG );
+	}
+
 	/**
 	 * @param array<string,mixed> $args
 	 *
@@ -33,7 +52,9 @@ final class Source_Parser_Router {
 			return self::get_legacy_parser_class( $args );
 		}
 
-		return self::type_classes()[ $layout_settings->item_type ] ?? null;
+		$type_classes = self::type_classes();
+
+		return $type_classes[ $layout_settings->item_type ] ?? null;
 	}
 
 	/**
@@ -42,10 +63,11 @@ final class Source_Parser_Router {
 	 * @return class-string<Source_Type_Parser>|null
 	 */
 	protected static function get_legacy_parser_class( array $args ): ?string {
-		$raw_object_id = string( $args, 'object-id' );
+		$raw_object_id = string( $args, self::OBJECT_ID_ARG );
 		$object_id     = trim( $raw_object_id );
 
-		$keyword_class = self::object_id_classes()[ $object_id ] ?? null;
+		$object_id_classes = self::object_id_classes();
+		$keyword_class     = $object_id_classes[ $object_id ] ?? null;
 
 		if ( is_string( $keyword_class ) ) {
 			return $keyword_class;

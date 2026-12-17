@@ -35,6 +35,23 @@ final class Source_Parser {
 	}
 
 	/**
+	 * @return string[]
+	 */
+	public static function get_supported_args(): array {
+		$args           = Source_Parser_Router::get_supported_args();
+		$parser_classes = Source_Parser_Router::get_parser_classes();
+
+		foreach ( $parser_classes as $parser_class ) {
+			$parser_args = $parser_class::get_supported_args();
+			$args        = array_merge( $args, $parser_args );
+		}
+
+		$unique_args = array_unique( $args );
+
+		return array_values( $unique_args );
+	}
+
+	/**
 	 * @param array<string,mixed> $args
 	 *
 	 * @return Layout_Source|null Null if the source can't be resolved.

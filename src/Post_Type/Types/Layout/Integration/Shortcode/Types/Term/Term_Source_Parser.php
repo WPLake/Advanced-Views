@@ -20,6 +20,13 @@ final class Term_Source_Parser implements Source_Type_Parser {
 	const TERMS_ARG   = 'terms';
 	const TERM_ID_ARG = 'term-id';
 
+	public static function get_supported_args(): array {
+		return array(
+			self::TERMS_ARG,
+			self::TERM_ID_ARG,
+		);
+	}
+
 	public function parse_single_source( array $args ): ?Layout_Source {
 		$item_id = self::get_single_item_id( $args );
 

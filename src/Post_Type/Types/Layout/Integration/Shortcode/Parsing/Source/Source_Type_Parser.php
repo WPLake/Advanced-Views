@@ -27,4 +27,9 @@ interface Source_Type_Parser {
 	 * @return Layout_Source|null Null if the arguments are invalid.
 	 */
 	public function parse_multi_source( array $args, Common_Arguments $common_arguments ): ?Layout_Source;
+
+	/**
+	 * @return string[] The names of the shortcode arguments the parser reads.
+	 */
+	public static function get_supported_args(): array;
 }

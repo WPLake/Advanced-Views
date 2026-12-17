@@ -20,6 +20,13 @@ final class User_Source_Parser implements Source_Type_Parser {
 	const USERS_ARG   = 'users';
 	const USER_ID_ARG = 'user-id';
 
+	public static function get_supported_args(): array {
+		return array(
+			self::USERS_ARG,
+			self::USER_ID_ARG,
+		);
+	}
+
 	public function parse_single_source( array $args ): ?Layout_Source {
 		$item_id = self::get_single_item_id( $args );
 
