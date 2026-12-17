@@ -131,6 +131,7 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 			'isPostboxRequestRequired' => $is_post_box_request_required,
 			'allFieldChoicesInEnglish' => $this->get_all_field_choices_in_english(),
 			'enginesMeta'              => $engines_meta,
+			'lazyFields'               => $this->get_lazy_fields( $post ),
 		);
 	}
 
@@ -170,6 +171,15 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 		$theme_settings  = $this->resolve_theme_settings( $post );
 
 		return $this->define_editor_mods( $editors_js_data, $theme_settings );
+	}
+
+	/**
+	 * Ready HTML for the elements filled only when their ACF field becomes visible: selector => HTML.
+	 *
+	 * @return array<string,string>
+	 */
+	protected function get_lazy_fields( WP_Post $post ): array {
+		return array();
 	}
 
 	/**

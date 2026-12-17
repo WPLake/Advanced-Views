@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Parsing;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -85,7 +85,7 @@ final class Source_Parser {
 
 		return $layout_settings->is_multiple() ?
 			$parser->parse_multi_source( $args, $common_arguments ) :
-			$parser->parse_single_source( $args );
+			$parser->parse_single_source( $args, $common_arguments );
 	}
 
 	/**

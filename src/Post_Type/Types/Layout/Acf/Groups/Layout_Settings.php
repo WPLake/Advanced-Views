@@ -30,6 +30,7 @@ class Layout_Settings extends Cpt_Settings {
 	const FIELD_PHP_VARIABLES        = 'php_variables';
 	const FIELD_TEMPLATE_TAB         = 'template_tab';
 	const FIELD_FRONTEND_TAB         = 'frontend_tab';
+	const FIELD_PREVIEW_TAB          = 'preview_tab';
 	const FIELD_SOURCE_MENUS         = 'source_menus';
 	const FIELD_SOURCE_ROLES_WITH    = 'source_roles_with';
 	const FIELD_SOURCE_ROLES_WITHOUT = 'source_roles_without';
@@ -242,6 +243,24 @@ class Layout_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type tab
+	 * @label Preview
+	 */
+	public bool $preview_tab;
+	/**
+	 * @a-type message
+	 * @label Preview Options
+	 * @message 1. The preview is loaded according to the current shortcode setup, see the Embedding Shortcode tab. <br> 2. Click Save to see the latest preview. <br> 3. The preview is a visualizer: it doesn't include the site styles, so the front look will differ in styles.
+	 */
+	public string $preview_info;
+	/**
+	 * @a-type message
+	 * @label Preview
+	 * @message <div id="av-layout-preview"></div>
+	 */
+	public string $preview_container;
+
+	/**
+	 * @a-type tab
 	 * @label Visibility by Role
 	 * @a-order 2
 	 */
@@ -337,7 +356,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @label Post Selections
 	 * @instructions The posts of the selected Post Selections are displayed in the given order, without de-duplication. Can't be combined with the 'Posts' field.
 	 * @var string[]
-	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "post"}, {"field": "local_acf_views_view__item-format","operator": "==","value": "multiple"}]]
+	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "post"}]]
 	 * @a-order 2
 	 */
 	public array $source_post_selections;

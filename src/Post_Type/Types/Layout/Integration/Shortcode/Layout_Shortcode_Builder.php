@@ -1,0 +1,75 @@
+<?php
+
+declare( strict_types=1 );
+
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode;
+
+defined( 'ABSPATH' ) || exit;
+
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Comment\Comment_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Menu\Menu_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Options\Options_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Post\Post_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Term\Term_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\User\User_Source_Parser;
+
+/**
+ * Translates the Embedding Shortcode tab settings of a Layout into the shortcode arguments (without the 'id').
+ */
+final class Layout_Shortcode_Builder {
+	/**
+	 * @return array<string,string>
+	 */
+	public static function build_arguments( Layout_Settings $layout_settings ): array {
+		if ( Layout_Settings::SOURCE_TYPE_DEFINED === $layout_settings->source_type ) {
+			return self::build_defined_arguments( $layout_settings );
+		}
+
+		return array();
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	protected static function build_defined_arguments( Layout_Settings $layout_settings ): array {
+		$type_arguments = self::get_type_arguments( $layout_settings );
+		$arguments      = $type_arguments[ $layout_settings->item_type ] ?? array();
+		$stringified    = array_map(
+			fn( $value ): string => is_array( $value ) ? implode( ',', $value ) : (string) $value,
+			$arguments
+		);
+
+		return array_filter(
+			$stringified,
+			fn( string $value ): bool => strlen( $value ) > 0
+		);
+	}
+
+	/**
+	 * @return array<string,array<string,mixed>>
+	 */
+	protected static function get_type_arguments( Layout_Settings $layout_settings ): array {
+		return array(
+			Layout_Settings::ITEM_TYPE_POST    => array(
+				Post_Source_Parser::POST_SELECTIONS_ARG => $layout_settings->source_post_selections,
+				Post_Source_Parser::POSTS_ARG           => $layout_settings->source_posts,
+			),
+			Layout_Settings::ITEM_TYPE_USER    => array(
+				User_Source_Parser::USERS_ARG => $layout_settings->source_users,
+			),
+			Layout_Settings::ITEM_TYPE_TERM    => array(
+				Term_Source_Parser::TERMS_ARG => $layout_settings->source_terms,
+			),
+			Layout_Settings::ITEM_TYPE_COMMENT => array(
+				Comment_Source_Parser::COMMENTS_ARG => $layout_settings->source_comments,
+			),
+			Layout_Settings::ITEM_TYPE_MENU    => array(
+				Menu_Source_Parser::MENUS_ARG => $layout_settings->source_menus,
+			),
+			Layout_Settings::ITEM_TYPE_OPTIONS => array(
+				Options_Source_Parser::OPTIONS_PAGE_ARG => $layout_settings->source_options_page,
+			),
+		);
+	}
+}

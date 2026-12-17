@@ -23,7 +23,7 @@ final class Options_Source_Parser implements Source_Type_Parser {
 		return array( self::OPTIONS_PAGE_ARG );
 	}
 
-	public function parse_single_source( array $args ): Layout_Source {
+	public function parse_single_source( array $args, Common_Arguments $common_arguments ): Layout_Source {
 		$page = self::get_page( $args );
 
 		return new Options_Source( $page );

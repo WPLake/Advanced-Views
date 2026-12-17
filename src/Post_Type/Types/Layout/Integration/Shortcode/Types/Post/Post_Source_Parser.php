@@ -45,7 +45,19 @@ final class Post_Source_Parser implements Source_Type_Parser {
 		);
 	}
 
-	public function parse_single_source( array $args ): ?Layout_Source {
+	public function parse_single_source( array $args, Common_Arguments $common_arguments ): ?Layout_Source {
+		$selection_ids = List_Parser::get_list( $args, self::POST_SELECTIONS_ARG );
+
+		$has_selections = count( $selection_ids ) > 0;
+
+		// the selections have the priority over the posts, and the first post of them is taken.
+		if ( $has_selections ) {
+			$post_ids       = $this->get_selection_post_ids( $selection_ids, $common_arguments );
+			$first_post_ids = array_slice( $post_ids, 0, 1 );
+
+			return new Post_Source( $first_post_ids );
+		}
+
 		$item_id = $this->get_single_item_id( $args );
 
 		if ( is_int( $item_id ) ) {

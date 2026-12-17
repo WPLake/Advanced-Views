@@ -12,6 +12,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Meta_Boxes;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Relations\Relation_Html_Printer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layout_Shortcode_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Post;
@@ -84,13 +85,16 @@ class Layout_Meta_Boxes extends Cpt_Meta_Boxes {
 		$is_internal_usage    = $view_data->is_for_internal_usage_only();
 		$postbox              = $this->get_postbox();
 
+		$shortcode_arguments = Layout_Shortcode_Builder::build_arguments( $view_data );
+
 		$postbox->print_postbox_shortcode(
 			$short_view_unique_id,
 			false,
 			$this->layouts_cpt,
 			$title,
 			false,
-			$is_internal_usage
+			$is_internal_usage,
+			$shortcode_arguments
 		);
 	}
 

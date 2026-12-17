@@ -27,7 +27,8 @@ class Postbox_Printer {
 		Public_Cpt $public_cpt,
 		string $entry_name,
 		bool $is_single,
-		bool $is_internal_usage_only = false
+		bool $is_internal_usage_only = false,
+		array $arguments = array()
 	): void {
 		$nodes = $this->postbox_shortcode_nodes(
 			$unique_id,
@@ -35,13 +36,16 @@ class Postbox_Printer {
 			$public_cpt,
 			$entry_name,
 			$is_single,
-			$is_internal_usage_only
+			$is_internal_usage_only,
+			$arguments
 		);
 
 		$this->html_renderer->print_html( ...$nodes );
 	}
 
 	/**
+	 * @param array<string,string> $arguments Extra shortcode arguments, name => value.
+	 *
 	 * @return Html_Node[]
 	 */
 	public function postbox_shortcode_nodes(
@@ -50,19 +54,21 @@ class Postbox_Printer {
 		Public_Cpt $public_cpt,
 		string $entry_name,
 		bool $is_single,
-		bool $is_internal_usage_only = false
+		bool $is_internal_usage_only = false,
+		array $arguments = array()
 	): array {
 		if ( $is_internal_usage_only ) {
 			return array( __( '(internal use only)', 'acf-views' ) );
 		}
 
 		$shortcode_name = $public_cpt->shortcode();
+		$arguments      = array_merge( array( 'id' => $unique_id ), $arguments );
+		$arguments_text = self::shortcode_arguments( $arguments );
 		$shortcode      = sprintf(
-			'[%s name="%s" %s="%s"]',
+			'[%s name="%s"%s]',
 			$shortcode_name,
 			$entry_name,
-			'id',
-			$unique_id
+			$arguments_text
 		);
 
 		return array( self::shortcode_tags( $shortcode, $is_short, $is_single ) );
@@ -103,6 +109,20 @@ class Postbox_Printer {
 		);
 
 		$this->html_renderer->print_html( $tags );
+	}
+
+	/**
+	 * @param array<string,string> $arguments
+	 */
+	protected static function shortcode_arguments( array $arguments ): string {
+		$names = array_keys( $arguments );
+		$pairs = array_map(
+			fn( string $name, string $value ): string => sprintf( ' %s="%s"', $name, $value ),
+			$names,
+			$arguments
+		);
+
+		return implode( '', $pairs );
 	}
 
 	protected static function shortcode_tags( string $shortcode, bool $is_short, bool $is_single ): Html_Tag {

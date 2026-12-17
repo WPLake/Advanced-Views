@@ -19,7 +19,7 @@ interface Source_Type_Parser {
 	 *
 	 * @return Layout_Source|null Null if the arguments are invalid.
 	 */
-	public function parse_single_source( array $args ): ?Layout_Source;
+	public function parse_single_source( array $args, Common_Arguments $common_arguments ): ?Layout_Source;
 
 	/**
 	 * @param array<string,mixed> $args

@@ -19,8 +19,12 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Setting
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Layout_Template_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Layout_Preview_Page;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layout_Shortcode_Builder;
+use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
 use WP_Post;
+use function Org\Wplake\Advanced_Views\Template\Html\tag;
 
 final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	const REST_REFRESH_ROUTE = '/view-refresh';
@@ -30,6 +34,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	protected Layout_Template_Generator $template_generator;
 	protected Layout_Meta_Boxes $layout_meta_boxes;
 	protected Layout_Git_Box $layout_git_box;
+	protected Html_Renderer $html_renderer;
 
 	public function __construct(
 		Layout_Cpt $public_cpt,
@@ -41,7 +46,8 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		Settings_Storage $settings,
 		Layout_Template_Generator $template_generator,
 		Layout_Meta_Boxes $layout_meta_boxes,
-		Layout_Git_Box $layout_git_box
+		Layout_Git_Box $layout_git_box,
+		Html_Renderer $html_renderer
 	) {
 		parent::__construct(
 			$public_cpt,
@@ -58,6 +64,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		$this->template_generator        = $template_generator;
 		$this->layout_meta_boxes       = $layout_meta_boxes;
 		$this->layout_git_box          = $layout_git_box;
+		$this->html_renderer           = $html_renderer;
 	}
 
 	protected function get_interactive_response( WP_Post $post ): array {
@@ -73,10 +80,23 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		$layout_response = array(
 			'textareaItems'         => $textarea_items,
 			'elements'              => $elements,
+			'lazyFields'            => $this->get_lazy_fields( $post ),
 			'autocompleteVariables' => $autocomplete_variables,
 		);
 
 		return array_merge( $parent_response, $layout_response );
+	}
+
+	protected function get_lazy_fields( WP_Post $post ): array {
+		$layout_settings = $this->layout_settings_storage->get( $post->post_name );
+
+		if ( $layout_settings->isLoaded() ) {
+			return array(
+				'#av-layout-preview' => $this->compose_preview_iframe( $layout_settings ),
+			);
+		}
+
+		return array();
 	}
 
 	protected function get_editor_fields(): array {
@@ -112,6 +132,8 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		$title             = get_the_title( $post );
 		$is_internal_usage = $layout_settings->is_for_internal_usage_only();
 
+		$shortcode_arguments = Layout_Shortcode_Builder::build_arguments( $layout_settings );
+
 		ob_start();
 		$this->postbox->print_postbox_shortcode(
 			$unique_id,
@@ -119,7 +141,8 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 			$this->public_cpt,
 			$title,
 			false,
-			$is_internal_usage
+			$is_internal_usage,
+			$shortcode_arguments
 		);
 		$shortcodes = (string) ob_get_clean();
 
@@ -209,5 +232,24 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 				'isFieldsOnly'      => true,
 			),
 		);
+	}
+
+	protected function compose_preview_iframe( Layout_Settings $layout_settings ): string {
+		$unique_id     = $layout_settings->get_unique_id( true );
+		$arguments     = Layout_Shortcode_Builder::build_arguments( $layout_settings );
+		$url_arguments = array_merge( array( 'id' => $unique_id ), $arguments );
+		$url           = Layout_Preview_Page::build_preview_url( $url_arguments );
+		$title         = __( 'Layout preview', 'acf-views' );
+
+		$iframe = tag( 'iframe' )
+			->attributes(
+				array(
+					'class' => 'av-layout-preview__frame',
+					'src'   => $url,
+					'title' => $title,
+				)
+			);
+
+		return $this->html_renderer->render_html( $iframe );
 	}
 }

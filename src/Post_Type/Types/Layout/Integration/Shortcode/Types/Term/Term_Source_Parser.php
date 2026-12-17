@@ -27,7 +27,7 @@ final class Term_Source_Parser implements Source_Type_Parser {
 		);
 	}
 
-	public function parse_single_source( array $args ): ?Layout_Source {
+	public function parse_single_source( array $args, Common_Arguments $common_arguments ): ?Layout_Source {
 		$item_id = self::get_single_item_id( $args );
 
 		if ( is_int( $item_id ) ) {

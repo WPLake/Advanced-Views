@@ -41,6 +41,16 @@ final class Layout_Preview_Page extends Actor_Base implements Actor {
 		self::add_action( 'template_redirect', array( $this, 'print_preview_page' ), 0 );
 	}
 
+	/**
+	 * @param array<string,string> $args The shortcode arguments, including the 'id'.
+	 */
+	public static function build_preview_url( array $args ): string {
+		$page_path = sprintf( '/%s', self::PAGE_SLUG );
+		$page_url  = home_url( $page_path );
+
+		return add_query_arg( $args, $page_url );
+	}
+
 	public function print_preview_page(): void {
 		if ( Avf_User::can_manage() ) {
 			$this->print_preview_document();
