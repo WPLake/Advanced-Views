@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Provider;
 defined( 'ABSPATH' ) || exit;
 
 use Exception;
+use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Post_Selection_Cpt;
 use Org\Wplake\Advanced_Views\Post_Query\Core\Context\Query_Context;
 use Org\Wplake\Advanced_Views\Post_Query\Provider\Post_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
@@ -23,9 +24,14 @@ final class Selection_Post_Provider implements Post_Provider {
 		$this->post_query       = $post_query;
 	}
 
-	public function get_posts( string $full_source_id, Query_Context $context ): array {
+	public function get_posts( string $unique_id, Query_Context $context ): array {
+		$unique_id = $this->settings_storage->get_unique_id_from_shortcode_id(
+			$unique_id,
+			Hard_Post_Selection_Cpt::cpt_name()
+		);
+
 		try {
-			$selection_settings = $this->settings_storage->get( $full_source_id );
+			$selection_settings = $this->settings_storage->get( $unique_id );
 		} catch ( Exception $exception ) {
 			return array();
 		}

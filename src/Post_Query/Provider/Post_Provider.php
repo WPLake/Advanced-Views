@@ -10,8 +10,9 @@ defined( 'ABSPATH' ) || exit;
 
 interface Post_Provider {
 	/**
-	 * @param string $full_source_id The full unique id of the source, as stored (e.g. the Selection one with the prefix)
+	 * @param string $unique_id The unique id of the source, as stored (e.g. the Selection one with or without the prefix)
+	 *
 	 * @return int[] post IDs in the query order, empty if the source is not found
 	 */
-	public function get_posts( string $full_source_id, Query_Context $context ): array;
+	public function get_posts( string $unique_id, Query_Context $context ): array;
 }

@@ -52,7 +52,7 @@ final class Layout_Shortcode_Builder {
 	protected static function get_type_arguments( Layout_Settings $layout_settings ): array {
 		return array(
 			Layout_Settings::ITEM_TYPE_POST    => array(
-				Post_Source_Parser::POST_SELECTIONS_ARG => $layout_settings->source_post_selections,
+				Post_Source_Parser::POST_SELECTIONS_ARG => self::shorten_unique_ids( $layout_settings->source_post_selections ),
 				Post_Source_Parser::POSTS_ARG           => $layout_settings->source_posts,
 			),
 			Layout_Settings::ITEM_TYPE_USER    => array(
@@ -70,6 +70,20 @@ final class Layout_Shortcode_Builder {
 			Layout_Settings::ITEM_TYPE_OPTIONS => array(
 				Options_Source_Parser::OPTIONS_PAGE_ARG => $layout_settings->source_options_page,
 			),
+		);
+	}
+
+	/**
+	 * The shortcode uses the short ids (without the prefix), same as the Selection shortcode itself.
+	 *
+	 * @param string[] $unique_ids
+	 *
+	 * @return string[]
+	 */
+	protected static function shorten_unique_ids( array $unique_ids ): array {
+		return array_map(
+			fn( string $unique_id ): string => explode( '_', $unique_id )[1] ?? $unique_id,
+			$unique_ids
 		);
 	}
 }

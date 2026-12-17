@@ -249,7 +249,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type message
 	 * @label Preview Notes
-	 * @message The preview uses the current shortcode configuration – see the Embedding Shortcode tab. <br> Click Save to see the latest preview. <br><br> Limitations: <br> 1. Contextless: unlike the frontend, the preview does not have access to a context post, so define it explicitly in the shortcode. <br> 2. The preview is a standalone visualizer: it doesn’t include the site styles, so the front look will differ in styles.
+	 * @message The preview uses the current shortcode configuration – see the Embedding Shortcode tab. <br> Click Save to refresh the preview. You can resize the preview box by dragging its bottom-right corner. <br><br> Limitations: <br> 1. Contextless: unlike the frontend, the preview does not have access to a context post, so define a source explicitly in the shortcode. <br> 2. The preview is a standalone visualizer: it doesn’t include the site styles, so the front look will differ in styles.
 	 */
 	public string $preview_info;
 	/**
