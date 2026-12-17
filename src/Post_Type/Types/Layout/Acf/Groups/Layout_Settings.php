@@ -148,18 +148,15 @@ class Layout_Settings extends Cpt_Settings {
 	public bool $template_tab;
 	/**
 	 * @a-type textarea
-	 * @new_lines br
-	 * @label Default Template
-	 * @instructions Output preview of the generated template, using the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>chosen template engine</a>. <br> Important! Publish or Update your Layout to see the latest markup.
+	 * @label (read-only)
+	 * @instructions The Default Template is updated automatically and remains in use until a Custom Template is provided. Use it as a reference when creating your own template. <br><br> <strong>Full-Screen Mode:</strong> Click the brackets icon on the right to expand the editor. <br> <strong>Format Code:</strong> Press <strong>Ctrl (Cmd) + Alt + L</strong> to automatically format the code. <br> <strong>Search &amp; Replace:</strong> Press <strong>Ctrl + F</strong> to search for or replace text.
+	 */
+	public string $custom_markup;
+	/**
+	 * @a-type textarea
 	 * @disabled 1
 	 */
 	public string $markup;
-	/**
-	 * @a-type textarea
-	 * @label Custom Template
-	 * @instructions Write your own template with full control over the HTML markup. <br> Copy the Default Template code and make your changes. <br><br> Check out our Docs to learn more about the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>available template engines</a>. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
-	 */
-	public string $custom_markup;
 	/**
 	 * @a-type textarea
 	 * @label PHP Controller
@@ -231,13 +228,13 @@ class Layout_Settings extends Cpt_Settings {
 	public bool $frontend_tab;
 	/**
 	 * @a-type textarea
-	 * @label CSS Code
+	 * @label CSS Snippet
 	 * @instructions Define your CSS style rules. <br> Rules defined here will be added within &lt;style&gt;&lt;/style&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts are available: <br><br>  1. '#layout' as a unique instance selector, will be replaced with '.avf-layout--id--{x}' <br> 2. '#layout__' as a full element selector, so '#layout__element' will be replaced with '.avf-layout--id--{x} .avf-layout__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-layout__element' <br> Note: all the shortcuts are compatible with the BEM name option.
 	 */
 	public string $css_code;
 	/**
 	 * @a-type textarea
-	 * @label JavaScript Code
+	 * @label JavaScript Snippet
 	 * @instructions Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
 	 * @a-pro The field must be not required or have default value!
 	 */
@@ -431,6 +428,10 @@ class Layout_Settings extends Cpt_Settings {
 		}
 
 		switch ( $field_info->getName() ) {
+			case self::FIELD_MARKUP:
+				// the joined editor switcher tabs are the labels
+				$field_info->setArgument( 'label', '' );
+				break;
 			case self::FIELD_PHP_VARIABLES:
 				$field_info->setArgument(
 					'default_value',

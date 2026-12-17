@@ -126,6 +126,7 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 			'mods'                     => ACE_Mods::get_all(),
 			'markupTextarea'           => $this->resolve_editor_data( $post ),
 			'fieldSelect'              => $this->get_select_fields(),
+			'joinedEditors'            => $this->compose_joined_editors(),
 			'isWordpressComHosting'    => Plugin::is_wordpress_com_hosting(),
 			'isPostboxRequestRequired' => $is_post_box_request_required,
 			'allFieldChoicesInEnglish' => $this->get_all_field_choices_in_english(),
@@ -185,6 +186,40 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 	 * @return FieldsList
 	 */
 	abstract protected function get_select_fields(): array;
+
+	/**
+	 * Groups of fields shown as one editor, with a tab per field (the order is the tabs order)
+	 *
+	 * @return string[][]
+	 */
+	abstract protected function get_joined_editors(): array;
+
+	/**
+	 * @return array<string,string> field name => tab label
+	 */
+	abstract protected function get_editor_tab_labels(): array;
+
+	/**
+	 * @return array<int,array<int,array<string,string>>>
+	 */
+	protected function compose_joined_editors(): array {
+		$tab_labels = $this->get_editor_tab_labels();
+
+		return array_map(
+			fn( array $field_names )=>array_map(
+				fn( string $field_name )=>array(
+					'selector' => self::resolve_selector( $field_name ),
+					'label'    => $tab_labels[ $field_name ] ?? $field_name,
+				),
+				$field_names
+			),
+			$this->get_joined_editors()
+		);
+	}
+
+	protected static function resolve_selector( string $field_name ): string {
+		return sprintf( '.acf-field[data-name="%s"]', $field_name );
+	}
 
 	protected function resolve_theme_settings( WP_Post $post ): Cpt_Theme_Settings {
 		$cpt_settings = 'publish' === $post->post_status ?

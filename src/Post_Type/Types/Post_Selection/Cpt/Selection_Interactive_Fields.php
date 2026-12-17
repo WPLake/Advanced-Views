@@ -171,33 +171,12 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 	protected function get_editors_js_data(): array {
 		return array(
 			array(
-				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_CSS_CODE ),
-				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_CSS_AND_JS_TAB ),
+				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_EXTRA_QUERY_ARGUMENTS ),
+				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_DEVELOPER_TAB ),
 				'isReadOnly'    => false,
-				'mode'          => ACE_Mods::CSS,
-				'linkTitle'     => __( 'CSS Code', 'acf-views' ),
-			),
-			array(
-				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_JS_CODE ),
-				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_CSS_AND_JS_TAB ),
-				'isReadOnly'    => false,
-				'mode'          => ACE_Mods::JAVASCRIPT,
-				'linkTitle'     => __( 'JS Code', 'acf-views' ),
-			),
-			array(
-				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_QUERY_PREVIEW ),
-				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_PREVIEW_TAB ),
-				'isReadOnly'    => true,
-				'mode'          => ACE_Mods::TWIG,
-				'linkTitle'     => __( 'Query Preview', 'acf-views' ),
-			),
-			array(
-				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_MARKUP ),
-				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_TEMPLATE_TAB ),
-				'isReadOnly'    => true,
-				// this field mode depends on the instance settings.
+				// null ensures engine is resolved automatically.
 				'mode'          => null,
-				'linkTitle'     => __( 'Default Template', 'acf-views' ),
+				'linkTitle'     => __( 'PHP Controller', 'acf-views' ),
 			),
 			array(
 				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_CUSTOM_MARKUP ),
@@ -208,13 +187,50 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 				'linkTitle'     => __( 'Custom Template', 'acf-views' ),
 			),
 			array(
-				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_EXTRA_QUERY_ARGUMENTS ),
-				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_DEVELOPER_TAB ),
-				'isReadOnly'    => false,
-				// null ensures engine is resolved automatically.
+				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_MARKUP ),
+				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_TEMPLATE_TAB ),
+				'isReadOnly'    => true,
+				// this field mode depends on the instance settings.
 				'mode'          => null,
-				'linkTitle'     => __( 'PHP Controller', 'acf-views' ),
+				'linkTitle'     => __( 'Default Template', 'acf-views' ),
 			),
+			array(
+				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_CSS_CODE ),
+				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_CSS_AND_JS_TAB ),
+				'isReadOnly'    => false,
+				'mode'          => ACE_Mods::CSS,
+				'linkTitle'     => __( 'CSS Snippet', 'acf-views' ),
+			),
+			array(
+				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_JS_CODE ),
+				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_CSS_AND_JS_TAB ),
+				'isReadOnly'    => false,
+				'mode'          => ACE_Mods::JAVASCRIPT,
+				'linkTitle'     => __( 'JavaScript Snippet', 'acf-views' ),
+			),
+			array(
+				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_QUERY_PREVIEW ),
+				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_PREVIEW_TAB ),
+				'isReadOnly'    => true,
+				'mode'          => ACE_Mods::TWIG,
+				'linkTitle'     => __( 'Query Preview', 'acf-views' ),
+			),
+		);
+	}
+
+	protected function get_joined_editors(): array {
+		return array(
+			array(
+				Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_CUSTOM_MARKUP ),
+				Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_MARKUP ),
+			),
+		);
+	}
+
+	protected function get_editor_tab_labels(): array {
+		return array(
+			Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_MARKUP )        => __( 'Default Template', 'acf-views' ),
+			Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_CUSTOM_MARKUP ) => __( 'Custom Template', 'acf-views' ),
 		);
 	}
 

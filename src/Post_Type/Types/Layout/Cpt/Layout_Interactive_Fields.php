@@ -139,26 +139,12 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	protected function get_editors_js_data(): array {
 		return array(
 			array(
-				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_CSS_CODE ),
-				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_FRONTEND_TAB ),
-				'isReadOnly'    => false,
-				'mode'          => ACE_Mods::CSS,
-				'linkTitle'     => __( 'CSS Code', 'acf-views' ),
-			),
-			array(
-				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_JS_CODE ),
-				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_FRONTEND_TAB ),
-				'isReadOnly'    => false,
-				'mode'          => ACE_Mods::JAVASCRIPT,
-				'linkTitle'     => __( 'JS Code', 'acf-views' ),
-			),
-			array(
-				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_MARKUP ),
+				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_PHP_VARIABLES ),
 				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_TEMPLATE_TAB ),
-				'isReadOnly'    => true,
-				// this field mode depends on the instance settings.
+				'isReadOnly'    => false,
+				// null ensures engine is resolved automatically.
 				'mode'          => null,
-				'linkTitle'     => __( 'Default Template', 'acf-views' ),
+				'linkTitle'     => __( 'PHP Controller', 'acf-views' ),
 			),
 			array(
 				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_CUSTOM_MARKUP ),
@@ -169,13 +155,43 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 				'linkTitle'     => __( 'Custom Template', 'acf-views' ),
 			),
 			array(
-				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_PHP_VARIABLES ),
+				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_MARKUP ),
 				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_TEMPLATE_TAB ),
-				'isReadOnly'    => false,
-				// null ensures engine is resolved automatically.
+				'isReadOnly'    => true,
+				// this field mode depends on the instance settings.
 				'mode'          => null,
-				'linkTitle'     => __( 'PHP Controller', 'acf-views' ),
+				'linkTitle'     => __( 'Default Template', 'acf-views' ),
 			),
+			array(
+				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_CSS_CODE ),
+				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_FRONTEND_TAB ),
+				'isReadOnly'    => false,
+				'mode'          => ACE_Mods::CSS,
+				'linkTitle'     => __( 'CSS Snippet', 'acf-views' ),
+			),
+			array(
+				'idSelector'    => Layout_Settings::get_acf_field_id( Layout_Settings::FIELD_JS_CODE ),
+				'tabIdSelector' => Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_FRONTEND_TAB ),
+				'isReadOnly'    => false,
+				'mode'          => ACE_Mods::JAVASCRIPT,
+				'linkTitle'     => __( 'JavaScript Snippet', 'acf-views' ),
+			),
+		);
+	}
+
+	protected function get_joined_editors(): array {
+		return array(
+			array(
+				Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_CUSTOM_MARKUP ),
+				Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_MARKUP ),
+			),
+		);
+	}
+
+	protected function get_editor_tab_labels(): array {
+		return array(
+			Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_MARKUP )        => __( 'Default Template', 'acf-views' ),
+			Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_CUSTOM_MARKUP ) => __( 'Custom Template', 'acf-views' ),
 		);
 	}
 

@@ -149,22 +149,19 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	public bool $template_tab;
 	/**
 	 * @a-type textarea
-	 * @new_lines br
-	 * @label Default Selection Template
-	 * @instructions Output preview of the generated template using the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>chosen template engine</a>. <br> Important! Publish or Update your Post Selection to see the latest markup.
-	 * @disabled 1
+	 * @label (read-only)
+	 * @instructions The Default Template is updated automatically and remains in use until a Custom Template is provided. Use it as a reference when creating your own template. <br><br> <strong>Full-Screen Mode:</strong> Click the brackets icon on the right to expand the editor. <br> <strong>Format Code:</strong> Press <strong>Ctrl (Cmd) + Alt + L</strong> to automatically format the code. <br> <strong>Search &amp; Replace:</strong> Press <strong>Ctrl + F</strong> to search for or replace text.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 320
 	 */
-	public string $markup;
+	public string $custom_markup;
 	/**
 	 * @a-type textarea
-	 * @label Custom Selection Template
-	 * @instructions Write your own template with full control over the HTML markup. <br> Copy the Default Template code and make your changes. <br><br> Check out our Docs to learn more about the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>available template engines</a>. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace). <br><br> Make sure you've retained all the default classes; otherwise, pagination won't work.
+	 * @disabled 1
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 330
 	 */
-	public string $custom_markup;
+	public string $markup;
 	/**
 	 * @a-type select
 	 * @label Template Engine
@@ -183,7 +180,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	public bool $css_and_js_tab;
 	/**
 	 * @a-type textarea
-	 * @label CSS Code
+	 * @label CSS Snippet
 	 * @instructions Define your CSS style rules. <br> Rules defined here will be added within &lt;style&gt;&lt;/style&gt; tags ONLY to pages that have this Post Selection. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts are available: <br><br>  1. '#selection' as a unique instance selector, will be replaced with '.avf-selection--id--{x}' <br> 2. '#selection__' as a full element selector, so '#selection__element' will be replaced with '.avf-selection--id--{x} .avf-selection__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-selection__element' <br> Note: all the shortcuts are compatible with the BEM name option.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 360
@@ -191,7 +188,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	public string $css_code;
 	/**
 	 * @a-type textarea
-	 * @label JavaScript Code
+	 * @label JavaScript Snippet
 	 * @instructions Configure libraries or add custom code to your Post Selection.<br><br> By default, the Post Selection is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this Post Selection. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
 	 * @a-pro The field must be not required or have default value!
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]

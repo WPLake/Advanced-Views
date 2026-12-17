@@ -279,6 +279,10 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 		}
 
 		switch ( $field_info->getName() ) {
+			case self::FIELD_MARKUP:
+				// the joined editor switcher tabs are the labels
+				$field_info->setArgument( 'label', '' );
+				break;
 			case self::FIELD_EXTRA_QUERY_ARGUMENTS:
 				$field_info->setArgument(
 					'default_value',
