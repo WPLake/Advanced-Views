@@ -10,11 +10,16 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Gutenberg\Shortcode_Gutenberg_Block;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Parsing\Argument\Common_Arguments;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Parsing\Source\List_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Parsing\Source\Source_Type_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Post\Post_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Source_Parser_Router;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Term\Term_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\User\User_Resolver;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\User\User_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Legacy\Legacy_Source;
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\stringOrNull;
 
 /**
  * Picks the Source_Type_Parser of a Layout's item type.
@@ -60,12 +65,16 @@ final class Source_Parser {
 		$parser_class = $this->get_parser_class( $layout_settings, $args );
 
 		if ( is_string( $parser_class ) ) {
-			return $this->parse_source_with(
+			$source = $this->parse_source_with(
 				$parser_class,
 				$layout_settings,
 				$args,
 				$common_arguments
 			);
+
+			return $this->is_legacy( $layout_settings ) && $source instanceof Layout_Source ?
+				new Legacy_Source( $source, self::get_legacy_user_id( $args ) ) :
+				$source;
 		}
 
 		return null;
@@ -94,7 +103,7 @@ final class Source_Parser {
 	 * @return class-string<Source_Type_Parser>|null
 	 */
 	protected function get_parser_class( Layout_Settings $layout_settings, array $args ): ?string {
-		$is_legacy          = Layout_Settings::ITEM_TYPE_CUSTOM === $layout_settings->item_type;
+		$is_legacy          = $this->is_legacy( $layout_settings );
 		$is_legacy_multiple = $is_legacy && $layout_settings->is_multiple();
 
 		// the legacy type supports only single sources.
@@ -113,6 +122,26 @@ final class Source_Parser {
 		}
 
 		return null;
+	}
+
+	protected function is_legacy( Layout_Settings $layout_settings ): bool {
+		return Layout_Settings::ITEM_TYPE_CUSTOM === $layout_settings->item_type;
+	}
+
+	/**
+	 * The 'user-id' argument, the current user as the fallback (an invalid argument isn't replaced).
+	 *
+	 * @param array<string,mixed> $args
+	 */
+	protected static function get_legacy_user_id( array $args ): int {
+		$items = List_Parser::get_list( $args, User_Source_Parser::USER_ID_ARG );
+		$item  = stringOrNull( $items, 0 );
+
+		$user_id = is_string( $item ) ?
+			User_Resolver::validate_item( $item ) :
+			User_Resolver::get_context_id();
+
+		return $user_id ?? 0;
 	}
 
 	/**

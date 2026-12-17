@@ -56,6 +56,7 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Block\Block_Item;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Comment\Comment_Item;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Options\Options_Item;
@@ -203,8 +204,12 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	}
 
 	protected static function get_user_item_id( Item_Source $source ): int {
-		return $source instanceof User_Item ?
-			$source->get_id() :
+		if ( $source instanceof User_Item ) {
+			return $source->get_id();
+		}
+
+		return $source instanceof Item_Source_Base ?
+			$source->get_legacy_user_id() :
 			0;
 	}
 

@@ -71,8 +71,24 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 			array(
 				'textareaItems'         => $this->get_editor_field_values( $selection_settings ),
 				'elements'              => $this->get_postbox_elements_response( $post, $selection_settings ),
+				'lazyFields'            => $this->get_lazy_fields( $post ),
 				'autocompleteVariables' => $this->selection_factory->get_autocomplete_variables( $unique_id ),
 			)
+		);
+	}
+
+	protected function get_lazy_fields( WP_Post $post ): array {
+		$selection_settings = $this->selection_settings_storage->get( $post->post_name );
+
+		if ( ! $selection_settings->isLoaded() ) {
+			return array();
+		}
+
+		$field_name       = Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_PREVIEW_RESULTS );
+		$results_selector = sprintf( '.acf-field[data-name="%s"] .acf-input', $field_name );
+
+		return array(
+			$results_selector => $this->results_preview->render_results( $selection_settings ),
 		);
 	}
 
@@ -112,14 +128,7 @@ final class Selection_Interactive_Fields extends Cpt_Interactive_Fields {
 	 * @return array<string,mixed>
 	 */
 	protected function get_postbox_elements_response( WP_Post $post, Post_Selection_Settings $selection_settings ): array {
-		$field_name       = Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_PREVIEW_RESULTS );
-		$results_selector = sprintf( '.acf-field[data-name="%s"] .acf-input', $field_name );
-		$results_html     = $this->results_preview->render_results( $selection_settings );
-
-		$elements = array_merge(
-			array( $results_selector => $results_html ),
-			$this->selection_git_box->get_box_element_response( $post )
-		);
+		$elements = $this->selection_git_box->get_box_element_response( $post );
 
 		if ( $selection_settings->has_template() ) {
 			// the boxes exist only for templated Selections (see Selection_Meta_Boxes), otherwise the front reports them.
