@@ -220,7 +220,7 @@ __("Frontend", "acf-views");
 __("CSS Snippet", "acf-views");
 __("JavaScript Snippet", "acf-views");
 __("Preview", "acf-views");
-__("Preview Options", "acf-views");
+__("Preview Notes", "acf-views");
 __("Preview", "acf-views");
 __("Visibility by Role", "acf-views");
 __("Visiblity Options", "acf-views");
