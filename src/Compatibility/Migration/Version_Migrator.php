@@ -30,6 +30,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	private Logger $logger;
 	private Upgrade_Notice $upgrade_notice;
 	private Cache_Flusher $cache_flusher;
+	private bool $is_lock_owner;
 
 	public function __construct(
 		Plugin_Meta $plugin_meta,
@@ -43,6 +44,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$this->logger         = $logger;
 		$this->upgrade_notice = $upgrade_notice;
 		$this->cache_flusher  = $cache_flusher;
+		$this->is_lock_owner  = false;
 
 		$this->version_migrations = array();
 	}
@@ -61,37 +63,19 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		 * Run upgrade if the DB version is set, and different from the code version.
 		 * (it's unset until the plugin activation hook called, which happens later than wp_loaded)
 		 */
-		if ( '' === $db_version ||
-			$db_version === $code_version ) {
-			return;
+		$is_migration_needed = '' !== $db_version &&
+			$db_version !== $code_version;
+
+		if ( $is_migration_needed ) {
+			$this->add_migration_hooks();
 		}
-
-		// only at this hook can be sure that other plugin's functions are available.
-		self::add_action(
-			'plugins_loaded',
-			array(
-				$this,
-				'migrate_from_previous_version',
-			),
-			// with the priority higher than in the Data_Vendors.
-			Field_Provider_Cluster::PLUGINS_LOADED_HOOK_PRIORITY + 1
-		);
-
-		/**
-		 * Running lately, inside the "wp_loaded" hook ensures all migration hooks are called.
-		 *
-		 * Plus, we ensure that migration wasn't interrupted by some redirect or another request-breaker:
-		 * otherwise, we don't save the new version and will have another migration.
-		 */
-		self::add_action(
-			'wp_loaded',
-			array( $this, 'complete_version_migration' )
-		);
 	}
 
 	public static function is_version_lower( string $version, string $target_version ): bool {
-		if ( ! self::is_valid_version( $version ) ||
-			! self::is_valid_version( $target_version ) ) {
+		$is_invalid = ! self::is_valid_version( $version ) ||
+			! self::is_valid_version( $target_version );
+
+		if ( $is_invalid ) {
 			return false;
 		}
 
@@ -99,8 +83,12 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$target_version  = explode( '.', $target_version );
 
 		// check for IDE.
-		if ( 3 !== count( $current_version ) ||
-			3 !== count( $target_version ) ) {
+		$current_parts_count = count( $current_version );
+		$target_parts_count  = count( $target_version );
+		$is_malformed        = 3 !== $current_parts_count ||
+			3 !== $target_parts_count;
+
+		if ( $is_malformed ) {
 			return false;
 		}
 
@@ -166,6 +154,45 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	}
 
 	public function migrate_from_previous_version(): void {
+		$is_lock_acquired = Migration_Locker::acquire_lock();
+
+		if ( $is_lock_acquired ) {
+			$this->migrate_as_lock_owner();
+
+			return;
+		}
+
+		// a concurrent request is migrating already, it'll also save the new version.
+		$this->logger->info( 'Version upgrade is skipped, another request holds the migration lock' );
+	}
+
+	public function complete_version_migration(): void {
+		if ( $this->is_lock_owner ) {
+			$this->finish_migration();
+		}
+	}
+
+	public function migrate_from_version( string $from_version ): void {
+		$version_migrations = $this->get_version_migrations( $from_version );
+		$upgrade_context    = $this->get_upgrade_context( $from_version, $version_migrations );
+
+		$this->logger->info( 'Performing version upgrade', $upgrade_context );
+
+		foreach ( $version_migrations as $version_migration ) {
+			$migration_name = self::get_migration_name( $version_migration );
+			$case_context   = array( 'migration' => $migration_name );
+
+			$this->logger->info( 'Running version migration case', $case_context );
+
+			$version_migration->migrate();
+		}
+
+		$this->upgrade_notice->setup_upgrade_notice( $version_migrations );
+	}
+
+	protected function migrate_as_lock_owner(): void {
+		$this->is_lock_owner = true;
+
 		// previous error logs are not relevant anymore.
 		$this->logger->clear_error_logs();
 
@@ -175,48 +202,60 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$this->migrate_from_version( $previous_version );
 	}
 
-	public function complete_version_migration(): void {
+	protected function finish_migration(): void {
 		$this->cache_flusher->flush_caches();
 
 		$this->update_db_plugin_version();
 
+		Migration_Locker::release_lock();
+		$this->is_lock_owner = false;
+
 		$this->logger->info( 'Version upgrade is complete' );
 	}
 
-	public function migrate_from_version( string $from_version ): void {
-		$version_migrations = $this->get_version_migrations( $from_version );
+	/**
+	 * @param Version_Migration[] $version_migrations
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected function get_upgrade_context( string $from_version, array $version_migrations ): array {
+		$migration_names = self::get_migration_names( $version_migrations );
+		$current_version = $this->plugin_meta->get_version();
 
-		$version_migration_names = array_map(
-			fn( Version_Migration $version_migration )=> $this->get_migration_name( $version_migration ),
-			$version_migrations
+		return array(
+			'previous_version' => $from_version,
+			'current_version'  => $current_version,
+			'migrations'       => $migration_names,
 		);
-
-		$this->logger->info(
-			'Performing version upgrade',
-			array(
-				'previous_version' => $from_version,
-				'current_version'  => $this->plugin_meta->get_version(),
-				'migrations'       => $version_migration_names,
-			)
-		);
-
-		foreach ( $version_migrations as $version_migration ) {
-			$this->logger->info(
-				'Running version migration case',
-				array(
-					'migration' => $this->get_migration_name( $version_migration ),
-				)
-			);
-
-			$version_migration->migrate();
-		}
-
-		$this->upgrade_notice->setup_upgrade_notice( $version_migrations );
 	}
 
 	protected function update_db_plugin_version(): void {
 		$this->settings->set_version( $this->plugin_meta->get_version() );
 		$this->settings->save();
+	}
+
+	protected function add_migration_hooks(): void {
+		// only at this hook can be sure that other plugin's functions are available.
+		self::add_action(
+			'plugins_loaded',
+			array(
+				$this,
+				'migrate_from_previous_version',
+			),
+			// with the priority higher than in the Data_Vendors.
+			Field_Provider_Cluster::PLUGINS_LOADED_HOOK_PRIORITY + 1
+		);
+
+		/**
+		 * Running lately, inside the "wp_loaded" hook ensures all migration hooks are called.
+		 *
+		 * Plus, we ensure that migration wasn't interrupted by some redirect or another request-breaker:
+		 * otherwise, we don't save the new version and will have another migration.
+		 */
+		self::add_action(
+			'wp_loaded',
+			array( $this, 'complete_version_migration' )
+		);
 	}
 
 	/**
@@ -239,10 +278,22 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		return $target_migrations;
 	}
 
-	protected function get_migration_name( Migration $migration ): string {
+	protected static function get_migration_name( Migration $migration ): string {
 		$full_class_name  = get_class( $migration );
 		$class_name_parts = explode( '\\', $full_class_name );
 
 		return end( $class_name_parts );
+	}
+
+	/**
+	 * @param Version_Migration[] $version_migrations
+	 *
+	 * @return string[]
+	 */
+	protected static function get_migration_names( array $version_migrations ): array {
+		return array_map(
+			fn( Version_Migration $version_migration ) => self::get_migration_name( $version_migration ),
+			$version_migrations
+		);
 	}
 }
