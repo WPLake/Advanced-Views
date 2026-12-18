@@ -198,10 +198,10 @@ __("Add Sub Field", "acf-views");
 // Layout_Settings.php : labels
 
 __("Layout Name", "acf-views");
-__("Basics", "acf-views");
-__("Item Type", "acf-views");
-__("Item Format", "acf-views");
-__("Item Fields", "acf-views");
+__("Layout", "acf-views");
+__("Type", "acf-views");
+__("Format", "acf-views");
+__("Fields", "acf-views");
 __("Parent Group (for Nested Repeater or Flexible Layout)", "acf-views");
 __("Register Custom Gutenberg Block", "acf-views");
 __("Parent Field", "acf-views");
@@ -212,11 +212,12 @@ __("PHP Controller", "acf-views");
 __("Render Template When It's Empty", "acf-views");
 __("Template Engine", "acf-views");
 __("Web Component Type", "acf-views");
+__("Preserve Unnecessary Wrappers", "acf-views");
+__("Class Naming", "acf-views");
 __("Classes Generation", "acf-views");
 __("BEM Unique Name", "acf-views");
 __("CSS Classes", "acf-views");
 __("Add Classification Classes to the Markup", "acf-views");
-__("Do Not Skip Unused Wrappers", "acf-views");
 __("Use the Post ID as the Layout ID in the Markup (Legacy)", "acf-views");
 __("Frontend", "acf-views");
 __("CSS Snippet", "acf-views");
@@ -224,13 +225,13 @@ __("JavaScript Snippet", "acf-views");
 __("Preview", "acf-views");
 __("Preview Notes", "acf-views");
 __("Preview", "acf-views");
-__("Visibility by Role", "acf-views");
-__("Visiblity Options", "acf-views");
-__("Limit Visibility Only to Roles", "acf-views");
+__("Permissions", "acf-views");
+__("Permissions", "acf-views");
+__("Display Only to Roles", "acf-views");
 __("Hide Only from Roles", "acf-views");
 __("Binding", "acf-views");
 __("Binding Notes", "acf-views");
-__("Binding", "acf-views");
+__("Binding Locations", "acf-views");
 __("Embedding", "acf-views");
 __("Embedding Notes", "acf-views");
 __("Source Type", "acf-views");
@@ -259,11 +260,11 @@ __("By customizing the PHP Controller instance you can add extra variables to th
 __("By default, if all the selected fields are empty, the template won't be rendered. <br> Enable this option if you have specific logic inside the template and you want to render it even when all the fields are empty.", "acf-views");
 __("Choose one of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>supported template engines</a>, which will be used for this Layout.", "acf-views");
 __("By default, every Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, which allows you to work easily with the element in the JS code field. <br><br> Set it to 'None' if you're going to use the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>.", "acf-views");
+__("By default, empty wrappers in the markup are skipped to optimize the output. For example, the '__row' wrapper will be skipped if there is no field label. <br> Enable this feature if you need all the wrappers in the output.", "acf-views");
 __("Controls classes generation in the Default Template.", "acf-views");
 __("Define a unique <a target='_blank' href='https://getbem.com/introduction/'>BEM name</a> for the element that will be used in the markup, or leave it empty to use the default ('avf-layout').", "acf-views");
 __("Add a class name without a dot (e.g. “class-name”) or multiple classes with single space as a delimiter (e.g. “class-name1 class-name2”). <br> These classes are added to the wrapping HTML element. <a target='_blank' href='https://www.w3schools.com/cssref/sel_class.asp'>Learn more about CSS Classes</a>.", "acf-views");
 __("By default, the field name is added as a prefix to all inner classes. For example, the image within the 'avatar' field will have the '__avatar-image' class. <br> Enabling this setting adds the generic class as well, such as '__image'. This feature can be useful if you want to apply styles based on field types.", "acf-views");
-__("By default, empty wrappers in the markup are skipped to optimize the output. For example, the '__row' wrapper will be skipped if there is no field label. <br> Enable this feature if you need all the wrappers in the output.", "acf-views");
 __("Note: For backward compatibility purposes only. Enable this option if you have external CSS selectors that rely on outdated digital IDs.", "acf-views");
 __("Define your CSS style rules. <br> Rules defined here will be added within &lt;style&gt;&lt;/style&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts are available: <br><br>  1. '#layout' as a unique instance selector, will be replaced with '.avf-layout--id--{x}' <br> 2. '#layout__' as a full element selector, so '#layout__element' will be replaced with '.avf-layout--id--{x} .avf-layout__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-layout__element' <br> Note: all the shortcuts are compatible with the BEM name option.", "acf-views");
 __("Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
@@ -284,7 +285,7 @@ __("Note: For backward compatibility purposes only.", "acf-views");
 // Layout_Settings.php : buttons
 
 __("Add Field", "acf-views");
-__("Add Binding", "acf-views");
+__("Add Binding Location", "acf-views");
 
 // Layout_Settings.php : choices
 
@@ -426,7 +427,7 @@ __("Grid", "acf-views");
 // Post_Selection_Settings.php : labels
 
 __("Selection Name", "acf-views");
-__("Basics", "acf-views");
+__("Selection", "acf-views");
 __("Posts Source", "acf-views");
 __("Post Types", "acf-views");
 __("Post Statuses", "acf-views");

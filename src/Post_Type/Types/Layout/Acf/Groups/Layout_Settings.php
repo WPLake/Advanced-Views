@@ -79,7 +79,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type select
 	 * @label Type
 	 * @instructions The type of the data object the Layout displays.
-	 * @choices {"post":"Post — Any Type","user":"User","term":"Taxonomy Term","comment":"Comment","menu":"Menu","options":"Options Page","custom":"Custom"}
+	 * @choices {"post":"Post — Any Type","user":"User","term":"Taxonomy Term","comment":"Comment","menu":"Menu","options":"Options Page","custom":"Custom (e.g. nested repeater row)"}
 	 * @default_value post
 	 */
 	public string $item_type;
@@ -105,15 +105,11 @@ class Layout_Settings extends Cpt_Settings {
 	public array $items;
 
 	/**
-	 * @a-type select
-	 * @return_format value
-	 * @allow_null 1
-	 * @ui 1
-	 * @label Parent Group (for Nested Repeater or Flexible Layout)
-	 * @instructions Choose a Parent group when setting up Nested repeater or Flexible layout.
+	 * @a-type textarea
+	 * @label Admin Note
+	 * @instructions Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.
 	 */
-	public string $group;
-
+	public string $description;
 	/**
 	 * @a-type select
 	 * @label Register Custom Gutenberg Block
@@ -124,7 +120,16 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-pro The field must be not required or have default value!
 	 */
 	public string $gutenberg_block_vendor;
-
+	/**
+	 * @a-type select
+	 * @return_format value
+	 * @allow_null 1
+	 * @ui 1
+	 * @label Parent Field Group (only for nested Repeater or Flexible)
+	 * @instructions Choose a Parent group when setting up Nested repeater or Flexible layout.
+	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "==","value": "custom"}]]
+	 */
+	public string $group;
 	/**
 	 * @a-type select
 	 * @return_format value
@@ -132,15 +137,9 @@ class Layout_Settings extends Cpt_Settings {
 	 * @label Parent Field
 	 * @instructions If you're making an internal Layout for the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/flexible-field'>flexible</a> field, then fill out this field.
 	 * @a-pro The field must be not required or have default value!
-	 * @conditional_logic [[{"field": "local_acf_views_view__group","operator": "!=","value": ""}]]
+	 * @conditional_logic [[{"field": "local_acf_views_view__group","operator": "!=","value": ""}, {"field": "local_acf_views_view__item-type","operator": "==","value": "custom"}]]
 	 */
 	public string $parent_field;
-	/**
-	 * @a-type textarea
-	 * @label Admin Note
-	 * @instructions Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.
-	 */
-	public string $description;
 
 	/**
 	 * @a-type tab
@@ -187,6 +186,20 @@ class Layout_Settings extends Cpt_Settings {
 	 */
 	public string $web_component;
 	/**
+	 * @a-type true_false
+	 * @label Preserve Unnecessary Wrappers
+	 * @instructions By default, empty wrappers in the markup are skipped to optimize the output. For example, the '__row' wrapper will be skipped if there is no field label. <br> Enable this feature if you need all the wrappers in the output.
+	 */
+	public bool $is_with_unnecessary_wrappers;
+	/**
+	 * @a-type accordion
+	 * @label Class Naming
+	 * @open 0
+	 * @multi_expand 0
+	 * @endpoint 0
+	 */
+	public bool $classes_accordion;
+	/**
 	 * @a-type select
 	 * @label Classes Generation
 	 * @instructions Controls classes generation in the Default Template.
@@ -211,11 +224,10 @@ class Layout_Settings extends Cpt_Settings {
 	 */
 	public bool $is_with_common_classes;
 	/**
-	 * @a-type true_false
-	 * @label Do Not Skip Unused Wrappers
-	 * @instructions By default, empty wrappers in the markup are skipped to optimize the output. For example, the '__row' wrapper will be skipped if there is no field label. <br> Enable this feature if you need all the wrappers in the output.
+	 * @a-type accordion
+	 * @endpoint 1
 	 */
-	public bool $is_with_unnecessary_wrappers;
+	public bool $classes_accordion_end;
 	/**
 	 * @a-type true_false
 	 * @label Use the Post ID as the Layout ID in the Markup (Legacy)
