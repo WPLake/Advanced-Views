@@ -99,7 +99,7 @@ class Selection_Meta_Boxes extends Cpt_Meta_Boxes {
 		$this->print_if_published(
 			$post,
 			function ( WP_Post $published_post ): void {
-				$message  = __( 'To display matching posts add the following argument to a Post Layout shortcode:', 'acf-views' );
+				$message  = __( 'To display matching posts add the following argument to any "Post" Layout shortcode:', 'acf-views' );
 				$argument = $this->post_selections_settings_storage->get( $published_post->post_name )->get_layout_argument();
 
 				$this->html_renderer->print_html(

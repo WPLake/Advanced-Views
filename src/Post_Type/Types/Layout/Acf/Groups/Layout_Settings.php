@@ -85,9 +85,9 @@ class Layout_Settings extends Cpt_Settings {
 	public string $item_type;
 	/**
 	 * @a-type select
-	 * @label Format
+	 * @label Display Format
 	 * @instructions 'Single item' Layout displays one object, 'Multiple items' displays a set of the objects.
-	 * @choices {"single":"Single item","multiple":"Multiple items (Loop)"}
+	 * @choices {"single":"Single Item","multiple":"Multiple Items"}
 	 * @default_value single
 	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "!=","value": "custom"}, {"field": "local_acf_views_view__item-type","operator": "!=","value": "options"}]]
 	 */
@@ -96,7 +96,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings
 	 * @var Item_Settings[]
-	 * @label Fields
+	 * @label Item Fields
 	 * @instructions Assigned fields automatically loaded into the template. <br> Tip: hover mouse on the field number column and drag to reorder.
 	 * @button_label Add Field
 	 * @collapsed local_acf_views_field__key
