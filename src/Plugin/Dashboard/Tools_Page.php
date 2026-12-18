@@ -191,7 +191,7 @@ final class Tools_Page extends Actor_Base implements Actor {
 		$is_import = 'import' === $type;
 
 		// default message: debug dump generation and 'empty' button press.
-		$updated_message = __( 'Action successfully complete', 'acf-views' );
+		$updated_message = __( 'Action successfully completed', 'acf-views' );
 
 		if ( $is_export ) {
 			$views_count = Query_Arguments::get_int_for_non_action( '_views' );
@@ -249,7 +249,7 @@ final class Tools_Page extends Actor_Base implements Actor {
 				'menu_title'      => __( 'Tools', 'acf-views' ),
 				'parent_slug'     => sprintf( 'edit.php?post_type=%s', Hard_Layout_Cpt::cpt_name() ),
 				'position'        => 3,
-				'update_button'   => __( 'Process', 'acf-views' ),
+				'update_button'   => __( 'Apply the Action (single)', 'acf-views' ),
 				'updated_message' => $updated_message,
 			)
 		);
@@ -326,7 +326,7 @@ final class Tools_Page extends Actor_Base implements Actor {
 				if ( ! Version_Migrator::is_valid_version( $from_version ) ||
 					// allow entering only previous plugin versions.
 				Version_Migrator::is_version_lower( $current_version, $from_version ) ) {
-					$invalid_version_message = __( 'You entered the invalid version number', 'acf-views' );
+					$invalid_version_message = __( 'Invalid version number', 'acf-views' );
 
 					wp_die(
 						sprintf(

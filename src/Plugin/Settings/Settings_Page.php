@@ -101,7 +101,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 		acf_options_page()->add_page(
 			array(
 				'slug'            => self::SLUG,
-				'page_title'      => __( 'Settings', 'acf-views' ),
+				'page_title'      => __( 'Plugin Settings', 'acf-views' ),
 				'menu_title'      => __( 'Settings', 'acf-views' ),
 				'parent_slug'     => sprintf( 'edit.php?post_type=%s', Hard_Layout_Cpt::cpt_name() ),
 				'position'        => 2,

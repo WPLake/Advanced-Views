@@ -14,12 +14,12 @@ class Git_Repository extends Group {
 
 	/**
 	 * @label Repository ID
-	 * @instructions To retrieve your GitLab repository ID, follow these steps: 1. Open your repository. 2. Look for the 'Project Information' block on the right-hand side. 3. Click on the three dots icon above the block. 4. Click on the 'Copy project ID' item.
+	 * @instructions To find your GitLab repository ID: <br> 1. Open your repository. <br> 2. In the 'Project Information' block on the right, click the three dots icon. <br> 3. Click 'Copy project ID'.
 	 */
 	public string $id;
 	/**
 	 * @label Access Token
-	 * @instructions To retrieve your GitLab access token, follow these steps: 1. Open your GitLab profile. 2. In the left menu, click on the 'Access -> Personal Access Tokens' tab. 3. Create a new token with the 'api' scope. 4. Copy the token value. (You can also use Group and Project tokens if you've a paid GitLab account)
+	 * @instructions To get your GitLab access token: <br> 1. Open your GitLab profile. <br> 2. In the left menu, open 'Access → Personal Access Tokens'. <br> 3. Create a token with the 'api' scope and copy it. <br> Group and Project tokens also work if you have a paid GitLab account.
 	 */
 	public string $access_token;
 	/**

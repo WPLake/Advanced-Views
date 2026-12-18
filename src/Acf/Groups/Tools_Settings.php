@@ -45,7 +45,7 @@ class Tools_Settings extends Group {
 	/**
 	 * @a-type checkbox
 	 * @multiple 1
-	 * @label Export Layout
+	 * @label Export Specific Layouts
 	 * @instructions Select Layouts to be exported
 	 * @conditional_logic [[{"field": "local_acf_views_tools-data__is-export-all-views","operator": "!=","value": "1"}]]
 	 * @var string[]
@@ -55,7 +55,7 @@ class Tools_Settings extends Group {
 	/**
 	 * @a-type checkbox
 	 * @multiple 1
-	 * @label Export Post Selections
+	 * @label Export Specific Post Selections
 	 * @instructions Select Post Selections to be exported
 	 * @conditional_logic [[{"field": "local_acf_views_tools-data__is-export-all-cards","operator": "!=","value": "1"}]]
 	 * @var string[]
@@ -70,7 +70,7 @@ class Tools_Settings extends Group {
 
 	/**
 	 * @a-type message
-	 * @message Important! First import the related Fields and Field Groups included in the Third Party plugin, usually under Tools, then come back and import your Layouts and Post Selections here.
+	 * @message Important! First import the related Fields and Field Groups of the third-party plugin (e.g., ACF → Tools), then come back and import your Layouts and Post Selections here.
 	 */
 	public string $import_message;
 
@@ -79,15 +79,59 @@ class Tools_Settings extends Group {
 	 * @return_format id
 	 * @mime_types .txt
 	 * @label Select a File to Import
-	 * @instructions Note: Layouts and Post Selections with the same IDs are overridden.
+	 * @instructions Use the .txt file exported from this page. Note: existing Layouts and Post Selections with the same unique IDs are overwritten.
 	 */
 	public int $import_file;
+
+	/**
+	 * @a-type tab
+	 * @label Version Migration
+	 */
+	public bool $version_migration_tab;
+	/**
+	 * @label Upgrade from Version
+	 * @instructions If the automatic version migration was interrupted, enter your previous Advanced Views version number here (e.g., 3.8.0) and press 'Apply the Action'. <br> The migrations released after that version will re-run on the next page load. The version can't be higher than the current one.
+	 */
+	public string $upgrade_from_version;
 
 	/**
 	 * @a-type tab
 	 * @label Debugging
 	 */
 	public bool $debugging_tab;
+	/**
+	 * @a-type true_false
+	 * @ui 1
+	 * @label Flush Caches
+	 * @instructions Flushes the site's object cache (e.g., Redis) and PHP OPcache, including plugin-related cache.
+	 */
+	public bool $should_flush_caches;
+	/**
+	 * @a-type true_false
+	 * @ui 1
+	 * @label Generate Debug Dump
+	 * @instructions Turn this on and click 'Apply the Action' to download the file. <br> The logs below and other information about your server environment will be included. Send this to Advanced Views Support on request.
+	 */
+	public bool $is_generate_installation_dump;
+	/**
+	 * @a-type checkbox
+	 * @multiple 1
+	 * @label Layouts to Include in the Dump
+	 * @instructions Select the Layout items related to your issue to include them in the debug dump.
+	 * @conditional_logic [[{"field": "local_acf_views_tools-data__is-generate-installation-dump","operator": "==","value": "1"}]]
+	 * @var string[]
+	 */
+	public array $dump_views;
+
+	/**
+	 * @a-type checkbox
+	 * @multiple 1
+	 * @label Post Selections to Include in the Dump
+	 * @instructions Select the Post Selection items related to your issue to include them in the debug dump.
+	 * @conditional_logic [[{"field": "local_acf_views_tools-data__is-generate-installation-dump","operator": "==","value": "1"}]]
+	 * @var string[]
+	 */
+	public array $dump_cards;
 	/**
 	 * @a-type textarea
 	 * @rows 16
@@ -99,47 +143,9 @@ class Tools_Settings extends Group {
 	 * @a-type textarea
 	 * @rows 16
 	 * @label Internal Logs
-	 * @instructions Contains plugin warnings and debug messages if the development mode is enabled in <a target='_blank' href='/wp-admin/edit.php?post_type=acf_views&page=acf-views-settings'>the settings</a>. The logs are deleted upon plugin deactivation.
+	 * @instructions Contains the plugin's info, warning and debug messages. <br> Debug messages are recorded only when the development mode is enabled in <a target='_blank' href='/wp-admin/edit.php?post_type=acf_views&page=acf-views-settings'>the settings</a>. <br> Deleted upon plugin deactivation.
 	 */
 	public string $logs;
-	/**
-	 * @a-type true_false
-	 * @ui 1
-	 * @label Generate Debug Dump
-	 * @instructions Turn this on and click 'Process' to download the file. The above logs and other information about your server environment will be included. <br> Send this to Advanced Views Support on request.
-	 */
-	public bool $is_generate_installation_dump;
-	/**
-	 * @a-type checkbox
-	 * @multiple 1
-	 * @label Include Specific Layouts Data in Your Debug Dump
-	 * @instructions Select the Layout items related to your issue to include them in the debug dump.
-	 * @conditional_logic [[{"field": "local_acf_views_tools-data__is-generate-installation-dump","operator": "==","value": "1"}]]
-	 * @var string[]
-	 */
-	public array $dump_views;
-
-	/**
-	 * @a-type checkbox
-	 * @multiple 1
-	 * @label Include Specific Post Selections Data in Your Debug Dump
-	 * @instructions Select the Post Selection items related to your issue to include them in the debug dump.
-	 * @conditional_logic [[{"field": "local_acf_views_tools-data__is-generate-installation-dump","operator": "==","value": "1"}]]
-	 * @var string[]
-	 */
-	public array $dump_cards;
-	/**
-	 * @label Upgrade from Version
-	 * @instructions If the automatic version migration was interrupted, enter your previous Advanced Views version number here and press 'Process' to manually trigger the migration.
-	 */
-	public string $upgrade_from_version;
-	/**
-	 * @a-type true_false
-	 * @ui 1
-	 * @label Flush Caches
-	 * @instructions Activate the option and click 'Process' to flush caches. Note: use separately from other options.
-	 */
-	public bool $should_flush_caches;
 
 	/**
 	 * @return array<int,string[]>

@@ -12,8 +12,8 @@ __("Repository Name", "acf-views");
 
 // Git_Repository.php : descriptions
 
-__("To retrieve your GitLab repository ID, follow these steps: 1. Open your repository. 2. Look for the 'Project Information' block on the right-hand side. 3. Click on the three dots icon above the block. 4. Click on the 'Copy project ID' item.", "acf-views");
-__("To retrieve your GitLab access token, follow these steps: 1. Open your GitLab profile. 2. In the left menu, click on the 'Access -> Personal Access Tokens' tab. 3. Create a new token with the 'api' scope. 4. Copy the token value. (You can also use Group and Project tokens if you've a paid GitLab account)", "acf-views");
+__("To find your GitLab repository ID: <br> 1. Open your repository. <br> 2. In the 'Project Information' block on the right, click the three dots icon. <br> 3. Click 'Copy project ID'.", "acf-views");
+__("To get your GitLab access token: <br> 1. Open your GitLab profile. <br> 2. In the left menu, open 'Access → Personal Access Tokens'. <br> 3. Create a token with the 'api' scope and copy it. <br> Group and Project tokens also work if you have a paid GitLab account.", "acf-views");
 __("Assign a name to your repository, which will appear as a new tab in the list table.", "acf-views");
 
 // Mount_Point_Settings.php : labels
@@ -45,31 +45,32 @@ __("Instead of the Anchor (replace)", "acf-views");
 __("General", "acf-views");
 __("Development Mode", "acf-views");
 __("Theme Storage", "acf-views");
-__("Live Reload Mode: Interval (in Seconds)", "acf-views");
-__("Live Reload Mode: Inactive Delay (in Seconds)", "acf-views");
-__("Optimize Layout and Post Selection Admin Screen Performance", "acf-views");
 __("Disable Automatic Reports", "acf-views");
-__("Defaults", "acf-views");
+__("Layout Defaults", "acf-views");
 __("Template Engine", "acf-views");
 __("Web Components Type", "acf-views");
 __("Classes Generation", "acf-views");
 __("Sass Template (for Theme Storage)", "acf-views");
+__("Cross-installation Repositories", "acf-views");
 __("Git Repositories", "acf-views");
-__("Git Repositories", "acf-views");
+__("Editing Experience", "acf-views");
+__("Live Reload Interval (in Seconds)", "acf-views");
+__("Live Reload Inactive Delay (in Seconds)", "acf-views");
+__("Optimize Edit Screen Performance", "acf-views");
 
 // Plugin_Settings.php : descriptions
 
-__("Enable to display quick access links on the front and make error messages more detailed (both for admins only).", "acf-views");
-__("Enable to store Layout and Post Selection data inside the child theme folder (instead of the database). <br> This allows you to edit files using your favourite editor (IDE), and do version control with auto sync. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage'>Read more</a> <br> Important: you should use a <a target='_blank' href='https://developer.wordpress.org/themes/advanced-topics/child-themes/'>child theme</a>, otherwise automatic theme updates will erase the data.", "acf-views");
-__("Controls how often the refresh requests are sent when on-page Live Reload Mode is enabled. A smaller number means faster updates, but it also increases server load.", "acf-views");
-__("Controls the period after which Live Reload Mode is paused when no mouse events are registered. A smaller number decreases server load but may increase your waiting time.", "acf-views");
-__("Enable this setting to improve loading speed by disabling third-party scripts on Layout and Post Selection screens. <br> Note: This can significantly reduce load times on plugin-heavy sites. However, with some themes, it may cause layout issues on these admin screens.", "acf-views");
-__("Automatic error and usage reports to developers, enabling faster issue resolution and plugin improvement. <br> The reports do not include any private or sensitive information. <br> Note: In Advanced Views Pro, the license key/domain pair is always sent, regardless of this setting.", "acf-views");
-__("Controls the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>template engine</a> setting for new Layouts and Post Selections.", "acf-views");
-__("Controls the web component setting for new Layouts and Post Selections.", "acf-views");
-__("Controls classes generation in the Default Template for new Layouts and Post Selections.", "acf-views");
-__("When present, this value is used as the default for the 'style.scss' file of Layout and Post Selection, which is useful e.g. when <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage/advanced-usage'>Tailwind is in use</a>. <br> If skipped, 'style.scss' creation will be omitted.", "acf-views");
-__("By saving Layouts and Post Selections in your GitLab repository, you can create your own library and reuse them on other websites. <br> <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/workflow/cross-installation-components'>Read more</a>", "acf-views");
+__("Enable to show quick access links on the front, make error messages more detailed and write debug entries to the log. Applies only to users who can manage the plugin. <br> To enable it for a single page, use the \"Enable on-page Dev Mode\" item in the admin bar.", "acf-views");
+__("Enable to store Layout and Post Selection data inside the child theme folder (instead of the database). Switching it on or off moves the existing data. <br> This allows you to edit files using your favourite editor (IDE), and do version control with auto sync. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage'>Read more</a> <br> Important: you should use a <a target='_blank' href='https://developer.wordpress.org/themes/advanced-topics/child-themes/'>child theme</a>, otherwise automatic theme updates will erase the data.", "acf-views");
+__("Tick to stop sending automatic error and usage reports to the developers. They enable faster issue resolution and plugin improvement, and don't include any private or sensitive information. <br> Note: In Advanced Views Pro, the license key/domain pair is always sent, regardless of this setting.", "acf-views");
+__("Default <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>template engine</a> for new Layouts. Existing Layouts aren't affected. Default: Twig.", "acf-views");
+__("Default web component type for new Layouts. Existing Layouts aren't affected. Default: Classic.", "acf-views");
+__("Default classes generation in the Default Template of new Layouts. Existing Layouts aren't affected. Default: BEM.", "acf-views");
+__("Default content of the 'style.scss' file for new Layouts, useful e.g. when <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage/advanced-usage'>Tailwind is in use</a>. Existing Layouts aren't affected. <br> If empty, 'style.scss' isn't created. Applies only when Theme Storage is enabled.", "acf-views");
+__("Save Layouts and Post Selections to your GitLab repository to build your own library and reuse them on other websites. <br> Atm only GitLab is supported. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/workflow/cross-installation-components'>Read more</a>", "acf-views");
+__("Controls how often refresh requests are sent while on-page Live Reload is active. <br> Enable it with the \"Enable on-page Live Reload\" item in the admin bar (users who can manage the plugin only). <br> A smaller number means faster updates, but increases server load. <br> Default: 5.", "acf-views");
+__("Controls how long, with no mouse movement, before on-page Live Reload pauses; moving the mouse resumes it. <br> A smaller number reduces server load, but you'll wait for a refresh after returning. <br> Not applied on mobile, where reloading never pauses. <br> Default: 20.", "acf-views");
+__("Enable to improve loading speed by removing third-party scripts and styles (other plugins, the theme) from the Layout and Post Selection edit screens. <br> Note: This can significantly reduce load times on plugin-heavy sites. However, with some themes, it may cause layout issues on these screens. If the editor takes too long to load, the screen shows a notice linking back to this setting.", "acf-views");
 
 // Plugin_Settings.php : buttons
 
@@ -89,31 +90,32 @@ __("None", "acf-views");
 __("Export", "acf-views");
 __("Export All Layouts", "acf-views");
 __("Export All Post Selections", "acf-views");
-__("Export Layout", "acf-views");
-__("Export Post Selections", "acf-views");
+__("Export Specific Layouts", "acf-views");
+__("Export Specific Post Selections", "acf-views");
 __("Import", "acf-views");
 __("Select a File to Import", "acf-views");
+__("Version Migration", "acf-views");
+__("Upgrade from Version", "acf-views");
 __("Debugging", "acf-views");
+__("Flush Caches", "acf-views");
+__("Generate Debug Dump", "acf-views");
+__("Layouts to Include in the Dump", "acf-views");
+__("Post Selections to Include in the Dump", "acf-views");
 __("Error Logs", "acf-views");
 __("Internal Logs", "acf-views");
-__("Generate Debug Dump", "acf-views");
-__("Include Specific Layouts Data in Your Debug Dump", "acf-views");
-__("Include Specific Post Selections Data in Your Debug Dump", "acf-views");
-__("Upgrade from Version", "acf-views");
-__("Flush Caches", "acf-views");
 
 // Tools_Settings.php : descriptions
 
 __("Select Layouts to be exported", "acf-views");
 __("Select Post Selections to be exported", "acf-views");
-__("Note: Layouts and Post Selections with the same IDs are overridden.", "acf-views");
-__("Contains PHP warnings and errors related to the plugin. The error logs are deleted upon plugin upgrade or deactivation.", "acf-views");
-__("Contains plugin warnings and debug messages if the development mode is enabled in <a target='_blank' href='/wp-admin/edit.php?post_type=acf_views&page=acf-views-settings'>the settings</a>. The logs are deleted upon plugin deactivation.", "acf-views");
-__("Turn this on and click 'Process' to download the file. The above logs and other information about your server environment will be included. <br> Send this to Advanced Views Support on request.", "acf-views");
+__("Use the .txt file exported from this page. Note: existing Layouts and Post Selections with the same unique IDs are overwritten.", "acf-views");
+__("If the automatic version migration was interrupted, enter your previous Advanced Views version number here (e.g., 3.8.0) and press 'Apply the Action'. The migrations released after that version will re-run on the next page load. The version can't be higher than the current one.", "acf-views");
+__("Flushes the site's object cache (e.g., Redis) and PHP OPcache, including plugin-related caches.", "acf-views");
+__("Turn this on and click 'Apply the Action' to download the file. The logs below and other information about your server environment will be included. <br> Send this to Advanced Views Support on request.", "acf-views");
 __("Select the Layout items related to your issue to include them in the debug dump.", "acf-views");
 __("Select the Post Selection items related to your issue to include them in the debug dump.", "acf-views");
-__("If the automatic version migration was interrupted, enter your previous Advanced Views version number here and press 'Process' to manually trigger the migration.", "acf-views");
-__("Activate the option and click 'Process' to flush caches. Note: use separately from other options.", "acf-views");
+__("Contains PHP warnings and errors related to the plugin. The error logs are deleted upon plugin upgrade or deactivation.", "acf-views");
+__("Contains the plugin's info, warning and debug messages. Debug messages are recorded only when the development mode is enabled in <a target='_blank' href='/wp-admin/edit.php?post_type=acf_views&page=acf-views-settings'>the settings</a>. Deleted upon plugin deactivation.", "acf-views");
 
 // Field_Settings.php : labels
 
