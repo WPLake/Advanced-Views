@@ -11,6 +11,8 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use WP_Post;
 
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
+
 /**
  * The only place that touches the backup posts: the slug is the backed up version, the content is the export JSON.
  *
@@ -91,7 +93,8 @@ final class Cpt_Backup extends Actor_Base implements Actor {
 		$dates = array();
 
 		foreach ( $posts as $post ) {
-			$dates[ $post->post_name ] = mysql2date( 'Y-m-d H:i', $post->post_date, false );
+			$date                      = mysql2date( 'Y-m-d H:i', $post->post_date, false );
+			$dates[ $post->post_name ] = string( $date );
 		}
 
 		return $dates;
@@ -121,7 +124,10 @@ final class Cpt_Backup extends Actor_Base implements Actor {
 	protected function create_backup( string $version, string $json, array $replaced_posts ): bool {
 		// leftovers of an interrupted run (non-published rows), otherwise the slug would be duplicated.
 		$leftovers = self::get_posts( 'any' );
-		$leftovers = array_filter( $leftovers, fn( WP_Post $post ) => 'publish' !== $post->post_status );
+		$leftovers = array_filter(
+			$leftovers,
+			fn( WP_Post $post ) => 'publish' !== $post->post_status
+		);
 
 		self::delete_posts( $leftovers );
 
@@ -216,8 +222,6 @@ final class Cpt_Backup extends Actor_Base implements Actor {
 			'order'       => 'DESC',
 		);
 
-		$posts = get_posts( $query_args );
-
-		return array_filter( $posts, fn( $post ) => $post instanceof WP_Post );
+		return get_posts( $query_args );
 	}
 }

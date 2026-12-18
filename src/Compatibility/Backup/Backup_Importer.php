@@ -14,6 +14,8 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Setting
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
 
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
+
 final class Backup_Importer {
 	private Layout_Settings_Storage $layouts_settings_storage;
 	private Selection_Settings_Storage $post_selections_settings_storage;
@@ -32,7 +34,7 @@ final class Backup_Importer {
 	/**
 	 * Creates the missing items and overrides the existing ones.
 	 *
-	 * @param array<string,mixed> $json_data unique id => settings map
+	 * @param array<int|string,mixed> $json_data unique id => settings map
 	 *
 	 * @return array<string,array<int|string>> keys: success_layout_ids, success_selection_ids (post ids),
 	 *                                         fail_layout_ids, fail_selection_ids (unique ids)
@@ -50,7 +52,13 @@ final class Backup_Importer {
 		foreach ( $entries as $unique_id => $details ) {
 			$unique_id = (string) $unique_id;
 			$is_layout = self::is_layout_id( $unique_id );
-			$post_id   = $this->import_item( $unique_id, $details, $is_layout );
+			$details   = arr( $details );
+			$item_data = self::string_keys( $details );
+			$post_id   = $this->import_item(
+				$unique_id,
+				$item_data,
+				$is_layout
+			);
 			$is_done   = is_int( $post_id );
 			$key       = self::get_result_key( $is_layout, $is_done );
 
@@ -80,11 +88,22 @@ final class Backup_Importer {
 		// insert if missing.
 		$cpt_data = $cpt_data->isLoaded() ?
 			$cpt_data :
-			$data_storage->create_new( 'publish', $title, null, $unique_id );
+			$data_storage->create_new(
+				'publish',
+				$title,
+				null,
+				$unique_id
+			);
 
 		if ( $cpt_data instanceof Cpt_Settings ) {
 			// load all the old data. It'll also override the unique id if the instance is just made, that's right as id kept the same.
-			$cpt_data->load( $cpt_data->get_post_id(), '', $details );
+			$origin_post_id = $cpt_data->get_post_id();
+
+			$cpt_data->load(
+				$origin_post_id,
+				'',
+				$details
+			);
 			$this->cpt_settings_migrator->migrate_cpt_settings( $cpt_data );
 
 			$data_storage->save( $cpt_data );
@@ -126,5 +145,20 @@ final class Backup_Importer {
 		return is_string( $title ) ?
 			$title :
 			'';
+	}
+
+	/**
+	 * @param array<int|string,mixed> $data
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected static function string_keys( array $data ): array {
+		$result = array();
+
+		foreach ( $data as $key => $value ) {
+			$result[ (string) $key ] = $value;
+		}
+
+		return $result;
 	}
 }

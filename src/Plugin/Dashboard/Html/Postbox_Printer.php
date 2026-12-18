@@ -21,6 +21,9 @@ class Postbox_Printer {
 		$this->html_renderer = $html_renderer;
 	}
 
+	/**
+	 * @param array<string,string> $arguments
+	 */
 	public function print_postbox_shortcode(
 		string $unique_id,
 		bool $is_short,

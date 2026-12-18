@@ -52,7 +52,7 @@ final class Tools_Page extends Actor_Base implements Actor {
 	private Logger $logger;
 	private Debug_Dump_Creator $debug_dump_creator;
 	/**
-	 * @var array<string,array<string,mixed>>
+	 * @var array<int|string,mixed>
 	 */
 	private array $export_data;
 	private bool $is_import_successful;
@@ -130,7 +130,12 @@ final class Tools_Page extends Actor_Base implements Actor {
 			return $value;
 		};
 
-		self::add_filter( 'acf/pre_load_value', $inject_value, 10, 3 );
+		self::add_filter(
+			'acf/pre_load_value',
+			$inject_value,
+			10,
+			3
+		);
 	}
 
 	/**
@@ -172,7 +177,12 @@ final class Tools_Page extends Actor_Base implements Actor {
 		};
 
 		if ( $this->is_my_source( $post_id ) ) {
-			self::add_filter( 'acf/pre_update_value', $catch_value, 10, 4 );
+			self::add_filter(
+				'acf/pre_update_value',
+				$catch_value,
+				10,
+				4
+			);
 		}
 	}
 
@@ -204,7 +214,8 @@ final class Tools_Page extends Actor_Base implements Actor {
 	protected function is_my_source( $post_id ): bool {
 		$screen = get_current_screen();
 
-		$tools_screen    = sprintf( '%s_page_%s', Hard_Layout_Cpt::cpt_name(), self::SLUG );
+		$layout_cpt_name = Hard_Layout_Cpt::cpt_name();
+		$tools_screen    = sprintf( '%s_page_%s', $layout_cpt_name, self::SLUG );
 		$is_tools_screen = is_object( $screen ) && $tools_screen === $screen->id;
 
 		return $is_tools_screen && 'options' === $post_id;
@@ -258,7 +269,12 @@ final class Tools_Page extends Actor_Base implements Actor {
 		$views_count  = self::count_ids_by_prefix( $ids, Layout_Settings::UNIQUE_ID_PREFIX );
 		$cards_count  = self::count_ids_by_prefix( $ids, Post_Selection_Settings::UNIQUE_ID_PREFIX );
 		$admin_url    = Plugin::get_admin_url( self::SLUG );
-		$redirect_url = sprintf( '%s&message=1&type=export&_views=%d&_cards=%d', $admin_url, $views_count, $cards_count );
+		$redirect_url = sprintf(
+			'%s&message=1&type=export&_views=%d&_cards=%d',
+			$admin_url,
+			$views_count,
+			$cards_count
+		);
 
 		$script_code = $this->download_script( $redirect_url );
 		$script_node = raw_html( $script_code );
@@ -270,6 +286,10 @@ final class Tools_Page extends Actor_Base implements Actor {
 	}
 
 	protected function register_page(): void {
+		if ( false === function_exists( 'acf_options_page' ) ) {
+			return;
+		}
+
 		$updated_message = $this->get_updated_message();
 		$layout_cpt_name = Hard_Layout_Cpt::cpt_name();
 
@@ -316,7 +336,13 @@ final class Tools_Page extends Actor_Base implements Actor {
 		// translators: Success! There were x View(s) and y Card(s) exported.
 		$template = __( 'Success! There were %1$d %2$s and %3$d %4$s exported.', 'acf-views' );
 
-		return sprintf( $template, $views_count, $views_name, $cards_count, $cards_name );
+		return sprintf(
+			$template,
+			$views_count,
+			$views_name,
+			$cards_count,
+			$cards_name
+		);
 	}
 
 	protected function get_import_message(): string {
@@ -362,7 +388,11 @@ final class Tools_Page extends Actor_Base implements Actor {
 			'flush_caches'               => fn() => $this->cache_flusher->flush_caches(),
 		);
 
-		$current_action = array_search( true, $actions, true );
+		$current_action = array_search(
+			true,
+			$actions,
+			true
+		);
 
 		if ( is_string( $current_action ) ) {
 			$handlers[ $current_action ]();
@@ -390,8 +420,7 @@ final class Tools_Page extends Actor_Base implements Actor {
 			return;
 		}
 
-		$invalid_version_message = __( 'Invalid version number', 'acf-views' );
-		$die_message             = sprintf( '%s (%s)', $invalid_version_message, $from_version );
+		$die_message = self::get_invalid_version_message( $from_version );
 
 		wp_die( esc_html( $die_message ) );
 	}
@@ -445,10 +474,10 @@ final class Tools_Page extends Actor_Base implements Actor {
 		$tags = array(
 			$summary,
 			tag( 'br' ),
-			...$this->imported_items_tags( $views_label, $success_view_ids ),
-			...$this->imported_items_tags( $cards_label, $success_card_ids ),
-			...$this->failed_items_tags( $wrong_views_label, $fail_view_unique_ids ),
-			...$this->failed_items_tags( $wrong_cards_label, $fail_card_unique_ids ),
+			...self::imported_items_tags( $views_label, $success_view_ids ),
+			...self::imported_items_tags( $cards_label, $success_card_ids ),
+			...self::failed_items_tags( $wrong_views_label, $fail_view_unique_ids ),
+			...self::failed_items_tags( $wrong_cards_label, $fail_card_unique_ids ),
 		);
 
 		return $this->html_renderer->render_html( ...$tags );
@@ -469,7 +498,13 @@ final class Tools_Page extends Actor_Base implements Actor {
 		// translators: Successfully imported x Layout(s) and y Post Selection(s).
 		$template = __( 'Successfully imported %1$d %2$s and %3$d %4$s.', 'acf-views' );
 
-		return sprintf( $template, $views_count, $views_name, $cards_count, $cards_name );
+		return sprintf(
+			$template,
+			$views_count,
+			$views_name,
+			$cards_count,
+			$cards_name
+		);
 	}
 
 	/**
@@ -508,67 +543,7 @@ final class Tools_Page extends Actor_Base implements Actor {
 	}
 
 	/**
-	 * @param string[] $post_ids
-	 *
-	 * @return Html_Node[]
-	 */
-	protected function imported_items_tags( string $label, array $post_ids ): array {
-		if ( 0 === count( $post_ids ) ) {
-			return array();
-		}
-
-		$links = array();
-
-		foreach ( $post_ids as $index => $post_id ) {
-			if ( $index > 0 ) {
-				$links[] = tag( 'br' );
-			}
-
-			$links[] = self::create_edit_link( (int) $post_id );
-		}
-
-		return array(
-			tag( 'br' ),
-			$label . ':',
-			tag( 'br' ),
-			tag( 'br' ),
-			' ',
-			...$links,
-			'.',
-			tag( 'br' ),
-		);
-	}
-
-	/**
-	 * @param string[] $unique_ids
-	 *
-	 * @return Html_Node[]
-	 */
-	protected function failed_items_tags( string $label, array $unique_ids ): array {
-		if ( 0 === count( $unique_ids ) ) {
-			return array();
-		}
-
-		$ids = array();
-
-		foreach ( $unique_ids as $index => $unique_id ) {
-			if ( $index > 0 ) {
-				$ids[] = tag( 'br' );
-			}
-
-			$ids[] = $unique_id;
-		}
-
-		return array(
-			$label . ': ',
-			...$ids,
-			'.',
-			tag( 'br' ),
-		);
-	}
-
-	/**
-	 * @param array<string,mixed> $json_data
+	 * @param array<int|string,mixed> $json_data
 	 *
 	 * @throws Exception
 	 */
@@ -670,6 +645,83 @@ final class Tools_Page extends Actor_Base implements Actor {
 	}
 
 	/**
+	 * @param string[] $post_ids
+	 *
+	 * @return Html_Node[]
+	 */
+	protected static function imported_items_tags( string $label, array $post_ids ): array {
+		$has_ids = count( $post_ids ) > 0;
+
+		if ( $has_ids ) {
+			$edit_links = array_map(
+				static fn( $post_id ) => self::create_edit_link( (int) $post_id ),
+				$post_ids
+			);
+			$links      = self::join_with_breaks( $edit_links );
+
+			return array(
+				tag( 'br' ),
+				$label . ':',
+				tag( 'br' ),
+				tag( 'br' ),
+				' ',
+				...$links,
+				'.',
+				tag( 'br' ),
+			);
+		}
+
+		return array();
+	}
+
+	/**
+	 * @param string[] $unique_ids
+	 *
+	 * @return Html_Node[]
+	 */
+	protected static function failed_items_tags( string $label, array $unique_ids ): array {
+		$has_ids = count( $unique_ids ) > 0;
+
+		if ( $has_ids ) {
+			$ids = self::join_with_breaks( $unique_ids );
+
+			return array(
+				$label . ': ',
+				...$ids,
+				'.',
+				tag( 'br' ),
+			);
+		}
+
+		return array();
+	}
+
+	/**
+	 * @param Html_Node[] $nodes
+	 *
+	 * @return Html_Node[]
+	 */
+	protected static function join_with_breaks( array $nodes ): array {
+		$result = array();
+
+		foreach ( $nodes as $index => $node ) {
+			if ( $index > 0 ) {
+				$result[] = tag( 'br' );
+			}
+
+			$result[] = $node;
+		}
+
+		return $result;
+	}
+
+	protected static function get_invalid_version_message( string $from_version ): string {
+		$invalid_version_message = __( 'Invalid version number', 'acf-views' );
+
+		return sprintf( '%s (%s)', $invalid_version_message, $from_version );
+	}
+
+	/**
 	 * @param array<int|string> $ids
 	 */
 	protected static function count_ids_by_prefix( array $ids, string $prefix ): int {
@@ -740,12 +792,13 @@ final class Tools_Page extends Actor_Base implements Actor {
 	}
 
 	/**
-	 * @return array<string,mixed>|null null when the content isn't a valid JSON
+	 * @return array<int|string,mixed>|null null when the content isn't a valid JSON
 	 */
 	protected static function decode_import_data( string $file_content ): ?array {
-		$json_data = json_decode( $file_content, true );
+		$json_data  = json_decode( $file_content, true );
+		$error_code = json_last_error();
 
-		if ( JSON_ERROR_NONE === json_last_error() ) {
+		if ( JSON_ERROR_NONE === $error_code ) {
 			return arr( $json_data );
 		}
 

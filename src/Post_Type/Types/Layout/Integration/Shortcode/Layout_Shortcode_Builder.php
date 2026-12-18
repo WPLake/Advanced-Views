@@ -14,6 +14,8 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Term\Term_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\User\User_Source_Parser;
 
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
+
 /**
  * Translates the Embedding tab settings of a Layout into the shortcode arguments (without the 'id').
  */
@@ -35,10 +37,7 @@ final class Layout_Shortcode_Builder {
 	protected static function build_defined_arguments( Layout_Settings $layout_settings ): array {
 		$type_arguments = self::get_type_arguments( $layout_settings );
 		$arguments      = $type_arguments[ $layout_settings->item_type ] ?? array();
-		$stringified    = array_map(
-			fn( $value ): string => is_array( $value ) ? implode( ',', $value ) : (string) $value,
-			$arguments
-		);
+		$stringified    = array_map( array( self::class, 'stringify_argument' ), $arguments );
 
 		return array_filter(
 			$stringified,
@@ -81,9 +80,25 @@ final class Layout_Shortcode_Builder {
 	 * @return string[]
 	 */
 	protected static function shorten_unique_ids( array $unique_ids ): array {
-		return array_map(
-			fn( string $unique_id ): string => explode( '_', $unique_id )[1] ?? $unique_id,
-			$unique_ids
-		);
+		return array_map( array( self::class, 'shorten_unique_id' ), $unique_ids );
+	}
+
+	protected static function shorten_unique_id( string $unique_id ): string {
+		$parts = explode( '_', $unique_id );
+
+		return $parts[1] ?? $unique_id;
+	}
+
+	/**
+	 * @param mixed $value
+	 */
+	protected static function stringify_argument( $value ): string {
+		if ( is_array( $value ) ) {
+			$items = array_map( array( self::class, 'stringify_argument' ), $value );
+
+			return implode( ',', $items );
+		}
+
+		return string( $value );
 	}
 }
