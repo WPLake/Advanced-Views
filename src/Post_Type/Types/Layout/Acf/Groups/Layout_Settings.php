@@ -156,6 +156,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type textarea
 	 * @disabled 1
+	 * @a-html-class acf-views__field--joined-hidden
 	 */
 	public string $markup;
 	/**

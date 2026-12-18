@@ -159,6 +159,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	/**
 	 * @a-type textarea
 	 * @disabled 1
+	 * @a-html-class acf-views__field--joined-hidden
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 330
 	 */
