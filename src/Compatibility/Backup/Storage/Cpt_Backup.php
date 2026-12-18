@@ -83,6 +83,12 @@ final class Cpt_Backup extends Actor_Base implements Actor {
 		return null;
 	}
 
+	public function delete_all_backups(): void {
+		$posts = self::get_posts( 'any' );
+
+		self::delete_posts( $posts );
+	}
+
 	protected function create_backup( string $version, string $json ): bool {
 		$drafts = self::get_posts( 'draft' );
 

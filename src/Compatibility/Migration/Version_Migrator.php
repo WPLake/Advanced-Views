@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Compatibility\Migration;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
-use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Backuper;
+use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Version_Backuper;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Core\Migration;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Core\Version\Version_Migration;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
@@ -31,7 +31,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	private Logger $logger;
 	private Upgrade_Notice $upgrade_notice;
 	private Cache_Flusher $cache_flusher;
-	private Backuper $version_backuper;
+	private Version_Backuper $version_backuper;
 	private bool $is_lock_owner;
 
 	public function __construct(
@@ -40,7 +40,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		Logger $logger,
 		Upgrade_Notice $upgrade_notice,
 		Cache_Flusher $cache_flusher,
-		Backuper $version_backuper
+		Version_Backuper $version_backuper
 	) {
 		$this->plugin_meta      = $plugin_meta;
 		$this->settings         = $settings;
@@ -170,7 +170,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$previous_version = $this->settings->get_version();
 
 		// a single backup of the data in the previous version, before any of the pending migrations.
-		$this->version_backuper->back_up_version( $previous_version );
+		$this->version_backuper->backup_version( $previous_version );
 		$this->migrate_from_version( $previous_version );
 	}
 

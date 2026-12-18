@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Plugin\Bootstrap;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Cpt_Backup;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\State_Report;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\Usage_Report;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
@@ -72,6 +73,7 @@ class Plugin_Factory extends Factory_Base {
 			$this->resolve( Settings_Storage::class ),
 			$this->resolve( Plugin_Meta::class ),
 			$this->resolve( Post_Selection_Pre_Built_Tab::class ),
+			$this->resolve( Cpt_Backup::class ),
 			$file_systems,
 			$storages
 		);

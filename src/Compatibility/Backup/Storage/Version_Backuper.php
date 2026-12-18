@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Compatibility\Backup\Backup_Exporter;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 
-final class Backuper {
+final class Version_Backuper {
 	const EMPTY_EXPORT = '[]';
 
 	private Backup_Exporter $exporter;
@@ -22,7 +22,7 @@ final class Backuper {
 		$this->logger     = $logger;
 	}
 
-	public function back_up_version( string $version ): void {
+	public function backup_version( string $version ): void {
 		$json = $this->exporter->export();
 
 		// nothing to back up, and an empty backup would only push the real ones out.

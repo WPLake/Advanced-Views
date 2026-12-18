@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Plugin\Environment;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Cpt_Backup;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\State_Report;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\Usage_Report;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
@@ -31,6 +32,7 @@ final class Plugin_Environment implements Actor {
 	private Settings_Storage $settings;
 	private Plugin_Meta $plugin_meta;
 	private Post_Selection_Pre_Built_Tab $selections_pre_built_tab;
+	private Cpt_Backup $cpt_backup;
 	/**
 	 * @var File_System[]
 	 */
@@ -51,6 +53,7 @@ final class Plugin_Environment implements Actor {
 		Settings_Storage $settings,
 		Plugin_Meta $plugin_meta,
 		Post_Selection_Pre_Built_Tab $selections_pre_built_tab,
+		Cpt_Backup $cpt_backup,
 		array $file_systems,
 		array $storages
 	) {
@@ -60,6 +63,7 @@ final class Plugin_Environment implements Actor {
 		$this->settings                 = $settings;
 		$this->plugin_meta              = $plugin_meta;
 		$this->selections_pre_built_tab = $selections_pre_built_tab;
+		$this->cpt_backup               = $cpt_backup;
 
 		$this->file_systems = $file_systems;
 		$this->storages     = $storages;
@@ -172,6 +176,8 @@ final class Plugin_Environment implements Actor {
 		foreach ( $this->storages as $storage ) {
 			$storage->delete_all_items();
 		}
+
+		$this->cpt_backup->delete_all_backups();
 
 		foreach ( $this->file_systems as $file_system ) {
 			if ( $file_system->is_active() ) {
