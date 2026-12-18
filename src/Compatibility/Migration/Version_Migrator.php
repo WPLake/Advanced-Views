@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Compatibility\Migration;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
+use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Backuper;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Core\Migration;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Core\Version\Version_Migration;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
@@ -30,6 +31,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	private Logger $logger;
 	private Upgrade_Notice $upgrade_notice;
 	private Cache_Flusher $cache_flusher;
+	private Backuper $version_backuper;
 	private bool $is_lock_owner;
 
 	public function __construct(
@@ -37,14 +39,16 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		Settings_Storage $settings,
 		Logger $logger,
 		Upgrade_Notice $upgrade_notice,
-		Cache_Flusher $cache_flusher
+		Cache_Flusher $cache_flusher,
+		Backuper $version_backuper
 	) {
-		$this->plugin_meta    = $plugin_meta;
-		$this->settings       = $settings;
-		$this->logger         = $logger;
-		$this->upgrade_notice = $upgrade_notice;
-		$this->cache_flusher  = $cache_flusher;
-		$this->is_lock_owner  = false;
+		$this->plugin_meta      = $plugin_meta;
+		$this->settings         = $settings;
+		$this->logger           = $logger;
+		$this->upgrade_notice   = $upgrade_notice;
+		$this->cache_flusher    = $cache_flusher;
+		$this->version_backuper = $version_backuper;
+		$this->is_lock_owner    = false;
 
 		$this->version_migrations = array();
 	}
@@ -63,7 +67,8 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		 * Run upgrade if the DB version is set, and different from the code version.
 		 * (it's unset until the plugin activation hook called, which happens later than wp_loaded)
 		 */
-		$is_migration_needed = '' !== $db_version &&
+		$is_db_version_set   = strlen( $db_version ) > 0;
+		$is_migration_needed = $is_db_version_set &&
 			$db_version !== $code_version;
 
 		if ( $is_migration_needed ) {
@@ -72,57 +77,23 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	}
 
 	public static function is_version_lower( string $version, string $target_version ): bool {
-		$is_invalid = ! self::is_valid_version( $version ) ||
-			! self::is_valid_version( $target_version );
+		$is_valid = self::is_valid_version( $version ) &&
+			self::is_valid_version( $target_version );
 
-		if ( $is_invalid ) {
-			return false;
+		if ( $is_valid ) {
+			$current_numbers = self::get_version_numbers( $version );
+			$target_numbers  = self::get_version_numbers( $target_version );
+
+			// check for IDE.
+			$is_triple = 3 === count( $current_numbers ) &&
+				3 === count( $target_numbers );
+
+			if ( $is_triple ) {
+				return self::is_triple_lower( $current_numbers, $target_numbers );
+			}
 		}
 
-		$current_version = explode( '.', $version );
-		$target_version  = explode( '.', $target_version );
-
-		// check for IDE.
-		$current_parts_count = count( $current_version );
-		$target_parts_count  = count( $target_version );
-		$is_malformed        = 3 !== $current_parts_count ||
-			3 !== $target_parts_count;
-
-		if ( $is_malformed ) {
-			return false;
-		}
-
-		// convert to int.
-
-		foreach ( $current_version as &$part ) {
-			$part = int( $part );
-		}
-		foreach ( $target_version as &$part ) {
-			$part = int( $part );
-		}
-
-		// compare.
-
-		// major.
-		if ( $current_version[0] > $target_version[0] ) {
-			return false;
-		} elseif ( $current_version[0] < $target_version[0] ) {
-			return true;
-		}
-
-		// minor.
-		if ( $current_version[1] > $target_version[1] ) {
-			return false;
-		} elseif ( $current_version[1] < $target_version[1] ) {
-			return true;
-		}
-
-		// patch.
-		if ( $current_version[2] >= $target_version[2] ) {
-			return false;
-		}
-
-		return true;
+		return false;
 	}
 
 	public static function is_valid_version( string $version ): bool {
@@ -133,7 +104,6 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	 * @param Version_Migration[] $version_migrations
 	 */
 	public function add_version_migrations( array $version_migrations ): void {
-
 		foreach ( $version_migrations as $version_migration ) {
 			$version = $version_migration->introduced_version();
 
@@ -199,6 +169,8 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		// all versions since 1.6.0 have a DB version record.
 		$previous_version = $this->settings->get_version();
 
+		// a single backup of the data in the previous version, before any of the pending migrations.
+		$this->version_backuper->back_up_version( $previous_version );
 		$this->migrate_from_version( $previous_version );
 	}
 
@@ -276,6 +248,41 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		);
 
 		return $target_migrations;
+	}
+
+	/**
+	 * @return int[]
+	 */
+	protected static function get_version_numbers( string $version ): array {
+		$parts = explode( '.', $version );
+
+		return array_map(
+			fn( string $part ) => int( $part ),
+			$parts
+		);
+	}
+
+	/**
+	 * @param int[] $current_numbers
+	 * @param int[] $target_numbers
+	 */
+	protected static function is_triple_lower( array $current_numbers, array $target_numbers ): bool {
+		// major.
+		if ( $current_numbers[0] > $target_numbers[0] ) {
+			return false;
+		} elseif ( $current_numbers[0] < $target_numbers[0] ) {
+			return true;
+		}
+
+		// minor.
+		if ( $current_numbers[1] > $target_numbers[1] ) {
+			return false;
+		} elseif ( $current_numbers[1] < $target_numbers[1] ) {
+			return true;
+		}
+
+		// patch.
+		return $current_numbers[2] < $target_numbers[2];
 	}
 
 	protected static function get_migration_name( Migration $migration ): string {

@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Acf\Bootstrap\Acf_Bootstrap;
 use Org\Wplake\Advanced_Views\Assets\Bootstrap\Assets_Bootstrap;
 use Org\Wplake\Advanced_Views\Bridge\Bootstrap\Bridge_Bootstrap;
+use Org\Wplake\Advanced_Views\Compatibility\Backup\Bootstrap\Backup_Bootstrap;
 use Org\Wplake\Advanced_Views\Compatibility\Version_Migrations\Bootstrap\Version_Migrations_Bootstrap;
 use Org\Wplake\Advanced_Views\Field_Provider\Bootstrap\Field_Provider_Bootstrap;
 use Org\Wplake\Advanced_Views\Plugin\Bootstrap\Plugin_Bootstrap;
@@ -80,6 +81,8 @@ class Plugin_Loader {
 			Selection_Integrations_Bootstrap::class,
 			// shared post_type items (mounter, git).
 			Post_Type_Bootstrap::class,
+			// backups.
+			Backup_Bootstrap::class,
 			// migrations.
 			Version_Migrations_Bootstrap::class,
 		);
