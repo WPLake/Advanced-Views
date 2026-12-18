@@ -18,19 +18,21 @@ __("Assign a name to your repository, which will appear as a new tab in the list
 
 // Mount_Point_Settings.php : labels
 
-__("Specific Posts", "acf-views");
-__("Post Types", "acf-views");
-__("Mount Point", "acf-views");
+__("Location", "acf-views");
+__("All Posts of selected Post Types", "acf-views");
+__("Specific Posts Only", "acf-views");
+__("Settings", "acf-views");
+__("Anchor Element", "acf-views");
 __("Mount Position", "acf-views");
-__("Shortcode Arguments", "acf-views");
+__("Shortcode Attributes", "acf-views");
 
 // Mount_Point_Settings.php : descriptions
 
-__("Limit the mount point to only specific posts. Leave empty and use the 'Post Types' field to limit to specific post types", "acf-views");
-__("Specific post types, to all items of which the shortcode should be mounted. Leave empty if you want to add to specific items only and use the 'Specific posts' field", "acf-views");
-__("To which unique Word, String or HTML piece to Mount to. Together with the 'Mount Position' controls the placement. If left empty all the content will be used as a mount point", "acf-views");
-__("Where the shortcode should be mounted", "acf-views");
-__("Add arguments to the shortcode, e.g. 'user-with-roles'. Only the Layout/Post Selection 'id' argument is filled by default", "acf-views");
+__("Specific post types, to all items of which the shortcode should be mounted. <br> Leave empty if you want to add to specific items only.", "acf-views");
+__("Limit the mount point to only specific posts. <br> Leave empty if you want to add to all posts of a Post Type.", "acf-views");
+__("To which unique Word, String or HTML piece to Mount to. <br> Together with the 'Mount Position' controls the placement. <br> Left empty to use all the content as an anchor.", "acf-views");
+__("Where the shortcode should be mounted.", "acf-views");
+__("Add attributes to the shortcode, e.g. 'post-selections=\"x\"'. <br> Note: only the 'id' attribute will be provided automatically.", "acf-views");
 
 // Mount_Point_Settings.php : choices
 
@@ -226,9 +228,9 @@ __("Visibility by Role", "acf-views");
 __("Visiblity Options", "acf-views");
 __("Limit Visibility Only to Roles", "acf-views");
 __("Hide Only from Roles", "acf-views");
-__("Persistent Mounting", "acf-views");
-__("Persistent Mounting", "acf-views");
-__("Mount Points", "acf-views");
+__("Mount Locations", "acf-views");
+__("Mount Notes", "acf-views");
+__("Mount Locations", "acf-views");
 __("Embedding Shortcode", "acf-views");
 __("Shortcode Arguments", "acf-views");
 __("Source Type", "acf-views");
@@ -282,7 +284,7 @@ __("Note: For backward compatibility purposes only.", "acf-views");
 // Layout_Settings.php : buttons
 
 __("Add Field", "acf-views");
-__("Add Mount Point", "acf-views");
+__("Add Mount Location", "acf-views");
 
 // Layout_Settings.php : choices
 
@@ -557,8 +559,8 @@ __("Match Any Condition", "acf-views");
 
 // Templated_Selection_Settings.php : labels
 
-__("Mount Points", "acf-views");
-__("Mount Points", "acf-views");
+__("Mount Locations", "acf-views");
+__("Mount Locations", "acf-views");
 __("Output", "acf-views");
 __("Layout for Results", "acf-views");
 __("No Posts Found Message", "acf-views");
@@ -606,7 +608,7 @@ __("Note: For backward compatibility purposes only. Enable this option if you ha
 
 // Templated_Selection_Settings.php : buttons
 
-__("Add Mount Point", "acf-views");
+__("Add Mount Location", "acf-views");
 __("Add Rule", "acf-views");
 
 // Templated_Selection_Settings.php : choices

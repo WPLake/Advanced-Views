@@ -23,7 +23,7 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type tab
-	 * @label Mount Points
+	 * @label Mount Locations
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 450
 	 */
@@ -31,10 +31,11 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 	/**
 	 * @item \Org\Wplake\Advanced_Views\Acf\Groups\Mount_Point_Settings
 	 * @var Mount_Point_Settings[]
-	 * @label Mount Points
+	 * @label Mount Locations
 	 * @instructions 'Mount' this item to a location that doesn't support shortcodes. Mounting uses 'the_content' theme hook. <a target="_blank" href="https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro">Read more</a>
-	 * @button_label Add Mount Point
+	 * @button_label Add Mount Location
 	 * @a-no-tab 1
+	 * @layout block
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__has-template","operator": "==","value": "1"}]]
 	 * @a-order 460
 	 */

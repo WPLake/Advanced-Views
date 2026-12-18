@@ -219,6 +219,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type true_false
 	 * @label Use the Post ID as the Layout ID in the Markup (Legacy)
 	 * @instructions Note: For backward compatibility purposes only. Enable this option if you have external CSS selectors that rely on outdated digital IDs.
+	 * @a-deprecated This argument is used just to hide the field from the UI
 	 */
 	public bool $is_markup_with_digital_id;
 
@@ -297,24 +298,25 @@ class Layout_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type tab
-	 * @label Persistent Mounting
+	 * @label Mount Locations
 	 * @a-order 2
 	 */
 	public bool $persistent_mounting_tab;
 	/**
 	 * @a-type message
-	 * @label Persistent Mounting
-	 * @message Shortcodes are the recommended embedding method. However, in some cases, inserting a shortcode in the exact location needed may be difficult — <br> for example, when a plugin or page builder doesn’t allow editing a particular section or doesn’t provide a suitable hook. <br><br> Mount Points provide an alternative by defining persistent locations where the Layout is automatically inserted.
+	 * @label Mount Notes
+	 * @message Shortcode is the recommended embedding method. However, in some cases, inserting a shortcode in the exact location needed may be difficult — <br> for example, when a plugin or page builder doesn’t allow editing a particular section or doesn’t provide a suitable hook. <br><br> Mount Locations provide an alternative by defining persistent locations where the Layout is automatically inserted.
 	 * @a-order 2
 	 */
 	public string $mount_info;
 	/**
 	 * @item \Org\Wplake\Advanced_Views\Acf\Groups\Mount_Point_Settings
 	 * @var Mount_Point_Settings[]
-	 * @label Mount Points
+	 * @label Mount Locations
 	 * @instructions 'Mount' this item to a location that doesn't support shortcodes. Mounting uses 'the_content' theme hook. <a target="_blank" href="https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro">Read more</a>
-	 * @button_label Add Mount Point
+	 * @button_label Add Mount Location
 	 * @a-no-tab 1
+	 * @layout block
 	 * @a-order 2
 	 */
 	public array $mount_points;

@@ -18,40 +18,51 @@ class Mount_Point_Settings extends Group {
 	const MOUNT_POSITION_INSTEAD = 'instead';
 
 	/**
-	 * @a-type post_object
-	 * @return_format id
-	 * @label Specific Posts
-	 * @multiple 1
-	 * @instructions Limit the mount point to only specific posts. Leave empty and use the 'Post Types' field to limit to specific post types
-	 * @var int[]
+	 * @a-type tab
+	 * @label Location
 	 */
-	public array $posts;
+	public bool $location_tab;
 	/**
 	 * @a-type select
 	 * @multiple 1
 	 * @ui 1
-	 * @label Post Types
-	 * @instructions Specific post types, to all items of which the shortcode should be mounted. Leave empty if you want to add to specific items only and use the 'Specific posts' field
+	 * @label All Posts of selected Post Types
+	 * @instructions Specific post types, to all items of which the shortcode should be mounted. <br> Leave empty if you want to add to specific items only.
 	 * @var string[]
 	 */
 	public array $post_types;
 	/**
-	 * @label Mount Point
-	 * @instructions To which unique Word, String or HTML piece to Mount to. Together with the 'Mount Position' controls the placement. If left empty all the content will be used as a mount point
+	 * @a-type post_object
+	 * @return_format id
+	 * @label Specific Posts Only
+	 * @multiple 1
+	 * @instructions Limit the mount point to only specific posts. <br> Leave empty if you want to add to all posts of a Post Type.
+	 * @var int[]
+	 */
+	public array $posts;
+
+	/**
+	 * @a-type tab
+	 * @label Settings
+	 */
+	public bool $settings_tab;
+	/**
+	 * @label Anchor Element
+	 * @instructions To which unique Word, String or HTML piece to Mount to. <br> Together with the 'Mount Place' controls the placement. <br> Left empty to use all the content as an anchor.
 	 */
 	public string $mount_point;
 	/**
 	 * @a-type select
 	 * @required 1
 	 * @label Mount Position
-	 * @instructions Where the shortcode should be mounted
+	 * @instructions Where the shortcode should be mounted.
 	 * @choices {"before":"Before","after":"After","instead":"Instead (replace)"}
 	 * @default_value after
 	 */
 	public string $mount_position;
 	/**
-	 * @label Shortcode Arguments
-	 * @instructions Add arguments to the shortcode, e.g. 'user-with-roles'. Only the Layout/Post Selection 'id' argument is filled by default
+	 * @label Shortcode Attributes
+	 * @instructions Add attributes to the shortcode, e.g. 'post-selections="x"'. <br> Note: only the 'id' attribute will be provided automatically.
 	 */
 	public string $shortcode_args;
 }
