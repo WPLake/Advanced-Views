@@ -23,15 +23,15 @@ __("All Posts of selected Post Types", "acf-views");
 __("Specific Posts Only", "acf-views");
 __("Settings", "acf-views");
 __("Anchor Element", "acf-views");
-__("Mount Position", "acf-views");
+__("Bind Position", "acf-views");
 __("Shortcode Attributes", "acf-views");
 
 // Mount_Point_Settings.php : descriptions
 
-__("Specific post types, to all items of which the shortcode should be mounted. <br> Leave empty if you want to add to specific items only.", "acf-views");
-__("Limit the mount point to only specific posts. <br> Leave empty if you want to add to all posts of a Post Type.", "acf-views");
-__("To which unique Word, String or HTML piece to Mount to. <br> Together with the 'Mount Position' controls the placement. <br> Left empty to use all the content as an anchor.", "acf-views");
-__("Where the shortcode should be mounted.", "acf-views");
+__("Specific post types, to all items of which the shortcode should be bound. <br> Leave empty if you want to add to specific items only.", "acf-views");
+__("Limit the bind location to only specific posts. <br> Leave empty if you want to add to all posts of a Post Type.", "acf-views");
+__("To which unique Word, String or HTML piece to Bind to. <br> Together with the 'Bind Position' controls the placement. <br> Left empty to use all the content as an anchor.", "acf-views");
+__("Where the shortcode should be bound.", "acf-views");
 __("Add attributes to the shortcode, e.g. 'post-selections=\"x\"'. <br> Note: only the 'id' attribute will be provided automatically.", "acf-views");
 
 // Mount_Point_Settings.php : choices
@@ -228,11 +228,11 @@ __("Visibility by Role", "acf-views");
 __("Visiblity Options", "acf-views");
 __("Limit Visibility Only to Roles", "acf-views");
 __("Hide Only from Roles", "acf-views");
-__("Mount Locations", "acf-views");
-__("Mount Notes", "acf-views");
-__("Mount Locations", "acf-views");
-__("Embedding Shortcode", "acf-views");
-__("Shortcode Arguments", "acf-views");
+__("Binding", "acf-views");
+__("Binding Notes", "acf-views");
+__("Binding", "acf-views");
+__("Embedding", "acf-views");
+__("Embedding Notes", "acf-views");
 __("Source Type", "acf-views");
 __("Options Page", "acf-views");
 __("Post Selections", "acf-views");
@@ -269,7 +269,7 @@ __("Define your CSS style rules. <br> Rules defined here will be added within &l
 __("Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
 __("The Layout is shown only to users with the selected roles. Leave empty for no limits.", "acf-views");
 __("The Layout is hidden from users with the selected roles. Leave empty for no limits.", "acf-views");
-__("'Mount' this item to a location that doesn't support shortcodes. Mounting uses 'the_content' theme hook. <a target=\"_blank\" href=\"https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro\">Read more</a>", "acf-views");
+__("'Bind' this item to a location that doesn't support shortcodes. Binding uses 'the_content' theme hook. <a target=\"_blank\" href=\"https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro\">Read more</a>", "acf-views");
 __("'Context-driven' takes the item(s) from the current context (the current page, user or loop item, the main query posts). 'Defined' sets the source explicitly in the shortcode.", "acf-views");
 __("The options page slug (or ACF post id), the fields are loaded from.", "acf-views");
 __("The posts of the selected Post Selections are displayed in the given order, without de-duplication. Can't be combined with the 'Posts' field.", "acf-views");
@@ -284,7 +284,7 @@ __("Note: For backward compatibility purposes only.", "acf-views");
 // Layout_Settings.php : buttons
 
 __("Add Field", "acf-views");
-__("Add Mount Location", "acf-views");
+__("Add Binding", "acf-views");
 
 // Layout_Settings.php : choices
 
@@ -559,8 +559,8 @@ __("Match Any Condition", "acf-views");
 
 // Templated_Selection_Settings.php : labels
 
-__("Mount Locations", "acf-views");
-__("Mount Locations", "acf-views");
+__("Binding", "acf-views");
+__("Binding", "acf-views");
 __("Output", "acf-views");
 __("Layout for Results", "acf-views");
 __("No Posts Found Message", "acf-views");
@@ -586,7 +586,7 @@ __("Use the Post ID as the Post Selection ID in the Markup", "acf-views");
 
 // Templated_Selection_Settings.php : descriptions
 
-__("'Mount' this item to a location that doesn't support shortcodes. Mounting uses 'the_content' theme hook. <a target=\"_blank\" href=\"https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro\">Read more</a>", "acf-views");
+__("'Bind' this item to a location that doesn't support shortcodes. Binding uses 'the_content' theme hook. <a target=\"_blank\" href=\"https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro\">Read more</a>", "acf-views");
 __("Assigned Layout is used to display every post from the query results.", "acf-views");
 __("Add a message that will be displayed if there are no results. Leave empty for no message.", "acf-views");
 __("Select the slider library to enable. <br> Customize the slider after saving, by editing the JS Code in the Styles & Scripts tab.", "acf-views");
@@ -608,7 +608,7 @@ __("Note: For backward compatibility purposes only. Enable this option if you ha
 
 // Templated_Selection_Settings.php : buttons
 
-__("Add Mount Location", "acf-views");
+__("Add Binding", "acf-views");
 __("Add Rule", "acf-views");
 
 // Templated_Selection_Settings.php : choices

@@ -54,10 +54,10 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	public string $title;
 	/**
 	 * @a-type tab
-	 * @label Basics
+	 * @label Selection
 	 * @a-order 20
 	 */
-	public bool $basic_tab;
+	public bool $selection_tab;
 	/**
 	 * @label Posts Source
 	 * @a-type select

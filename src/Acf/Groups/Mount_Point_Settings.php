@@ -27,7 +27,7 @@ class Mount_Point_Settings extends Group {
 	 * @multiple 1
 	 * @ui 1
 	 * @label All Posts of selected Post Types
-	 * @instructions Specific post types, to all items of which the shortcode should be mounted. <br> Leave empty if you want to add to specific items only.
+	 * @instructions Specific post types, to all items of which the shortcode should be bound. <br> Leave empty if you want to add to specific items only.
 	 * @var string[]
 	 */
 	public array $post_types;
@@ -36,7 +36,7 @@ class Mount_Point_Settings extends Group {
 	 * @return_format id
 	 * @label Specific Posts Only
 	 * @multiple 1
-	 * @instructions Limit the mount point to only specific posts. <br> Leave empty if you want to add to all posts of a Post Type.
+	 * @instructions Limit the bind location to only specific posts. <br> Leave empty if you want to add to all posts of a Post Type.
 	 * @var int[]
 	 */
 	public array $posts;
@@ -48,14 +48,14 @@ class Mount_Point_Settings extends Group {
 	public bool $settings_tab;
 	/**
 	 * @label Anchor Element
-	 * @instructions To which unique Word, String or HTML piece to Mount to. <br> Together with the 'Mount Place' controls the placement. <br> Left empty to use all the content as an anchor.
+	 * @instructions To which unique Word, String or HTML piece to Bind to. <br> Together with the 'Bind Position' controls the placement. <br> Left empty to use all the content as an anchor.
 	 */
 	public string $mount_point;
 	/**
 	 * @a-type select
 	 * @required 1
-	 * @label Mount Position
-	 * @instructions Where the shortcode should be mounted.
+	 * @label Bind Position
+	 * @instructions Where the shortcode should be bound.
 	 * @choices {"before":"Before","after":"After","instead":"Instead (replace)"}
 	 * @default_value after
 	 */

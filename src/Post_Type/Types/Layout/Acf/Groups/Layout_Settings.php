@@ -71,13 +71,13 @@ class Layout_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type tab
-	 * @label Basics
+	 * @label Layout
 	 */
-	public bool $item_settings_tab;
+	public bool $layout_tab;
 
 	/**
 	 * @a-type select
-	 * @label Item Type
+	 * @label Type
 	 * @instructions The type of the data object the Layout displays.
 	 * @choices {"post":"Post — Any Type","user":"User","term":"Taxonomy Term","comment":"Comment","menu":"Menu","options":"Options Page","custom":"Custom"}
 	 * @default_value post
@@ -85,7 +85,7 @@ class Layout_Settings extends Cpt_Settings {
 	public string $item_type;
 	/**
 	 * @a-type select
-	 * @label Item Format
+	 * @label Format
 	 * @instructions 'Single item' Layout displays one object, 'Multiple items' displays a set of the objects.
 	 * @choices {"single":"Single item","multiple":"Multiple items (Loop)"}
 	 * @default_value single
@@ -96,7 +96,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings
 	 * @var Item_Settings[]
-	 * @label Item Fields
+	 * @label Fields
 	 * @instructions Assigned fields automatically loaded into the template. <br> Tip: hover mouse on the field number column and drag to reorder.
 	 * @button_label Add Field
 	 * @collapsed local_acf_views_field__key
@@ -251,7 +251,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type message
 	 * @label Preview Notes
-	 * @message The preview uses the current shortcode configuration – see the Embedding Shortcode tab. <br> Click Save to refresh the preview. You can resize the preview box by dragging its bottom-right corner. <br><br> Limitations: <br> 1. Contextless: unlike the frontend, the preview does not have access to a context post, so define a source explicitly in the shortcode. <br> 2. The preview is a standalone visualizer: it doesn’t include the site styles, so the front look will differ in styles.
+	 * @message The preview uses the current shortcode configuration – see the Embedding tab. <br> Click Save to refresh the preview. You can resize the preview box by dragging its bottom-right corner. <br><br> Limitations: <br> 1. Contextless: unlike the frontend, the preview does not have access to a context post, so define a source explicitly. <br> 2. This preview is a visualizer: it doesn’t include the site styles, so the front look will differ in styles.
 	 */
 	public string $preview_info;
 	/**
@@ -263,13 +263,13 @@ class Layout_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type tab
-	 * @label Visibility by Role
+	 * @label Permissions
 	 * @a-order 2
 	 */
 	public bool $permissions_tab;
 	/**
 	 * @a-type message
-	 * @label Visiblity Options
+	 * @label Permissions
 	 * @message You can restrict the Layout's visibility by user role: role-based access is checked server-side, before rendering, ensuring that no HTML is ever delivered to other users. <br> By default, the Layout is visible to all the users.
 	 * @a-order 2
 	 */
@@ -279,7 +279,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @multiple 1
 	 * @ui 1
 	 * @return_format value
-	 * @label Limit Visibility Only to Roles
+	 * @label Display Only to Roles
 	 * @instructions The Layout is shown only to users with the selected roles. Leave empty for no limits.
 	 * @var string[]
 	 * @a-order 2
@@ -299,23 +299,23 @@ class Layout_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type tab
-	 * @label Mount Locations
+	 * @label Binding
 	 * @a-order 2
 	 */
 	public bool $persistent_mounting_tab;
 	/**
 	 * @a-type message
-	 * @label Mount Notes
-	 * @message Shortcode is the recommended embedding method. However, in some cases, inserting a shortcode in the exact location needed may be difficult — <br> for example, when a plugin or page builder doesn’t allow editing a particular section or doesn’t provide a suitable hook. <br><br> Mount Locations provide an alternative by defining persistent locations where the Layout is automatically inserted.
+	 * @label Binding Notes
+	 * @message Embedding a shortcode is the recommended integration method. However, placing it in the exact location may sometimes be difficult — <br> for example, when a plugin or page builder doesn’t allow editing a particular section or provide a suitable hook. <br><br> Bindings provide an alternative by defining locations where the Layout shortcode is automatically inserted during page rendering.
 	 * @a-order 2
 	 */
 	public string $mount_info;
 	/**
 	 * @item \Org\Wplake\Advanced_Views\Acf\Groups\Mount_Point_Settings
 	 * @var Mount_Point_Settings[]
-	 * @label Mount Locations
-	 * @instructions 'Mount' this item to a location that doesn't support shortcodes. Mounting uses 'the_content' theme hook. <a target="_blank" href="https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro">Read more</a>
-	 * @button_label Add Mount Location
+	 * @label Binding Locations
+	 * @instructions 'Bind' this item to a location that doesn't support shortcodes. Binding uses 'the_content' theme hook. <a target="_blank" href="https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro">Read more</a>
+	 * @button_label Add Binding Location
 	 * @a-no-tab 1
 	 * @layout block
 	 * @a-order 2
@@ -324,14 +324,14 @@ class Layout_Settings extends Cpt_Settings {
 
 	/**
 	 * @a-type tab
-	 * @label Embedding Shortcode
+	 * @label Embedding
 	 * @a-order 2
 	 */
 	public bool $embedding_shortcode;
 	/**
 	 * @a-type message
-	 * @label Shortcode Arguments
-	 * @message Shortcode arguments control the data source, allowing the same Layout to be loaded from different sources. <br> After saving and copying the shortcode, you can change the settings again: the same Layout can be loaded from various sources and have multiple shortcode versions.
+	 * @label Embedding Notes
+	 * @message Layout embedding happens via a shortcode, and its arguments control the data source, allowing the same Layout to be loaded from different sources. <br> After saving and copying the shortcode from the sidebar, you can change the settings again: the same Layout can be loaded from various sources and have multiple shortcode versions.
 	 * @a-order 2
 	 */
 	public string $shortcode_arguments;

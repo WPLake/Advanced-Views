@@ -15,7 +15,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\User\User_Source_Parser;
 
 /**
- * Translates the Embedding Shortcode tab settings of a Layout into the shortcode arguments (without the 'id').
+ * Translates the Embedding tab settings of a Layout into the shortcode arguments (without the 'id').
  */
 final class Layout_Shortcode_Builder {
 	/**
