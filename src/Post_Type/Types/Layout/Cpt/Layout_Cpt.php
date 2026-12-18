@@ -27,9 +27,7 @@ class Layout_Cpt extends Cpt {
 		$line_break = tag( 'br' );
 
 		$tags = array(
-			__( 'Layout is a reusable template of a specific type, such as "Post: Multiple" or "User: Single".', 'acf-views' ),
-			$line_break,
-			__( 'Shortcode arguments control the data source, allowing the same Layout to be loaded from different sources.', 'acf-views' ),
+			__( 'Layout is a reusable template that can display data from different sources, specified by shortcode arguments.', 'acf-views' ),
 			$line_break,
 			__( 'If no shortcode arguments are provided, the Layout uses the context item(s).', 'acf-views' ),
 		);

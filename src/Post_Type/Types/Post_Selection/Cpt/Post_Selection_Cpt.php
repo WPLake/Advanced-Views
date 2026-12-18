@@ -39,7 +39,7 @@ class Post_Selection_Cpt extends Cpt {
 		$plural_name = $labels->plural_name();
 
 		$query_summary  = __( 'Selection is a reusable query for any Post Type.', 'acf-views' );
-		$layout_summary = __( 'Add one or more Selections to a Layout shortcode to display matching posts in any "Post" Layout.', 'acf-views' );
+		$layout_summary = __( 'To display matching posts add one or more Selections to any "Post" Layout shortcode.', 'acf-views' );
 		$line_break     = tag( 'br' );
 		$description    = $this->html_renderer->render_html( $query_summary, $line_break, $layout_summary );
 		$description   .= $this->get_storage_label();
