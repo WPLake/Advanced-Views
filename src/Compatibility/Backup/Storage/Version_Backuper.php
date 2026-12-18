@@ -22,26 +22,52 @@ final class Version_Backuper {
 		$this->logger     = $logger;
 	}
 
-	public function backup_version( string $version ): void {
+	/**
+	 * Automatic backup (version migration): an existing backup of the version is kept as is.
+	 */
+	public function add_version_backup( string $version ): void {
+		$json = $this->get_filled_export( $version );
+
+		if ( null !== $json ) {
+			$is_saved = $this->backup_cpt->add_new_backup( $version, $json );
+
+			$this->log_backup( $version, $is_saved );
+		}
+	}
+
+	/**
+	 * Manual backup (Tools): an existing backup of the version is replaced.
+	 */
+	public function rewrite_version_backup( string $version ): void {
+		$json = $this->get_filled_export( $version );
+
+		if ( null !== $json ) {
+			$is_saved = $this->backup_cpt->rewrite_backup( $version, $json );
+
+			$this->log_backup( $version, $is_saved );
+		}
+	}
+
+	protected function get_filled_export( string $version ): ?string {
 		$json = $this->exporter->export();
 
 		// nothing to back up, and an empty backup would only push the real ones out.
-		$is_filled = self::EMPTY_EXPORT !== $json;
-
-		if ( $is_filled ) {
-			$is_saved = $this->backup_cpt->save_backup( $version, $json );
-
-			$this->logger->info(
-				'Version backup is done',
-				array(
-					'version'  => $version,
-					'is_saved' => $is_saved,
-				)
-			);
-
-			return;
+		if ( self::EMPTY_EXPORT !== $json ) {
+			return $json;
 		}
 
 		$this->logger->info( 'Version backup is skipped, there are no items', array( 'version' => $version ) );
+
+		return null;
+	}
+
+	protected function log_backup( string $version, bool $is_saved ): void {
+		$this->logger->info(
+			'Version backup is done',
+			array(
+				'version'  => $version,
+				'is_saved' => $is_saved,
+			)
+		);
 	}
 }

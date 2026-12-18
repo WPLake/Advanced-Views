@@ -19,6 +19,7 @@ class Tools_Settings extends Group {
 	const FIELD_DUMP_VIEWS   = 'dump_views';
 	const FIELD_DUMP_CARDS   = 'dump_cards';
 	const FIELD_ERROR_LOGS   = 'error_logs';
+	const FIELD_DOWNLOAD_BACKUP_VERSION = 'download_backup_version';
 	const FIELD_LOGS         = 'logs';
 
 	/**
@@ -93,6 +94,20 @@ class Tools_Settings extends Group {
 	 * @instructions If the automatic version migration was interrupted, enter your previous Advanced Views version number here (e.g., 3.8.0) and press 'Apply the Action'. <br> The migrations released after that version will re-run on the next page load. The version can't be higher than the current one.
 	 */
 	public string $upgrade_from_version;
+	/**
+	 * @a-type true_false
+	 * @ui 1
+	 * @label Backup Current Version
+	 * @instructions Turn this on and click 'Apply the Action' to back up all Layouts and Post Selections as they are now. <br> An existing backup of the current version is replaced. The new backup appears in the 'Download Version Backup' list below.
+	 */
+	public bool $is_backup_current_version;
+	/**
+	 * @a-type select
+	 * @allow_null 1
+	 * @label Download Version Backup
+	 * @instructions A backup of all Layouts and Post Selections is made automatically before each version migration, and the latest ones are kept. <br> Select a version and press 'Apply the Action' to download the data as it was before that upgrade. The file can be imported on the Import tab.
+	 */
+	public string $download_backup_version;
 
 	/**
 	 * @a-type tab

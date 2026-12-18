@@ -8,6 +8,8 @@ use Exception;
 use Org\Wplake\Advanced_Views\Acf\Groups\Tools_Settings;
 use Org\Wplake\Advanced_Views\Compatibility\Backup\Backup_Exporter;
 use Org\Wplake\Advanced_Views\Compatibility\Backup\Backup_Importer;
+use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Cpt_Backup;
+use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Version_Backuper;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Version_Migrator;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
@@ -62,6 +64,8 @@ final class Tools_Page extends Actor_Base implements Actor {
 	private Cache_Flusher $cache_flusher;
 	private Backup_Exporter $exporter;
 	private Backup_Importer $importer;
+	private Cpt_Backup $cpt_backup;
+	private Version_Backuper $version_backuper;
 	protected Html_Renderer $html_renderer;
 
 	public function __construct(
@@ -75,7 +79,9 @@ final class Tools_Page extends Actor_Base implements Actor {
 		Cache_Flusher $cache_flusher,
 		Html_Renderer $html_renderer,
 		Backup_Exporter $exporter,
-		Backup_Importer $importer
+		Backup_Importer $importer,
+		Cpt_Backup $cpt_backup,
+		Version_Backuper $version_backuper
 	) {
 		$this->tools_settings                   = $tools_settings;
 		$this->plugin_meta                      = $plugin_meta;
@@ -87,6 +93,8 @@ final class Tools_Page extends Actor_Base implements Actor {
 		$this->cache_flusher                    = $cache_flusher;
 		$this->exporter                         = $exporter;
 		$this->importer                         = $importer;
+		$this->cpt_backup                       = $cpt_backup;
+		$this->version_backuper                 = $version_backuper;
 
 		$this->values                = array();
 		$this->export_data           = array();
@@ -218,6 +226,17 @@ final class Tools_Page extends Actor_Base implements Actor {
 		$this->export_data = arr( $decoded );
 	}
 
+	protected function backup_current_version(): void {
+		$this->version_backuper->rewrite_version_backup( $this->plugin_meta->get_version() );
+	}
+
+	protected function download_backup(): void {
+		$json    = $this->cpt_backup->get_backup_content( $this->tools_settings->download_backup_version );
+		$decoded = json_decode( $json ?? '', true );
+
+		$this->export_data = arr( $decoded );
+	}
+
 	protected function get_log_value( string $field_name ): string {
 		$logs_field_name       = Tools_Settings::getAcfFieldName( Tools_Settings::FIELD_LOGS );
 		$error_logs_field_name = Tools_Settings::getAcfFieldName( Tools_Settings::FIELD_ERROR_LOGS );
@@ -325,6 +344,8 @@ final class Tools_Page extends Actor_Base implements Actor {
 
 		$actions = array(
 			'export'                     => $is_export_requested,
+			'backup_current_version'     => $this->tools_settings->is_backup_current_version,
+			'download_backup'            => '' !== $this->tools_settings->download_backup_version,
 			'import'                     => 0 !== $this->tools_settings->import_file,
 			'generate_installation_dump' => $this->tools_settings->is_generate_installation_dump,
 			'version_upgrade'            => '' !== $this->tools_settings->upgrade_from_version,
@@ -333,6 +354,8 @@ final class Tools_Page extends Actor_Base implements Actor {
 
 		$handlers = array(
 			'export'                     => fn() => $this->export(),
+			'backup_current_version'     => fn() => $this->backup_current_version(),
+			'download_backup'            => fn() => $this->download_backup(),
 			'import'                     => fn() => $this->import(),
 			'generate_installation_dump' => fn() => $this->debug_dump_creator->echo_dump_file(),
 			'version_upgrade'            => fn() => $this->upgrade_version(),

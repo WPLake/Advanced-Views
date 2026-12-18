@@ -96,6 +96,8 @@ __("Import", "acf-views");
 __("Select a File to Import", "acf-views");
 __("Version Migration", "acf-views");
 __("Upgrade from Version", "acf-views");
+__("Backup Current Version", "acf-views");
+__("Download Version Backup", "acf-views");
 __("Debugging", "acf-views");
 __("Flush Caches", "acf-views");
 __("Generate Debug Dump", "acf-views");
@@ -109,13 +111,15 @@ __("Internal Logs", "acf-views");
 __("Select Layouts to be exported", "acf-views");
 __("Select Post Selections to be exported", "acf-views");
 __("Use the .txt file exported from this page. Note: existing Layouts and Post Selections with the same unique IDs are overwritten.", "acf-views");
-__("If the automatic version migration was interrupted, enter your previous Advanced Views version number here (e.g., 3.8.0) and press 'Apply the Action'. The migrations released after that version will re-run on the next page load. The version can't be higher than the current one.", "acf-views");
-__("Flushes the site's object cache (e.g., Redis) and PHP OPcache, including plugin-related caches.", "acf-views");
-__("Turn this on and click 'Apply the Action' to download the file. The logs below and other information about your server environment will be included. <br> Send this to Advanced Views Support on request.", "acf-views");
+__("If the automatic version migration was interrupted, enter your previous Advanced Views version number here (e.g., 3.8.0) and press 'Apply the Action'. <br> The migrations released after that version will re-run on the next page load. The version can't be higher than the current one.", "acf-views");
+__("Turn this on and click 'Apply the Action' to back up all Layouts and Post Selections as they are now. <br> An existing backup of the current version is replaced. The new backup appears in the 'Download Version Backup' list below.", "acf-views");
+__("A backup of all Layouts and Post Selections is made automatically before each version migration, and the latest ones are kept. <br> Select a version and press 'Apply the Action' to download the data as it was before that upgrade. The file can be imported on the Import tab.", "acf-views");
+__("Flushes the site's object cache (e.g., Redis) and PHP OPcache, including plugin-related cache.", "acf-views");
+__("Turn this on and click 'Apply the Action' to download the file. <br> The logs below and other information about your server environment will be included. Send this to Advanced Views Support on request.", "acf-views");
 __("Select the Layout items related to your issue to include them in the debug dump.", "acf-views");
 __("Select the Post Selection items related to your issue to include them in the debug dump.", "acf-views");
 __("Contains PHP warnings and errors related to the plugin. The error logs are deleted upon plugin upgrade or deactivation.", "acf-views");
-__("Contains the plugin's info, warning and debug messages. Debug messages are recorded only when the development mode is enabled in <a target='_blank' href='/wp-admin/edit.php?post_type=acf_views&page=acf-views-settings'>the settings</a>. Deleted upon plugin deactivation.", "acf-views");
+__("Contains the plugin's info, warning and debug messages. <br> Debug messages are recorded only when the development mode is enabled in <a target='_blank' href='/wp-admin/edit.php?post_type=acf_views&page=acf-views-settings'>the settings</a>. <br> Deleted upon plugin deactivation.", "acf-views");
 
 // Field_Settings.php : labels
 

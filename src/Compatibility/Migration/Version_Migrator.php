@@ -170,7 +170,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$previous_version = $this->settings->get_version();
 
 		// a single backup of the data in the previous version, before any of the pending migrations.
-		$this->version_backuper->backup_version( $previous_version );
+		$this->version_backuper->add_version_backup( $previous_version );
 		$this->migrate_from_version( $previous_version );
 	}
 

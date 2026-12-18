@@ -10,10 +10,13 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use WP_Post;
-use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 
 /**
  * The only place that touches the backup posts: the slug is the backed up version, the content is the export JSON.
+ *
+ * The automatic backup (add_new_backup) never overwrites an existing one of the same version, as it may be the
+ * original pre-migration data (e.g. after the manual 'Upgrade from Version' re-run).
+ * The manual backup (rewrite_backup) rewrites the existing one.
  */
 final class Cpt_Backup extends Actor_Base implements Actor {
 	const CPT_NAME = 'acf-views-backup';
@@ -46,17 +49,26 @@ final class Cpt_Backup extends Actor_Base implements Actor {
 	}
 
 	/**
-	 * Never overwrites: an existing backup of the version is kept as is.
+	 * Skipped (returns false) if a backup of the version exists already.
 	 */
-	public function save_backup( string $version, string $json ): bool {
-		$versions = $this->get_versions();
-		$is_new   = ! in_array( $version, $versions, true );
+	public function add_new_backup( string $version, string $json ): bool {
+		$is_new = ! in_array( $version, $this->get_versions(), true );
 
 		if ( $is_new ) {
-			return $this->create_backup( $version, $json );
+			return $this->create_backup( $version, $json, array() );
 		}
 
 		return false;
+	}
+
+	/**
+	 * Rewrites the existing backup of the version (if any). The old one is removed only after the new one is stored.
+	 */
+	public function rewrite_backup( string $version, string $json ): bool {
+		$posts    = self::get_posts( 'publish' );
+		$outdated = array_filter( $posts, fn( WP_Post $post ) => $version === $post->post_name );
+
+		return $this->create_backup( $version, $json, $outdated );
 	}
 
 	/**
@@ -69,6 +81,20 @@ final class Cpt_Backup extends Actor_Base implements Actor {
 			fn( WP_Post $post ) => $post->post_name,
 			$posts
 		);
+	}
+
+	/**
+	 * @return array<string,string> version => the backup date (site timezone), newest first
+	 */
+	public function get_version_dates(): array {
+		$posts = self::get_posts( 'publish' );
+		$dates = array();
+
+		foreach ( $posts as $post ) {
+			$dates[ $post->post_name ] = mysql2date( 'Y-m-d H:i', $post->post_date, false );
+		}
+
+		return $dates;
 	}
 
 	public function get_backup_content( string $version ): ?string {
@@ -89,16 +115,20 @@ final class Cpt_Backup extends Actor_Base implements Actor {
 		self::delete_posts( $posts );
 	}
 
-	protected function create_backup( string $version, string $json ): bool {
-		$drafts = self::get_posts( 'draft' );
+	/**
+	 * @param WP_Post[] $replaced_posts the backups of the same version to remove once the new one is stored
+	 */
+	protected function create_backup( string $version, string $json, array $replaced_posts ): bool {
+		// leftovers of an interrupted run (non-published rows), otherwise the slug would be duplicated.
+		$leftovers = self::get_posts( 'any' );
+		$leftovers = array_filter( $leftovers, fn( WP_Post $post ) => 'publish' !== $post->post_status );
 
-		self::delete_posts( $drafts );
+		self::delete_posts( $leftovers );
 
-		$post_id     = self::insert_draft( $version );
-		$is_inserted = $post_id > 0;
+		$is_inserted = self::insert_backup( $version, $json );
 
 		if ( $is_inserted ) {
-			self::publish_backup( $post_id, $json );
+			self::delete_posts( $replaced_posts );
 			$this->prune_backups();
 		}
 
@@ -119,44 +149,58 @@ final class Cpt_Backup extends Actor_Base implements Actor {
 	}
 
 	/**
-	 * Created as a draft, as the content is set directly (to avoid the kses issue https://core.trac.wordpress.org/ticket/38715).
+	 * Direct DB queries, as the WP functions fire hooks that need globals unavailable at the 'plugins_loaded' hook
+	 * (e.g. $wp_rewrite), and as they'd apply kses to the content (https://core.trac.wordpress.org/ticket/38715).
+	 * A single query is also atomic: the row appears in the list only with the content in place.
 	 */
-	protected static function insert_draft( string $version ): int {
-		$post_args = array(
-			'post_type'   => self::CPT_NAME,
-			'post_status' => 'draft',
-			'post_title'  => $version,
-			'post_name'   => $version,
-		);
-
-		$post_id = wp_insert_post( $post_args );
-
-		return int( $post_id );
-	}
-
-	/**
-	 * Published only when the content is in place, so the incomplete backups are never listed.
-	 */
-	protected static function publish_backup( int $post_id, string $json ): void {
+	protected static function insert_backup( string $version, string $json ): bool {
 		global $wpdb;
 
-		$data  = array(
-			'post_content' => $json,
-			'post_status'  => 'publish',
+		$now     = current_time( 'mysql' );
+		$now_gmt = current_time( 'mysql', true );
+		$data    = array(
+			'post_author'           => 0,
+			'post_date'             => $now,
+			'post_date_gmt'         => $now_gmt,
+			'post_content'          => $json,
+			'post_title'            => $version,
+			'post_excerpt'          => '',
+			'post_status'           => 'publish',
+			'comment_status'        => 'closed',
+			'ping_status'           => 'closed',
+			'post_password'         => '',
+			'post_name'             => $version,
+			'to_ping'               => '',
+			'pinged'                => '',
+			'post_modified'         => $now,
+			'post_modified_gmt'     => $now_gmt,
+			'post_content_filtered' => '',
+			'post_parent'           => 0,
+			'guid'                  => '',
+			'menu_order'            => 0,
+			'post_type'             => self::CPT_NAME,
+			'post_mime_type'        => '',
+			'comment_count'         => 0,
 		);
-		$where = array( 'ID' => $post_id );
 
 		// phpcs:ignore
-		$wpdb->update( $wpdb->posts, $data, $where );
-		clean_post_cache( $post_id );
+		$inserted_rows = $wpdb->insert( $wpdb->posts, $data );
+
+		clean_post_cache( $wpdb->insert_id );
+
+		return 1 === $inserted_rows;
 	}
 
 	/**
 	 * @param WP_Post[] $posts
 	 */
 	protected static function delete_posts( array $posts ): void {
+		global $wpdb;
+
 		foreach ( $posts as $post ) {
-			wp_delete_post( $post->ID, true );
+			// phpcs:ignore
+			$wpdb->delete( $wpdb->posts, array( 'ID' => $post->ID ) );
+			clean_post_cache( $post->ID );
 		}
 	}
 
