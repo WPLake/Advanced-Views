@@ -26,7 +26,7 @@ class Item_Settings extends Group {
 	 * @required 1
 	 * @ui 1
 	 * @label Group
-	 * @instructions Select a target group
+	 * @instructions Field group that holds the field below
 	 * @a-order 2
 	 * @conditional_logic [[{"field": "local_acf_views_view__group","operator": "==","value": ""}]]
 	 */
@@ -50,7 +50,7 @@ class Item_Settings extends Group {
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Repeater_Field_Settings
 	 * @var Repeater_Field_Settings[]
 	 * @label Sub Fields
-	 * @instructions Setup sub fields here
+	 * @instructions Fields displayed inside this repeater or group
 	 * @button_label Add Sub Field
 	 * @layout block
 	 * @collapsed local_acf_views_field__key

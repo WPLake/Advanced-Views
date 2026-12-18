@@ -42,7 +42,7 @@ class Field_Settings extends Group {
 	 * @return_format value
 	 * @required 1
 	 * @label Field
-	 * @instructions Select a target field
+	 * @instructions Field to display
 	 * @a-order 2
 	 */
 	public string $key;
@@ -54,19 +54,19 @@ class Field_Settings extends Group {
 	public bool $settings_tab;
 	/**
 	 * @label Label
-	 * @instructions If filled will be added to the markup as a prefix label of the field above
+	 * @instructions Caption shown before the value. Leave empty for none.
 	 * @a-order 3
 	 */
 	public string $label;
 	/**
 	 * @label Link Label
-	 * @instructions You can set the link label here. Leave empty to use the default
+	 * @instructions Text of the link. Leave empty to use the default.
 	 * @a-order 3
 	 */
 	public string $link_label;
 	/**
 	 * @label Open Link in a New Tab
-	 * @instructions By default, this setting is inherited from ACF, if available. Turn it on to always open in a new tab
+	 * @instructions By default, this setting is inherited from the field value, if available. Turn it on to always open in a new tab.
 	 * @a-order 3
 	 */
 	public bool $is_link_target_blank;
@@ -79,7 +79,7 @@ class Field_Settings extends Group {
 	public bool $is_map_without_google_map;
 	/**
 	 * @label Image Size
-	 * @instructions Controls the size of the image, it changes the image src
+	 * @instructions The image size to use. It determines the image src.
 	 * @a-type select
 	 * @default_value full
 	 * @a-order 3
@@ -88,7 +88,7 @@ class Field_Settings extends Group {
 	/**
 	 * @a-type select
 	 * @label Gallery Layout
-	 * @instructions Select the gallery layout type. Customize the layout after saving, by editing the JS Code in the Frontend tab
+	 * @instructions Select the gallery layout type. Customize the layout after saving, by editing the JavaScript Snippet in the Frontend tab
 	 * @choices {"plain":"None","macy_v2":"Classic Masonry (macy v2, 10.6KB js)", "masonry":"Flat Masonry (acf-views, 4.9KB js)", "lightgallery_v2":"Inline-Gallery (lightgallery v2, 47.1KB js, 9.2KB css)"}
 	 * @default_value plain
 	 * @a-order 3
@@ -97,7 +97,7 @@ class Field_Settings extends Group {
 	/**
 	 * @a-type select
 	 * @label Enable Lightbox
-	 * @instructions Select the lightbox library to enable. Customize the lightbox after saving, by editing the JS Code in the Frontend tab
+	 * @instructions Select the lightbox library to enable. Customize the lightbox after saving, by editing the JavaScript Snippet in the Frontend tab
 	 * @choices {"none":"None","lightgallery_v2":"LightGallery v2 (47.1KB js, 9.2KB css)", "simple":"Simple (no settings, 5.2KB js)"}
 	 * @default_value none
 	 * @a-order 3
@@ -106,7 +106,7 @@ class Field_Settings extends Group {
 	/**
 	 * @a-type select
 	 * @label Enable Slider
-	 * @instructions Select the slider library to enable. <br> Customize the slider after saving, by editing the JS Code in the Frontend tab
+	 * @instructions Select the slider library to enable. <br> Customize the slider after saving, by editing the JavaScript Snippet in the Frontend tab
 	 * @choices {"none":"None","splide_v4":"Splide v4 (29.8KB js, 5KB css)"}
 	 * @default_value none
 	 * @a-order 3
@@ -169,25 +169,25 @@ class Field_Settings extends Group {
 	public bool $template_tab;
 	/**
 	 * @label Identifier
-	 * @instructions Used in the markup. <br> Allowed symbols : letters, numbers, underline and dash. <br> Important! Should be unique within the View
+	 * @instructions Unique within this Layout. Used in CSS classes and template variables. <br> Allowed symbols: letters, numbers, underscore and dash.
 	 * @a-order 4
 	 */
 	public string $id;
 	/**
 	 * @label Default Value
-	 * @instructions Set up default value, only used when the field is empty
+	 * @instructions Value shown when the field is empty.
 	 * @a-order 4
 	 */
 	public string $default_value;
 	/**
-	 * @label Show When Empty
-	 * @instructions By default, empty fields are hidden. <br> Turn on to show even when field has no value
+	 * @label Show Even When Empty
+	 * @instructions By default, empty fields are hidden. <br> Turn on to show the field even when it has no value.
 	 * @a-order 4
 	 */
 	public bool $is_visible_when_empty;
 	/**
-	 * @label Values Delimiter
-	 * @instructions If multiple values are chosen, you can define their delimiter here. HTML is supported
+	 * @label Separator Between Values
+	 * @instructions Used when several values are selected. HTML is supported.
 	 * @a-order 4
 	 */
 	public string $options_delimiter;

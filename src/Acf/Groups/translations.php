@@ -20,25 +20,25 @@ __("Assign a name to your repository, which will appear as a new tab in the list
 
 __("Location", "acf-views");
 __("All Posts of selected Post Types", "acf-views");
-__("Specific Posts Only", "acf-views");
+__("Specific Posts", "acf-views");
 __("Settings", "acf-views");
-__("Anchor Element", "acf-views");
-__("Bind Position", "acf-views");
+__("Anchor String", "acf-views");
+__("Binding Position", "acf-views");
 __("Shortcode Attributes", "acf-views");
 
 // Mount_Point_Settings.php : descriptions
 
-__("Specific post types, to all items of which the shortcode should be bound. <br> Leave empty if you want to add to specific items only.", "acf-views");
-__("Limit the bind location to only specific posts. <br> Leave empty if you want to add to all posts of a Post Type.", "acf-views");
-__("To which unique Word, String or HTML piece to Bind to. <br> Together with the 'Bind Position' controls the placement. <br> Left empty to use all the content as an anchor.", "acf-views");
-__("Where the shortcode should be bound.", "acf-views");
+__("Bind to every post of the selected post types. A post matching either this field or 'Specific Posts' gets the Layout. <br> Leave empty to use only the specific posts.", "acf-views");
+__("Bind to these individual posts, independently of the \"All Posts\" setting.", "acf-views");
+__("A word or HTML fragment in the post content to bind next to. <br> Only its first occurrence is used, and the row is skipped if it isn't found. <br> Leave empty to use the whole post content.", "acf-views");
+__("Before or after the anchor string, or Instead, which replaces it with the Layout.", "acf-views");
 __("Add attributes to the shortcode, e.g. 'post-selections=\"x\"'. <br> Note: only the 'id' attribute will be provided automatically.", "acf-views");
 
 // Mount_Point_Settings.php : choices
 
-__("Before", "acf-views");
-__("After", "acf-views");
-__("Instead (replace)", "acf-views");
+__("Before the Anchor", "acf-views");
+__("After the Anchor", "acf-views");
+__("Instead of the Anchor (replace)", "acf-views");
 
 // Plugin_Settings.php : labels
 
@@ -136,33 +136,33 @@ __("Masonry: Mobile Gutter", "acf-views");
 __("Template", "acf-views");
 __("Identifier", "acf-views");
 __("Default Value", "acf-views");
-__("Show When Empty", "acf-views");
-__("Values Delimiter", "acf-views");
+__("Show Even When Empty", "acf-views");
+__("Separator Between Values", "acf-views");
 __("Show Address from the Map", "acf-views");
 __("Map Address Format", "acf-views");
 __("Object Layout", "acf-views");
 
 // Field_Settings.php : descriptions
 
-__("Select a target field", "acf-views");
-__("If filled will be added to the markup as a prefix label of the field above", "acf-views");
-__("You can set the link label here. Leave empty to use the default", "acf-views");
-__("By default, this setting is inherited from ACF, if available. Turn it on to always open in a new tab", "acf-views");
+__("Field to display", "acf-views");
+__("Caption shown before the value. Leave empty for none.", "acf-views");
+__("Text of the link. Leave empty to use the default.", "acf-views");
+__("By default, this setting is inherited from the field value, if available. Turn it on to always open in a new tab.", "acf-views");
 __("The Map is shown by default. Turn this on to hide the map", "acf-views");
-__("Controls the size of the image, it changes the image src", "acf-views");
-__("Select the gallery layout type. Customize the layout after saving, by editing the JS Code in the Frontend tab", "acf-views");
-__("Select the lightbox library to enable. Customize the lightbox after saving, by editing the JS Code in the Frontend tab", "acf-views");
-__("Select the slider library to enable. <br> Customize the slider after saving, by editing the JS Code in the Frontend tab", "acf-views");
+__("The image size to use. It determines the image src.", "acf-views");
+__("Select the gallery layout type. Customize the layout after saving, by editing the JavaScript Snippet in the Frontend tab", "acf-views");
+__("Select the lightbox library to enable. Customize the lightbox after saving, by editing the JavaScript Snippet in the Frontend tab", "acf-views");
+__("Select the slider library to enable. <br> Customize the slider after saving, by editing the JavaScript Snippet in the Frontend tab", "acf-views");
 __("Customize the Map Marker by using your own icon or uploading an image from <a target='_blank' href='https://www.flaticon.com/free-icons/google-maps'>Flaticon</a> (.png, .jpg allowed). <br> Dimensions of 32x32px is recommended", "acf-views");
 __("Shown when mouse hovers on Map Marker", "acf-views");
 __("If enabled, image(s) will include a zoom icon on hover, and when clicked, a popup with a larger image will appear", "acf-views");
 __("Minimum height of a row in px", "acf-views");
 __("Margin between items in px", "acf-views");
 __("Margin between items on mobile in px", "acf-views");
-__("Used in the markup. <br> Allowed symbols : letters, numbers, underline and dash. <br> Important! Should be unique within the View", "acf-views");
-__("Set up default value, only used when the field is empty", "acf-views");
-__("By default, empty fields are hidden. <br> Turn on to show even when field has no value", "acf-views");
-__("If multiple values are chosen, you can define their delimiter here. HTML is supported", "acf-views");
+__("Unique within this Layout. Used in CSS classes and template variables. <br> Allowed symbols: letters, numbers, underscore and dash.", "acf-views");
+__("Value shown when the field is empty.", "acf-views");
+__("By default, empty fields are hidden. <br> Turn on to show the field even when it has no value.", "acf-views");
+__("Used when several values are selected. HTML is supported.", "acf-views");
 __("The address is hidden by default. Turn this on to show the address from the map", "acf-views");
 __("Use these variables to format your map address: <br> &#36;street_number&#36;, &#36;street_name&#36;, &#36;city&#36;, &#36;state&#36;, &#36;post_code&#36;, &#36;country&#36; <br> HTML is also supported. If left empty the address is not shown.", "acf-views");
 __("By default, an Object field is rendered in the Layout template as an HTML link to the selected object. <br><br> To display fields from within the selected object, assign a separate Layout with the target object fields. <br><br> Example: To display an excerpt from a Post Object, create a separate Layout with the Post Excerpt field and assign it here. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/relational/relationship-field'>Read more</a>", "acf-views");
@@ -188,8 +188,8 @@ __("Sub Fields", "acf-views");
 
 // Item_Settings.php : descriptions
 
-__("Select a target group", "acf-views");
-__("Setup sub fields here", "acf-views");
+__("Field group that holds the field below", "acf-views");
+__("Fields displayed inside this repeater or group", "acf-views");
 
 // Item_Settings.php : buttons
 
@@ -200,24 +200,24 @@ __("Add Sub Field", "acf-views");
 __("Layout Name", "acf-views");
 __("Layout", "acf-views");
 __("Type", "acf-views");
-__("Format", "acf-views");
-__("Fields", "acf-views");
-__("Parent Group (for Nested Repeater or Flexible Layout)", "acf-views");
-__("Register Custom Gutenberg Block", "acf-views");
-__("Parent Field", "acf-views");
+__("Display Format", "acf-views");
+__("Item Fields", "acf-views");
 __("Admin Note", "acf-views");
+__("Register Custom Gutenberg Block", "acf-views");
+__("Parent Field Group (only for nested Repeater or Flexible)", "acf-views");
+__("Parent Field", "acf-views");
 __("Template", "acf-views");
 __("(read-only)", "acf-views");
 __("PHP Controller", "acf-views");
-__("Render Template When It's Empty", "acf-views");
+__("Render When All Field Values Are Empty", "acf-views");
 __("Template Engine", "acf-views");
 __("Web Component Type", "acf-views");
 __("Preserve Unnecessary Wrappers", "acf-views");
 __("Class Naming", "acf-views");
 __("Classes Generation", "acf-views");
-__("BEM Unique Name", "acf-views");
+__("BEM Block Name", "acf-views");
 __("CSS Classes", "acf-views");
-__("Add Classification Classes to the Markup", "acf-views");
+__("Add Type-Based Classes", "acf-views");
 __("Use the Post ID as the Layout ID in the Markup (Legacy)", "acf-views");
 __("Frontend", "acf-views");
 __("CSS Snippet", "acf-views");
@@ -227,11 +227,11 @@ __("Preview Notes", "acf-views");
 __("Preview", "acf-views");
 __("Permissions", "acf-views");
 __("Permissions", "acf-views");
-__("Display Only to Roles", "acf-views");
-__("Hide Only from Roles", "acf-views");
+__("Show Only To Roles", "acf-views");
+__("Hide from Roles", "acf-views");
 __("Binding", "acf-views");
 __("Binding Notes", "acf-views");
-__("Binding Locations", "acf-views");
+__("Bindings", "acf-views");
 __("Embedding", "acf-views");
 __("Embedding Notes", "acf-views");
 __("Source Type", "acf-views");
@@ -240,7 +240,7 @@ __("Post Selections", "acf-views");
 __("Posts", "acf-views");
 __("Users", "acf-views");
 __("Terms", "acf-views");
-__("Comment", "acf-views");
+__("Comments", "acf-views");
 __("Menus", "acf-views");
 __("With Gutenberg Block", "acf-views");
 __("Use the Post ID in the Gutenberg Block's Name", "acf-views");
@@ -248,31 +248,31 @@ __("Use the Post ID in the Gutenberg Block's Name", "acf-views");
 // Layout_Settings.php : descriptions
 
 __("The internal name of the Layout, visible on the list screen.", "acf-views");
-__("The type of the data object the Layout displays.", "acf-views");
-__("'Single item' Layout displays one object, 'Multiple items' displays a set of the objects.", "acf-views");
-__("Assigned fields automatically loaded into the template. <br> Tip: hover mouse on the field number column and drag to reorder.", "acf-views");
+__("The kind of data the Layout displays.", "acf-views");
+__("Single: renders one item. <br> Multiple: renders all items from a list.", "acf-views");
+__("Assigned fields automatically loaded into the template. <br> Tip: drag the number column to reorder.", "acf-views");
+__("Add a short note about this Layout's purpose. <br> Note: only shown on the Layouts list in the admin.", "acf-views");
+__("Registers this Layout as its own <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a>, built with the selected vendor (ACF, Meta Box or Pods). <br><br> Note: this is separate from the built-in Advanced Views block.", "acf-views");
 __("Choose a Parent group when setting up Nested repeater or Flexible layout.", "acf-views");
-__("If a block vendor is selected then a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block.", "acf-views");
-__("If you're making an internal Layout for the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/flexible-field'>flexible</a> field, then fill out this field.", "acf-views");
-__("Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.", "acf-views");
-__("The Default Template is updated automatically and remains in use until a Custom Template is provided. Use it as a reference when creating your own template. <br><br> <strong>Full-Screen Mode:</strong> Click the brackets icon on the right to expand the editor. <br> <strong>Format Code:</strong> Press <strong>Ctrl (Cmd) + Alt + L</strong> to automatically format the code. <br> <strong>Search &amp; Replace:</strong> Press <strong>Ctrl + F</strong> to search for or replace text.", "acf-views");
+__("The <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/flexible-field'>flexible</a> field this Layout renders. Fill it in only for nested (internal) Layouts.", "acf-views");
+__("The Default Template is regenerated on every save and used until you write a Custom Template. Use it as a reference for your own. <br><br> <strong>Full-Screen Mode:</strong> Click the brackets icon on the right to expand the editor. <br> <strong>Format Code:</strong> Press <strong>Ctrl (Cmd) + Alt + L</strong> to automatically format the code. <br> <strong>Search &amp; Replace:</strong> Press <strong>Ctrl + F</strong> to search for or replace text.", "acf-views");
 __("By customizing the PHP Controller instance you can add extra variables to the template and define the AJAX and REST API handlers. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/layout-controller'>Read more</a> <br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
-__("By default, if all the selected fields are empty, the template won't be rendered. <br> Enable this option if you have specific logic inside the template and you want to render it even when all the fields are empty.", "acf-views");
+__("By default the Layout is skipped when none of its fields has a value. <br> Enable it to render anyway, e.g. when the template has its own logic or output.", "acf-views");
 __("Choose one of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/smart-templates'>supported template engines</a>, which will be used for this Layout.", "acf-views");
-__("By default, every Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, which allows you to work easily with the element in the JS code field. <br><br> Set it to 'None' if you're going to use the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>.", "acf-views");
+__("Wraps the Layout in a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a> (custom element), so the JavaScript code can use <code>this</code> for the current instance. The Shadow DOM options also isolate the CSS. <br><br> Set it to 'None' to use the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>.", "acf-views");
 __("By default, empty wrappers in the markup are skipped to optimize the output. For example, the '__row' wrapper will be skipped if there is no field label. <br> Enable this feature if you need all the wrappers in the output.", "acf-views");
-__("Controls classes generation in the Default Template.", "acf-views");
-__("Define a unique <a target='_blank' href='https://getbem.com/introduction/'>BEM name</a> for the element that will be used in the markup, or leave it empty to use the default ('avf-layout').", "acf-views");
+__("Whether the Default Template gets BEM classes.", "acf-views");
+__("The <a target='_blank' href='https://getbem.com/introduction/'>BEM</a> block name used in the markup and in the CSS shortcuts. Leave empty for the default ('avf-layout').", "acf-views");
 __("Add a class name without a dot (e.g. “class-name”) or multiple classes with single space as a delimiter (e.g. “class-name1 class-name2”). <br> These classes are added to the wrapping HTML element. <a target='_blank' href='https://www.w3schools.com/cssref/sel_class.asp'>Learn more about CSS Classes</a>.", "acf-views");
 __("By default, the field name is added as a prefix to all inner classes. For example, the image within the 'avatar' field will have the '__avatar-image' class. <br> Enabling this setting adds the generic class as well, such as '__image'. This feature can be useful if you want to apply styles based on field types.", "acf-views");
 __("Note: For backward compatibility purposes only. Enable this option if you have external CSS selectors that rely on outdated digital IDs.", "acf-views");
-__("Define your CSS style rules. <br> Rules defined here will be added within &lt;style&gt;&lt;/style&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts are available: <br><br>  1. '#layout' as a unique instance selector, will be replaced with '.avf-layout--id--{x}' <br> 2. '#layout__' as a full element selector, so '#layout__element' will be replaced with '.avf-layout--id--{x} .avf-layout__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-layout__element' <br> Note: all the shortcuts are compatible with the BEM name option.", "acf-views");
-__("Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
-__("The Layout is shown only to users with the selected roles. Leave empty for no limits.", "acf-views");
-__("The Layout is hidden from users with the selected roles. Leave empty for no limits.", "acf-views");
-__("'Bind' this item to a location that doesn't support shortcodes. Binding uses 'the_content' theme hook. <a target=\"_blank\" href=\"https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro\">Read more</a>", "acf-views");
+__("Your CSS rules. They are added within &lt;style&gt;&lt;/style&gt; tags only to pages that contain this Layout. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts: <br><br>  1. '#layout' as a unique instance selector, will be replaced with '.avf-layout--id--{x}' <br> 2. '#layout__' as a full element selector, so '#layout__element' will be replaced with '.avf-layout--id--{x} .avf-layout__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-layout__element' <br> Note: all the shortcuts are compatible with the BEM name option.", "acf-views");
+__("Your JavaScript code: configure libraries or add custom logic. <br><br> By default the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>: the code runs once per instance, and <code>this</code> is the current instance. <br><br> If the Web Component Type is 'None', the code is plain JavaScript, e.g. for the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> It is added within &lt;script type='module'&gt;&lt;/script&gt; tags only to pages that contain this Layout. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).", "acf-views");
+__("The Layout is shown only to users with the selected roles. Leave empty for no restriction.", "acf-views");
+__("The Layout is hidden from users with the selected roles. Leave empty for no restriction.", "acf-views");
+__("Automatically inserts this Layout's shortcode into the content (<code>the_content</code>) of single posts, in the main loop only. Use it where you can't place the shortcode by hand. <a target=\"_blank\" href=\"https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro\">Read more</a>", "acf-views");
 __("'Context-driven' takes the item(s) from the current context (the current page, user or loop item, the main query posts). 'Defined' sets the source explicitly in the shortcode.", "acf-views");
-__("The options page slug (or ACF post id), the fields are loaded from.", "acf-views");
+__("Slug of the options page to load the fields from. Leave empty to use the default 'options' page.", "acf-views");
 __("The posts of the selected Post Selections are displayed in the given order, without de-duplication. Can't be combined with the 'Posts' field.", "acf-views");
 __("Specific posts (Pages, CPT items, Products). Can't be combined with the 'Post Selections' field.", "acf-views");
 __("Specific users.", "acf-views");
@@ -285,19 +285,19 @@ __("Note: For backward compatibility purposes only.", "acf-views");
 // Layout_Settings.php : buttons
 
 __("Add Field", "acf-views");
-__("Add Binding Location", "acf-views");
+__("Add Binding", "acf-views");
 
 // Layout_Settings.php : choices
 
-__("Post — Any Type", "acf-views");
+__("Post of Any Type", "acf-views");
 __("User", "acf-views");
 __("Taxonomy Term", "acf-views");
 __("Comment", "acf-views");
 __("Menu", "acf-views");
 __("Options Page", "acf-views");
-__("Custom", "acf-views");
-__("Single item", "acf-views");
-__("Multiple items (Loop)", "acf-views");
+__("Custom (e.g. nested repeater row)", "acf-views");
+__("Single Item", "acf-views");
+__("Multiple Items", "acf-views");
 __("Off", "acf-views");
 __("ACF Block", "acf-views");
 __("Meta Box Block", "acf-views");
@@ -318,7 +318,7 @@ __("Sub Field", "acf-views");
 
 // Repeater_Field_Settings.php : descriptions
 
-__("This list contains fields for the selected repeater or group. <a target='_blank' href='https://www.advancedcustomfields.com/resources/repeater/'>Learn more about Repeater Fields</a>", "acf-views");
+__("Field inside the selected repeater or group. <a target='_blank' href='https://www.advancedcustomfields.com/resources/repeater/'>Learn more about Repeater Fields</a>", "acf-views");
 
 // Meta_Field_Settings.php : labels
 

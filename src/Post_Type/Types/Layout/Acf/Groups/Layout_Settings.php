@@ -78,15 +78,15 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type select
 	 * @label Type
-	 * @instructions The type of the data object the Layout displays.
-	 * @choices {"post":"Post — Any Type","user":"User","term":"Taxonomy Term","comment":"Comment","menu":"Menu","options":"Options Page","custom":"Custom (e.g. nested repeater row)"}
+	 * @instructions The kind of data the Layout displays.
+	 * @choices {"post":"Post of Any Type","user":"User","term":"Taxonomy Term","comment":"Comment","menu":"Menu","options":"Options Page","custom":"Custom (e.g. nested repeater row)"}
 	 * @default_value post
 	 */
 	public string $item_type;
 	/**
 	 * @a-type select
 	 * @label Display Format
-	 * @instructions 'Single item' Layout displays one object, 'Multiple items' displays a set of the objects.
+	 * @instructions Single: renders one item. <br> Multiple: renders all items from a list.
 	 * @choices {"single":"Single Item","multiple":"Multiple Items"}
 	 * @default_value single
 	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "!=","value": "custom"}, {"field": "local_acf_views_view__item-type","operator": "!=","value": "options"}]]
@@ -97,7 +97,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @item \Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings
 	 * @var Item_Settings[]
 	 * @label Item Fields
-	 * @instructions Assigned fields automatically loaded into the template. <br> Tip: hover mouse on the field number column and drag to reorder.
+	 * @instructions Assigned fields automatically loaded into the template. <br> Tip: drag the number column to reorder.
 	 * @button_label Add Field
 	 * @collapsed local_acf_views_field__key
 	 * @a-no-tab 1
@@ -107,13 +107,13 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type textarea
 	 * @label Admin Note
-	 * @instructions Add a short description for your Views’ purpose. <br> Note : This description is only seen on the admin Advanced Views list.
+	 * @instructions Add a short note about this Layout's purpose. <br> Note: only shown on the Layouts list in the admin.
 	 */
 	public string $description;
 	/**
 	 * @a-type select
 	 * @label Register Custom Gutenberg Block
-	 * @instructions If a block vendor is selected then a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a> for this Layout will be available. <br><br> Note: this option is separate from the built-in Gutenberg integration block.
+	 * @instructions Registers this Layout as its own <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/features/custom-gutenberg-blocks'>custom Gutenberg block</a>, built with the selected vendor (ACF, Meta Box or Pods). <br><br> Note: this is separate from the built-in Advanced Views block.
 	 * @choices {"off":"Off","acf":"ACF Block","meta-box":"Meta Box Block","pods":"Pods Block"}
 	 * @default_value off
 	 * @conditional_logic [[{"field": "local_acf_views_view__item-type","operator": "==","value": "custom"}]]
@@ -135,7 +135,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @return_format value
 	 * @allow_null 1
 	 * @label Parent Field
-	 * @instructions If you're making an internal Layout for the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/flexible-field'>flexible</a> field, then fill out this field.
+	 * @instructions The <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/group-field'>group</a>, <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/repeater-field'>repeater</a> or <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/layout/flexible-field'>flexible</a> field this Layout renders. Fill it in only for nested (internal) Layouts.
 	 * @a-pro The field must be not required or have default value!
 	 * @conditional_logic [[{"field": "local_acf_views_view__group","operator": "!=","value": ""}, {"field": "local_acf_views_view__item-type","operator": "==","value": "custom"}]]
 	 */
@@ -149,7 +149,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type textarea
 	 * @label (read-only)
-	 * @instructions The Default Template is updated automatically and remains in use until a Custom Template is provided. Use it as a reference when creating your own template. <br><br> <strong>Full-Screen Mode:</strong> Click the brackets icon on the right to expand the editor. <br> <strong>Format Code:</strong> Press <strong>Ctrl (Cmd) + Alt + L</strong> to automatically format the code. <br> <strong>Search &amp; Replace:</strong> Press <strong>Ctrl + F</strong> to search for or replace text.
+	 * @instructions The Default Template is regenerated on every save and used until you write a Custom Template. Use it as a reference for your own. <br><br> <strong>Full-Screen Mode:</strong> Click the brackets icon on the right to expand the editor. <br> <strong>Format Code:</strong> Press <strong>Ctrl (Cmd) + Alt + L</strong> to automatically format the code. <br> <strong>Search &amp; Replace:</strong> Press <strong>Ctrl + F</strong> to search for or replace text.
 	 */
 	public string $custom_markup;
 	/**
@@ -166,8 +166,8 @@ class Layout_Settings extends Cpt_Settings {
 	public string $php_variables;
 	/**
 	 * @a-type true_false
-	 * @label Render Template When It's Empty
-	 * @instructions By default, if all the selected fields are empty, the template won't be rendered. <br> Enable this option if you have specific logic inside the template and you want to render it even when all the fields are empty.
+	 * @label Render When All Field Values Are Empty
+	 * @instructions By default the Layout is skipped when none of its fields has a value. <br> Enable it to render anyway, e.g. when the template has its own logic or output.
 	 */
 	public bool $is_render_when_empty;
 	/**
@@ -180,7 +180,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type select
 	 * @label Web Component Type
-	 * @instructions By default, every Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, which allows you to work easily with the element in the JS code field. <br><br> Set it to 'None' if you're going to use the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>.
+	 * @instructions Wraps the Layout in a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a> (custom element), so the JavaScript code can use <code>this</code> for the current instance. The Shadow DOM options also isolate the CSS. <br><br> Set it to 'None' to use the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>.
 	 * @choices {"classic":"Classic (no CSS isolation)","shadow_root_template":"Declarative Shadow DOM (CSS isolated, server-side)","shadow_dom":"JS Shadow DOM (CSS isolated, client-side)","none":"None"}
 	 * @default_value classic
 	 */
@@ -202,14 +202,14 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type select
 	 * @label Classes Generation
-	 * @instructions Controls classes generation in the Default Template.
+	 * @instructions Whether the Default Template gets BEM classes.
 	 * @choices {"bem":"BEM style","none":"None"}
 	 * @default_value bem
 	 */
 	public string $classes_generation;
 	/**
-	 * @label BEM Unique Name
-	 * @instructions Define a unique <a target='_blank' href='https://getbem.com/introduction/'>BEM name</a> for the element that will be used in the markup, or leave it empty to use the default ('avf-layout').
+	 * @label BEM Block Name
+	 * @instructions The <a target='_blank' href='https://getbem.com/introduction/'>BEM</a> block name used in the markup and in the CSS shortcuts. Leave empty for the default ('avf-layout').
 	 */
 	public string $bem_name;
 	/**
@@ -219,7 +219,7 @@ class Layout_Settings extends Cpt_Settings {
 	public string $css_classes;
 	/**
 	 * @a-type true_false
-	 * @label Add Classification Classes to the Markup
+	 * @label Add Type-Based Classes
 	 * @instructions By default, the field name is added as a prefix to all inner classes. For example, the image within the 'avatar' field will have the '__avatar-image' class. <br> Enabling this setting adds the generic class as well, such as '__image'. This feature can be useful if you want to apply styles based on field types.
 	 */
 	public bool $is_with_common_classes;
@@ -244,13 +244,13 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type textarea
 	 * @label CSS Snippet
-	 * @instructions Define your CSS style rules. <br> Rules defined here will be added within &lt;style&gt;&lt;/style&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts are available: <br><br>  1. '#layout' as a unique instance selector, will be replaced with '.avf-layout--id--{x}' <br> 2. '#layout__' as a full element selector, so '#layout__element' will be replaced with '.avf-layout--id--{x} .avf-layout__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-layout__element' <br> Note: all the shortcuts are compatible with the BEM name option.
+	 * @instructions Your CSS rules. They are added within &lt;style&gt;&lt;/style&gt; tags only to pages that contain this Layout. <br><br> Press Ctrl (Cmd) + Alt + L to format the code; Ctrl + F to search/replace; Ctrl + Space for autocomplete. <br><br> Magic shortcuts: <br><br>  1. '#layout' as a unique instance selector, will be replaced with '.avf-layout--id--{x}' <br> 2. '#layout__' as a full element selector, so '#layout__element' will be replaced with '.avf-layout--id--{x} .avf-layout__element' <br> 3. '#this' as a short element selector, so '#this__element' will be replaced with '.avf-layout__element' <br> Note: all the shortcuts are compatible with the BEM name option.
 	 */
 	public string $css_code;
 	/**
 	 * @a-type textarea
 	 * @label JavaScript Snippet
-	 * @instructions Configure libraries or add custom code to your Layout. <br><br> By default, the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>, so this code will be executed once for every instance, and 'this', that refers to the current instance, is available. <br><br> If the Web Component Type is set to none, the js code here is plain, and can be used for any goals, including <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> The code snippet will be added within &lt;script type='module'&gt;&lt;/script&gt; tags ONLY to pages that have this View. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
+	 * @instructions Your JavaScript code: configure libraries or add custom logic. <br><br> By default the Layout is a <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/code-fields/javascript-code'>web component</a>: the code runs once per instance, and <code>this</code> is the current instance. <br><br> If the Web Component Type is 'None', the code is plain JavaScript, e.g. for the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/layouts/component-options/interactivity-api'>WP Interactivity API</a>. <br><br> It is added within &lt;script type='module'&gt;&lt;/script&gt; tags only to pages that contain this Layout. <br><br> Press Ctrl (Cmd) + Alt + L to format the code. Press Ctrl + F to search (or replace).
 	 * @a-pro The field must be not required or have default value!
 	 */
 	public string $js_code;
@@ -291,8 +291,8 @@ class Layout_Settings extends Cpt_Settings {
 	 * @multiple 1
 	 * @ui 1
 	 * @return_format value
-	 * @label Display Only to Roles
-	 * @instructions The Layout is shown only to users with the selected roles. Leave empty for no limits.
+	 * @label Show Only To Roles
+	 * @instructions The Layout is shown only to users with the selected roles. Leave empty for no restriction.
 	 * @var string[]
 	 * @a-order 2
 	 */
@@ -302,8 +302,8 @@ class Layout_Settings extends Cpt_Settings {
 	 * @multiple 1
 	 * @ui 1
 	 * @return_format value
-	 * @label Hide Only from Roles
-	 * @instructions The Layout is hidden from users with the selected roles. Leave empty for no limits.
+	 * @label Hide from Roles
+	 * @instructions The Layout is hidden from users with the selected roles. Leave empty for no restriction.
 	 * @var string[]
 	 * @a-order 2
 	 */
@@ -318,16 +318,16 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type message
 	 * @label Binding Notes
-	 * @message Embedding a shortcode is the recommended integration method. However, placing it in the exact location may sometimes be difficult — <br> for example, when a plugin or page builder doesn’t allow editing a particular section or provide a suitable hook. <br><br> Bindings provide an alternative by defining locations where the Layout shortcode is automatically inserted during page rendering.
+	 * @message Embedding a shortcode is the recommended integration method. However, placing it in the exact location may sometimes be difficult — <br> for example, when a plugin or page builder doesn’t allow editing a particular section or provide a suitable hook. <br><br> Bindings provide an alternative by defining locations where the Layout shortcode is automatically inserted <a target='_blank' href='https://developer.wordpress.org/reference/hooks/the_content/'>during page rendering</a>.
 	 * @a-order 2
 	 */
 	public string $mount_info;
 	/**
 	 * @item \Org\Wplake\Advanced_Views\Acf\Groups\Mount_Point_Settings
 	 * @var Mount_Point_Settings[]
-	 * @label Binding Locations
-	 * @instructions 'Bind' this item to a location that doesn't support shortcodes. Binding uses 'the_content' theme hook. <a target="_blank" href="https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro">Read more</a>
-	 * @button_label Add Binding Location
+	 * @label Bindings
+	 * @instructions Automatically inserts this Layout's shortcode into the content (<code>the_content</code>) of single posts, in the main loop only. Use it where you can't place the shortcode by hand. <a target="_blank" href="https://wplake.gitbook.io/advanced-views/display-content/mount-points-pro">Read more</a>
+	 * @button_label Add Binding
 	 * @a-no-tab 1
 	 * @layout block
 	 * @a-order 2
@@ -359,7 +359,7 @@ class Layout_Settings extends Cpt_Settings {
 	public string $source_type;
 	/**
 	 * @label Options Page
-	 * @instructions The options page slug (or ACF post id), the fields are loaded from.
+	 * @instructions Slug of the options page to load the fields from. Leave empty to use the default 'options' page.
 	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "options"}]]
 	 * @a-order 2
 	 */
@@ -405,7 +405,7 @@ class Layout_Settings extends Cpt_Settings {
 	 */
 	public string $source_terms;
 	/**
-	 * @label Comment
+	 * @label Comments
 	 * @instructions Specific comment IDs. Separate multiple IDs with a comma, e.g. 12,34,56.
 	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "comment"}]]
 	 * @a-order 2

@@ -92,7 +92,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	 */
 	public function get_group_choices(): array {
 		$groups = array(
-			Post_Fields::GROUP_NAME          => __( 'Post — Any Type', 'acf-views' ),
+			Post_Fields::GROUP_NAME          => __( 'Post of Any Type', 'acf-views' ),
 			User_Fields::GROUP_NAME          => __( 'User', 'acf-views' ),
 			Taxonomy_Term_Fields::GROUP_NAME => __( 'Taxonomy', 'acf-views' ),
 			Term_Fields::GROUP_NAME          => __( 'Term', 'acf-views' ),

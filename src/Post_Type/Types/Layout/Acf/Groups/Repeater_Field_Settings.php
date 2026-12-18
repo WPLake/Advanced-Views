@@ -24,7 +24,7 @@ class Repeater_Field_Settings extends Field_Settings {
 	 * @allow_null 0
 	 * @required 1
 	 * @label Sub Field
-	 * @instructions This list contains fields for the selected repeater or group. <a target='_blank' href='https://www.advancedcustomfields.com/resources/repeater/'>Learn more about Repeater Fields</a>
+	 * @instructions Field inside the selected repeater or group. <a target='_blank' href='https://www.advancedcustomfields.com/resources/repeater/'>Learn more about Repeater Fields</a>
 	 * @a-order 1
 	 */
 	public string $key;

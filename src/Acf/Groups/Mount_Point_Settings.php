@@ -27,16 +27,16 @@ class Mount_Point_Settings extends Group {
 	 * @multiple 1
 	 * @ui 1
 	 * @label All Posts of selected Post Types
-	 * @instructions Specific post types, to all items of which the shortcode should be bound. <br> Leave empty if you want to add to specific items only.
+	 * @instructions Bind to every post of the selected post types. A post matching either this field or 'Specific Posts' gets the Layout. <br> Leave empty to use only the specific posts.
 	 * @var string[]
 	 */
 	public array $post_types;
 	/**
 	 * @a-type post_object
 	 * @return_format id
-	 * @label Specific Posts Only
+	 * @label Specific Posts
 	 * @multiple 1
-	 * @instructions Limit the bind location to only specific posts. <br> Leave empty if you want to add to all posts of a Post Type.
+	 * @instructions Bind to these individual posts, independently of the "All Posts" setting.
 	 * @var int[]
 	 */
 	public array $posts;
@@ -47,16 +47,16 @@ class Mount_Point_Settings extends Group {
 	 */
 	public bool $settings_tab;
 	/**
-	 * @label Anchor Element
-	 * @instructions To which unique Word, String or HTML piece to Bind to. <br> Together with the 'Bind Position' controls the placement. <br> Left empty to use all the content as an anchor.
+	 * @label Anchor String
+	 * @instructions A word or HTML fragment in the post content to bind next to. <br> Only its first occurrence is used, and the row is skipped if it isn't found. <br> Leave empty to use the whole post content.
 	 */
 	public string $mount_point;
 	/**
 	 * @a-type select
 	 * @required 1
-	 * @label Bind Position
-	 * @instructions Where the shortcode should be bound.
-	 * @choices {"before":"Before","after":"After","instead":"Instead (replace)"}
+	 * @label Binding Position
+	 * @instructions Before or after the anchor string, or Instead, which replaces it with the Layout.
+	 * @choices {"before":"Before the Anchor","after":"After the Anchor","instead":"Instead of the Anchor (replace)"}
 	 * @default_value after
 	 */
 	public string $mount_position;
