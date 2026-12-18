@@ -6,13 +6,14 @@ namespace Org\Wplake\Advanced_Views\Plugin\Dashboard;
 
 use Exception;
 use Org\Wplake\Advanced_Views\Acf\Groups\Tools_Settings;
+use Org\Wplake\Advanced_Views\Compatibility\Backup\Backup_Exporter;
+use Org\Wplake\Advanced_Views\Compatibility\Backup\Backup_Importer;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Version_Migrator;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Post_Selection_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Tools\Debug_Dump_Creator;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
@@ -20,20 +21,16 @@ use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Utils\Cache_Flusher;
 use Org\Wplake\Advanced_Views\Plugin\Utils\Query_Arguments;
 use Org\Wplake\Advanced_Views\Plugin\Utils\WP_Filesystem_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Cpt;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Filesystem_Base;
-use WP_Post;
-use WP_Query;
 use function Org\Wplake\Advanced_Views\Template\Html\raw_html;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 defined( 'ABSPATH' ) || exit;
@@ -49,8 +46,6 @@ final class Tools_Page extends Actor_Base implements Actor {
 	 */
 	private array $values;
 	private Tools_Settings $tools_settings;
-	private Selection_Settings_Storage $post_selections_settings_storage;
-	private Layout_Settings_Storage $layouts_settings_storage;
 	private Plugin_Meta $plugin_meta;
 	private Logger $logger;
 	private Debug_Dump_Creator $debug_dump_creator;
@@ -65,13 +60,12 @@ final class Tools_Page extends Actor_Base implements Actor {
 	private Selection_Cpt $post_selections_cpt;
 	private Settings_Storage $settings;
 	private Cache_Flusher $cache_flusher;
-	private Cpt_Settings_Migrator $cpt_settings_migrator;
+	private Backup_Exporter $exporter;
+	private Backup_Importer $importer;
 	protected Html_Renderer $html_renderer;
 
 	public function __construct(
 		Tools_Settings $tools_settings,
-		Selection_Settings_Storage $post_selections_settings_storage,
-		Layout_Settings_Storage $layouts_settings_storage,
 		Plugin_Meta $plugin_meta,
 		Logger $logger,
 		Debug_Dump_Creator $debug_dump_creator,
@@ -80,11 +74,10 @@ final class Tools_Page extends Actor_Base implements Actor {
 		Settings_Storage $settings,
 		Cache_Flusher $cache_flusher,
 		Html_Renderer $html_renderer,
-		Cpt_Settings_Migrator $cpt_settings_migrator
+		Backup_Exporter $exporter,
+		Backup_Importer $importer
 	) {
 		$this->tools_settings                   = $tools_settings;
-		$this->post_selections_settings_storage = $post_selections_settings_storage;
-		$this->layouts_settings_storage         = $layouts_settings_storage;
 		$this->plugin_meta                      = $plugin_meta;
 		$this->logger                           = $logger;
 		$this->debug_dump_creator               = $debug_dump_creator;
@@ -92,7 +85,8 @@ final class Tools_Page extends Actor_Base implements Actor {
 		$this->post_selections_cpt              = $post_selections_cpt;
 		$this->settings                         = $settings;
 		$this->cache_flusher                    = $cache_flusher;
-		$this->cpt_settings_migrator            = $cpt_settings_migrator;
+		$this->exporter                         = $exporter;
+		$this->importer                         = $importer;
 
 		$this->values                = array();
 		$this->export_data           = array();
@@ -119,168 +113,59 @@ final class Tools_Page extends Actor_Base implements Actor {
 	}
 
 	public function maybe_inject_values(): void {
-		self::add_filter(
-			'acf/pre_load_value',
-			function ( $value, $post_id, $field ) {
-				// extra check, as probably it's about another post.
-				if ( false === $this->is_my_source( $post_id ) ) {
-					return $value;
-				}
+		$inject_value = function ( $value, $post_id, $field ) {
+			// extra check, as probably it's about another post.
+			if ( $this->is_my_source( $post_id ) ) {
+				return $this->get_log_value( string( $field, 'name' ) );
+			}
 
-				$field_name = $field['name'];
-				$value      = '';
+			return $value;
+		};
 
-				switch ( $field_name ) {
-					case Tools_Settings::getAcfFieldName( Tools_Settings::FIELD_LOGS ):
-						$value = $this->logger->get_logs();
-						break;
-					case Tools_Settings::getAcfFieldName( Tools_Settings::FIELD_ERROR_LOGS ):
-						$value = $this->logger->get_error_logs();
-						break;
-				}
-
-				return $value;
-			},
-			10,
-			3
-		);
+		self::add_filter( 'acf/pre_load_value', $inject_value, 10, 3 );
 	}
 
 	/**
 	 * @param mixed $post_id
 	 */
 	public function maybe_echo_export_file( $post_id ): void {
-		if ( ! $this->is_my_source( $post_id ) ||
-			array() === $this->export_data ) {
-			return;
+		$is_export_ready = $this->is_my_source( $post_id ) &&
+							count( $this->export_data ) > 0;
+
+		if ( $is_export_ready ) {
+			$this->echo_export_file();
 		}
-
-		$ids               = array_keys( $this->export_data );
-		$view_ids          = array_filter(
-			$ids,
-			fn( $id ) => false !== strpos( $id, Layout_Settings::UNIQUE_ID_PREFIX )
-		);
-		$count_of_view_ids = count( $view_ids );
-		$card_ids          = array_filter(
-			$ids,
-			fn( $id ) => false !== strpos( $id, Post_Selection_Settings::UNIQUE_ID_PREFIX )
-		);
-		$count_of_card_ids = count( $card_ids );
-
-		$redirect_url = Plugin::get_admin_url( self::SLUG ) .
-						sprintf( '&message=1&type=export&_views=%s&_cards=%s', $count_of_view_ids, $count_of_card_ids );
-
-		$tags = tag( 'script' )
-			->content(
-				raw_html( $this->download_script( $redirect_url ) )
-			);
-
-		$this->html_renderer->print_html( $tags );
-		exit;
 	}
 
 	public function add_page(): void {
 		// do not use 'acf_add_options_page', as the global options-related functions may be unavailable
 		// (in case of the manual include).
-		if ( ! function_exists( 'acf_options_page' ) ) {
-			return;
+		if ( function_exists( 'acf_options_page' ) ) {
+			$this->register_page();
 		}
-
-		$type      = Query_Arguments::get_string_for_non_action( 'type' );
-		$is_export = 'export' === $type;
-		$is_import = 'import' === $type;
-
-		// default message: debug dump generation and 'empty' button press.
-		$updated_message = __( 'Action successfully completed', 'acf-views' );
-
-		if ( $is_export ) {
-			$views_count = Query_Arguments::get_int_for_non_action( '_views' );
-			$cards_count = Query_Arguments::get_int_for_non_action( '_cards' );
-
-			$layout_labels         = $this->layouts_cpt->labels();
-			$post_selection_labels = $this->post_selections_cpt->labels();
-
-			$updated_message = sprintf(
-			// translators: Success! There were x View(s) and y Card(s) exported.
-				__( 'Success! There were %1$d %2$s and %3$d %4$s exported.', 'acf-views' ),
-				$views_count,
-				$layout_labels->item_s_name( $views_count ),
-				$cards_count,
-				$post_selection_labels->item_s_name( $cards_count )
-			);
-		}
-
-		if ( $is_import ) {
-			$result_message = Query_Arguments::get_string_for_non_action( 'resultMessage' );
-			$result_message = esc_html( $result_message );
-
-			$success_view_ids = explode( ';', $result_message )[0];
-			$success_view_ids = '' !== $success_view_ids ?
-				explode( ',', $success_view_ids ) :
-				array();
-
-			$success_card_ids = explode( ';', $result_message )[1] ?? '';
-			$success_card_ids = '' !== $success_card_ids ?
-				explode( ',', $success_card_ids ) :
-				array();
-
-			$fail_view_unique_ids = explode( ';', $result_message )[2] ?? '';
-			$fail_view_unique_ids = '' !== $fail_view_unique_ids ?
-				explode( ',', $fail_view_unique_ids ) :
-				array();
-
-			$fail_card_unique_ids = explode( ';', $result_message )[3] ?? '';
-			$fail_card_unique_ids = '' !== $fail_card_unique_ids ?
-				explode( ',', $fail_card_unique_ids ) :
-				array();
-
-			$updated_message = $this->get_import_result_message(
-				$success_view_ids,
-				$success_card_ids,
-				$fail_view_unique_ids,
-				$fail_card_unique_ids
-			);
-		}
-
-		acf_options_page()->add_page(
-			array(
-				'slug'            => self::SLUG,
-				'page_title'      => __( 'Tools', 'acf-views' ),
-				'menu_title'      => __( 'Tools', 'acf-views' ),
-				'parent_slug'     => sprintf( 'edit.php?post_type=%s', Hard_Layout_Cpt::cpt_name() ),
-				'position'        => 3,
-				'update_button'   => __( 'Apply the Action (single)', 'acf-views' ),
-				'updated_message' => $updated_message,
-			)
-		);
 	}
 
 	/**
 	 * @param mixed $post_id
 	 */
 	public function maybe_catch_values( $post_id ): void {
-		if ( ! $this->is_my_source( $post_id ) ) {
-			return;
-		}
-
-		self::add_filter(
-			'acf/pre_update_value',
-			function ( $is_updated, $value, $post_id, array $field ): bool {
-				// extra check, as probably it's about another post.
-				if ( ! $this->is_my_source( $post_id ) ) {
-					return $is_updated;
-				}
-
-				$field_name = (string) ( $field['name'] ?? '' );
+		$catch_value = function ( $is_updated, $value, $post_id, array $field ): bool {
+			// extra check, as probably it's about another post.
+			if ( $this->is_my_source( $post_id ) ) {
+				$field_name = string( $field, 'name' );
 
 				$this->values[ $field_name ] = $value;
 
 				// avoid saving to the postmeta.
 				return true;
-			},
-			10,
-			4
-		);
+			}
+
+			return $is_updated;
+		};
+
+		if ( $this->is_my_source( $post_id ) ) {
+			self::add_filter( 'acf/pre_update_value', $catch_value, 10, 4 );
+		}
 	}
 
 	/**
@@ -289,61 +174,11 @@ final class Tools_Page extends Actor_Base implements Actor {
 	 * @throws Exception
 	 */
 	public function maybe_process( $post_id ): void {
-		if ( ! $this->is_my_source( $post_id ) ||
-			array() === $this->values ) {
-			return;
-		}
+		$is_processable = $this->is_my_source( $post_id ) &&
+							count( $this->values ) > 0;
 
-		$this->tools_settings->load( false, '', $this->values );
-
-		$actions = array(
-			'export'                     => $this->tools_settings->is_export_all_views ||
-							$this->tools_settings->is_export_all_cards ||
-							array() !== $this->tools_settings->export_views ||
-							array() !== $this->tools_settings->export_cards,
-			'import'                     => 0 !== $this->tools_settings->import_file,
-			'generate_installation_dump' => $this->tools_settings->is_generate_installation_dump,
-			'version_upgrade'            => '' !== $this->tools_settings->upgrade_from_version,
-			'flush_caches'               => $this->tools_settings->should_flush_caches,
-		);
-
-		$current_action = array_search( true, $actions, true );
-
-		switch ( $current_action ) {
-			case 'export':
-				$this->export();
-				break;
-			case 'import':
-				$this->import();
-				break;
-			case 'generate_installation_dump':
-				$this->debug_dump_creator->echo_dump_file();
-				break;
-			case 'version_upgrade':
-				$from_version    = $this->tools_settings->upgrade_from_version;
-				$current_version = $this->plugin_meta->get_version();
-
-				if ( ! Version_Migrator::is_valid_version( $from_version ) ||
-					// allow entering only previous plugin versions.
-				Version_Migrator::is_version_lower( $current_version, $from_version ) ) {
-					$invalid_version_message = __( 'Invalid version number', 'acf-views' );
-
-					wp_die(
-						sprintf(
-							'%s (%s)',
-							esc_html( $invalid_version_message ),
-							esc_html( $from_version )
-						)
-					);
-				}
-
-				$this->settings->set_version( $from_version );
-				$this->settings->save();
-
-				break;
-			case 'flush_caches':
-				$this->cache_flusher->flush_caches();
-				break;
+		if ( $is_processable ) {
+			$this->process_action();
 		}
 	}
 
@@ -361,62 +196,181 @@ final class Tools_Page extends Actor_Base implements Actor {
 	protected function is_my_source( $post_id ): bool {
 		$screen = get_current_screen();
 
-		$tools_screen = sprintf( '%s_page_%s', Hard_Layout_Cpt::cpt_name(), self::SLUG );
+		$tools_screen    = sprintf( '%s_page_%s', Hard_Layout_Cpt::cpt_name(), self::SLUG );
+		$is_tools_screen = is_object( $screen ) && $tools_screen === $screen->id;
 
-		return null !== $screen &&
-				$tools_screen === $screen->id &&
-				'options' === $post_id;
-	}
-
-	/**
-	 * @param string[] $slugs
-	 *
-	 * @return WP_Post[]
-	 */
-	protected function get_posts( string $post_type, array $slugs ): array {
-		$query_args = array(
-			'post_type'      => $post_type,
-			'post_status'    => 'publish',
-			'posts_per_page' => - 1,
-		);
-
-		if ( array() !== $slugs ) {
-			$query_args['post_name__in'] = $slugs;
-		}
-
-		$wp_query = new WP_Query( $query_args );
-
-		/**
-		 * @var WP_Post[]
-		 */
-		return $wp_query->get_posts();
+		return $is_tools_screen && 'options' === $post_id;
 	}
 
 	protected function export(): void {
-		$is_views_in_export = $this->tools_settings->is_export_all_views ||
-								array() !== $this->tools_settings->export_views;
-		$is_cards_in_export = $this->tools_settings->is_export_all_cards ||
-								array() !== $this->tools_settings->export_cards;
+		$layout_slugs    = self::get_export_slugs(
+			$this->tools_settings->is_export_all_views,
+			$this->tools_settings->export_views
+		);
+		$selection_slugs = self::get_export_slugs(
+			$this->tools_settings->is_export_all_cards,
+			$this->tools_settings->export_cards
+		);
 
-		$view_posts = $is_views_in_export ?
-			$this->get_posts( Hard_Layout_Cpt::cpt_name(), $this->tools_settings->export_views ) :
-			array();
-		$card_posts = $is_cards_in_export ?
-			$this->get_posts( Hard_Post_Selection_Cpt::cpt_name(), $this->tools_settings->export_cards ) :
-			array();
+		$json    = $this->exporter->export( $layout_slugs, $selection_slugs );
+		$decoded = json_decode( $json, true );
 
-		foreach ( $view_posts as $view_post ) {
-			$view_data = $this->layouts_settings_storage->get( $view_post->post_name );
-			// we don't need to save defaults.
-			$this->export_data[ $view_post->post_name ] = $view_data->getFieldValues( '', true );
+		$this->export_data = arr( $decoded );
+	}
+
+	protected function get_log_value( string $field_name ): string {
+		$logs_field_name       = Tools_Settings::getAcfFieldName( Tools_Settings::FIELD_LOGS );
+		$error_logs_field_name = Tools_Settings::getAcfFieldName( Tools_Settings::FIELD_ERROR_LOGS );
+
+		$getters = array(
+			$logs_field_name       => fn() => $this->logger->get_logs(),
+			$error_logs_field_name => fn() => $this->logger->get_error_logs(),
+		);
+
+		if ( key_exists( $field_name, $getters ) ) {
+			return $getters[ $field_name ]();
 		}
 
-		foreach ( $card_posts as $card_post ) {
-			$card_data      = $this->post_selections_settings_storage->get( $card_post->post_name );
-			$card_unique_id = $card_data->get_unique_id();
-			// we don't need to save defaults.
-			$this->export_data[ $card_unique_id ] = $card_data->getFieldValues( '', true );
+		return '';
+	}
+
+	protected function echo_export_file(): void {
+		$ids          = array_keys( $this->export_data );
+		$views_count  = self::count_ids_by_prefix( $ids, Layout_Settings::UNIQUE_ID_PREFIX );
+		$cards_count  = self::count_ids_by_prefix( $ids, Post_Selection_Settings::UNIQUE_ID_PREFIX );
+		$admin_url    = Plugin::get_admin_url( self::SLUG );
+		$redirect_url = sprintf( '%s&message=1&type=export&_views=%d&_cards=%d', $admin_url, $views_count, $cards_count );
+
+		$script_code = $this->download_script( $redirect_url );
+		$script_node = raw_html( $script_code );
+		$tags        = tag( 'script' )
+			->content( $script_node );
+
+		$this->html_renderer->print_html( $tags );
+		exit;
+	}
+
+	protected function register_page(): void {
+		$updated_message = $this->get_updated_message();
+		$layout_cpt_name = Hard_Layout_Cpt::cpt_name();
+
+		$page_args = array(
+			'slug'            => self::SLUG,
+			'page_title'      => __( 'Tools', 'acf-views' ),
+			'menu_title'      => __( 'Tools', 'acf-views' ),
+			'parent_slug'     => sprintf( 'edit.php?post_type=%s', $layout_cpt_name ),
+			'position'        => 3,
+			'update_button'   => __( 'Apply the Action (single)', 'acf-views' ),
+			'updated_message' => $updated_message,
+		);
+
+		$options_page = acf_options_page();
+
+		$options_page->add_page( $page_args );
+	}
+
+	protected function get_updated_message(): string {
+		$type = Query_Arguments::get_string_for_non_action( 'type' );
+
+		$getters = array(
+			'export' => fn() => $this->get_export_message(),
+			'import' => fn() => $this->get_import_message(),
+		);
+
+		if ( key_exists( $type, $getters ) ) {
+			return $getters[ $type ]();
 		}
+
+		// default message: debug dump generation and 'empty' button press.
+		return __( 'Action successfully completed', 'acf-views' );
+	}
+
+	protected function get_export_message(): string {
+		$views_count = Query_Arguments::get_int_for_non_action( '_views' );
+		$cards_count = Query_Arguments::get_int_for_non_action( '_cards' );
+
+		$layout_labels         = $this->layouts_cpt->labels();
+		$post_selection_labels = $this->post_selections_cpt->labels();
+		$views_name            = $layout_labels->item_s_name( $views_count );
+		$cards_name            = $post_selection_labels->item_s_name( $cards_count );
+
+		// translators: Success! There were x View(s) and y Card(s) exported.
+		$template = __( 'Success! There were %1$d %2$s and %3$d %4$s exported.', 'acf-views' );
+
+		return sprintf( $template, $views_count, $views_name, $cards_count, $cards_name );
+	}
+
+	protected function get_import_message(): string {
+		$result_message = Query_Arguments::get_string_for_non_action( 'resultMessage' );
+		$result_message = esc_html( $result_message );
+		$parts          = explode( ';', $result_message );
+
+		$success_view_ids     = self::get_part_ids( $parts, 0 );
+		$success_card_ids     = self::get_part_ids( $parts, 1 );
+		$fail_view_unique_ids = self::get_part_ids( $parts, 2 );
+		$fail_card_unique_ids = self::get_part_ids( $parts, 3 );
+
+		return $this->get_import_result_message(
+			$success_view_ids,
+			$success_card_ids,
+			$fail_view_unique_ids,
+			$fail_card_unique_ids
+		);
+	}
+
+	protected function process_action(): void {
+		$this->tools_settings->load( false, '', $this->values );
+
+		$is_export_requested = $this->is_export_requested();
+
+		$actions = array(
+			'export'                     => $is_export_requested,
+			'import'                     => 0 !== $this->tools_settings->import_file,
+			'generate_installation_dump' => $this->tools_settings->is_generate_installation_dump,
+			'version_upgrade'            => '' !== $this->tools_settings->upgrade_from_version,
+			'flush_caches'               => $this->tools_settings->should_flush_caches,
+		);
+
+		$handlers = array(
+			'export'                     => fn() => $this->export(),
+			'import'                     => fn() => $this->import(),
+			'generate_installation_dump' => fn() => $this->debug_dump_creator->echo_dump_file(),
+			'version_upgrade'            => fn() => $this->upgrade_version(),
+			'flush_caches'               => fn() => $this->cache_flusher->flush_caches(),
+		);
+
+		$current_action = array_search( true, $actions, true );
+
+		if ( is_string( $current_action ) ) {
+			$handlers[ $current_action ]();
+		}
+	}
+
+	protected function is_export_requested(): bool {
+		$is_export_all  = $this->tools_settings->is_export_all_views ||
+							$this->tools_settings->is_export_all_cards;
+		$has_selections = count( $this->tools_settings->export_views ) > 0 ||
+							count( $this->tools_settings->export_cards ) > 0;
+
+		return $is_export_all || $has_selections;
+	}
+
+	protected function upgrade_version(): void {
+		$from_version    = $this->tools_settings->upgrade_from_version;
+		$current_version = $this->plugin_meta->get_version();
+		$is_allowed      = self::is_version_allowed( $from_version, $current_version );
+
+		if ( $is_allowed ) {
+			$this->settings->set_version( $from_version );
+			$this->settings->save();
+
+			return;
+		}
+
+		$invalid_version_message = __( 'Invalid version number', 'acf-views' );
+		$die_message             = sprintf( '%s (%s)', $invalid_version_message, $from_version );
+
+		wp_die( esc_html( $die_message ) );
 	}
 
 	/**
@@ -435,52 +389,35 @@ final class Tools_Page extends Actor_Base implements Actor {
 	): string {
 		$layout_labels         = $this->layouts_cpt->labels();
 		$post_selection_labels = $this->post_selections_cpt->labels();
+		$fail_views_count      = count( $fail_view_unique_ids );
+		$fail_cards_count      = count( $fail_card_unique_ids );
+		$is_success            = 0 === $fail_views_count && 0 === $fail_cards_count;
 
-		if ( array() === $fail_view_unique_ids &&
-			array() === $fail_card_unique_ids ) {
+		if ( $is_success ) {
 			$this->is_import_successful = true;
 
-			$summary = sprintf(
-			// translators: Successfully imported x Layout(s) and y Post Selection(s).
-				__( 'Successfully imported %1$d %2$s and %3$d %4$s.', 'acf-views' ),
-				count( $success_view_ids ),
-				$layout_labels->item_s_name( count( $success_view_ids ) ),
-				count( $success_card_ids ),
-				$post_selection_labels->item_s_name( count( $success_card_ids ) )
-			);
+			$summary = $this->get_success_summary( $success_view_ids, $success_card_ids );
 		} else {
-			$summary = sprintf(
-			// translators: Something went wrong. Imported x from y Layout(s) and x from y Post Selections.
-				__( 'Something went wrong. Imported %1$d from %2$d %3$s and %4$d from %5$d %6$s.', 'acf-views' ),
-				count( $success_view_ids ),
-				count( $success_view_ids ) + count( $fail_view_unique_ids ),
-				$layout_labels->item_s_name( count( $success_view_ids ) ),
-				count( $success_card_ids ),
-				count( $success_card_ids ) + count( $fail_card_unique_ids ),
-				$post_selection_labels->item_s_name( count( $success_card_ids ) )
+			$summary = $this->get_failure_summary(
+				$success_view_ids,
+				$success_card_ids,
+				$fail_view_unique_ids,
+				$fail_card_unique_ids
 			);
 		}
 
-		$views_label = sprintf(
+		$layout_name         = $layout_labels->plural_name();
+		$post_selection_name = $post_selection_labels->plural_name();
+
 		// translators: %s - plural name of the CPT.
-			__( 'Imported %s', 'acf-views' ),
-			$layout_labels->plural_name()
-		);
-		$cards_label = sprintf(
+		$imported_template = __( 'Imported %s', 'acf-views' );
 		// translators: %s - plural name of the CPT.
-			__( 'Imported %s', 'acf-views' ),
-			$post_selection_labels->plural_name()
-		);
-		$wrong_views_label = sprintf(
-		// translators: %s - plural name of the CPT.
-			__( 'Wrong %s', 'acf-views' ),
-			$layout_labels->plural_name()
-		);
-		$wrong_cards_label = sprintf(
-		// translators: %s - plural name of the CPT.
-			__( 'Wrong %s', 'acf-views' ),
-			$post_selection_labels->plural_name()
-		);
+		$wrong_template = __( 'Wrong %s', 'acf-views' );
+
+		$views_label       = sprintf( $imported_template, $layout_name );
+		$cards_label       = sprintf( $imported_template, $post_selection_name );
+		$wrong_views_label = sprintf( $wrong_template, $layout_name );
+		$wrong_cards_label = sprintf( $wrong_template, $post_selection_name );
 
 		$tags = array(
 			$summary,
@@ -495,12 +432,65 @@ final class Tools_Page extends Actor_Base implements Actor {
 	}
 
 	/**
+	 * @param string[] $success_view_ids
+	 * @param string[] $success_card_ids
+	 */
+	protected function get_success_summary( array $success_view_ids, array $success_card_ids ): string {
+		$layout_labels         = $this->layouts_cpt->labels();
+		$post_selection_labels = $this->post_selections_cpt->labels();
+		$views_count           = count( $success_view_ids );
+		$cards_count           = count( $success_card_ids );
+		$views_name            = $layout_labels->item_s_name( $views_count );
+		$cards_name            = $post_selection_labels->item_s_name( $cards_count );
+
+		// translators: Successfully imported x Layout(s) and y Post Selection(s).
+		$template = __( 'Successfully imported %1$d %2$s and %3$d %4$s.', 'acf-views' );
+
+		return sprintf( $template, $views_count, $views_name, $cards_count, $cards_name );
+	}
+
+	/**
+	 * @param string[] $success_view_ids
+	 * @param string[] $success_card_ids
+	 * @param string[] $fail_view_unique_ids
+	 * @param string[] $fail_card_unique_ids
+	 */
+	protected function get_failure_summary(
+		array $success_view_ids,
+		array $success_card_ids,
+		array $fail_view_unique_ids,
+		array $fail_card_unique_ids
+	): string {
+		$layout_labels         = $this->layouts_cpt->labels();
+		$post_selection_labels = $this->post_selections_cpt->labels();
+		$success_views_count   = count( $success_view_ids );
+		$success_cards_count   = count( $success_card_ids );
+		$total_views_count     = $success_views_count + count( $fail_view_unique_ids );
+		$total_cards_count     = $success_cards_count + count( $fail_card_unique_ids );
+		$views_name            = $layout_labels->item_s_name( $success_views_count );
+		$cards_name            = $post_selection_labels->item_s_name( $success_cards_count );
+
+		// translators: Something went wrong. Imported x from y Layout(s) and x from y Post Selections.
+		$template = __( 'Something went wrong. Imported %1$d from %2$d %3$s and %4$d from %5$d %6$s.', 'acf-views' );
+
+		return sprintf(
+			$template,
+			$success_views_count,
+			$total_views_count,
+			$views_name,
+			$success_cards_count,
+			$total_cards_count,
+			$cards_name
+		);
+	}
+
+	/**
 	 * @param string[] $post_ids
 	 *
 	 * @return Html_Node[]
 	 */
 	protected function imported_items_tags( string $label, array $post_ids ): array {
-		if ( array() === $post_ids ) {
+		if ( 0 === count( $post_ids ) ) {
 			return array();
 		}
 
@@ -511,21 +501,7 @@ final class Tools_Page extends Actor_Base implements Actor {
 				$links[] = tag( 'br' );
 			}
 
-			$post_id    = (int) $post_id;
-			$raw_link   = get_edit_post_link( $post_id );
-			$edit_link  = string( $raw_link );
-			$post_title = get_the_title( $post_id );
-
-			$links[] = tag( 'a' )
-				->attributes(
-					array(
-						'href'   => $edit_link,
-						'target' => '_blank',
-					)
-				)
-				->content(
-					$post_title
-				);
+			$links[] = self::create_edit_link( (int) $post_id );
 		}
 
 		return array(
@@ -546,7 +522,7 @@ final class Tools_Page extends Actor_Base implements Actor {
 	 * @return Html_Node[]
 	 */
 	protected function failed_items_tags( string $label, array $unique_ids ): array {
-		if ( array() === $unique_ids ) {
+		if ( 0 === count( $unique_ids ) ) {
 			return array();
 		}
 
@@ -574,111 +550,61 @@ final class Tools_Page extends Actor_Base implements Actor {
 	 * @throws Exception
 	 */
 	protected function import_or_update_items( array $json_data ): void {
-		$success_view_ids     = array();
-		$success_card_ids     = array();
-		$fail_view_unique_ids = array();
-		$fail_card_unique_ids = array();
+		$result = $this->importer->import( $json_data );
 
-		foreach ( $json_data as $unique_id => $details ) {
-			if ( ! is_array( $details ) ) {
-				continue;
-			}
-
-			$post_type    = false !== strpos( $unique_id, Layout_Settings::UNIQUE_ID_PREFIX ) ?
-				Hard_Layout_Cpt::cpt_name() :
-				Hard_Post_Selection_Cpt::cpt_name();
-			$data_storage = Hard_Layout_Cpt::cpt_name() === $post_type ?
-				$this->layouts_settings_storage :
-				$this->post_selections_settings_storage;
-			$title_field  = Hard_Layout_Cpt::cpt_name() === $post_type ?
-				Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_TITLE ) :
-				Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_TITLE );
-			$title        = $details[ $title_field ] ?? '';
-			$title        = is_string( $title ) ?
-				$title :
-				'';
-
-			// get item, maybe it's already exists (then we'll override it).
-			$cpt_data = $data_storage->get( $unique_id );
-
-			// insert if missing.
-			$cpt_data = false === $cpt_data->isLoaded() ?
-				$data_storage->create_new( 'publish', $title, null, $unique_id ) :
-				$cpt_data;
-
-			if ( null === $cpt_data ) {
-				if ( Hard_Layout_Cpt::cpt_name() === $post_type ) {
-					$fail_view_unique_ids[] = $unique_id;
-				} else {
-					$fail_card_unique_ids[] = $unique_id;
-				}
-
-				continue;
-			}
-
-			// load all the old data. It'll also override the unique id if the instance is just made, that's right as id kept the same.
-			$cpt_data->load( $cpt_data->get_post_id(), '', $details );
-			$this->cpt_settings_migrator->migrate_cpt_settings( $cpt_data );
-
-			$data_storage->save( $cpt_data );
-
-			// there is no sense to call the 'performSaveActions' method.
-
-			if ( Hard_Layout_Cpt::cpt_name() === $post_type ) {
-				$success_view_ids[] = $cpt_data->get_post_id();
-			} else {
-				$success_card_ids[] = $cpt_data->get_post_id();
-			}
-		}
-
-		$result_message = array();
-
-		$result_message[] = implode( ',', $success_view_ids );
-		$result_message[] = implode( ',', $success_card_ids );
-		$result_message[] = implode( ',', $fail_view_unique_ids );
-		$result_message[] = implode( ',', $fail_card_unique_ids );
+		$result_message = array(
+			implode( ',', $result['success_layout_ids'] ),
+			implode( ',', $result['success_selection_ids'] ),
+			implode( ',', $result['fail_layout_ids'] ),
+			implode( ',', $result['fail_selection_ids'] ),
+		);
 
 		$this->import_result_message = implode( ';', $result_message );
 	}
 
 	protected function import(): void {
-		$path_to_file = (string) get_attached_file( $this->tools_settings->import_file );
-
+		$path_to_file  = (string) get_attached_file( $this->tools_settings->import_file );
 		$wp_filesystem = $this->get_wp_filesystem();
+		$is_file_found = strlen( $path_to_file ) > 0 &&
+							$wp_filesystem->is_file( $path_to_file );
 
-		if ( '' === $path_to_file ||
-			! $wp_filesystem->is_file( $path_to_file ) ) {
-			$this->import_result_message = __( 'Import file not found.', 'acf-views' );
+		if ( $is_file_found ) {
+			$this->import_file( $path_to_file );
 
 			return;
 		}
 
-		$file_content = (string) $wp_filesystem->get_contents( $path_to_file );
+		$this->import_result_message = __( 'Import file not found.', 'acf-views' );
+	}
+
+	protected function import_file( string $path_to_file ): void {
+		$wp_filesystem = $this->get_wp_filesystem();
+		$file_content  = (string) $wp_filesystem->get_contents( $path_to_file );
 		// remove the prefix, that was added to avoid WP Media library JSON detection.
 		$file_content = str_replace( 'Advanced Views:', '', $file_content );
 
-		$json_data = json_decode( $file_content, true );
+		$json_data = self::decode_import_data( $file_content );
 
-		if ( JSON_ERROR_NONE !== json_last_error() ) {
-			$this->import_result_message = __( 'Import file is not a valid JSON.', 'acf-views' );
+		if ( is_array( $json_data ) ) {
+			$this->import_or_update_items( $json_data );
 
-			return;
+			wp_delete_attachment( $this->tools_settings->import_file, true );
+
+			$this->redirect_to_import_result();
 		}
 
-		$json_data = is_array( $json_data ) ?
-			$json_data :
-			array();
+		$this->import_result_message = __( 'Import file is not a valid JSON.', 'acf-views' );
+	}
 
-		$this->import_or_update_items( $json_data );
+	protected function redirect_to_import_result(): void {
+		$admin_url = Plugin::get_admin_url( self::SLUG );
+		$url       = sprintf(
+			'%s&message=1&type=import&isSuccess=%s&resultMessage=%s',
+			$admin_url,
+			$this->is_import_successful,
+			$this->import_result_message
+		);
 
-		wp_delete_attachment( $this->tools_settings->import_file, true );
-
-		$url = Plugin::get_admin_url( self::SLUG ) .
-				sprintf(
-					'&message=1&type=import&isSuccess=%s&resultMessage=%s',
-					$this->is_import_successful,
-					$this->import_result_message
-				);
 		wp_safe_redirect( $url );
 		exit;
 	}
@@ -718,5 +644,88 @@ final class Tools_Page extends Actor_Base implements Actor {
 			}())
 		<?php
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * @param array<int|string> $ids
+	 */
+	protected static function count_ids_by_prefix( array $ids, string $prefix ): int {
+		$has_prefix = static function ( $id ) use ( $prefix ): bool {
+			$position = strpos( (string) $id, $prefix );
+
+			return is_int( $position );
+		};
+
+		$matched_ids = array_filter( $ids, $has_prefix );
+
+		return count( $matched_ids );
+	}
+
+	/**
+	 * @param string[] $parts
+	 *
+	 * @return string[]
+	 */
+	protected static function get_part_ids( array $parts, int $index ): array {
+		$list      = string( $parts, $index );
+		$is_filled = strlen( $list ) > 0;
+
+		return $is_filled ?
+			explode( ',', $list ) :
+			array();
+	}
+
+	protected static function is_version_allowed( string $from_version, string $current_version ): bool {
+		$is_valid = Version_Migrator::is_valid_version( $from_version );
+
+		if ( $is_valid ) {
+			// allow entering only previous plugin versions.
+			$is_newer = Version_Migrator::is_version_lower( $current_version, $from_version );
+
+			return ! $is_newer;
+		}
+
+		return false;
+	}
+
+	/**
+	 * @param string[] $slugs
+	 *
+	 * @return string[]|null
+	 */
+	protected static function get_export_slugs( bool $is_export_all, array $slugs ): ?array {
+		$is_all = $is_export_all && 0 === count( $slugs );
+
+		return $is_all ?
+			null :
+			$slugs;
+	}
+
+	protected static function create_edit_link( int $post_id ): Html_Tag {
+		$raw_link   = get_edit_post_link( $post_id );
+		$edit_link  = string( $raw_link );
+		$post_title = get_the_title( $post_id );
+
+		$attributes = array(
+			'href'   => $edit_link,
+			'target' => '_blank',
+		);
+
+		return tag( 'a' )
+			->attributes( $attributes )
+			->content( $post_title );
+	}
+
+	/**
+	 * @return array<string,mixed>|null null when the content isn't a valid JSON
+	 */
+	protected static function decode_import_data( string $file_content ): ?array {
+		$json_data = json_decode( $file_content, true );
+
+		if ( JSON_ERROR_NONE === json_last_error() ) {
+			return arr( $json_data );
+		}
+
+		return null;
 	}
 }
