@@ -119,6 +119,26 @@ final class Plugin_Environment implements Actor {
 		}
 	}
 
+	public function delete_data(): void {
+		foreach ( $this->storages as $storage ) {
+			$storage->delete_all_items();
+		}
+
+		$this->cpt_backup->delete_all_backups();
+
+		foreach ( $this->file_systems as $file_system ) {
+			if ( $file_system->is_active() ) {
+				$base_folder = $file_system->get_base_folder();
+
+				$file_system->get_wp_filesystem()
+							->rmdir( $base_folder, true );
+			}
+		}
+
+		Options_Storage::delete_all_options();
+		Options_Storage::delete_all_transients();
+	}
+
 	protected function process_transient_jobs(): void {
 		$transient_jobs = $this->get_transient_jobs();
 
@@ -170,25 +190,5 @@ final class Plugin_Environment implements Actor {
 		}
 
 		return false;
-	}
-
-	protected function delete_data(): void {
-		foreach ( $this->storages as $storage ) {
-			$storage->delete_all_items();
-		}
-
-		$this->cpt_backup->delete_all_backups();
-
-		foreach ( $this->file_systems as $file_system ) {
-			if ( $file_system->is_active() ) {
-				$base_folder = $file_system->get_base_folder();
-
-				$file_system->get_wp_filesystem()
-							->rmdir( $base_folder, true );
-			}
-		}
-
-		Options_Storage::delete_all_options();
-		Options_Storage::delete_all_transients();
 	}
 }

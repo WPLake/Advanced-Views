@@ -18,7 +18,6 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Utils\Query_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
@@ -34,7 +33,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 	private Plugin_Settings $settings;
 	private Settings_Storage $settings_storage;
 	private Layout_Settings_Storage $layouts_settings_storage;
-	private Selection_Settings_Storage $post_selections_settings_storage;
+	private Theme_Storage_Switcher $theme_storage_switcher;
 	private string $saved_message;
 	private Git_Repository $git_repository;
 	private State_Report $state_report;
@@ -45,7 +44,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 		Plugin_Settings $settings,
 		Settings_Storage $settings_storage,
 		Layout_Settings_Storage $layouts_settings_storage,
-		Selection_Settings_Storage $post_selections_settings_storage,
+		Theme_Storage_Switcher $theme_storage_switcher,
 		Git_Repository $git_repository,
 		State_Report $state_report,
 		Engines_Storage $engines_storage
@@ -56,7 +55,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 		$this->settings                         = $settings;
 		$this->settings_storage                 = $settings_storage;
 		$this->layouts_settings_storage         = $layouts_settings_storage;
-		$this->post_selections_settings_storage = $post_selections_settings_storage;
+		$this->theme_storage_switcher           = $theme_storage_switcher;
 		$this->saved_message                    = '';
 		$this->git_repository                   = $git_repository->getDeepClone();
 		$this->state_report                     = $state_report;
@@ -322,40 +321,18 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 	}
 
 	protected function activate_fs_storage(): void {
-		$wp_filesystem      = $this->layouts_settings_storage->get_file_system()->get_wp_filesystem();
-		$target_base_folder = $this->layouts_settings_storage->get_file_system()->get_target_base_folder();
-
-		if ( false === $wp_filesystem->mkdir( $target_base_folder, 0755 ) ) {
-			$this->saved_message = __(
-				'Fail to activate the theme storage. Check your FS permissions.',
-				'acf-views'
-			);
-
+		if ( $this->theme_storage_switcher->activate() ) {
 			return;
 		}
 
-		// set, as the folder was just created.
-		$this->layouts_settings_storage->get_file_system()->set_base_folder();
-		$this->post_selections_settings_storage->get_file_system()->set_base_folder();
-
-		$this->layouts_settings_storage->activate_file_system_storage();
-		$this->post_selections_settings_storage->activate_file_system_storage();
+		$this->saved_message = __(
+			'Fail to activate the theme storage. Check your FS permissions.',
+			'acf-views'
+		);
 	}
 
 	protected function deactivate_fs_storage(): void {
-		$theme_templates_folder = $this->layouts_settings_storage->get_file_system()->get_base_folder();
-
-		$this->layouts_settings_storage->deactivate_file_system_storage();
-		$this->post_selections_settings_storage->deactivate_file_system_storage();
-
-		$is_removed = $this->layouts_settings_storage->get_file_system()
-												->get_wp_filesystem()
-												->rmdir(
-													$theme_templates_folder,
-													true
-												);
-
-		if ( $is_removed ) {
+		if ( $this->theme_storage_switcher->deactivate() ) {
 			return;
 		}
 
