@@ -33,10 +33,11 @@ class Plugin_Bootstrap extends Bootstrap_Base {
 		$factory = $container->resolve( Plugin_Factory::class );
 
 		return array(
-			Logger::class        => fn() => $factory->logger(),
-			Plugin::class        => fn() => $factory->plugin(),
-			Cache_Flusher::class => fn() => $factory->cache_flusher(),
-			Usage_Report::class  => fn() => $factory->usage_report(),
+			Logger::class             => fn() => $factory->logger(),
+			Plugin::class             => fn() => $factory->plugin(),
+			Cache_Flusher::class      => fn() => $factory->cache_flusher(),
+			Usage_Report::class       => fn() => $factory->usage_report(),
+			Plugin_Environment::class => fn() => $factory->plugin_environment(),
 		);
 	}
 
@@ -54,7 +55,7 @@ class Plugin_Bootstrap extends Bootstrap_Base {
 
 		return array(
 			Logger::class              => fn() => $container->resolve( Logger::class ),
-			Plugin_Environment::class  => fn() => $factory->plugin_environment(),
+			Plugin_Environment::class  => fn() => $container->resolve( Plugin_Environment::class ),
 			Plugin_Translations::class => fn() => $factory->plugin_translations(),
 		);
 	}
