@@ -218,6 +218,14 @@ class File_System extends Loggable_Actor implements Actor {
 	}
 
 	/**
+	 * Drops the cached item folders, so the next read gets the actual ones (e.g. after the folder renaming).
+	 */
+	public function reset_item_folders(): void {
+		$this->item_folders         = array();
+		$this->is_read_item_folders = false;
+	}
+
+	/**
 	 * @return array<string,string>
 	 */
 	public function get_item_folders(): array {

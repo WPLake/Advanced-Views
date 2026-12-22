@@ -34,6 +34,9 @@ final class Migration_Post_Type extends Migration_Base {
 		$this->replace_type_in_posts_table();
 
 		$this->replace_type_in_file_system();
+
+		// the item lists could be cached before the renaming (e.g. by the backup), so they're stale now.
+		$this->cpt_settings_storage->reset_cache();
 	}
 
 	public function replace_type_in_file_system(): void {

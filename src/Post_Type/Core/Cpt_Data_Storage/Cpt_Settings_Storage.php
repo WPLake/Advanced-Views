@@ -10,9 +10,15 @@ defined( 'ABSPATH' ) || exit;
 
 abstract class Cpt_Settings_Storage extends Item_Management {
 	/**
-	 * Drops the loaded items, so the next get() reads them again (e.g. after the fallback fields toggling).
+	 * Drops the loaded items and the cached item lists (post ids and folders), so the next get() reads them again
+	 * (e.g. after the fallback fields toggling, or the post type and folders renaming).
 	 */
 	abstract public function reset_cache(): self;
+
+	protected function reset_item_lists(): void {
+		$this->get_db_management()->reset_post_ids();
+		$this->get_file_system()->reset_item_folders();
+	}
 
 	/**
 	 * @return array<string,string>

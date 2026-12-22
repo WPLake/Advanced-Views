@@ -47,6 +47,15 @@ class Db_Management extends Loggable_Actor {
 		$this->is_external_storage = $is_external_storage;
 	}
 
+	/**
+	 * Drops the cached post ids, so the next read gets the actual ones (e.g. after the post type or folder renaming).
+	 */
+	public function reset_post_ids(): void {
+		$this->post_ids         = array();
+		$this->trashed_post_ids = array();
+		$this->is_read_post_ids = false;
+	}
+
 	protected function read_post_ids(): void {
 		$this->is_read_post_ids = true;
 

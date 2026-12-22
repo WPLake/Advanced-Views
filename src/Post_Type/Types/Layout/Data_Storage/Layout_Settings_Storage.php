@@ -47,6 +47,8 @@ class Layout_Settings_Storage extends Cpt_Settings_Storage {
 	public function reset_cache(): self {
 		$this->items = array();
 
+		$this->reset_item_lists();
+
 		return $this;
 	}
 
