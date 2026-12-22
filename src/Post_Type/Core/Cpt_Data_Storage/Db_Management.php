@@ -112,8 +112,21 @@ class Db_Management extends Loggable_Actor {
 	 * @param array<string|int,mixed> $post_fields
 	 */
 	public function update_post( array $post_fields ): void {
-		// @phpstan-ignore-next-line
-		wp_update_post( $post_fields );
+		global $wpdb;
+
+		$post_id = (int) ( $post_fields['ID'] ?? 0 );
+		unset( $post_fields['ID'] );
+
+		/**
+		 * Direct DB write instead of wp_update_post(): the latter fires the core save hooks, which
+		 * rely on WP state (e.g. $wp_rewrite) that isn't ready yet when migrations run (plugins_loaded).
+		 */
+		$post_fields['post_modified']     = current_time( 'mysql' );
+		$post_fields['post_modified_gmt'] = current_time( 'mysql', true );
+
+		$wpdb->update( $wpdb->posts, $post_fields, array( 'ID' => $post_id ) );
+
+		clean_post_cache( $post_id );
 
 		$this->get_logger()->debug(
 			'updated post',
