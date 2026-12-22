@@ -29,15 +29,26 @@ use Org\Wplake\Advanced_Views\Compatibility\Version_Migrations\V_3\Migration_3_9
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
 
 final class Version_Migrations_Factory extends Factory_Base {
-	public function version_migrator(): Version_Migrator {
-		$v1_migrations = $this->v1_migrations();
-		$v2_migrations = $this->v2_migrations();
-		$v3_migrations = $this->v3_migrations();
+	/**
+	 * @return class-string<Version_Migration>[] all the migrations, ordered by version
+	 */
+	public static function get_migration_classes(): array {
+		$v1_migrations = self::v1_migrations();
+		$v2_migrations = self::v2_migrations();
+		$v3_migrations = self::v3_migrations();
 
-		$migrations          = array_merge( $v1_migrations, $v2_migrations, $v3_migrations );
+		return array_merge(
+			$v1_migrations,
+			$v2_migrations,
+			$v3_migrations
+		);
+	}
+
+	public function version_migrator(): Version_Migrator {
+		$migration_classes   = self::get_migration_classes();
 		$migration_instances = array_map(
 			fn( string $class_name ): Version_Migration => $this->resolve( $class_name ),
-			$migrations
+			$migration_classes
 		);
 
 		$migrator = $this->resolve( Version_Migrator::class );
@@ -49,7 +60,7 @@ final class Version_Migrations_Factory extends Factory_Base {
 	/**
 	 * @return class-string<Version_Migration>[]
 	 */
-	protected function v1_migrations(): array {
+	protected static function v1_migrations(): array {
 		return array(
 			Migration_1_6_0::class,
 			Migration_1_7_0::class,
@@ -59,7 +70,7 @@ final class Version_Migrations_Factory extends Factory_Base {
 	/**
 	 * @return class-string<Version_Migration>[]
 	 */
-	protected function v2_migrations(): array {
+	protected static function v2_migrations(): array {
 		return array(
 			Migration_2_0_0::class,
 			Migration_2_1_0::class,
@@ -76,7 +87,7 @@ final class Version_Migrations_Factory extends Factory_Base {
 	/**
 	 * @return class-string<Version_Migration>[]
 	 */
-	protected function v3_migrations(): array {
+	protected static function v3_migrations(): array {
 		return array(
 			Migration_3_0_0::class,
 			Migration_3_3_0::class,

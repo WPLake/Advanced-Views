@@ -13,6 +13,7 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Environment\Plugin_Environment;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
+use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Syncer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use WP_CLI;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
@@ -23,6 +24,7 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 final class WP_Cli_Provider implements Actor {
 	private Plugin_Environment $plugin_environment;
 	private Theme_Storage_Switcher $theme_storage_switcher;
+	private Theme_Storage_Syncer $theme_storage_syncer;
 	private Backup_Exporter $exporter;
 	private Settings_Storage $settings_storage;
 	private Layout_Settings_Storage $layouts_settings_storage;
@@ -30,12 +32,14 @@ final class WP_Cli_Provider implements Actor {
 	public function __construct(
 		Plugin_Environment $plugin_environment,
 		Theme_Storage_Switcher $theme_storage_switcher,
+		Theme_Storage_Syncer $theme_storage_syncer,
 		Backup_Exporter $exporter,
 		Settings_Storage $settings_storage,
 		Layout_Settings_Storage $layouts_settings_storage
 	) {
 		$this->plugin_environment       = $plugin_environment;
 		$this->theme_storage_switcher   = $theme_storage_switcher;
+		$this->theme_storage_syncer     = $theme_storage_syncer;
 		$this->exporter                 = $exporter;
 		$this->settings_storage         = $settings_storage;
 		$this->layouts_settings_storage = $layouts_settings_storage;
@@ -49,6 +53,7 @@ final class WP_Cli_Provider implements Actor {
 		WP_CLI::add_command( 'avf clear-data', array( $this, 'clear_data' ) );
 		WP_CLI::add_command( 'avf enable-theme-storage', array( $this, 'enable_theme_storage' ) );
 		WP_CLI::add_command( 'avf disable-theme-storage', array( $this, 'disable_theme_storage' ) );
+		WP_CLI::add_command( 'avf sync-theme-storage', array( $this, 'sync_theme_storage' ) );
 		WP_CLI::add_command( 'avf export-json', array( $this, 'export_items' ) );
 		WP_CLI::add_command( 'avf set-plugin-version', array( $this, 'set_plugin_version' ) );
 	}
@@ -89,6 +94,16 @@ final class WP_Cli_Provider implements Actor {
 	}
 
 	/**
+	 * Creates the DB posts for all the theme-only Layouts and Post Selections.
+	 */
+	public function sync_theme_storage(): void {
+		$synced_amount = $this->theme_storage_syncer->sync_items();
+		$message       = sprintf( '%d items are synced.', $synced_amount );
+
+		WP_CLI::success( $message );
+	}
+
+	/**
 	 * Exports all the Layouts and Post Selections to a JSON file.
 	 *
 	 * ## OPTIONS
@@ -100,15 +115,21 @@ final class WP_Cli_Provider implements Actor {
 	 */
 	public function export_items( array $args ): void {
 		$path          = string( $args, 0 );
-		$wp_filesystem = $this->layouts_settings_storage->get_file_system()->get_wp_filesystem();
+		$file_system   = $this->layouts_settings_storage->get_file_system();
+		$wp_filesystem = $file_system->get_wp_filesystem();
+		$content       = $this->exporter->export();
 
-		if ( $wp_filesystem->put_contents( $path, $this->exporter->export() ) ) {
-			WP_CLI::success( sprintf( 'Exported to %s.', $path ) );
+		if ( $wp_filesystem->put_contents( $path, $content ) ) {
+			$success_message = sprintf( 'Exported to %s.', $path );
+
+			WP_CLI::success( $success_message );
 
 			return;
 		}
 
-		WP_CLI::error( sprintf( 'Fail to write %s.', $path ) );
+		$error_message = sprintf( 'Fail to write %s.', $path );
+
+		WP_CLI::error( $error_message );
 	}
 
 	/**
@@ -128,11 +149,15 @@ final class WP_Cli_Provider implements Actor {
 			$this->settings_storage->set_version( $version );
 			$this->settings_storage->save();
 
-			WP_CLI::success( sprintf( 'The plugin version is set to %s.', $version ) );
+			$success_message = sprintf( 'The plugin version is set to %s.', $version );
+
+			WP_CLI::success( $success_message );
 
 			return;
 		}
 
-		WP_CLI::error( sprintf( 'Invalid version "%s", expected X.Y.Z.', $version ) );
+		$error_message = sprintf( 'Invalid version "%s", expected X.Y.Z.', $version );
+
+		WP_CLI::error( $error_message );
 	}
 }
