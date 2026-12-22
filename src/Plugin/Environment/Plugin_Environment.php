@@ -16,7 +16,6 @@ use Org\Wplake\Advanced_Views\Plugin\Settings\Options_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Tabs\Post_Selection_Pre_Built_Tab;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Templates_Environment;
 
@@ -143,7 +142,9 @@ final class Plugin_Environment implements Actor {
 		$transient_jobs = $this->get_transient_jobs();
 
 		foreach ( $transient_jobs as $transient_name => $job ) {
-			if ( self::TRUE_TRANSIENT_VALUE === Options_Storage::get_transient( $transient_name ) ) {
+			$transient_value = Options_Storage::get_transient( $transient_name );
+
+			if ( self::TRUE_TRANSIENT_VALUE === $transient_value ) {
 				$job();
 			}
 		}
@@ -154,17 +155,14 @@ final class Plugin_Environment implements Actor {
 	 */
 	protected function get_transient_jobs(): array {
 		return array(
-			Options_Storage::TRANSIENT_FIRST_INSTALLATION => function () {
-				File_System_Loader::instance()
-									->add_loaded_callback(
-										function () {
-											$this->prepare_first_installation();
-
-											Options_Storage::delete_transient( Options_Storage::TRANSIENT_FIRST_INSTALLATION );
-										}
-									);
-			},
+			Options_Storage::TRANSIENT_FIRST_INSTALLATION => fn() => $this->finish_first_installation(),
 		);
+	}
+
+	protected function finish_first_installation(): void {
+		$this->prepare_first_installation();
+
+		Options_Storage::delete_transient( Options_Storage::TRANSIENT_FIRST_INSTALLATION );
 	}
 
 	protected function prepare_first_installation(): void {

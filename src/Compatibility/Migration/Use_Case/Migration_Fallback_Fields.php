@@ -11,7 +11,6 @@ use Org\Wplake\Advanced_Views\Compatibility\Migration\Core\Migration_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Fs_Fields;
 
 /**
@@ -27,10 +26,7 @@ final class Migration_Fallback_Fields extends Migration_Base {
 	}
 
 	public function migrate(): void {
-		File_System_Loader::instance()
-			->add_loaded_callback(
-				fn() => $this->migrate_items()
-			);
+		$this->migrate_items();
 	}
 
 	public function migrate_items(): void {

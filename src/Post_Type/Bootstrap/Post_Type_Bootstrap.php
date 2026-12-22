@@ -8,7 +8,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Plugin\Core\Module\Bootstrap_Base;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Git_Api\Git_Api_Interface;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Git_Api\Git_Lab_Api;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Mount_Point\Point_Mounter;
@@ -31,8 +30,7 @@ class Post_Type_Bootstrap extends Bootstrap_Base {
 
 	public static function get_actor_factories( Instance_Container $container ): array {
 		return array(
-			File_System_Loader::class => fn() => File_System_Loader::instance(),
-			Point_Mounter::class      => fn() => $container->resolve( Point_Mounter::class ),
+			Point_Mounter::class => fn() => $container->resolve( Point_Mounter::class ),
 		);
 	}
 }

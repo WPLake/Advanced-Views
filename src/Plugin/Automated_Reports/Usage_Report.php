@@ -18,7 +18,6 @@ use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Utils\Query_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Cpt_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System_Loader;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
@@ -163,17 +162,12 @@ class Usage_Report extends Report_Base implements Actor {
 	}
 
 	protected function make_usage_request(): void {
-		File_System_Loader::instance()
-							->add_loaded_callback(
-								function () {
-									$fields = array_merge(
-										$this->state_report->get_primary_fields(),
-										$this->get_usage_data(),
-									);
+		$fields = array_merge(
+			$this->state_report->get_primary_fields(),
+			$this->get_usage_data(),
+		);
 
-									$this->send_json_request( self::USAGE_ENDPOINT_URL, $fields );
-								}
-							);
+		$this->send_json_request( self::USAGE_ENDPOINT_URL, $fields );
 	}
 
 	protected function schedule_next(): void {

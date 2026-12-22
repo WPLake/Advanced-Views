@@ -11,7 +11,6 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Utils\WP_Filesystem_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Cpt_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System_Loader;
 
 final class Migration_Post_Type extends Migration_Base {
 	private Plugin_Cpt $from_cpt;
@@ -34,10 +33,7 @@ final class Migration_Post_Type extends Migration_Base {
 	public function migrate(): void {
 		$this->replace_type_in_posts_table();
 
-		File_System_Loader::instance()
-			->add_loaded_callback(
-				fn() => $this->replace_type_in_file_system()
-			);
+		$this->replace_type_in_file_system();
 	}
 
 	public function replace_type_in_file_system(): void {

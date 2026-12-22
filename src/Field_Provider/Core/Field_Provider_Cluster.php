@@ -16,7 +16,6 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Loggable_Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
@@ -550,12 +549,12 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 	}
 
 	protected function make_integration_instances( Route_Detector $route_detector ): void {
-		$load_callback = fn() => $this->load_integration_instances( $route_detector );
-
-		// 1. must on or later 'plugins_load', when meta plugins are loaded
-		// 2. must be on or later 'after_setup_theme', when FS only Layouts and Post Selections are available
-		File_System_Loader::instance()
-			->add_loaded_callback( $load_callback );
+		// must be on or later 'plugins_loaded', when meta plugins are loaded.
+		self::add_action(
+			'plugins_loaded',
+			fn() => $this->load_integration_instances( $route_detector ),
+			self::PLUGINS_LOADED_HOOK_PRIORITY + 1
+		);
 	}
 
 	protected function load_integration_instances( Route_Detector $route_detector ): void {
