@@ -29,7 +29,7 @@ final class Migration_3_3_0 extends Version_Migration_Base {
 		$this->logger                           = $logger;
 	}
 
-	public function introduced_version(): string {
+	public static function introduced_version(): string {
 		return '3.3.0';
 	}
 

@@ -21,7 +21,7 @@ abstract class Version_Migration_Base extends Migration_Base implements Version_
 	 */
 	protected array $migrations = array();
 
-	public function introduced_version(): string {
+	public static function introduced_version(): string {
 		return static::INTRODUCED_VERSION;
 	}
 

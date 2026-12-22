@@ -12,7 +12,7 @@ use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Post_Selection_Cpt;
 use WP_Post;
 
 final class Migration_1_6_0 extends Version_Migration_Base {
-	public function introduced_version(): string {
+	public static function introduced_version(): string {
 		return '1.6.0';
 	}
 

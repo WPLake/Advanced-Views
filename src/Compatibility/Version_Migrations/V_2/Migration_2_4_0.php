@@ -27,7 +27,7 @@ final class Migration_2_4_0 extends Version_Migration_Base {
 		$this->post_selections_settings_storage = $post_selections_settings_storage;
 	}
 
-	public function introduced_version(): string {
+	public static function introduced_version(): string {
 		return '2.4.0';
 	}
 

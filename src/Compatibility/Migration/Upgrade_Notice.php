@@ -68,7 +68,7 @@ final class Upgrade_Notice extends Actor_Base implements Actor {
 					$version_upgrade_notice = $version_migration->get_upgrade_notice_text();
 
 					if ( is_string( $version_upgrade_notice ) ) {
-						$upgrade_notices[] = sprintf( '%s (v. %s)', $version_upgrade_notice, $version_migration->introduced_version() );
+						$upgrade_notices[] = sprintf( '%s (v. %s)', $version_upgrade_notice, $version_migration::introduced_version() );
 					}
 				}
 

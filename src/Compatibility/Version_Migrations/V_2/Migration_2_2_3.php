@@ -26,7 +26,7 @@ final class Migration_2_2_3 extends Version_Migration_Base {
 		$this->post_selections_cpt_save_actions = $post_selections_cpt_save_actions;
 	}
 
-	public function introduced_version(): string {
+	public static function introduced_version(): string {
 		return '2.2.3';
 	}
 

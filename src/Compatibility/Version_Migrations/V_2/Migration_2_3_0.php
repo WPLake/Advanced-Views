@@ -19,7 +19,7 @@ final class Migration_2_3_0 extends Version_Migration_Base {
 		$this->templates_environment = $templates_environment;
 	}
 
-	public function introduced_version(): string {
+	public static function introduced_version(): string {
 		return '2.3.0';
 	}
 

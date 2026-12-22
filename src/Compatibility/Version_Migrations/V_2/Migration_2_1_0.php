@@ -26,7 +26,7 @@ final class Migration_2_1_0 extends Version_Migration_Base {
 		$this->layouts_settings_storage = $layouts_settings_storage;
 	}
 
-	public function introduced_version(): string {
+	public static function introduced_version(): string {
 		return '2.1.0';
 	}
 

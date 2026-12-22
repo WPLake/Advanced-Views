@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Core\Migration;
 
 interface Version_Migration extends Migration {
-	public function introduced_version(): string;
+	public static function introduced_version(): string;
 
 	public function get_order(): int;
 }

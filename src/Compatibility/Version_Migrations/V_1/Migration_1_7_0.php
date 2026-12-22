@@ -26,7 +26,7 @@ final class Migration_1_7_0 extends Version_Migration_Base {
 		$this->layouts_cpt_save_actions = $layouts_cpt_save_actions;
 	}
 
-	public function introduced_version(): string {
+	public static function introduced_version(): string {
 		return '1.7.0';
 	}
 

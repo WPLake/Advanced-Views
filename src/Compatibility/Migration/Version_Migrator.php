@@ -105,7 +105,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	 */
 	public function add_version_migrations( array $version_migrations ): void {
 		foreach ( $version_migrations as $version_migration ) {
-			$version = $version_migration->introduced_version();
+			$version = $version_migration::introduced_version();
 
 			$this->version_migrations[ $version ] = $version_migration;
 		}
@@ -237,7 +237,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$target_migrations = array_filter(
 			$this->version_migrations,
 			fn( Version_Migration $version_migration ) =>
-			self::is_version_lower( $from_version, $version_migration->introduced_version() )
+			self::is_version_lower( $from_version, $version_migration::introduced_version() )
 		);
 
 		// ASC sort.
