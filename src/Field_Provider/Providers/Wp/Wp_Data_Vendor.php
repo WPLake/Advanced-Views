@@ -26,11 +26,11 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu\Menu_Items
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\{Post_Attachment_Link};
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Attachment_Video;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Author_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Comments_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Content_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Date_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Excerpt_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Fields;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Comments_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Menu_Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Modified_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Thumbnail_Field;
@@ -92,7 +92,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	 */
 	public function get_group_choices(): array {
 		$groups = array(
-			Post_Fields::GROUP_NAME          => __( 'Post of Any Type', 'acf-views' ),
+			Post_Fields::GROUP_NAME          => __( 'Post - any type', 'acf-views' ),
 			User_Fields::GROUP_NAME          => __( 'User', 'acf-views' ),
 			Taxonomy_Term_Fields::GROUP_NAME => __( 'Taxonomy', 'acf-views' ),
 			Term_Fields::GROUP_NAME          => __( 'Term', 'acf-views' ),
@@ -162,7 +162,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 
 		$is_options = $source instanceof Options_Item;
 
-		$is_post_group      = 0 === strpos( $field_id, Post_Fields::PREFIX );
+		$is_post_group           = 0 === strpos( $field_id, Post_Fields::PREFIX );
 		$is_menu_group           = 0 === strpos( $field_id, Menu_Fields::PREFIX );
 		$is_taxonomy_terms_group = 0 === strpos( $field_id, Taxonomy_Term_Fields::PREFIX );
 		$is_user_group           = 0 === strpos( $field_id, User_Fields::PREFIX );
@@ -419,7 +419,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	 */
 	protected static function get_fields_with_labels_in_groups(): array {
 		return array(
-			Post_Fields::GROUP_NAME         => array(
+			Post_Fields::GROUP_NAME    => array(
 				Post_Fields::FIELD_TITLE            => array(
 					'label'      => __( 'Title', 'acf-views' ),
 					'identifier' => 'post_title',
@@ -473,7 +473,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'post_menu_link',
 				),
 			),
-			User_Fields::GROUP_NAME         => array(
+			User_Fields::GROUP_NAME    => array(
 				User_Fields::FIELD_FIRST_NAME   => array(
 					'label'      => __( 'First Name', 'acf-views' ),
 					'identifier' => 'user_first_name',
@@ -503,7 +503,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'user_website',
 				),
 			),
-			Comment_Fields::GROUP_NAME      => array(
+			Comment_Fields::GROUP_NAME => array(
 				Comment_Fields::FIELD_AUTHOR_EMAIL     => array(
 					'label'      => __( 'Author Email', 'acf-views' ),
 					'identifier' => 'comment_author_email',
@@ -537,7 +537,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'comment_user',
 				),
 			),
-			Term_Fields::GROUP_NAME         => array(
+			Term_Fields::GROUP_NAME    => array(
 				Term_Fields::FIELD_NAME        => array(
 					'label'      => __( 'Name', 'acf-views' ),
 					'identifier' => 'term_name',
@@ -555,7 +555,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'term_name_link',
 				),
 			),
-			Menu_Fields::GROUP_NAME         => array(
+			Menu_Fields::GROUP_NAME    => array(
 				Menu_Fields::FIELD_ITEMS => array(
 					'label'      => __( 'Items', 'acf-views' ),
 					'identifier' => 'menu_items',

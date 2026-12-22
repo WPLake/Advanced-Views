@@ -79,7 +79,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type select
 	 * @label Type
 	 * @instructions The kind of data the Layout displays.
-	 * @choices {"post":"Post of Any Type","user":"User","term":"Taxonomy Term","comment":"Comment","menu":"Menu","options":"Options Page","custom":"Custom (e.g. nested repeater row)"}
+	 * @choices {"post":"Post (of any type)","user":"User","term":"Taxonomy Term","comment":"Comment","menu":"Menu","options":"Options Page","custom":"Custom (e.g. nested repeater row)"}
 	 * @default_value post
 	 */
 	public string $item_type;
@@ -263,7 +263,7 @@ class Layout_Settings extends Cpt_Settings {
 	/**
 	 * @a-type message
 	 * @label Preview Notes
-	 * @message The preview uses the current shortcode configuration – see the Embedding tab. <br> Click Save to refresh the preview. You can resize the preview box by dragging its bottom-right corner. <br><br> Limitations: <br> 1. Contextless: unlike the frontend, the preview does not have access to a context post, so define a source explicitly. <br> 2. This preview is a visualizer: it doesn’t include the site styles, so the front look will differ in styles.
+	 * @message The preview uses the current shortcode configuration – <strong>see the "Embedding" tab</strong>. <br> Click Save to refresh the preview. You can resize the preview box by dragging its bottom-right corner. <br><br> <strong>Limitations</strong>: <br> 1. Contextless: unlike the frontend, the preview does not have access to a context post, so <strong>define a source explicitly</strong>. <br> 2. This preview is a visualizer: it doesn’t include the site styles, so the front look will differ in styles.
 	 */
 	public string $preview_info;
 	/**

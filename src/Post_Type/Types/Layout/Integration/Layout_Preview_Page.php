@@ -15,11 +15,13 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layou
 defined( 'ABSPATH' ) || exit;
 
 /**
- * The virtual page '/_advanced_views_preview_/?id=x&...' that prints the Layout preview document.
- * The query arguments are the shortcode ones, see Layout_Shortcode_Renderer::get_supported_args().
+ * The virtual page '/_advanced_views_preview_/?_id=x&...' that prints the Layout preview document.
+ * The query arguments are the shortcode ones, see Layout_Shortcode_Renderer::get_supported_args(), prefixed in the URL
+ * to avoid clashes with the WordPress query vars (e.g. 'name' is a post slug there).
  */
 final class Layout_Preview_Page extends Actor_Base implements Actor {
-	const PAGE_SLUG = '_advanced_views_preview_';
+	const PAGE_SLUG       = '_advanced_views_preview_';
+	const ARGUMENT_PREFIX = '_';
 
 	private Layout_Shortcode_Renderer $shortcode_renderer;
 	private Preview_Page_Renderer $page_renderer;
@@ -48,7 +50,13 @@ final class Layout_Preview_Page extends Actor_Base implements Actor {
 		$page_path = sprintf( '/%s', self::PAGE_SLUG );
 		$page_url  = home_url( $page_path );
 
-		return add_query_arg( $args, $page_url );
+		$prefixed_args = array();
+
+		foreach ( $args as $name => $value ) {
+			$prefixed_args[ self::ARGUMENT_PREFIX . $name ] = $value;
+		}
+
+		return add_query_arg( $prefixed_args, $page_url );
 	}
 
 	public function print_preview_page(): void {
@@ -85,7 +93,7 @@ final class Layout_Preview_Page extends Actor_Base implements Actor {
 		$args  = array();
 
 		foreach ( $names as $name ) {
-			$value     = Query_Arguments::get_string_for_non_action( $name );
+			$value     = Query_Arguments::get_string_for_non_action( self::ARGUMENT_PREFIX . $name );
 			$is_filled = strlen( $value ) > 0;
 
 			if ( $is_filled ) {

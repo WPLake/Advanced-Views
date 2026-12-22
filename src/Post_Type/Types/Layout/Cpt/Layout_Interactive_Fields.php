@@ -61,7 +61,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 
 		$this->layout_settings_storage = $layout_settings_storage;
 		$this->layout_factory          = $layout_factory;
-		$this->template_generator        = $template_generator;
+		$this->template_generator      = $template_generator;
 		$this->layout_meta_boxes       = $layout_meta_boxes;
 		$this->layout_git_box          = $layout_git_box;
 		$this->html_renderer           = $html_renderer;
@@ -239,8 +239,8 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		$arguments     = Layout_Shortcode_Builder::build_arguments( $layout_settings );
 		$url_arguments = array_merge(
 			array(
-				'id'   => $unique_id,
 				'name' => $layout_settings->title,
+				'id'   => $unique_id,
 			),
 			$arguments
 		);
