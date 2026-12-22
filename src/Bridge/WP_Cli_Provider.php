@@ -49,7 +49,7 @@ final class WP_Cli_Provider implements Actor {
 		WP_CLI::add_command( 'avf clear-data', array( $this, 'clear_data' ) );
 		WP_CLI::add_command( 'avf enable-theme-storage', array( $this, 'enable_theme_storage' ) );
 		WP_CLI::add_command( 'avf disable-theme-storage', array( $this, 'disable_theme_storage' ) );
-		WP_CLI::add_command( 'avf export', array( $this, 'export_items' ) );
+		WP_CLI::add_command( 'avf export-json', array( $this, 'export_items' ) );
 		WP_CLI::add_command( 'avf set-plugin-version', array( $this, 'set_plugin_version' ) );
 	}
 

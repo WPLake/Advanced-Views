@@ -129,7 +129,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	 */
 	protected function get_postbox_elements_response( WP_Post $post, Layout_Settings $layout_settings ): array {
 		$unique_id         = $layout_settings->get_unique_id( true );
-		$title             = get_the_title( $post );
+		$title             = $layout_settings->title;
 		$is_internal_usage = $layout_settings->is_for_internal_usage_only();
 
 		$shortcode_arguments = Layout_Shortcode_Builder::build_arguments( $layout_settings );
@@ -237,7 +237,13 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	protected function compose_preview_iframe( Layout_Settings $layout_settings ): string {
 		$unique_id     = $layout_settings->get_unique_id( true );
 		$arguments     = Layout_Shortcode_Builder::build_arguments( $layout_settings );
-		$url_arguments = array_merge( array( 'id' => $unique_id ), $arguments );
+		$url_arguments = array_merge(
+			array(
+				'id'   => $unique_id,
+				'name' => $layout_settings->title,
+			),
+			$arguments
+		);
 		$url           = Layout_Preview_Page::build_preview_url( $url_arguments );
 		$title         = __( 'Layout preview', 'acf-views' );
 

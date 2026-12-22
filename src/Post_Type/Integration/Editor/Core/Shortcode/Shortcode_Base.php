@@ -326,11 +326,11 @@ abstract class Shortcode_Base extends Actor_Base implements Shortcode_Renderer, 
 	 */
 	protected static function get_error_text( string $shortcode, array $args, string $error ): string {
 		$joined_attrs    = self::join_string_attrs( $args );
-		$shortcode_debug = sprintf( '(%s %s)', $shortcode, $joined_attrs );
+		$shortcode_debug = sprintf( '%s %s', $shortcode, $joined_attrs );
 
-		$error_label = __( 'AVF shortcode render error:', 'acf-views' );
+		$error_label = __( 'Advanced Views shortcode', 'acf-views' );
 
-		return sprintf( '%s %s %s', $error_label, $error, $shortcode_debug );
+		return sprintf( '%s: %s >> %s.', $error_label, $error, $shortcode_debug );
 	}
 
 	/**

@@ -81,7 +81,7 @@ class Layout_Meta_Boxes extends Cpt_Meta_Boxes {
 	protected function print_shortcode_postbox( WP_Post $post ): void {
 		$view_data            = $this->layouts_settings_storage->get( $post->post_name );
 		$short_view_unique_id = $view_data->get_unique_id( true );
-		$title                = get_the_title( $post );
+		$title                = $view_data->title;
 		$is_internal_usage    = $view_data->is_for_internal_usage_only();
 		$postbox              = $this->get_postbox();
 

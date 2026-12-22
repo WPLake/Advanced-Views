@@ -57,7 +57,7 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 		$layout_args = Argument_Parser::get_supported_args();
 		$source_args = Source_Parser::get_supported_args();
 
-		return array_merge( array( 'id' ), $layout_args, $source_args );
+		return array_merge( array( 'id', 'name' ), $layout_args, $source_args );
 	}
 
 	/**
@@ -131,7 +131,7 @@ final class Layout_Shortcode_Renderer extends Shortcode_Base {
 			);
 		}
 
-		$message        = __( 'The Layout arguments contain a wrong value', 'acf-views' );
+		$message        = __( 'provided arguments cannot be resolved', 'acf-views' );
 		$shortcode_name = $this->get_shortcode_name();
 
 		return $this->get_error_markup(
