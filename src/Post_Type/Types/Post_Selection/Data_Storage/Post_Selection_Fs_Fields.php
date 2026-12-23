@@ -12,17 +12,35 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Fs_Fields;
 
 class Post_Selection_Fs_Fields extends Fs_Fields {
 	protected function get_std_fields( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
-		$data_fields  = $this->get_data_fields( $cpt_settings );
-		$is_templated = ! ( $cpt_settings instanceof Post_Selection_Settings ) ||
-						$cpt_settings->has_template();
+		$data_fields     = $this->get_data_fields( $cpt_settings );
+		$template_fields = $this->get_template_fields( $cpt_settings, $template_file_extension );
 
-		if ( $is_templated ) {
-			$template_fields = $this->get_template_fields( $cpt_settings, $template_file_extension );
+		return array_merge( $data_fields, $template_fields );
+	}
 
-			return array_merge( $data_fields, $template_fields );
-		}
+	/**
+	 * A Post Selection is query-only now, so the template files are written only when they have content
+	 * (the legacy templated Selections), never as empty files.
+	 *
+	 * @return array<string,string>
+	 */
+	protected function get_template_fields( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
+		$template_fields = parent::get_template_fields( $cpt_settings, $template_file_extension );
 
-		return $data_fields;
+		return array_filter(
+			$template_fields,
+			fn( string $field_value ) => '' !== $field_value
+		);
+	}
+
+	/**
+	 * @return string[]
+	 */
+	protected function get_empty_template_file_names( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
+		$template_fields = parent::get_template_fields( $cpt_settings, $template_file_extension );
+		$empty_fields    = array_diff_key( $template_fields, $this->get_template_fields( $cpt_settings, $template_file_extension ) );
+
+		return array_keys( $empty_fields );
 	}
 
 	/**

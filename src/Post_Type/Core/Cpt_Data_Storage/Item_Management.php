@@ -265,6 +265,11 @@ abstract class Item_Management extends Loggable_Actor {
 			$this->fs_fields->get_fs_field_values( $cpt_settings ),
 		);
 
+		$this->file_system->delete_fields_from_fs(
+			$cpt_settings->get_unique_id( true ),
+			$this->fs_fields->get_empty_fs_field_file_names( $cpt_settings )
+		);
+
 		$this->get_logger()->debug(
 			'saved Cpt_Date item to the FS',
 			array(

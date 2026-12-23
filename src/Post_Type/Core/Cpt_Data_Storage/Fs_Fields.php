@@ -231,16 +231,37 @@ abstract class Fs_Fields {
 			self::LINKS_MD         => $this->get_links_md_content( $cpt_settings ),
 		);
 
-		$integration             = $this->template_integration_storage->resolve_integration( $cpt_settings->template_engine );
-		$template_file_extension = $integration instanceof Template_Integration ?
-			$integration->get_file_extension() :
-			'';
+		$template_file_extension = $this->get_template_file_extension( $cpt_settings );
 
 		$std_fields = $this->get_std_fields( $cpt_settings, $template_file_extension );
 
 		return false === $is_skip_auto_generated ?
 			array_merge( $auto_generated, $std_fields ) :
 			$std_fields;
+	}
+
+	/**
+	 * Files of the fields that are empty and must not stay on the disk (otherwise a stale file is loaded back).
+	 *
+	 * @return string[]
+	 */
+	public function get_empty_fs_field_file_names( Cpt_Settings $cpt_settings ): array {
+		return $this->get_empty_template_file_names( $cpt_settings, $this->get_template_file_extension( $cpt_settings ) );
+	}
+
+	/**
+	 * @return string[]
+	 */
+	protected function get_empty_template_file_names( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
+		return array();
+	}
+
+	protected function get_template_file_extension( Cpt_Settings $cpt_settings ): string {
+		$integration = $this->template_integration_storage->resolve_integration( $cpt_settings->template_engine );
+
+		return $integration instanceof Template_Integration ?
+			$integration->get_file_extension() :
+			'';
 	}
 
 	/**
