@@ -241,7 +241,7 @@ abstract class Fs_Fields {
 	}
 
 	/**
-	 * Files of the fields that are empty and must not stay on the disk (otherwise a stale file is loaded back).
+	 * Files of the empty fields that must not stay on the disk (otherwise the stale file is loaded back).
 	 *
 	 * @return string[]
 	 */

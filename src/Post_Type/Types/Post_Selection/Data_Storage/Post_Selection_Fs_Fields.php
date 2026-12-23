@@ -19,28 +19,41 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 	}
 
 	/**
-	 * A Post Selection is query-only now, so the template files are written only when they have content
-	 * (the legacy templated Selections), never as empty files.
+	 * A templateless Post Selection writes only the filled template files and deletes the empty ones, so they don't stay.
+	 * It's necessary for the safe migration: before 3.9.10 the legacy Selections have no 'has_template' flag yet
+	 * (so they look templateless), and their template files must survive any save done by the older migrations.
+	 * A templated Selection always writes all the files.
 	 *
 	 * @return array<string,string>
 	 */
 	protected function get_template_fields( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
 		$template_fields = parent::get_template_fields( $cpt_settings, $template_file_extension );
 
-		return array_filter(
-			$template_fields,
-			fn( string $field_value ) => '' !== $field_value
-		);
+		return $this->is_templateless( $cpt_settings ) ?
+			array_filter(
+				$template_fields,
+				fn( string $field_value ) => '' !== $field_value
+			) :
+			$template_fields;
 	}
 
 	/**
 	 * @return string[]
 	 */
 	protected function get_empty_template_file_names( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
+		if ( ! $this->is_templateless( $cpt_settings ) ) {
+			return array();
+		}
+
 		$template_fields = parent::get_template_fields( $cpt_settings, $template_file_extension );
 		$empty_fields    = array_diff_key( $template_fields, $this->get_template_fields( $cpt_settings, $template_file_extension ) );
 
 		return array_keys( $empty_fields );
+	}
+
+	protected function is_templateless( Cpt_Settings $cpt_settings ): bool {
+		return $cpt_settings instanceof Post_Selection_Settings &&
+			! $cpt_settings->has_template();
 	}
 
 	/**
