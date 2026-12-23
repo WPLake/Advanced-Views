@@ -18,7 +18,7 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
  * Backs up the data on the plugin update, while the old files are still in place: the old code exports the data,
  * the new one would process it in the new way. Runs on any route, as auto-updates happen in cron.
  */
-final class Update_Backuper extends Actor_Base implements Actor {
+final class Migration_Backuper extends Actor_Base implements Actor {
 	private Plugin_Meta $plugin_meta;
 	private Version_Backuper $version_backuper;
 
@@ -39,12 +39,35 @@ final class Update_Backuper extends Actor_Base implements Actor {
 	 * @param array<string,mixed> $hook_extra
 	 */
 	public function backup_before_update( string $source, string $remote_source, object $upgrader, array $hook_extra ): string {
-		$is_own_update = string( $hook_extra, 'plugin' ) === $this->plugin_meta->get_slug();
-
-		if ( $is_own_update ) {
+		if ( $this->is_own_package( $source, $hook_extra ) ) {
 			$this->version_backuper->add_version_backup( $this->plugin_meta->get_version() );
 		}
 
 		return $source;
+	}
+
+	/**
+	 * An update names the plugin in the hook arguments, while a manual upload (Plugins -> Add New) names nothing, so
+	 * the unpacked package is checked for the main file.
+	 *
+	 * @param array<string,mixed> $hook_extra
+	 */
+	public function is_own_package( string $source, array $hook_extra ): bool {
+		$plugin          = string( $hook_extra, 'plugin' );
+		$is_plugin_named = strlen( $plugin ) > 0;
+
+		if ( $is_plugin_named ) {
+			return $this->plugin_meta->get_slug() === $plugin;
+		}
+
+		$action         = string( $hook_extra, 'action' );
+		$source_dir     = trailingslashit( $source );
+		$main_file_name = basename( $this->plugin_meta->get_main_file() );
+
+		$main_file      = $source_dir . $main_file_name;
+		$has_main_file  = file_exists( $main_file );
+		$is_own_install = 'install' === $action && $has_main_file;
+
+		return $is_own_install;
 	}
 }
