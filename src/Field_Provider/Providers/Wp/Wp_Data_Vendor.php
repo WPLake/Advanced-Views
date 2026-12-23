@@ -160,8 +160,9 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 				self::get_user_item_id( $source );
 		}
 
-		if ( $is_term_group ||
-			$is_menu_group ) {
+		$is_term_or_menu_group = $is_term_group || $is_menu_group;
+
+		if ( $is_term_or_menu_group ) {
 			return $source instanceof Term_Item ?
 				$source->get_id() :
 				0;
@@ -178,16 +179,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 
 	public function convert_string_to_date_time( Field_Meta $field_meta, string $value ): ?DateTime {
 		return null;
-	}
-
-	protected static function get_user_item_id( Item_Source $source ): int {
-		if ( $source instanceof User_Item ) {
-			return $source->get_id();
-		}
-
-		return $source instanceof Item_Source_Base ?
-			$source->get_legacy_user_id() :
-			0;
 	}
 
 	public function convert_date_to_string_for_db_comparison(
@@ -286,23 +277,24 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	 */
 	protected function create_group_field_choices( array $include_only_types ): array {
 		$field_choices = array();
-		$vendor_name   = $this->get_name();
 		$groups        = self::get_fields_with_labels_in_groups();
+		$is_all_types  = 0 === count( $include_only_types );
 
 		foreach ( $groups as $group_name => $group_choices ) {
 			$field_ids = array_keys( $group_choices );
 
 			foreach ( $field_ids as $field_id ) {
-				$is_listed   = in_array( $field_id, $include_only_types, true );
-				$is_included = array() === $include_only_types || $is_listed;
+				$is_listed   = in_array(
+					$field_id,
+					$include_only_types,
+					true
+				);
+				$is_included = $is_all_types || $is_listed;
 
 				if ( $is_included ) {
 					$field_key = $this->get_field_key( $group_name, $field_id );
 
-					$field_meta = new Field_Meta( $vendor_name, $field_id );
-					$this->fill_field_meta( $field_meta );
-
-					$field_choices[ $field_key ] = $field_meta;
+					$field_choices[ $field_key ] = $this->create_field_meta( $field_id );
 				}
 			}
 		}
@@ -310,11 +302,24 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		return $field_choices;
 	}
 
+	protected function create_field_meta( string $field_id ): Field_Meta {
+		$vendor_name = $this->get_name();
+		$field_meta  = new Field_Meta( $vendor_name, $field_id );
+
+		$this->fill_field_meta( $field_meta );
+
+		return $field_meta;
+	}
+
 	protected function fill_supported_field_meta( Field_Meta $field_meta ): void {
 		$field_id        = $field_meta->get_field_id();
 		$supported_types = $this->get_supported_field_types();
 
-		$is_supported = in_array( $field_id, $supported_types, true );
+		$is_supported = in_array(
+			$field_id,
+			$supported_types,
+			true
+		);
 
 		if ( $is_supported ) {
 			$field_names = self::get_field_names( $field_id );
@@ -500,5 +505,15 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 				),
 			),
 		);
+	}
+
+	protected static function get_user_item_id( Item_Source $source ): int {
+		if ( $source instanceof User_Item ) {
+			return $source->get_id();
+		}
+
+		return $source instanceof Item_Source_Base ?
+			$source->get_legacy_user_id() :
+			0;
 	}
 }

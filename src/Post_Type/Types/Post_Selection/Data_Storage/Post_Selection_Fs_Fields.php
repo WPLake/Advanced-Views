@@ -11,6 +11,71 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Sel
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Fs_Fields;
 
 class Post_Selection_Fs_Fields extends Fs_Fields {
+	public function set_fs_field( Cpt_Settings $cpt_settings, string $field_file, string $field_value ): void {
+		parent::set_fs_field( $cpt_settings, $field_file, $field_value );
+
+		$is_query_preview = $cpt_settings instanceof Post_Selection_Settings &&
+			'query-preview.php' === $field_file;
+
+		if ( $is_query_preview ) {
+			$cpt_settings->query_preview = $field_value;
+		}
+	}
+
+	/**
+	 * @return string[]
+	 */
+	public function get_fs_field_file_names( bool $is_without_auto_generated = false ): array {
+		$parent_file_names = parent::get_fs_field_file_names( $is_without_auto_generated );
+
+		return array_merge(
+			$parent_file_names,
+			array(
+				'query-preview.php',
+			)
+		);
+	}
+
+	/**
+	 * @return array<string, string>
+	 */
+	public function get_fs_field_values(
+		Cpt_Settings $cpt_settings,
+		bool $is_bulk_refresh = false,
+		bool $is_skip_auto_generated = false
+	): array {
+		$fs_field_values = parent::get_fs_field_values(
+			$cpt_settings,
+			$is_bulk_refresh,
+			$is_skip_auto_generated
+		);
+
+		if ( $cpt_settings instanceof Post_Selection_Settings ) {
+			$fs_field_values = array_merge(
+				$fs_field_values,
+				array(
+					'query-preview.php' => $cpt_settings->query_preview,
+				)
+			);
+		}
+
+		return $fs_field_values;
+	}
+
+	/**
+	 * @return array<string,string> file name => field name
+	 */
+	public function get_fallback_field_names(): array {
+		$parent_field_names = parent::get_fallback_field_names();
+
+		return array_merge(
+			$parent_field_names,
+			array(
+				'controller.php' => 'extra_query_arguments',
+			)
+		);
+	}
+
 	protected function get_std_fields( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
 		$data_fields     = $this->get_data_fields( $cpt_settings );
 		$template_fields = $this->get_template_fields( $cpt_settings, $template_file_extension );
@@ -29,7 +94,7 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 	protected function get_template_fields( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
 		$template_fields = parent::get_template_fields( $cpt_settings, $template_file_extension );
 
-		return $this->is_templateless( $cpt_settings ) ?
+		return self::is_templateless( $cpt_settings ) ?
 			array_filter(
 				$template_fields,
 				fn( string $field_value ) => '' !== $field_value
@@ -41,90 +106,40 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 	 * @return string[]
 	 */
 	protected function get_empty_template_file_names( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
-		if ( ! $this->is_templateless( $cpt_settings ) ) {
-			return array();
+		if ( self::is_templateless( $cpt_settings ) ) {
+			return $this->get_unfilled_template_file_names( $cpt_settings, $template_file_extension );
 		}
 
-		$template_fields = parent::get_template_fields( $cpt_settings, $template_file_extension );
-		$empty_fields    = array_diff_key( $template_fields, $this->get_template_fields( $cpt_settings, $template_file_extension ) );
-
-		return array_keys( $empty_fields );
+		return array();
 	}
 
-	protected function is_templateless( Cpt_Settings $cpt_settings ): bool {
-		return $cpt_settings instanceof Post_Selection_Settings &&
-			! $cpt_settings->has_template();
+	/**
+	 * @return string[]
+	 */
+	protected function get_unfilled_template_file_names( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
+		$all_fields    = parent::get_template_fields( $cpt_settings, $template_file_extension );
+		$filled_fields = $this->get_template_fields( $cpt_settings, $template_file_extension );
+		$empty_fields  = array_diff_key( $all_fields, $filled_fields );
+
+		return array_keys( $empty_fields );
 	}
 
 	/**
 	 * @return string[]
 	 */
 	protected function get_template_fs_field_names_without_json(): array {
+		$parent_field_names = parent::get_template_fs_field_names_without_json();
+
 		return array_merge(
-			parent::get_template_fs_field_names_without_json(),
+			$parent_field_names,
 			array(
 				'query_preview',
 			)
 		);
 	}
 
-	public function set_fs_field( Cpt_Settings $cpt_settings, string $field_file, string $field_value ): void {
-		parent::set_fs_field( $cpt_settings, $field_file, $field_value );
-
-		if ( ! ( $cpt_settings instanceof Post_Selection_Settings ) ) {
-			return;
-		}
-
-		switch ( $field_file ) {
-			case 'query-preview.php':
-				$cpt_settings->query_preview = $field_value;
-				break;
-		}
-	}
-
-	/**
-	 * @return string[]
-	 */
-	public function get_fs_field_file_names( bool $is_without_auto_generated = false ): array {
-		return array_merge(
-			parent::get_fs_field_file_names( $is_without_auto_generated ),
-			array(
-				'query-preview.php',
-			)
-		);
-	}
-
-	/**
-	 * @return array<string, string>
-	 */
-	public function get_fs_field_values(
-		Cpt_Settings $cpt_settings,
-		bool $is_bulk_refresh = false,
-		bool $is_skip_auto_generated = false
-	): array {
-		$fs_field_values = parent::get_fs_field_values( $cpt_settings, $is_bulk_refresh, $is_skip_auto_generated );
-
-		if ( $cpt_settings instanceof Post_Selection_Settings ) {
-			$fs_field_values = array_merge(
-				$fs_field_values,
-				array(
-					'query-preview.php' => $cpt_settings->query_preview,
-				)
-			);
-		}
-
-		return $fs_field_values;
-	}
-
-	/**
-	 * @return array<string,string> file name => field name
-	 */
-	public function get_fallback_field_names(): array {
-		return array_merge(
-			parent::get_fallback_field_names(),
-			array(
-				'controller.php' => 'extra_query_arguments',
-			)
-		);
+	protected static function is_templateless( Cpt_Settings $cpt_settings ): bool {
+		return $cpt_settings instanceof Post_Selection_Settings &&
+			! $cpt_settings->has_template();
 	}
 }

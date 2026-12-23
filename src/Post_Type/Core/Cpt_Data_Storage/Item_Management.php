@@ -58,6 +58,130 @@ abstract class Item_Management extends Loggable_Actor {
 		?string $unique_id = null
 	): ?Cpt_Settings;
 
+	public function get_unique_id_from_shortcode_id( string $id, string $post_type ): string {
+		$post_ids = $this->db_management->get_post_ids();
+
+		// A) already a full unique id (e.g. from the block editor, which stores/passes it as-is).
+		// do not check trashedPostIds, as we don't allow to use trashed items in the shortcodes.
+		if ( key_exists( $id, $post_ids ) ) {
+			return $id;
+		}
+
+		// B) short unique id.
+		$is_short_id = 13 === strlen( $id );
+
+		if ( $is_short_id ) {
+			$unique_id = $this->db_management->get_unique_id_prefix() . $id;
+
+			return key_exists( $unique_id, $post_ids ) ?
+				$unique_id :
+				'';
+		}
+
+		// C) digital post id (back compatibility).
+		$post_id = int( $id );
+		$post    = get_post( $post_id );
+
+		$is_matching_post = $post instanceof WP_Post &&
+			$post_type === $post->post_type &&
+			'trash' !== $post->post_status;
+
+		if ( $is_matching_post ) {
+			return $post->post_name;
+		}
+
+		return '';
+	}
+
+	public function save( Cpt_Settings $cpt_settings, bool $is_force_to_db = false ): void {
+		$post_id          = $cpt_settings->get_post_id();
+		$trashed_post_ids = $this->db_management->get_trashed_post_ids();
+
+		// trashed posts are saved to DB only.
+		$is_in_trash_list = in_array(
+			$post_id,
+			$trashed_post_ids,
+			true
+		);
+		$is_trashed       = 0 !== $post_id && $is_in_trash_list;
+
+		// the inactive FS is the case of the deactivation of the Theme storage option.
+		$is_fs_inactive = false === $this->file_system->is_active();
+		$is_db_only     = $is_force_to_db || $is_trashed || $is_fs_inactive;
+
+		if ( $is_db_only ) {
+			$this->save_to_db( $cpt_settings );
+
+			return;
+		}
+
+		$this->save_to_fs( $cpt_settings );
+	}
+
+	public function rename( Cpt_Settings $cpt_settings, string $new_title ): void {
+		$cpt_settings->title = $new_title;
+
+		if ( $this->file_system->is_active() ) {
+			$this->file_system->rename_item( $cpt_settings->get_unique_id( true ), $new_title );
+		}
+	}
+
+	// note: the post must already be trashed by WP.
+	public function trash( int $post_id ): void {
+		// fixes the __trashed slug and clears cache.
+		$this->db_management->trash( $post_id );
+
+		$log_context = array(
+			'post_id' => $post_id,
+		);
+
+		$this->get_logger()
+			->debug( 'trashed post', $log_context );
+
+		if ( $this->file_system->is_active() ) {
+			$this->move_trashed_item_from_fs_to_db( $post_id );
+		}
+	}
+
+	// note: the post must be already unTrashed by WP.
+	public function un_trash( int $post_id ): void {
+		// 1. update cache in the dbManagement
+		$this->db_management->un_trash( $post_id );
+
+		$log_context = array(
+			'post_id' => $post_id,
+		);
+
+		$this->get_logger()
+			->debug( 'Un_trashed post', $log_context );
+
+		// 2. save to FS (optionally)
+		if ( $this->file_system->is_active() ) {
+			$this->move_untrashed_item_from_db_to_fs( $post_id );
+		}
+	}
+
+	public function delete_and_bypass_trash( Cpt_Settings $cpt_settings ): void {
+		// 1. remove in FS (optionally)
+		if ( $this->file_system->is_active() ) {
+			$this->file_system->delete_item( $cpt_settings->get_unique_id( true ) );
+		}
+
+		$this->db_management->delete_and_bypass_trash( $cpt_settings );
+	}
+
+	public function get_file_system(): File_System {
+		return $this->file_system;
+	}
+
+	public function get_db_management(): Db_Management {
+		return $this->db_management;
+	}
+
+	public function get_fs_fields(): Fs_Fields {
+		return $this->fs_fields;
+	}
+
 	abstract protected function get_unique_id_field_name(): string;
 
 	abstract protected function get_title_field_name(): string;
@@ -95,8 +219,9 @@ abstract class Item_Management extends Loggable_Actor {
 		}
 
 		// $isForceFromDb used in the activation method
-		if ( ! $this->file_system->is_active() ||
-			$is_force_from_db ) {
+		$is_db_source = ! $this->file_system->is_active() || $is_force_from_db;
+
+		if ( $is_db_source ) {
 			if ( 0 === $post_id ) {
 				return;
 			}
@@ -127,7 +252,11 @@ abstract class Item_Management extends Loggable_Actor {
 		$this->fs_fields->set_fs_fields( $cpt_settings, $fs_field_values );
 
 		if ( $this->is_fallback_fields_enabled ) {
-			$this->fs_fields->set_fallback_fs_fields( $cpt_settings, $fs_field_values, $json );
+			$this->fs_fields->set_fallback_fs_fields(
+				$cpt_settings,
+				$fs_field_values,
+				$json
+			);
 		}
 	}
 
@@ -150,9 +279,16 @@ abstract class Item_Management extends Loggable_Actor {
 		?int $author_id = null,
 		?string $unique_id = null
 	): string {
-		$unique_id ??= uniqid( $this->db_management->get_unique_id_prefix() );
+		$unique_id_prefix = $this->db_management->get_unique_id_prefix();
 
-		$post_id = $this->db_management->make_new_post( $unique_id, $post_status, $title, $author_id );
+		$unique_id ??= uniqid( $unique_id_prefix );
+
+		$post_id = $this->db_management->make_new_post(
+			$unique_id,
+			$post_status,
+			$title,
+			$author_id
+		);
 
 		if ( 0 === $post_id ) {
 			return '';
@@ -160,19 +296,7 @@ abstract class Item_Management extends Loggable_Actor {
 
 		// save the minimum data
 		// (otherwise next '->get()' call won't load the unique id for the CptData).
-
-		$unique_id_field_name = $this->get_unique_id_field_name();
-		$title_field_name     = $this->get_title_field_name();
-
-		$json = wp_json_encode(
-			array(
-				$unique_id_field_name => $unique_id,
-				$title_field_name     => $title,
-			)
-		);
-		$json = false !== $json ?
-			$json :
-			'';
+		$json = $this->get_minimal_json( $unique_id, $title );
 
 		if ( $this->file_system->is_active() ) {
 			$item_id = $this->get_item_by_unique_id( $unique_id );
@@ -200,123 +324,31 @@ abstract class Item_Management extends Loggable_Actor {
 		return $unique_id;
 	}
 
+	protected function get_minimal_json( string $unique_id, string $title ): string {
+		$unique_id_field_name = $this->get_unique_id_field_name();
+		$title_field_name     = $this->get_title_field_name();
+
+		$data = array(
+			$unique_id_field_name => $unique_id,
+			$title_field_name     => $title,
+		);
+		$json = wp_json_encode( $data );
+
+		return is_string( $json ) ?
+			$json :
+			'';
+	}
+
 	protected function get_item_by_unique_id( string $unique_id ): string {
 		return str_replace( $this->db_management->get_unique_id_prefix(), '', $unique_id );
 	}
 
-	public function get_unique_id_from_shortcode_id( string $id, string $post_type ): string {
-		$post_ids = $this->db_management->get_post_ids();
-
-		// A) already a full unique id (e.g. from the block editor, which stores/passes it as-is).
-		// do not check trashedPostIds, as we don't allow to use trashed items in the shortcodes.
-		if ( key_exists( $id, $post_ids ) ) {
-			return $id;
-		}
-
-		// B) short unique id.
-		if ( 13 === strlen( $id ) ) {
-			$unique_id = $this->db_management->get_unique_id_prefix() . $id;
-
-			return key_exists( $unique_id, $post_ids ) ?
-				$unique_id :
-				'';
-		}
-
-		// C) digital post id (back compatibility).
-		$post = get_post( int( $id ) );
-
-		if ( $post instanceof WP_Post &&
-		$post_type === $post->post_type &&
-		! in_array( $post->post_status, array( 'trash' ), true ) ) {
-			return $post->post_name;
-		}
-
-		return '';
-	}
-
-	public function save( Cpt_Settings $cpt_settings, bool $is_force_to_db = false ): void {
-		$trashed_post_ids = $this->db_management->get_trashed_post_ids();
-
-		// trashed posts are saved to DB only.
-		if ( 0 !== $cpt_settings->get_post_id() &&
-			in_array( $cpt_settings->get_post_id(), $trashed_post_ids, true ) ) {
-			$is_force_to_db = true;
-		}
-
-		// used in case of the deactivation of the Theme storage option.
-		if ( false === $this->file_system->is_active() ||
-			$is_force_to_db ) {
-			$cpt_settings->saveToPostContent();
-
-			$this->get_logger()->debug(
-				'saved Cpt_Date item to the DB',
-				array(
-					'post_id'   => $cpt_settings->get_post_id(),
-					'unique_id' => $cpt_settings->get_unique_id(),
-				)
-			);
-
-			return;
-		}
-
-		$this->file_system->write_fields_to_fs(
-			$cpt_settings->get_unique_id( true ),
-			$cpt_settings->title,
-			$this->fs_fields->get_fs_field_values( $cpt_settings ),
-		);
-
-		$this->file_system->delete_fields_from_fs(
-			$cpt_settings->get_unique_id( true ),
-			$this->fs_fields->get_empty_fs_field_file_names( $cpt_settings )
-		);
-
-		$this->get_logger()->debug(
-			'saved Cpt_Date item to the FS',
-			array(
-				'post_id'   => $cpt_settings->get_post_id(),
-				'unique_id' => $cpt_settings->get_unique_id(),
-			)
-		);
-
-		// keep the exposed post fields actual, if the post is present.
-		if ( 0 !== $cpt_settings->get_post_id() ) {
-			$this->db_management->update_post(
-				array_merge(
-					$cpt_settings->get_exposed_post_fields(),
-					array(
-						'ID' => $cpt_settings->get_post_id(),
-					)
-				)
-			);
-		}
-	}
-
-	public function rename( Cpt_Settings $cpt_settings, string $new_title ): void {
-		$cpt_settings->title = $new_title;
-
-		if ( $this->file_system->is_active() ) {
-			$this->file_system->rename_item( $cpt_settings->get_unique_id( true ), $new_title );
-		}
-	}
-
-	// note: the post must already be trashed by WP.
-	public function trash( int $post_id ): void {
-		// fixes the __trashed slug and clears cache.
-		$this->db_management->trash( $post_id );
-
-		$this->get_logger()->debug(
-			'trashed post',
-			array(
-				'post_id' => $post_id,
-			)
-		);
-
-		if ( false === $this->file_system->is_active() ) {
-			return;
-		}
+	protected function move_trashed_item_from_fs_to_db( int $post_id ): void {
+		$post      = get_post( $post_id );
+		$post_name = $post->post_name ?? '';
 
 		// get the right unique id (slug is fixed, but __trashed can be cached in WP cache).
-		$unique_id = str_replace( '__trashed', '', get_post( $post_id )->post_name ?? '' );
+		$unique_id = str_replace( '__trashed', '', $post_name );
 		$item_id   = $this->get_item_by_unique_id( $unique_id );
 
 		// force from FS, as atm in the DB the post_content is empty.
@@ -327,30 +359,13 @@ abstract class Item_Management extends Loggable_Actor {
 		$this->file_system->delete_item( $item_id );
 	}
 
-	// note: the post must be already unTrashed by WP.
-	public function un_trash( int $post_id ): void {
-		// 1. update cache in the dbManagement
-		$this->db_management->un_trash( $post_id );
-
-		$this->get_logger()->debug(
-			'Un_trashed post',
-			array(
-				'post_id' => $post_id,
-			)
-		);
-
-		// 2. save to FS (optionally)
-
-		if ( false === $this->file_system->is_active() ) {
-			return;
-		}
-
-		$unique_id = get_post( $post_id )->post_name ?? '';
+	protected function move_untrashed_item_from_db_to_fs( int $post_id ): void {
+		$post      = get_post( $post_id );
+		$unique_id = $post->post_name ?? '';
 
 		// force from DB, as trashed posts aren't present in FS.
 		$cpt_data = $this->get( $unique_id, true );
 
-		// save to FS.
 		$this->save( $cpt_data );
 
 		// make the post content empty.
@@ -362,24 +377,51 @@ abstract class Item_Management extends Loggable_Actor {
 		);
 	}
 
-	public function delete_and_bypass_trash( Cpt_Settings $cpt_settings ): void {
-		// 1. remove in FS (optionally)
-		if ( $this->file_system->is_active() ) {
-			$this->file_system->delete_item( $cpt_settings->get_unique_id( true ) );
+	protected function save_to_db( Cpt_Settings $cpt_settings ): void {
+		$cpt_settings->saveToPostContent();
+
+		$log_context = array(
+			'post_id'   => $cpt_settings->get_post_id(),
+			'unique_id' => $cpt_settings->get_unique_id(),
+		);
+
+		$this->get_logger()
+			->debug( 'saved Cpt_Date item to the DB', $log_context );
+	}
+
+	protected function save_to_fs( Cpt_Settings $cpt_settings ): void {
+		$unique_id = $cpt_settings->get_unique_id( true );
+		$post_id   = $cpt_settings->get_post_id();
+
+		$fs_field_values  = $this->fs_fields->get_fs_field_values( $cpt_settings );
+		$empty_file_names = $this->fs_fields->get_empty_fs_field_file_names( $cpt_settings );
+
+		$this->file_system->write_fields_to_fs(
+			$unique_id,
+			$cpt_settings->title,
+			$fs_field_values
+		);
+		$this->file_system->delete_fields_from_fs( $unique_id, $empty_file_names );
+
+		$log_context = array(
+			'post_id'   => $post_id,
+			'unique_id' => $cpt_settings->get_unique_id(),
+		);
+
+		$this->get_logger()
+			->debug( 'saved Cpt_Date item to the FS', $log_context );
+
+		// keep the exposed post fields actual, if the post is present.
+		if ( 0 !== $post_id ) {
+			$exposed_fields = $cpt_settings->get_exposed_post_fields();
+			$post_data      = array_merge(
+				$exposed_fields,
+				array(
+					'ID' => $post_id,
+				)
+			);
+
+			$this->db_management->update_post( $post_data );
 		}
-
-		$this->db_management->delete_and_bypass_trash( $cpt_settings );
-	}
-
-	public function get_file_system(): File_System {
-		return $this->file_system;
-	}
-
-	public function get_db_management(): Db_Management {
-		return $this->db_management;
-	}
-
-	public function get_fs_fields(): Fs_Fields {
-		return $this->fs_fields;
 	}
 }
