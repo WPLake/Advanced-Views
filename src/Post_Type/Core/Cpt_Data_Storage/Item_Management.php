@@ -58,26 +58,11 @@ abstract class Item_Management extends Loggable_Actor {
 		$is_short_id = 13 === strlen( $id );
 
 		if ( $is_short_id ) {
-			$unique_id = $this->db_management->get_unique_id_prefix() . $id;
-
-			return key_exists( $unique_id, $post_ids ) ?
-				$unique_id :
-				'';
+			return $this->get_unique_id_from_short_id( $id, $post_ids );
 		}
 
 		// C) digital post id (back compatibility).
-		$post_id = int( $id );
-		$post    = get_post( $post_id );
-
-		$is_matching_post = $post instanceof WP_Post &&
-			$post_type === $post->post_type &&
-			'trash' !== $post->post_status;
-
-		if ( $is_matching_post ) {
-			return $post->post_name;
-		}
-
-		return '';
+		return self::get_post_name_from_post_id( $id, $post_type );
 	}
 
 	public function save( Cpt_Settings $cpt_settings, bool $is_force_to_db = false ): void {
@@ -218,19 +203,22 @@ abstract class Item_Management extends Loggable_Actor {
 			return;
 		}
 
+		$this->load_from_fs( $cpt_settings, $unique_id, $post_id );
+	}
+
+	protected function load_from_fs( Cpt_Settings $cpt_settings, string $unique_id, int $post_id ): void {
 		$item_id             = $this->get_item_by_unique_id( $unique_id );
 		$fs_field_file_names = $this->get_fs_field_file_names_to_read();
 		$fs_field_values     = $this->file_system->read_fields_from_fs( $item_id, $fs_field_file_names );
 
-		if ( 0 === count( $fs_field_values ) ) {
+		$is_item_missing = 0 === count( $fs_field_values );
+
+		if ( $is_item_missing ) {
 			// do not mark loaded, as item is missing in the FS.
 			return;
 		}
 
-		$json = $fs_field_values[ Fs_Fields::DATA_JSON ] ?? array();
-		$json = is_array( $json ) ?
-			$json :
-			array();
+		$json = self::get_fs_data_json( $fs_field_values );
 
 		$cpt_settings->load( $post_id, '', $json );
 
@@ -323,7 +311,13 @@ abstract class Item_Management extends Loggable_Actor {
 	}
 
 	protected function get_item_by_unique_id( string $unique_id ): string {
-		return str_replace( $this->db_management->get_unique_id_prefix(), '', $unique_id );
+		$unique_id_prefix = $this->db_management->get_unique_id_prefix();
+
+		return str_replace(
+			$unique_id_prefix,
+			'',
+			$unique_id
+		);
 	}
 
 	protected function move_trashed_item_from_fs_to_db( int $post_id ): void {
@@ -331,11 +325,19 @@ abstract class Item_Management extends Loggable_Actor {
 		$post_name = $post->post_name ?? '';
 
 		// get the right unique id (slug is fixed, but __trashed can be cached in WP cache).
-		$unique_id = str_replace( '__trashed', '', $post_name );
+		$unique_id = str_replace(
+			'__trashed',
+			'',
+			$post_name
+		);
 		$item_id   = $this->get_item_by_unique_id( $unique_id );
 
 		// force from FS, as atm in the DB the post_content is empty.
-		$cpt_data = $this->get( $unique_id, false, true );
+		$cpt_data = $this->get(
+			$unique_id,
+			false,
+			true
+		);
 
 		$this->save( $cpt_data );
 
@@ -376,8 +378,7 @@ abstract class Item_Management extends Loggable_Actor {
 		$unique_id = $cpt_settings->get_unique_id( true );
 		$post_id   = $cpt_settings->get_post_id();
 
-		$fs_field_values  = $this->fs_fields->get_fs_field_values( $cpt_settings );
-		$empty_file_names = $this->fs_fields->get_empty_fs_field_file_names( $cpt_settings );
+		$fs_field_values = $this->fs_fields->get_fs_field_values( $cpt_settings );
 
 		$written_file_names = $this->file_system->write_fields_to_fs(
 			$unique_id,
@@ -385,15 +386,15 @@ abstract class Item_Management extends Loggable_Actor {
 			$fs_field_values
 		);
 
-		// the old-format files are stale once all the files are written (otherwise a cleared value would be read back).
-		$is_all_written   = array() === array_diff( array_keys( $fs_field_values ), $written_file_names );
-		$stale_file_names = $is_all_written ?
-			$this->fs_fields->get_fallback_fs_field_file_names() :
-			array();
+		$obsolete_file_names = $this->get_obsolete_file_names(
+			$cpt_settings,
+			$fs_field_values,
+			$written_file_names
+		);
 
 		$this->file_system->delete_fields_from_fs(
 			$unique_id,
-			array_merge( $empty_file_names, $stale_file_names )
+			$obsolete_file_names
 		);
 
 		$log_context = array(
@@ -416,5 +417,69 @@ abstract class Item_Management extends Loggable_Actor {
 
 			$this->db_management->update_post( $post_data );
 		}
+	}
+
+	/**
+	 * @param array<string,int> $post_ids
+	 */
+	protected function get_unique_id_from_short_id( string $short_id, array $post_ids ): string {
+		$unique_id_prefix = $this->db_management->get_unique_id_prefix();
+		$unique_id        = $unique_id_prefix . $short_id;
+
+		return key_exists( $unique_id, $post_ids ) ?
+			$unique_id :
+			'';
+	}
+
+	/**
+	 * The empty and the old-format files are removed only once all the files are written,
+	 * otherwise a failed write could leave the only copy of a value deleted.
+	 *
+	 * @param array<string,string> $fs_field_values
+	 * @param string[]             $written_file_names
+	 *
+	 * @return string[]
+	 */
+	protected function get_obsolete_file_names( Cpt_Settings $cpt_settings, array $fs_field_values, array $written_file_names ): array {
+		$field_file_names     = array_keys( $fs_field_values );
+		$unwritten_file_names = array_diff( $field_file_names, $written_file_names );
+		$is_all_written       = 0 === count( $unwritten_file_names );
+
+		if ( $is_all_written ) {
+			$empty_file_names    = $this->fs_fields->get_empty_fs_field_file_names( $cpt_settings );
+			$fallback_file_names = $this->fs_fields->get_fallback_fs_field_file_names();
+
+			return array_merge( $empty_file_names, $fallback_file_names );
+		}
+
+		return array();
+	}
+
+	protected static function get_post_name_from_post_id( string $id, string $post_type ): string {
+		$post_id = int( $id );
+		$post    = get_post( $post_id );
+
+		$is_matching_post = $post instanceof WP_Post &&
+			$post_type === $post->post_type &&
+			'trash' !== $post->post_status;
+
+		if ( $is_matching_post ) {
+			return $post->post_name;
+		}
+
+		return '';
+	}
+
+	/**
+	 * @param array<string,mixed> $fs_field_values
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected static function get_fs_data_json( array $fs_field_values ): array {
+		$json = $fs_field_values[ Fs_Fields::DATA_JSON ] ?? array();
+
+		return is_array( $json ) ?
+			$json :
+			array();
 	}
 }
