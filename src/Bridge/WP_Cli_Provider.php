@@ -56,6 +56,7 @@ final class WP_Cli_Provider implements Actor {
 		WP_CLI::add_command( 'avf sync-theme-storage', array( $this, 'sync_theme_storage' ) );
 		WP_CLI::add_command( 'avf export-json', array( $this, 'export_items' ) );
 		WP_CLI::add_command( 'avf set-plugin-version', array( $this, 'set_plugin_version' ) );
+		WP_CLI::add_command( 'avf get-plugin-version', array( $this, 'get_plugin_version' ) );
 	}
 
 	/**
@@ -159,5 +160,12 @@ final class WP_Cli_Provider implements Actor {
 		$error_message = sprintf( 'Invalid version "%s", expected X.Y.Z.', $version );
 
 		WP_CLI::error( $error_message );
+	}
+
+	/**
+	 * Prints the plugin version stored in the database.
+	 */
+	public function get_plugin_version(): void {
+		WP_CLI::line( $this->settings_storage->get_version() );
 	}
 }
