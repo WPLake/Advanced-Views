@@ -72,7 +72,6 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 			$parent_field_names,
 			array(
 				'controller.php' => 'extra_query_arguments',
-				'card.php'       => 'extra_query_arguments',
 			)
 		);
 	}
