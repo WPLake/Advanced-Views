@@ -25,11 +25,47 @@ final class Term_Resolver extends Resolver_Base {
 			null;
 	}
 
+	/**
+	 * @param string[] $taxonomies Taxonomy slugs; the unknown ones are skipped.
+	 *
+	 * @return int[] All the terms (including empty) of the taxonomies, in the given order.
+	 */
+	public static function find_taxonomy_term_ids( array $taxonomies ): array {
+		$term_ids = array();
+
+		foreach ( $taxonomies as $taxonomy ) {
+			$taxonomy_term_ids = self::get_taxonomy_term_ids( $taxonomy );
+			$term_ids          = array_merge( $term_ids, $taxonomy_term_ids );
+		}
+
+		return $term_ids;
+	}
+
 	public static function get_context_id(): ?int {
 		$queried_object = get_queried_object();
 
 		return $queried_object instanceof WP_Term ?
 			$queried_object->term_id :
 			null;
+	}
+
+	/**
+	 * @return int[]
+	 */
+	protected static function get_taxonomy_term_ids( string $taxonomy ): array {
+		if ( taxonomy_exists( $taxonomy ) ) {
+			$query_args = array(
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+				'fields'     => 'ids',
+			);
+
+			$found_ids = get_terms( $query_args );
+			$term_ids  = is_array( $found_ids ) ? $found_ids : array();
+
+			return array_map( 'intval', $term_ids );
+		}
+
+		return array();
 	}
 }

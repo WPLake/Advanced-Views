@@ -58,7 +58,8 @@ final class Layout_Shortcode_Builder {
 				User_Source_Parser::USERS_ARG => $layout_settings->source_users,
 			),
 			Layout_Settings::ITEM_TYPE_TERM    => array(
-				Term_Source_Parser::TERMS_ARG => $layout_settings->source_terms,
+				Term_Source_Parser::TAXONOMIES_ARG => $layout_settings->source_taxonomies,
+				Term_Source_Parser::TERMS_ARG      => $layout_settings->source_terms,
 			),
 			Layout_Settings::ITEM_TYPE_COMMENT => array(
 				Comment_Source_Parser::COMMENTS_ARG => $layout_settings->source_comments,

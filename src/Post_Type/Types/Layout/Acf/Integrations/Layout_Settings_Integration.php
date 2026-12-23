@@ -43,6 +43,7 @@ final class Layout_Settings_Integration extends Acf_Integration_Base {
 			Layout_Settings::FIELD_GROUP                => fn() => $this->provider_cluster->get_group_choices(),
 			Layout_Settings::FIELD_PARENT_FIELD         => fn() => $this->get_parent_field_choices(),
 			Layout_Settings::FIELD_TEMPLATE_ENGINE      => fn() => $this->engines_storage->get_choices(),
+			Layout_Settings::FIELD_SOURCE_TAXONOMIES    => fn() => self::get_taxonomy_choices(),
 			Layout_Settings::FIELD_SOURCE_MENUS         => fn() => self::get_menu_choices(),
 			Layout_Settings::FIELD_SOURCE_ROLES_WITH    => fn() => self::get_role_choices(),
 			Layout_Settings::FIELD_SOURCE_ROLES_WITHOUT => fn() => self::get_role_choices(),
@@ -53,6 +54,20 @@ final class Layout_Settings_Integration extends Acf_Integration_Base {
 		$choices_callbacks = $this->get_choices_callbacks();
 
 		Acf_Utils::bind_field_choices( Layout_Settings::class, $choices_callbacks );
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	protected static function get_taxonomy_choices(): array {
+		$taxonomies = get_taxonomies( array( 'public' => true ), 'objects' );
+		$choices    = array();
+
+		foreach ( $taxonomies as $taxonomy ) {
+			$choices[ $taxonomy->name ] = $taxonomy->label;
+		}
+
+		return $choices;
 	}
 
 	/**

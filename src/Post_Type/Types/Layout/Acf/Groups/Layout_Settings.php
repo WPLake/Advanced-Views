@@ -31,6 +31,7 @@ class Layout_Settings extends Cpt_Settings {
 	const FIELD_TEMPLATE_TAB         = 'template_tab';
 	const FIELD_FRONTEND_TAB         = 'frontend_tab';
 	const FIELD_PREVIEW_TAB          = 'preview_tab';
+	const FIELD_SOURCE_TAXONOMIES    = 'source_taxonomies';
 	const FIELD_SOURCE_MENUS         = 'source_menus';
 	const FIELD_SOURCE_ROLES_WITH    = 'source_roles_with';
 	const FIELD_SOURCE_ROLES_WITHOUT = 'source_roles_without';
@@ -398,14 +399,26 @@ class Layout_Settings extends Cpt_Settings {
 	 */
 	public array $source_users;
 	/**
-	 * @label Terms
-	 * @instructions Specific taxonomy term IDs. Separate multiple IDs with a comma, e.g. 12,34,56.
+	 * @a-type select
+	 * @multiple 1
+	 * @ui 1
+	 * @return_format value
+	 * @label Taxonomies
+	 * @instructions All the terms of the selected taxonomies are displayed, in the given order. Can't be combined with the 'Term IDs' field.
+	 * @var string[]
+	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "term"}]]
+	 * @a-order 2
+	 */
+	public array $source_taxonomies;
+	/**
+	 * @label Term IDs
+	 * @instructions Specific taxonomy term IDs. Can't be combined with the 'Taxonomies' field. Separate multiple IDs with a comma, e.g. 12,34,56.
 	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "term"}]]
 	 * @a-order 2
 	 */
 	public string $source_terms;
 	/**
-	 * @label Comments
+	 * @label Comment IDs
 	 * @instructions Specific comment IDs. Separate multiple IDs with a comma, e.g. 12,34,56.
 	 * @conditional_logic [[{"field": "local_acf_views_view__source-type","operator": "==","value": "defined"}, {"field": "local_acf_views_view__item-type","operator": "==","value": "comment"}]]
 	 * @a-order 2

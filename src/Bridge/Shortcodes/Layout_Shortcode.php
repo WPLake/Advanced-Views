@@ -43,6 +43,17 @@ final class Layout_Shortcode extends Shortcode_Base implements View_Shortcode_In
 	}
 
 	/**
+	 * @param string[] $taxonomy_slugs All the terms of these taxonomies are loaded; take priority over the terms.
+	 *
+	 * @return static
+	 */
+	public function set_taxonomies( array $taxonomy_slugs ): self {
+		$this->args['taxonomies'] = $taxonomy_slugs;
+
+		return $this;
+	}
+
+	/**
 	 * @param int[] $term_ids
 	 *
 	 * @return static
