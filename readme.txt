@@ -201,11 +201,12 @@ Advanced Views lets you display fields from almost any WordPress data source:
 == Changelog ==
 
 = 3.9.10 (2026-) =
-- Demo import feature removed
-- Post Selections: new instances become templateless
-- Post Selection: improved field grouping and preview
-- Post Selection: Meta/Term Pro filters adoptions; Controller becomes Pro
-- Layout: type & format options (with plural shortcode args)
+- Layout: new type and format options, including plural shortcode arguments.
+- Post Selections: new instances are now created without templates.
+- Post Selection: adoption of Meta/Term Pro filters; Controller is now a Pro feature.
+- UI improvements: field grouping and preview experience.
+- Internal improvements: automatic migration backups and various reliability enhancements.
+- Cleanup: the legacy demo import feature is removed.
 
 = 3.9.9 (2026-11-23) =
 - Enhance: libraries adoption - Slider, Carousel, Masonry (JavaScript field becomes Pro-tier)
