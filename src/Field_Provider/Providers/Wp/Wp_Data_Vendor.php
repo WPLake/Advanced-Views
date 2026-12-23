@@ -91,9 +91,9 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	 */
 	public function get_group_choices(): array {
 		$groups = array(
-			Post_Fields::GROUP_NAME    => __( 'Post - any type', 'acf-views' ),
+			Post_Fields::GROUP_NAME    => __( 'Post - of any type', 'acf-views' ),
 			User_Fields::GROUP_NAME    => __( 'User', 'acf-views' ),
-			Term_Fields::GROUP_NAME    => __( 'Term', 'acf-views' ),
+			Term_Fields::GROUP_NAME    => __( 'Term - of any taxonomy', 'acf-views' ),
 			Comment_Fields::GROUP_NAME => __( 'Comment (Review)', 'acf-views' ),
 			Menu_Fields::GROUP_NAME    => __( 'Menu', 'acf-views' ),
 		);
@@ -390,6 +390,10 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'label'      => __( 'Modified Date', 'acf-views' ),
 					'identifier' => 'post_modified',
 				),
+				Post_Fields::FIELD_TAXONOMY_TERMS   => array(
+					'label'      => __( 'Taxonomy Terms', 'acf-views' ),
+					'identifier' => 'post_taxonomy_terms',
+				),
 				Post_Fields::FIELD_COMMENTS         => array(
 					'label'      => __( 'Comments (Reviews)', 'acf-views' ),
 					'identifier' => 'post_comments',
@@ -405,10 +409,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 				Post_Fields::FIELD_MENU_LINK        => array(
 					'label'      => __( 'Menu Item: Link', 'acf-views' ),
 					'identifier' => 'post_menu_link',
-				),
-				Post_Fields::FIELD_TAXONOMY_TERMS   => array(
-					'label'      => __( 'Taxonomy Terms', 'acf-views' ),
-					'identifier' => 'post_taxonomy_terms',
 				),
 			),
 			User_Fields::GROUP_NAME    => array(
@@ -451,7 +451,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'comment_author_name',
 				),
 				Comment_Fields::FIELD_AUTHOR_NAME_LINK => array(
-					'label'      => __( 'Author Name Link', 'acf-views' ),
+					'label'      => __( 'Author Name (with link)', 'acf-views' ),
 					'identifier' => 'comment_author_name_link',
 				),
 				Comment_Fields::FIELD_CONTENT          => array(
@@ -480,6 +480,10 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'label'      => __( 'Name', 'acf-views' ),
 					'identifier' => 'term_name',
 				),
+				Term_Fields::FIELD_NAME_LINK   => array(
+					'label'      => __( 'Name (with link)', 'acf-views' ),
+					'identifier' => 'term_name_link',
+				),
 				Term_Fields::FIELD_SLUG        => array(
 					'label'      => __( 'Slug', 'acf-views' ),
 					'identifier' => 'term_slug',
@@ -487,10 +491,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 				Term_Fields::FIELD_DESCRIPTION => array(
 					'label'      => __( 'Description', 'acf-views' ),
 					'identifier' => 'term_description',
-				),
-				Term_Fields::FIELD_NAME_LINK   => array(
-					'label'      => __( 'Name Link', 'acf-views' ),
-					'identifier' => 'term_name_link',
 				),
 			),
 			Menu_Fields::GROUP_NAME    => array(

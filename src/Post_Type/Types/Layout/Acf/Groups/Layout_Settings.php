@@ -80,7 +80,7 @@ class Layout_Settings extends Cpt_Settings {
 	 * @a-type select
 	 * @label Type
 	 * @instructions The kind of data the Layout displays.
-	 * @choices {"post":"Post (of any type)","user":"User","term":"Taxonomy Term","comment":"Comment","menu":"Menu","options":"Options Page","custom":"Custom (e.g. nested repeater row)"}
+	 * @choices {"post":"Post (of any type)","user":"User","term":"Term (of any taxonomy)","comment":"Comment","menu":"Menu","options":"Options Page","custom":"Custom (e.g. nested repeater row)"}
 	 * @default_value post
 	 */
 	public string $item_type;

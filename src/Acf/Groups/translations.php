@@ -301,7 +301,7 @@ __("Add Binding", "acf-views");
 
 __("Post (of any type)", "acf-views");
 __("User", "acf-views");
-__("Taxonomy Term", "acf-views");
+__("Term (of any taxonomy)", "acf-views");
 __("Comment", "acf-views");
 __("Menu", "acf-views");
 __("Options Page", "acf-views");
