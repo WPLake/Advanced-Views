@@ -385,9 +385,9 @@ abstract class Item_Management extends Loggable_Actor {
 			$fs_field_values
 		);
 
-		// the old-format files are stale once the JSON is written (otherwise a cleared value would be read back).
-		$is_json_written  = in_array( Fs_Fields::DATA_JSON, $written_file_names, true );
-		$stale_file_names = $is_json_written ?
+		// the old-format files are stale once all the files are written (otherwise a cleared value would be read back).
+		$is_all_written   = array() === array_diff( array_keys( $fs_field_values ), $written_file_names );
+		$stale_file_names = $is_all_written ?
 			$this->fs_fields->get_fallback_fs_field_file_names() :
 			array();
 

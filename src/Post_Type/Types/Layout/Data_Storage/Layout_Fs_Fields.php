@@ -45,6 +45,18 @@ class Layout_Fs_Fields extends Fs_Fields {
 	}
 
 	/**
+	 * @return array<string,string> file name => field name
+	 */
+	public function get_fallback_field_names(): array {
+		return array_merge(
+			parent::get_fallback_field_names(),
+			array(
+				'view.php' => 'php_variables',
+			)
+		);
+	}
+
+	/**
 	 * @return string[]
 	 */
 	public function get_fs_field_file_names( bool $is_without_auto_generated = false ): array {

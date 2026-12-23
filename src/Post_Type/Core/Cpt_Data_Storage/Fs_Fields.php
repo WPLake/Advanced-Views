@@ -43,7 +43,7 @@ abstract class Fs_Fields {
 	}
 
 	/**
-	 * Files of the old format, used only if the JSON misses the related field.
+	 * Files of the old format, used only if the JSON misses the related field and no earlier source filled it.
 	 *
 	 * @return string[]
 	 */
@@ -63,7 +63,10 @@ abstract class Fs_Fields {
 		foreach ( $fallback_field_names as $field_file => $field_name ) {
 			$field_value   = $fs_field_values[ $field_file ] ?? null;
 			$json_key      = $cpt_settings::getAcfFieldName( $field_name );
-			$is_applicable = is_string( $field_value ) && ! key_exists( $json_key, $data_json );
+			// the map order is the priority: the field may be already filled by the current files or an earlier fallback.
+			// @phpstan-ignore-next-line
+			$is_empty      = '' === $cpt_settings->{$field_name};
+			$is_applicable = is_string( $field_value ) && $is_empty && ! key_exists( $json_key, $data_json );
 
 			if ( $is_applicable ) {
 				// @phpstan-ignore-next-line
@@ -184,7 +187,7 @@ abstract class Fs_Fields {
 	}
 
 	/**
-	 * @return array<string,string> file name => field name
+	 * @return array<string,string> file name => field name, the order is the priority
 	 */
 	public function get_fallback_field_names(): array {
 		return array(
