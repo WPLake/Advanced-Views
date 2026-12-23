@@ -295,7 +295,7 @@ __("Add Binding", "acf-views");
 
 // Layout_Settings.php : choices
 
-__("Post of Any Type", "acf-views");
+__("Post (of any type)", "acf-views");
 __("User", "acf-views");
 __("Taxonomy Term", "acf-views");
 __("Comment", "acf-views");

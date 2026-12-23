@@ -12,6 +12,7 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt;
 use WP_Post;
 use WP_Query;
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 
 class Db_Management extends Loggable_Actor {
 	private File_System $file_system;
@@ -123,7 +124,7 @@ class Db_Management extends Loggable_Actor {
 	public function update_post( array $post_fields ): void {
 		global $wpdb;
 
-		$post_id = (int) ( $post_fields['ID'] ?? 0 );
+		$post_id = int( $post_fields, 'ID' );
 		unset( $post_fields['ID'] );
 
 		/**
