@@ -97,9 +97,6 @@ class Selection_Tabs_Factory extends Factory_Base {
 			$selection_settings
 		);
 
-		// the bundled items keep their JS in the old-format script.js file.
-		$storage->use_fallback_fields();
-
 		return $storage;
 	}
 }

@@ -71,9 +71,6 @@ class Layout_Tabs_Factory extends Factory_Base {
 			$layout_settings
 		);
 
-		// the bundled items keep their JS in the old-format script.js file.
-		$pre_built_settings_storage->use_fallback_fields();
-
 		$cpt_table        = $this->resolve( Layout_Cpt_Table::class );
 		$settings_storage = $this->resolve( Layout_Settings_Storage::class );
 		$migrator         = $this->resolve( Cpt_Settings_Migrator::class );

@@ -43,23 +43,12 @@ final class Migration_Fallback_Fields extends Migration_Base {
 	 * @return Cpt_Settings[] the loaded items only
 	 */
 	protected function get_all_with_fallback_fields(): array {
-		// the items may be cached without the fallback fields, so reload them.
-		$this->cpt_settings_storage
-			->reset_cache()
-			->use_fallback_fields();
+		$all_settings = $this->cpt_settings_storage->get_all();
 
-		try {
-			$all_settings = $this->cpt_settings_storage->get_all();
-
-			return array_filter(
-				$all_settings,
-				fn( Cpt_Settings $cpt_settings ) => $cpt_settings->isLoaded()
-			);
-		} finally {
-			$this->cpt_settings_storage
-				->use_fallback_fields( false )
-				->reset_cache();
-		}
+		return array_filter(
+			$all_settings,
+			fn( Cpt_Settings $cpt_settings ) => $cpt_settings->isLoaded()
+		);
 	}
 
 	/**

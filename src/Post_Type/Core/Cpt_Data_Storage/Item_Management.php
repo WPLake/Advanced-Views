@@ -16,7 +16,6 @@ abstract class Item_Management extends Loggable_Actor {
 	private File_System $file_system;
 	private Fs_Fields $fs_fields;
 	private Db_Management $db_management;
-	private bool $is_fallback_fields_enabled = false;
 
 	public function __construct(
 		Logger $logger,
@@ -29,18 +28,6 @@ abstract class Item_Management extends Loggable_Actor {
 		$this->file_system   = $file_system;
 		$this->fs_fields     = $fs_fields;
 		$this->db_management = $db_management;
-	}
-
-	/**
-	 * Makes the load also read the fallback FS fields (the old-format files, e.g. script.js),
-	 * a file value is used only if the JSON misses the related field.
-	 *
-	 * @return static
-	 */
-	public function use_fallback_fields( bool $is_enabled = true ) {
-		$this->is_fallback_fields_enabled = $is_enabled;
-
-		return $this;
 	}
 
 	abstract public function replace( string $unique_id, Cpt_Settings $cpt_settings ): void;
@@ -251,13 +238,11 @@ abstract class Item_Management extends Loggable_Actor {
 
 		$this->fs_fields->set_fs_fields( $cpt_settings, $fs_field_values );
 
-		if ( $this->is_fallback_fields_enabled ) {
-			$this->fs_fields->set_fallback_fs_fields(
-				$cpt_settings,
-				$fs_field_values,
-				$json
-			);
-		}
+		$this->fs_fields->set_fallback_fs_fields(
+			$cpt_settings,
+			$fs_field_values,
+			$json
+		);
 	}
 
 	/**
@@ -267,9 +252,7 @@ abstract class Item_Management extends Loggable_Actor {
 		$file_names          = $this->fs_fields->get_fs_field_file_names();
 		$fallback_file_names = $this->fs_fields->get_fallback_fs_field_file_names();
 
-		return $this->is_fallback_fields_enabled ?
-			array_merge( $file_names, $fallback_file_names ) :
-			$file_names;
+		return array_merge( $file_names, $fallback_file_names );
 	}
 
 	// $uniqueId for import only
@@ -396,12 +379,22 @@ abstract class Item_Management extends Loggable_Actor {
 		$fs_field_values  = $this->fs_fields->get_fs_field_values( $cpt_settings );
 		$empty_file_names = $this->fs_fields->get_empty_fs_field_file_names( $cpt_settings );
 
-		$this->file_system->write_fields_to_fs(
+		$written_file_names = $this->file_system->write_fields_to_fs(
 			$unique_id,
 			$cpt_settings->title,
 			$fs_field_values
 		);
-		$this->file_system->delete_fields_from_fs( $unique_id, $empty_file_names );
+
+		// the old-format files are stale once the JSON is written (otherwise a cleared value would be read back).
+		$is_json_written  = in_array( Fs_Fields::DATA_JSON, $written_file_names, true );
+		$stale_file_names = $is_json_written ?
+			$this->fs_fields->get_fallback_fs_field_file_names() :
+			array();
+
+		$this->file_system->delete_fields_from_fs(
+			$unique_id,
+			array_merge( $empty_file_names, $stale_file_names )
+		);
 
 		$log_context = array(
 			'post_id'   => $post_id,
