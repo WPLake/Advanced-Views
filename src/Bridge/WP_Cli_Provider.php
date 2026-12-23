@@ -16,7 +16,7 @@ use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Syncer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
+use Org\Wplake\Advanced_Views\Plugin\Utils\WP_Filesystem_Factory;
 use WP_CLI;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
@@ -29,7 +29,6 @@ final class WP_Cli_Provider implements Actor {
 	private Theme_Storage_Syncer $theme_storage_syncer;
 	private Backup_Exporter $exporter;
 	private Settings_Storage $settings_storage;
-	private Layout_Settings_Storage $layouts_settings_storage;
 	private Cpt_Backup $backup_cpt;
 	private Plugin_Meta $plugin_meta;
 
@@ -39,18 +38,16 @@ final class WP_Cli_Provider implements Actor {
 		Theme_Storage_Syncer $theme_storage_syncer,
 		Backup_Exporter $exporter,
 		Settings_Storage $settings_storage,
-		Layout_Settings_Storage $layouts_settings_storage,
 		Cpt_Backup $backup_cpt,
 		Plugin_Meta $plugin_meta
 	) {
-		$this->plugin_environment       = $plugin_environment;
-		$this->theme_storage_switcher   = $theme_storage_switcher;
-		$this->theme_storage_syncer     = $theme_storage_syncer;
-		$this->exporter                 = $exporter;
-		$this->settings_storage         = $settings_storage;
-		$this->layouts_settings_storage = $layouts_settings_storage;
-		$this->backup_cpt               = $backup_cpt;
-		$this->plugin_meta              = $plugin_meta;
+		$this->plugin_environment     = $plugin_environment;
+		$this->theme_storage_switcher = $theme_storage_switcher;
+		$this->theme_storage_syncer   = $theme_storage_syncer;
+		$this->exporter               = $exporter;
+		$this->settings_storage       = $settings_storage;
+		$this->backup_cpt             = $backup_cpt;
+		$this->plugin_meta            = $plugin_meta;
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -216,8 +213,7 @@ final class WP_Cli_Provider implements Actor {
 	}
 
 	protected function write_file( string $path, string $content ): void {
-		$file_system   = $this->layouts_settings_storage->get_file_system();
-		$wp_filesystem = $file_system->get_wp_filesystem();
+		$wp_filesystem = WP_Filesystem_Factory::get_wp_filesystem();
 
 		if ( $wp_filesystem->put_contents( $path, $content ) ) {
 			$success_message = sprintf( 'Saved to %s.', $path );
