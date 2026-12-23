@@ -172,6 +172,8 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 				fn() => $this->provider_cluster->get_field_choices(),
 			Field_Settings::FIELD_IMAGE_SIZE =>
 				fn() => self::get_image_sizes(),
+			Field_Settings::FIELD_TAXONOMY   =>
+				fn() => self::get_taxonomy_choices(),
 		);
 	}
 
@@ -239,5 +241,19 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 		$image_size_choices['full'] = __( 'Full', 'acf-views' );
 
 		return $image_size_choices;
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	protected static function get_taxonomy_choices(): array {
+		$taxonomy_choices = array();
+		$taxonomies       = get_taxonomies( array(), 'objects' );
+
+		foreach ( $taxonomies as $taxonomy ) {
+			$taxonomy_choices[ $taxonomy->name ] = $taxonomy->label;
+		}
+
+		return $taxonomy_choices;
 	}
 }

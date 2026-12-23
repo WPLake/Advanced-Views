@@ -39,6 +39,7 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		 * New Layouts are strict about the Item type, so the existing ones get 'custom' to keep the legacy args.
 		 * The Post Selection controller.php is JSON-only now, so move the existing files into the JSON.
 		 * The Menu Item Link and Comment Items List fields moved into the Post group.
+		 * The Taxonomy group fields became the single Post 'Taxonomy Terms' field, with the 'taxonomy' setting.
 		 */
 		$this->migrations = array(
 			new Migration_Field_Values(
@@ -56,6 +57,11 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 				$logger,
 				$layouts_settings_storage,
 				fn ( Cpt_Settings $cpt_settings ) => self::move_fields_to_post_group( $cpt_settings )
+			),
+			new Migration_Field_Values(
+				$logger,
+				$layouts_settings_storage,
+				fn ( Cpt_Settings $cpt_settings ) => self::move_taxonomy_fields_to_post_group( $cpt_settings )
 			),
 		);
 	}
@@ -120,5 +126,43 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		}
 
 		return $is_changed;
+	}
+
+	public static function move_taxonomy_fields_to_post_group( Cpt_Settings $cpt_settings ): bool {
+		if ( $cpt_settings instanceof Layout_Settings ) {
+			return self::replace_taxonomy_items( $cpt_settings );
+		}
+
+		return false;
+	}
+
+	protected static function replace_taxonomy_items( Layout_Settings $layout_settings ): bool {
+		$is_changed = false;
+
+		foreach ( $layout_settings->items as $item ) {
+			$taxonomy = self::get_old_taxonomy_name( $item->field->key );
+
+			if ( is_string( $taxonomy ) ) {
+				$item->field->key      = Field_Settings::create_field_key(
+					Post_Fields::GROUP_NAME,
+					Post_Fields::FIELD_TAXONOMY_TERMS
+				);
+				$item->field->taxonomy = $taxonomy;
+				$item->group           = Post_Fields::GROUP_NAME;
+				$is_changed            = true;
+			}
+		}
+
+		return $is_changed;
+	}
+
+	protected static function get_old_taxonomy_name( string $field_key ): ?string {
+		$old_prefix = '$taxonomy$|_taxonomy_';
+
+		if ( 0 === strpos( $field_key, $old_prefix ) ) {
+			return substr( $field_key, strlen( $old_prefix ) );
+		}
+
+		return null;
 	}
 }

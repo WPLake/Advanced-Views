@@ -34,6 +34,7 @@ class Field_Settings extends Group {
 	const FIELD_IS_MAP_WITH_ADDRESS       = 'is_map_with_address';
 	const FIELD_IS_MAP_WITHOUT_GOOGLE_MAP = 'is_map_without_google_map';
 	const FIELD_OPTIONS_DELIMITER         = 'options_delimiter';
+	const FIELD_TAXONOMY                  = 'taxonomy';
 
 	private static ?Field_Provider_Cluster $provider_cluster = null;
 
@@ -46,6 +47,15 @@ class Field_Settings extends Group {
 	 * @a-order 2
 	 */
 	public string $key;
+	/**
+	 * @a-type select
+	 * @return_format value
+	 * @required 1
+	 * @label Taxonomy
+	 * @instructions Taxonomy whose terms are displayed
+	 * @a-order 2
+	 */
+	public string $taxonomy;
 	/**
 	 * @a-type tab
 	 * @label Options

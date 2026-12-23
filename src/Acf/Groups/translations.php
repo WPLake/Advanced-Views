@@ -124,6 +124,7 @@ __("Contains the plugin's info, warning and debug messages. <br> Debug messages 
 // Field_Settings.php : labels
 
 __("Field", "acf-views");
+__("Taxonomy", "acf-views");
 __("Options", "acf-views");
 __("Label", "acf-views");
 __("Link Label", "acf-views");
@@ -151,6 +152,7 @@ __("Object Layout", "acf-views");
 // Field_Settings.php : descriptions
 
 __("Field to display", "acf-views");
+__("Taxonomy whose terms are displayed", "acf-views");
 __("Caption shown before the value. Leave empty for none.", "acf-views");
 __("Text of the link. Leave empty to use the default.", "acf-views");
 __("By default, this setting is inherited from the field value, if available. Turn it on to always open in a new tab.", "acf-views");

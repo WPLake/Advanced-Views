@@ -100,6 +100,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 			Field_Settings::FIELD_GALLERY_WITH_LIGHT_BOX,
 			Field_Settings::FIELD_GALLERY_TYPE,
 			Field_Settings::FIELD_OPTIONS_DELIMITER,
+			Field_Settings::FIELD_TAXONOMY,
 		);
 	}
 

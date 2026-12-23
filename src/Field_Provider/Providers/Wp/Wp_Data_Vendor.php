@@ -38,7 +38,6 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Thumb
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Title_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Title_Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Taxonomy_Terms\{Taxonomy_Terms_Field};
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Taxonomy_Terms\Taxonomy_Term_Fields;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\{Term_Description_Field};
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\Term_Fields;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\Term_Name_Field;
@@ -92,12 +91,11 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	 */
 	public function get_group_choices(): array {
 		$groups = array(
-			Post_Fields::GROUP_NAME          => __( 'Post - any type', 'acf-views' ),
-			User_Fields::GROUP_NAME          => __( 'User', 'acf-views' ),
-			Taxonomy_Term_Fields::GROUP_NAME => __( 'Taxonomy', 'acf-views' ),
-			Term_Fields::GROUP_NAME          => __( 'Term', 'acf-views' ),
-			Comment_Fields::GROUP_NAME       => __( 'Comment/Review', 'acf-views' ),
-			Menu_Fields::GROUP_NAME          => __( 'Menu', 'acf-views' ),
+			Post_Fields::GROUP_NAME    => __( 'Post - any type', 'acf-views' ),
+			User_Fields::GROUP_NAME    => __( 'User', 'acf-views' ),
+			Term_Fields::GROUP_NAME    => __( 'Term', 'acf-views' ),
+			Comment_Fields::GROUP_NAME => __( 'Comment (Review)', 'acf-views' ),
+			Menu_Fields::GROUP_NAME    => __( 'Menu', 'acf-views' ),
 		);
 
 		$group_choices = array();
@@ -117,32 +115,14 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 	 * @return array<string, Field_Meta>
 	 */
 	public function get_field_choices( array $include_only_types = array() ): array {
-		$field_choices = $this->create_group_field_choices( $include_only_types );
-
-		$is_terms_listed   = in_array( Taxonomy_Term_Fields::FIELD_TERMS, $include_only_types, true );
-		$is_terms_included = array() === $include_only_types || $is_terms_listed;
-
-		if ( $is_terms_included ) {
-			$taxonomy_choices = $this->create_taxonomy_choices();
-			$field_choices    = array_replace( $field_choices, $taxonomy_choices );
-		}
-
-		return $field_choices;
+		return $this->create_group_field_choices( $include_only_types );
 	}
 
 	/**
 	 * @param mixed[] $data
 	 */
 	public function fill_field_meta( Field_Meta $field_meta, array $data = array() ): void {
-		$field_id = $field_meta->get_field_id();
-
-		$is_taxonomy_field = 0 === strpos( $field_id, Taxonomy_Term_Fields::PREFIX );
-
-		if ( $is_taxonomy_field ) {
-			self::fill_taxonomy_field_meta( $field_meta );
-		} else {
-			$this->fill_supported_field_meta( $field_meta );
-		}
+		$this->fill_supported_field_meta( $field_meta );
 	}
 
 	/**
@@ -162,16 +142,13 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 
 		$is_options = $source instanceof Options_Item;
 
-		$is_post_group           = 0 === strpos( $field_id, Post_Fields::PREFIX );
-		$is_menu_group           = 0 === strpos( $field_id, Menu_Fields::PREFIX );
-		$is_taxonomy_terms_group = 0 === strpos( $field_id, Taxonomy_Term_Fields::PREFIX );
-		$is_user_group           = 0 === strpos( $field_id, User_Fields::PREFIX );
-		$is_term_group           = 0 === strpos( $field_id, Term_Fields::PREFIX );
-		$is_comment_group        = 0 === strpos( $field_id, Comment_Fields::PREFIX );
+		$is_post_group    = 0 === strpos( $field_id, Post_Fields::PREFIX );
+		$is_menu_group    = 0 === strpos( $field_id, Menu_Fields::PREFIX );
+		$is_user_group    = 0 === strpos( $field_id, User_Fields::PREFIX );
+		$is_term_group    = 0 === strpos( $field_id, Term_Fields::PREFIX );
+		$is_comment_group = 0 === strpos( $field_id, Comment_Fields::PREFIX );
 
-		$is_id_group = $is_post_group ||
-						$is_taxonomy_terms_group;
-		$is_id_used  = ! $is_options && $is_id_group;
+		$is_id_used = ! $is_options && $is_post_group;
 
 		if ( $is_id_used ) {
 			return $source->get_meta_id();
@@ -279,10 +256,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			Post_Fields::FIELD_MODIFIED         => new Post_Modified_Field(),
 			Post_Fields::FIELD_MENU_LINK        => new Post_Menu_Link_Field(),
 			Post_Fields::FIELD_COMMENTS         => new Post_Comments_Field(),
-		);
-
-		$taxonomy_terms = array(
-			Taxonomy_Term_Fields::FIELD_TERMS => new Taxonomy_Terms_Field( new Link_Field() ),
+			Post_Fields::FIELD_TAXONOMY_TERMS   => new Taxonomy_Terms_Field( new Link_Field() ),
 		);
 
 		$term = array(
@@ -302,7 +276,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			User_Fields::FIELD_WEBSITE      => new User_Website_Field(),
 		);
 
-		return array_merge( $post, $user, $comment, $taxonomy_terms, $term, $menu );
+		return array_merge( $post, $user, $comment, $term, $menu );
 	}
 
 	/**
@@ -336,27 +310,6 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		return $field_choices;
 	}
 
-	/**
-	 * @return array<string, Field_Meta>
-	 */
-	protected function create_taxonomy_choices(): array {
-		$taxonomy_choices = array();
-		$vendor_name      = $this->get_name();
-		$taxonomies       = get_taxonomies( array(), 'objects' );
-
-		foreach ( $taxonomies as $taxonomy ) {
-			$field_id     = Taxonomy_Term_Fields::PREFIX . $taxonomy->name;
-			$taxonomy_key = $this->get_field_key( Taxonomy_Term_Fields::GROUP_NAME, $field_id );
-
-			$field_meta = new Field_Meta( $vendor_name, $field_id );
-			$this->fill_field_meta( $field_meta );
-
-			$taxonomy_choices[ $taxonomy_key ] = $field_meta;
-		}
-
-		return $taxonomy_choices;
-	}
-
 	protected function fill_supported_field_meta( Field_Meta $field_meta ): void {
 		$field_id        = $field_meta->get_field_id();
 		$supported_types = $this->get_supported_field_types();
@@ -372,28 +325,9 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 				->set_name( $field_id )
 				->set_label( $field_names['label'] )
 				->set_identifier( $field_names['identifier'] )
+				->set_is_multiple( Post_Fields::FIELD_TAXONOMY_TERMS === $field_id )
 				->set_is_field_exist( true );
 		}
-	}
-
-	protected static function fill_taxonomy_field_meta( Field_Meta $field_meta ): void {
-		$field_id  = $field_meta->get_field_id();
-		$term_name = str_replace( Taxonomy_Term_Fields::PREFIX, '', $field_id );
-
-		$taxonomy = get_taxonomy( $term_name );
-		// @phpstan-ignore-next-line for some reason label can be bool (e.g. post_multilingual, likely from Polylang).
-		$label = is_object( $taxonomy ) ? (string) $taxonomy->label : $term_name;
-
-		// name is necessary for the identifier and markup generation.
-		// multiple is necessary to define, as the custom field will include the Taxonomy field,
-		// which waits for this setting.
-		$field_meta
-			->set_type( Taxonomy_Term_Fields::FIELD_TERMS )
-			->set_name( $term_name )
-			->set_label( $label )
-			->set_identifier( $label )
-			->set_is_multiple( true )
-			->set_is_field_exist( true );
 	}
 
 	/**
@@ -425,15 +359,15 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'post_title',
 				),
 				Post_Fields::FIELD_TITLE_LINK       => array(
-					'label'      => __( 'Title With Link', 'acf-views' ),
+					'label'      => __( 'Title (with link)', 'acf-views' ),
 					'identifier' => 'post_title_link',
 				),
 				Post_Fields::FIELD_CONTENT          => array(
-					'label'      => __( 'Content/Description', 'acf-views' ),
+					'label'      => __( 'Content (Description)', 'acf-views' ),
 					'identifier' => 'post_content',
 				),
 				Post_Fields::FIELD_EXCERPT          => array(
-					'label'      => __( 'Excerpt/Short Description', 'acf-views' ),
+					'label'      => __( 'Excerpt (Short Description)', 'acf-views' ),
 					'identifier' => 'post_excerpt',
 				),
 				Post_Fields::FIELD_THUMBNAIL        => array(
@@ -441,7 +375,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'post_featured_image',
 				),
 				Post_Fields::FIELD_THUMBNAIL_LINK   => array(
-					'label'      => __( 'Featured Image With Link', 'acf-views' ),
+					'label'      => __( 'Featured Image (with link)', 'acf-views' ),
 					'identifier' => 'post_featured_image_link',
 				),
 				Post_Fields::FIELD_AUTHOR           => array(
@@ -457,20 +391,24 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 					'identifier' => 'post_modified',
 				),
 				Post_Fields::FIELD_COMMENTS         => array(
-					'label'      => __( 'Comments/Reviews', 'acf-views' ),
+					'label'      => __( 'Comments (Reviews)', 'acf-views' ),
 					'identifier' => 'post_comments',
 				),
 				Post_Fields::FIELD_ATTACHMENT_LINK  => array(
-					'label'      => __( 'Attachment Link', 'acf-views' ),
+					'label'      => __( 'Attachment: Link', 'acf-views' ),
 					'identifier' => 'post_attachment_link',
 				),
 				Post_Fields::FIELD_ATTACHMENT_VIDEO => array(
-					'label'      => __( 'Attachment Video', 'acf-views' ),
+					'label'      => __( 'Attachment: Video', 'acf-views' ),
 					'identifier' => 'post_attachment_video',
 				),
 				Post_Fields::FIELD_MENU_LINK        => array(
-					'label'      => __( 'Menu Link', 'acf-views' ),
+					'label'      => __( 'Menu Item: Link', 'acf-views' ),
 					'identifier' => 'post_menu_link',
+				),
+				Post_Fields::FIELD_TAXONOMY_TERMS   => array(
+					'label'      => __( 'Taxonomy Terms', 'acf-views' ),
+					'identifier' => 'post_taxonomy_terms',
 				),
 			),
 			User_Fields::GROUP_NAME    => array(
