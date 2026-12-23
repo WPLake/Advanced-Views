@@ -7,10 +7,12 @@ namespace Org\Wplake\Advanced_Views\Bridge;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Compatibility\Backup\Backup_Exporter;
+use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Cpt_Backup;
 use Org\Wplake\Advanced_Views\Compatibility\Migration\Version_Migrator;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Environment\Plugin_Environment;
+use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Syncer;
@@ -28,6 +30,8 @@ final class WP_Cli_Provider implements Actor {
 	private Backup_Exporter $exporter;
 	private Settings_Storage $settings_storage;
 	private Layout_Settings_Storage $layouts_settings_storage;
+	private Cpt_Backup $backup_cpt;
+	private Plugin_Meta $plugin_meta;
 
 	public function __construct(
 		Plugin_Environment $plugin_environment,
@@ -35,7 +39,9 @@ final class WP_Cli_Provider implements Actor {
 		Theme_Storage_Syncer $theme_storage_syncer,
 		Backup_Exporter $exporter,
 		Settings_Storage $settings_storage,
-		Layout_Settings_Storage $layouts_settings_storage
+		Layout_Settings_Storage $layouts_settings_storage,
+		Cpt_Backup $backup_cpt,
+		Plugin_Meta $plugin_meta
 	) {
 		$this->plugin_environment       = $plugin_environment;
 		$this->theme_storage_switcher   = $theme_storage_switcher;
@@ -43,6 +49,8 @@ final class WP_Cli_Provider implements Actor {
 		$this->exporter                 = $exporter;
 		$this->settings_storage         = $settings_storage;
 		$this->layouts_settings_storage = $layouts_settings_storage;
+		$this->backup_cpt               = $backup_cpt;
+		$this->plugin_meta              = $plugin_meta;
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -57,6 +65,9 @@ final class WP_Cli_Provider implements Actor {
 		WP_CLI::add_command( 'avf export-json', array( $this, 'export_items' ) );
 		WP_CLI::add_command( 'avf set-plugin-version', array( $this, 'set_plugin_version' ) );
 		WP_CLI::add_command( 'avf get-plugin-version', array( $this, 'get_plugin_version' ) );
+		WP_CLI::add_command( 'avf get-version', array( $this, 'get_version' ) );
+		WP_CLI::add_command( 'avf list-backups', array( $this, 'list_backups' ) );
+		WP_CLI::add_command( 'avf save-backup', array( $this, 'save_backup' ) );
 	}
 
 	/**
@@ -115,22 +126,10 @@ final class WP_Cli_Provider implements Actor {
 	 * @param string[] $args
 	 */
 	public function export_items( array $args ): void {
-		$path          = string( $args, 0 );
-		$file_system   = $this->layouts_settings_storage->get_file_system();
-		$wp_filesystem = $file_system->get_wp_filesystem();
-		$content       = $this->exporter->export();
+		$path    = string( $args, 0 );
+		$content = $this->exporter->export();
 
-		if ( $wp_filesystem->put_contents( $path, $content ) ) {
-			$success_message = sprintf( 'Exported to %s.', $path );
-
-			WP_CLI::success( $success_message );
-
-			return;
-		}
-
-		$error_message = sprintf( 'Fail to write %s.', $path );
-
-		WP_CLI::error( $error_message );
+		$this->write_file( $path, $content );
 	}
 
 	/**
@@ -167,5 +166,69 @@ final class WP_Cli_Provider implements Actor {
 	 */
 	public function get_plugin_version(): void {
 		WP_CLI::line( $this->settings_storage->get_version() );
+	}
+
+	/**
+	 * Prints the version of the running plugin code (unlike get-plugin-version, which prints the stored one).
+	 */
+	public function get_version(): void {
+		WP_CLI::line( $this->plugin_meta->get_version() );
+	}
+
+	/**
+	 * Prints the versions of the existing backups, one per line, newest first.
+	 */
+	public function list_backups(): void {
+		$versions = $this->backup_cpt->get_versions();
+
+		foreach ( $versions as $version ) {
+			WP_CLI::line( $version );
+		}
+	}
+
+	/**
+	 * Saves the content of the version's backup to a file.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <version>
+	 * : The backed up version.
+	 *
+	 * <path>
+	 * : The target file path.
+	 *
+	 * @param string[] $args
+	 */
+	public function save_backup( array $args ): void {
+		$version = string( $args, 0 );
+		$path    = string( $args, 1 );
+		$content = $this->backup_cpt->get_backup_content( $version );
+
+		if ( is_string( $content ) ) {
+			$this->write_file( $path, $content );
+
+			return;
+		}
+
+		$error_message = sprintf( 'There is no backup of the version "%s".', $version );
+
+		WP_CLI::error( $error_message );
+	}
+
+	protected function write_file( string $path, string $content ): void {
+		$file_system   = $this->layouts_settings_storage->get_file_system();
+		$wp_filesystem = $file_system->get_wp_filesystem();
+
+		if ( $wp_filesystem->put_contents( $path, $content ) ) {
+			$success_message = sprintf( 'Saved to %s.', $path );
+
+			WP_CLI::success( $success_message );
+
+			return;
+		}
+
+		$error_message = sprintf( 'Fail to write %s.', $path );
+
+		WP_CLI::error( $error_message );
 	}
 }
