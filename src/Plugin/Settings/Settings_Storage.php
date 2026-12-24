@@ -78,6 +78,16 @@ class Settings_Storage implements Cpt_Theme_Settings {
 		$this->options->update_option( Options_Storage::OPTION_SETTINGS, $this->settings );
 	}
 
+	/**
+	 * Reads the settings from the DB again, past the request cache, as a concurrent request may have changed them.
+	 */
+	public function reload(): void {
+		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( Options_Storage::OPTION_SETTINGS, 'options' );
+
+		$this->load();
+	}
+
 	// setters / getters.
 
 	public function set_version( string $version ): void {

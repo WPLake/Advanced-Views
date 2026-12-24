@@ -100,6 +100,9 @@ class Theme_Store implements Actor {
 		if ( ! $this->is_external_base_folder ) {
 			$this->base_folder             = '';
 			$this->is_base_folder_resolved = false;
+
+			// another request may have renamed or removed the folder.
+			clearstatcache();
 		}
 
 		return $this;

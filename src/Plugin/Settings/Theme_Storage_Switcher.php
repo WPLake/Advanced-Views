@@ -34,6 +34,19 @@ final class Theme_Storage_Switcher {
 			->is_available();
 	}
 
+	public function is_active(): bool {
+		return $this->get_theme_store()
+			->is_active();
+	}
+
+	/**
+	 * Drops the cached theme folder, so the next check reads the disk again.
+	 */
+	public function reset_folder_state(): void {
+		$this->get_theme_store()
+			->reset_base_folder();
+	}
+
 	/**
 	 * @return bool false when the storage folder can't be created
 	 */
