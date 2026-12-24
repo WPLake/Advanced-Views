@@ -8,9 +8,8 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Migration_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Plugin\Utils\WP_Filesystem_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
-use WP_Filesystem_Base;
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 final class Migration_Fs_Field extends Migration_Base {
 	private File_System $file_system;
@@ -51,7 +50,7 @@ final class Migration_Fs_Field extends Migration_Base {
 	 * @return string[] renamed items
 	 */
 	protected function rename_file_recursively( string $folder ): array {
-		$wp_filesystem = WP_Filesystem_Factory::get_wp_filesystem();
+		$wp_filesystem = $this->file_system->get_wp_filesystem();
 
 		$file_items = $wp_filesystem->dirlist( $folder );
 
@@ -59,11 +58,7 @@ final class Migration_Fs_Field extends Migration_Base {
 
 		if ( is_array( $file_items ) ) {
 			foreach ( $file_items as $file_item ) {
-				$item_renamed  = $this->rename_file_item(
-					$wp_filesystem,
-					$folder,
-					$file_item
-				);
+				$item_renamed  = $this->rename_file_item( $folder, $file_item );
 				$renamed_items = array_merge( $renamed_items, $item_renamed );
 			}
 		}
@@ -76,8 +71,8 @@ final class Migration_Fs_Field extends Migration_Base {
 	 *
 	 * @return string[] renamed items
 	 */
-	protected function rename_file_item( WP_Filesystem_Base $wp_filesystem, string $folder, array $file_item ): array {
-		$item_name = $file_item['name'];
+	protected function rename_file_item( string $folder, array $file_item ): array {
+		$item_name = string( $file_item, 'name' );
 		$item_path = sprintf( '%s/%s', $folder, $item_name );
 
 		if ( 'd' === $file_item['type'] ) {
@@ -87,7 +82,8 @@ final class Migration_Fs_Field extends Migration_Base {
 		if ( $item_name === $this->from_name ) {
 			$to_path = sprintf( '%s/%s', $folder, $this->to_name );
 
-			$wp_filesystem->move( $item_path, $to_path );
+			$this->file_system->get_wp_filesystem()
+				->move( $item_path, $to_path );
 
 			return array( $item_name );
 		}

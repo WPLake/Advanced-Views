@@ -13,7 +13,6 @@ use Org\Wplake\Advanced_Views\Plugin\Environment\External_Links;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
-use WP_Screen;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
 
 defined( 'ABSPATH' ) || exit;
@@ -64,12 +63,10 @@ abstract class Cpt extends Actor_Base implements Actor {
 	}
 
 	public function print_footer_text( string $html ): string {
-		$current_screen = get_current_screen();
-		$cpt_name       = $this->get_cpt_name();
-		$is_my_screen   = $current_screen instanceof WP_Screen &&
-			$cpt_name === $current_screen->post_type;
+		$screen   = get_current_screen()->post_type ?? '';
+		$cpt_name = $this->get_cpt_name();
 
-		if ( $is_my_screen ) {
+		if ( $cpt_name === $screen ) {
 			return $this->compose_footer_text();
 		}
 

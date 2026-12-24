@@ -430,6 +430,9 @@ class File_System extends Loggable_Actor {
 		return join( '/', $parts );
 	}
 
+	/**
+	 * @param string[] $field_files
+	 */
 	protected function delete_files_from_item_folder( string $item_folder, array $field_files ): void {
 		$wp_filesystem    = $this->get_wp_filesystem();
 		$item_folder_path = $this->get_item_folder_path( $item_folder );

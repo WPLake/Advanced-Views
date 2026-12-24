@@ -129,16 +129,19 @@ final class Error_Recorder implements Actor {
 	protected static function get_plugin_relative_path( string $error_file ): ?string {
 		// without /wp-content/plugins/ to work with the custom 'WP_PLUGIN_DIR' constant value.
 		$lite_position = strpos( $error_file, '/acf-views/' );
+		$position      = is_int( $lite_position ) ?
+			$lite_position :
+			strpos( $error_file, '/acf-views-pro/' );
 
-		if ( is_int( $lite_position ) ) {
-			return substr( $error_file, $lite_position );
+		if ( is_int( $position ) ) {
+			$relative_path = substr( $error_file, $position );
+
+			return is_string( $relative_path ) ?
+				$relative_path :
+				null;
 		}
 
-		$pro_position = strpos( $error_file, '/acf-views-pro/' );
-
-		return is_int( $pro_position ) ?
-			substr( $error_file, $pro_position ) :
-			null;
+		return null;
 	}
 
 	protected static function is_fatal_error_level( int $level ): bool {
