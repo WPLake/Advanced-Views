@@ -70,7 +70,7 @@ class Db_Management extends Loggable_Actor {
 
 		/**
 		 * Direct DB write instead of wp_update_post(): the latter fires the core save hooks, which
-		 * rely on WP state (e.g. $wp_rewrite) that isn't ready yet when migrations run (plugins_loaded).
+		 * rely on WP state (e.g. $wp_rewrite) that isn't ready yet on plugins_loaded (migrations, first installation).
 		 */
 		$post_fields['post_modified']     = current_time( 'mysql' );
 		$post_fields['post_modified_gmt'] = current_time( 'mysql', true );
@@ -98,41 +98,35 @@ class Db_Management extends Loggable_Actor {
 		string $title,
 		?int $author_id = null
 	): int {
-		$args = array(
-			'post_type'   => $this->get_post_type(),
-			'post_name'   => $unique_id,
-			'post_title'  => $title,
-			'post_status' => $post_status,
-		);
+		global $wpdb;
 
-		if ( null !== $author_id ) {
-			$args['post_author'] = $author_id;
-		}
+		$args = $this->get_new_post_fields( $unique_id, $post_status, $title, $author_id );
 
-		$post_id = wp_insert_post( $args, true );
-
-		if ( is_int( $post_id ) ) {
-			$this->register_new_post(
-				$unique_id,
-				$post_id,
-				$args
+		// direct DB write instead of wp_insert_post(), for the same reason as in update_post().
+		if ( false === $wpdb->insert( $wpdb->posts, $args ) ) {
+			$log_context = array(
+				'error_message' => $wpdb->last_error,
+				'args'          => $args,
 			);
 
-			return $post_id;
+			$this->get_logger()
+				->warning( 'failed to create a new post', $log_context );
+
+			return 0;
 		}
 
-		$error_message = $post_id->get_error_message();
-		$error_code    = $post_id->get_error_code();
-		$log_context   = array(
-			'error_message' => $error_message,
-			'error_code'    => $error_code,
-			'args'          => $args,
-		);
+		$post_id = int( $wpdb->insert_id );
+		$guid    = home_url( sprintf( '?post_type=%s&p=%d', $this->get_post_type(), $post_id ) );
 
-		$this->get_logger()
-			->warning( 'failed to create a new post', $log_context );
+		$wpdb->update( $wpdb->posts, array( 'guid' => $guid ), array( 'ID' => $post_id ) );
+		clean_post_cache( $post_id );
+		// the cached counts of the items list, which wp_insert_post() would clear.
+		wp_cache_delete( _count_posts_cache_key( $this->get_post_type() ), 'counts' );
+		wp_cache_delete( _count_posts_cache_key( $this->get_post_type(), 'readable' ), 'counts' );
 
-		return 0;
+		$this->register_new_post( $unique_id, $post_id, $args );
+
+		return $post_id;
 	}
 
 	public function make_post_for_fs_only_item( Cpt_Settings $cpt_settings ): void {
@@ -428,6 +422,35 @@ class Db_Management extends Loggable_Actor {
 		foreach ( $posts as $post ) {
 			$this->trashed_post_ids[ $post->post_name ] = $post->ID;
 		}
+	}
+
+	/**
+	 * The text columns have no DB default, so they're all set.
+	 *
+	 * @return array<string,string|int>
+	 */
+	protected function get_new_post_fields( string $unique_id, string $post_status, string $title, ?int $author_id ): array {
+		$date     = current_time( 'mysql' );
+		$date_gmt = current_time( 'mysql', true );
+
+		return array(
+			'post_type'             => $this->get_post_type(),
+			'post_name'             => $unique_id,
+			'post_title'            => $title,
+			'post_status'           => $post_status,
+			'post_author'           => $author_id ?? get_current_user_id(),
+			'post_date'             => $date,
+			'post_date_gmt'         => $date_gmt,
+			'post_modified'         => $date,
+			'post_modified_gmt'     => $date_gmt,
+			'post_content'          => '',
+			'post_content_filtered' => '',
+			'post_excerpt'          => '',
+			'comment_status'        => 'closed',
+			'ping_status'           => 'closed',
+			'to_ping'               => '',
+			'pinged'                => '',
+		);
 	}
 
 	/**

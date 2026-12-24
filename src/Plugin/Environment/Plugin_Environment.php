@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Plugin\Environment;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Cpt_Backup;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\State_Report;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\Usage_Report;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
@@ -147,11 +148,14 @@ final class Plugin_Environment implements Actor {
 	 */
 	protected function get_transient_jobs(): array {
 		return array(
-			// the items' import needs the user functions and $wp_rewrite, and this is the earliest hook having both.
-			Options_Storage::TRANSIENT_FIRST_INSTALLATION => fn() => add_action(
-				'setup_theme',
-				fn() => $this->finish_first_installation()
-			),
+			// the items' import needs the user functions and the field providers, not loaded yet at the plugin load time.
+			Options_Storage::TRANSIENT_FIRST_INSTALLATION => function (): void {
+				add_action(
+					'plugins_loaded',
+					fn() => $this->finish_first_installation(),
+					Field_Provider_Cluster::PLUGINS_LOADED_HOOK_PRIORITY + 1
+				);
+			},
 		);
 	}
 
