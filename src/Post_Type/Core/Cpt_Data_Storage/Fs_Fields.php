@@ -79,6 +79,7 @@ abstract class Fs_Fields {
 		$static_file_names   = array(
 			self::STYLE_CSS,
 			self::STYLE_SCSS,
+			self::SCRIPT_JS,
 			self::DATA_JSON,
 		);
 		$template_file_names = $this->get_integration_template_file_names();
@@ -180,6 +181,9 @@ abstract class Fs_Fields {
 			case self::STYLE_SCSS:
 				$cpt_settings->sass_code = $field_value;
 				break;
+			case self::SCRIPT_JS:
+				$cpt_settings->js_code = $field_value;
+				break;
 		}
 	}
 
@@ -187,9 +191,7 @@ abstract class Fs_Fields {
 	 * @return array<string,string> file name => field name
 	 */
 	public function get_fallback_field_names(): array {
-		return array(
-			self::SCRIPT_JS => 'js_code',
-		);
+		return array();
 	}
 
 	/**
@@ -201,6 +203,7 @@ abstract class Fs_Fields {
 			'custom_markup',
 			'css_code',
 			'sass_code',
+			'js_code',
 		);
 	}
 
@@ -229,6 +232,7 @@ abstract class Fs_Fields {
 			self::STYLE_CSS    => $cpt_settings->css_code,
 			$default_file_name => $cpt_settings->markup,
 			$custom_file_name  => $cpt_settings->custom_markup,
+			self::SCRIPT_JS    => $cpt_settings->js_code,
 		);
 
 		$is_with_sass = strlen( $cpt_settings->sass_code ) > 0;

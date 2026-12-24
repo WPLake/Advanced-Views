@@ -333,7 +333,7 @@ abstract class Git_Tabs extends External_Storage_Tab {
 		$fs_fields = $this->get_cpt_data_storage()->get_fs_fields();
 		// skip auto-generates files, they useless for us.
 		$fs_field_file_names = $fs_fields->get_fs_field_file_names( true );
-		// old-format files (e.g. script.js), used only if data.json misses the related field.
+		// old-format files, used only if data.json misses the related field.
 		$fallback_file_names = $fs_fields->get_fallback_fs_field_file_names();
 		$fs_field_file_names = array_merge( $fs_field_file_names, $fallback_file_names );
 		// include all vendor export files to the 'known' list of files.

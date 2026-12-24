@@ -14,11 +14,17 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 	public function set_fs_field( Cpt_Settings $cpt_settings, string $field_file, string $field_value ): void {
 		parent::set_fs_field( $cpt_settings, $field_file, $field_value );
 
-		$is_query_preview = $cpt_settings instanceof Post_Selection_Settings &&
-			'query-preview.php' === $field_file;
+		if ( ! ( $cpt_settings instanceof Post_Selection_Settings ) ) {
+			return;
+		}
 
-		if ( $is_query_preview ) {
-			$cpt_settings->query_preview = $field_value;
+		switch ( $field_file ) {
+			case 'query-preview.php':
+				$cpt_settings->query_preview = $field_value;
+				break;
+			case 'controller.php':
+				$cpt_settings->extra_query_arguments = $field_value;
+				break;
 		}
 	}
 
@@ -32,6 +38,7 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 			$parent_file_names,
 			array(
 				'query-preview.php',
+				'controller.php',
 			)
 		);
 	}
@@ -55,25 +62,12 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 				$fs_field_values,
 				array(
 					'query-preview.php' => $cpt_settings->query_preview,
+					'controller.php'    => $cpt_settings->extra_query_arguments,
 				)
 			);
 		}
 
 		return $fs_field_values;
-	}
-
-	/**
-	 * @return array<string,string> file name => field name
-	 */
-	public function get_fallback_field_names(): array {
-		$parent_field_names = parent::get_fallback_field_names();
-
-		return array_merge(
-			$parent_field_names,
-			array(
-				'controller.php' => 'extra_query_arguments',
-			)
-		);
 	}
 
 	protected function get_std_fields( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
@@ -134,6 +128,7 @@ class Post_Selection_Fs_Fields extends Fs_Fields {
 			$parent_field_names,
 			array(
 				'query_preview',
+				'extra_query_arguments',
 			)
 		);
 	}
