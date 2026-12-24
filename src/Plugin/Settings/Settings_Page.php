@@ -294,7 +294,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 	}
 
 	protected function deactivate_fs_storage(): void {
-		if ( $this->theme_storage_switcher->deactivate() ) {
+		if ( $this->theme_storage_switcher->hard_deactivate() ) {
 			return;
 		}
 

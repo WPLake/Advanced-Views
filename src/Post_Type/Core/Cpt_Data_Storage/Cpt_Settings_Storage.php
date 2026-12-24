@@ -184,20 +184,42 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 	}
 
 	protected function save_item_to_database( string $unique_id, int $post_id ): void {
+		// never save the empty data over the DB item.
+		if ( $this->is_readable_fs_item( $unique_id ) ) {
+			$this->import_fs_item( $unique_id, $post_id );
+
+			return;
+		}
+
+		$this->get_logger()
+			->warning(
+				'skipped importing the item, as it can\'t be read from the FS',
+				array( 'unique_id' => $unique_id )
+			);
+	}
+
+	protected function import_fs_item( string $unique_id, int $post_id ): void {
 		$cpt_data = $this->get( $unique_id );
 
 		// create posts for FS-only items (otherwise we'll lose them).
 		if ( 0 === $post_id ) {
 			$this->get_db_management()
-				->make_new_post(
-					$unique_id,
-					'publish',
-					$cpt_data->title
-				);
+				->make_post_for_fs_only_item( $cpt_data );
 		}
 
 		// force save to the DB, as FS option is active yet.
 		$this->save( $cpt_data, true );
+	}
+
+	protected function is_readable_fs_item( string $unique_id ): bool {
+		$item_id         = $this->get_item_by_unique_id( $unique_id );
+		$fs_field_values = $this->get_file_system()
+			->read_fields_from_fs( $item_id, array( Fs_Fields::DATA_JSON ) );
+
+		$data_json  = self::get_fs_data_json( $fs_field_values );
+		$data_count = count( $data_json );
+
+		return $data_count > 0;
 	}
 
 	/**
@@ -224,7 +246,6 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 	protected function is_db_only_item( string $unique_id ): bool {
 		$unique_id_parts = explode( '_', $unique_id );
 		$short_unique_id = $unique_id_parts[1] ?? '';
-
 		$item_folder = $this->get_file_system()
 			->get_item_folder_by_short_unique_id( $short_unique_id );
 

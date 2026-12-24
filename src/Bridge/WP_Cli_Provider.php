@@ -99,7 +99,7 @@ final class WP_Cli_Provider implements Actor {
 	public function disable_theme_storage(): void {
 		$this->require_theme_storage();
 
-		if ( $this->theme_storage_switcher->deactivate() ) {
+		if ( $this->theme_storage_switcher->hard_deactivate() ) {
 			WP_CLI::success( 'The theme storage is disabled.' );
 
 			return;

@@ -242,6 +242,38 @@ class File_System extends Loggable_Actor implements Actor {
 	}
 
 	/**
+	 * Drops the cached theme folder and item folders, so the next read checks the disk again.
+	 */
+	public function reset_base_folder(): self {
+		if ( ! $this->is_external_base_folder ) {
+			$this->base_folder             = '';
+			$this->is_base_folder_resolved = false;
+		}
+
+		$this->reset_item_folders();
+
+		return $this;
+	}
+
+	/**
+	 * Renames the base folder to "<name>-disabled_<timestamp>". Nothing is ever overwritten.
+	 */
+	public function archive_base_folder( string $collision_suffix ): bool {
+		$base_folder    = $this->get_base_folder();
+		$wp_filesystem  = $this->get_wp_filesystem();
+		$archive_folder = $this->get_archive_folder( $base_folder, $collision_suffix );
+
+		return $wp_filesystem->move( $base_folder, $archive_folder );
+	}
+
+	public function remove_base_folder(): bool {
+		$base_folder = $this->get_base_folder();
+
+		return $this->get_wp_filesystem()
+			->rmdir( $base_folder, true );
+	}
+
+	/**
 	 * @return array<string,string>
 	 */
 	public function get_item_folders(): array {
@@ -258,6 +290,17 @@ class File_System extends Loggable_Actor implements Actor {
 		}
 
 		return $this->wp_filesystem_base;
+	}
+
+	protected function get_archive_folder( string $base_folder, string $collision_suffix ): string {
+		$timestamp      = time();
+		$archive_folder = sprintf( '%s-disabled_%d', $base_folder, $timestamp );
+		$is_taken       = $this->get_wp_filesystem()
+			->exists( $archive_folder );
+
+		return $is_taken ?
+			sprintf( '%s_%s', $archive_folder, $collision_suffix ) :
+			$archive_folder;
 	}
 
 	protected function protect_base_folder( string $base_folder, ?Route_Detector $route_detector ): void {
@@ -327,15 +370,20 @@ class File_System extends Loggable_Actor implements Actor {
 
 		if ( $has_base_folder ) {
 			$type_folder = $this->get_type_folder_path( $base_folder );
-			$is_dir      = $this->get_wp_filesystem()
-				->is_dir( $type_folder );
 
-			return $is_dir ?
-				$type_folder :
-				'';
+			return $this->filter_existing_folder( $type_folder );
 		}
 
 		return '';
+	}
+
+	protected function filter_existing_folder( string $folder ): string {
+		$is_dir = $this->get_wp_filesystem()
+			->is_dir( $folder );
+
+		return $is_dir ?
+			$folder :
+			'';
 	}
 
 	/**
@@ -435,7 +483,7 @@ class File_System extends Loggable_Actor implements Actor {
 	protected function write_item_fields( string $type_folder, string $item_id, string $item_title, array $field_files ): array {
 		$item_folder      = $this->get_item_folder_by_short_unique_id( $item_id );
 		$is_new_item      = 0 === strlen( $item_folder );
-		$new_folder       = $this->get_new_item_folder_name( $item_title, $item_id );
+		$new_folder       = self::get_new_item_folder_name( $item_title, $item_id );
 		$item_folder_name = $is_new_item ?
 			$new_folder :
 			$item_folder;
@@ -457,16 +505,6 @@ class File_System extends Loggable_Actor implements Actor {
 		}
 
 		return array();
-	}
-
-	protected function get_new_item_folder_name( string $item_title, string $item_id ): string {
-		$fs_title = self::get_fs_title( $item_title );
-
-		return sprintf(
-			'%s_%s',
-			$fs_title,
-			$item_id
-		);
 	}
 
 	protected function create_item_folder( string $item_folder_path, string $item_id, string $item_folder_name ): bool {
@@ -507,7 +545,7 @@ class File_System extends Loggable_Actor implements Actor {
 	}
 
 	protected function move_item_folder( string $short_unique_id, string $item_folder, string $new_title ): void {
-		$new_item_folder      = $this->get_new_item_folder_name( $new_title, $short_unique_id );
+		$new_item_folder      = self::get_new_item_folder_name( $new_title, $short_unique_id );
 		$item_folder_path     = $this->get_item_folder_path( $item_folder );
 		$new_item_folder_path = $this->get_item_folder_path( $new_item_folder );
 
@@ -529,7 +567,6 @@ class File_System extends Loggable_Actor implements Actor {
 
 	protected function get_item_folder_path( string $item_folder ): string {
 		$base_folder = $this->get_base_folder();
-
 		$parts       = array(
 			$base_folder,
 			$this->items_folder_name,
@@ -540,19 +577,26 @@ class File_System extends Loggable_Actor implements Actor {
 	}
 
 	protected function create_protection_files( string $base_folder ): void {
-		$wp_filesystem  = $this->get_wp_filesystem();
-		$htaccess_file  = sprintf( '%s/.htaccess', $base_folder );
-		$gitignore_file = sprintf( '%s/.gitignore', $base_folder );
+		$this->create_htaccess_file( $base_folder );
+		$this->create_gitignore_file( $base_folder );
+	}
 
-		$has_htaccess = is_file( $htaccess_file );
+	protected function create_htaccess_file( string $base_folder ): void {
+		$htaccess_file = sprintf( '%s/.htaccess', $base_folder );
+		$has_htaccess  = is_file( $htaccess_file );
 
 		if ( ! $has_htaccess ) {
 			$htaccess_file_content = "Order Deny,Allow\nDeny from all\n";
 
-			$wp_filesystem->put_contents( $htaccess_file, $htaccess_file_content );
+			$this->get_wp_filesystem()
+				->put_contents( $htaccess_file, $htaccess_file_content );
 		}
+	}
 
-		$has_gitignore = $wp_filesystem->is_file( $gitignore_file );
+	protected function create_gitignore_file( string $base_folder ): void {
+		$wp_filesystem  = $this->get_wp_filesystem();
+		$gitignore_file = sprintf( '%s/.gitignore', $base_folder );
+		$has_gitignore  = $wp_filesystem->is_file( $gitignore_file );
 
 		if ( ! $has_gitignore ) {
 			$gitignore_file_content = '**/links.md';
@@ -577,6 +621,16 @@ class File_System extends Loggable_Actor implements Actor {
 				$wp_filesystem->delete( $file_path );
 			}
 		}
+	}
+
+	protected static function get_new_item_folder_name( string $item_title, string $item_id ): string {
+		$fs_title = self::get_fs_title( $item_title );
+
+		return sprintf(
+			'%s_%s',
+			$fs_title,
+			$item_id
+		);
 	}
 
 	/**
