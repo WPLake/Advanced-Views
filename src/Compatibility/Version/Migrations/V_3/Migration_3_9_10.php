@@ -12,6 +12,7 @@ use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Use_Case\Migration_Fiel
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Fields;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
+use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
@@ -24,25 +25,26 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 
 	private Settings_Storage $settings_storage;
 	private Theme_Store $theme_store;
+	private Theme_Storage_Switcher $theme_storage_switcher;
 
 	public function __construct(
 		Logger $logger,
 		Selection_Settings_Storage $post_selections_settings_storage,
 		Layout_Settings_Storage $layouts_settings_storage,
-		Settings_Storage $settings_storage
+		Settings_Storage $settings_storage,
+		Theme_Storage_Switcher $theme_storage_switcher
 	) {
 		parent::__construct( $logger );
 
-		$this->settings_storage = $settings_storage;
-		$this->theme_store      = $layouts_settings_storage->get_file_system()
+		$this->settings_storage       = $settings_storage;
+		$this->theme_storage_switcher = $theme_storage_switcher;
+		$this->theme_store            = $layouts_settings_storage
+			->get_file_system()
 			->get_theme_store();
 
 		/**
-		 * New Post Selections are query-only, so the existing ones keep their templates explicitly.
-		 * New Layouts are strict about the Item type, so the existing ones get 'custom' to keep the legacy args.
-		 * The Menu Item Link and Comment Items List fields moved into the Post group.
-		 * The Taxonomy group fields became the single Post 'Taxonomy Terms' field, with the 'taxonomy' setting.
-		 * script.js is a file of the theme storage again, so the items are re-saved to write it.
+		 * New items are stricter, so the existing ones keep their templates and legacy Item args explicitly.
+		 * The theme storage items are re-saved, as script.js is its file again.
 		 */
 		$this->migrations = array(
 			new Migration_Field_Values(
@@ -79,19 +81,28 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 	}
 
 	public function migrate_previous_version(): void {
-		$this->settings_storage->set_is_collaborative_installation( true );
+		$this->save_installation_settings();
 
-		// lets the edition migration turn the storage off, if it isn't available.
-		if ( $this->theme_store->is_active() ) {
-			$this->settings_storage->set_is_theme_storage_used( true );
+		// the edition migration doesn't cover the upgrade, as the previous edition is unknown.
+		if ( $this->is_theme_storage_unavailable() ) {
+			$this->theme_storage_switcher->soft_deactivate();
 		}
+	}
 
-		$this->settings_storage->save();
+	public function is_theme_storage_unavailable(): bool {
+		$is_available = $this->theme_store->is_available();
+		$is_active    = $this->theme_store->is_active();
+		$is_stranded  = ! $is_available && $is_active;
+
+		return $is_stranded;
 	}
 
 	public function is_theme_storage_writable(): bool {
-		return $this->theme_store->is_available() &&
-			$this->theme_store->is_active();
+		$is_available = $this->theme_store->is_available();
+		$is_active    = $this->theme_store->is_active();
+		$is_writable  = $is_available && $is_active;
+
+		return $is_writable;
 	}
 
 	public static function enable_template( Cpt_Settings $cpt_settings ): bool {
@@ -131,24 +142,11 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 	}
 
 	public static function move_fields_to_post_group( Cpt_Settings $cpt_settings ): bool {
-		if ( ! $cpt_settings instanceof Layout_Settings ) {
-			return false;
+		if ( $cpt_settings instanceof Layout_Settings ) {
+			return self::move_post_group_items( $cpt_settings );
 		}
 
-		$moves      = self::get_post_group_moves();
-		$is_changed = false;
-
-		foreach ( $cpt_settings->items as $item ) {
-			$new_field_id = $moves[ $item->field->key ] ?? null;
-
-			if ( null !== $new_field_id ) {
-				$item->field->key = Field_Settings::create_field_key( Post_Fields::GROUP_NAME, $new_field_id );
-				$item->group      = Post_Fields::GROUP_NAME;
-				$is_changed       = true;
-			}
-		}
-
-		return $is_changed;
+		return false;
 	}
 
 	public static function move_taxonomy_fields_to_post_group( Cpt_Settings $cpt_settings ): bool {
@@ -157,6 +155,33 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		}
 
 		return false;
+	}
+
+	protected function save_installation_settings(): void {
+		$this->settings_storage->set_is_collaborative_installation( true );
+
+		if ( $this->theme_store->is_active() ) {
+			$this->settings_storage->set_is_theme_storage_used( true );
+		}
+
+		$this->settings_storage->save();
+	}
+
+	protected static function move_post_group_items( Layout_Settings $layout_settings ): bool {
+		$moves      = self::get_post_group_moves();
+		$is_changed = false;
+
+		foreach ( $layout_settings->items as $item ) {
+			$new_field_id = $moves[ $item->field->key ] ?? null;
+
+			if ( is_string( $new_field_id ) ) {
+				$item->field->key = Field_Settings::create_field_key( Post_Fields::GROUP_NAME, $new_field_id );
+				$item->group      = Post_Fields::GROUP_NAME;
+				$is_changed       = true;
+			}
+		}
+
+		return $is_changed;
 	}
 
 	protected static function replace_taxonomy_items( Layout_Settings $layout_settings ): bool {
@@ -181,9 +206,12 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 
 	protected static function get_old_taxonomy_name( string $field_key ): ?string {
 		$old_prefix = '$taxonomy$|_taxonomy_';
+		$old_prefix_position = strpos( $field_key, $old_prefix );
 
-		if ( 0 === strpos( $field_key, $old_prefix ) ) {
-			return substr( $field_key, strlen( $old_prefix ) );
+		if ( 0 === $old_prefix_position ) {
+			$prefix_length = strlen( $old_prefix );
+
+			return substr( $field_key, $prefix_length );
 		}
 
 		return null;

@@ -7,7 +7,6 @@ namespace Org\Wplake\Advanced_Views\Compatibility\Edition\Migrations;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Compatibility\Edition\Core\Edition_Migration;
-use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Migration_Locker;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
@@ -35,33 +34,6 @@ final class Theme_Storage_Edition_Migration implements Edition_Migration {
 	}
 
 	public function migrate_pro_to_lite(): void {
-		if ( $this->is_deactivation_needed() ) {
-			$this->deactivate_with_lock();
-		}
-	}
-
-	protected function is_deactivation_needed(): bool {
-		return $this->settings_storage->is_theme_storage_used() &&
-			! $this->theme_storage_switcher->is_available() &&
-			$this->theme_storage_switcher->is_active();
-	}
-
-	protected function deactivate_with_lock(): void {
-		// a busy lock means a concurrent request is migrating, so just leave it to that request or a later one.
-		if ( ! Migration_Locker::acquire_lock() ) {
-			return;
-		}
-
-		try {
-			$this->deactivate_as_lock_owner();
-		} finally {
-			Migration_Locker::release_lock();
-		}
-	}
-
-	protected function deactivate_as_lock_owner(): void {
-		// a concurrent request could have done it between the check and the locking.
-		$this->settings_storage->reload();
 		$this->theme_storage_switcher->reset_folder_state();
 
 		if ( $this->is_deactivation_needed() ) {
@@ -72,5 +44,14 @@ final class Theme_Storage_Edition_Migration implements Edition_Migration {
 				array( 'is_deactivated' => $is_deactivated )
 			);
 		}
+	}
+
+	protected function is_deactivation_needed(): bool {
+		$is_used      = $this->settings_storage->is_theme_storage_used();
+		$is_available = $this->theme_storage_switcher->is_available();
+		$is_active    = $this->theme_storage_switcher->is_active();
+		$is_needed    = $is_used && ! $is_available && $is_active;
+
+		return $is_needed;
 	}
 }
