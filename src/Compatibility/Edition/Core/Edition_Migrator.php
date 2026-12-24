@@ -40,7 +40,10 @@ final class Edition_Migrator extends Actor_Base implements Actor {
 	public function set_route_hooks( Route_Detector $route_detector ): void {
 		self::add_action(
 			'wp_loaded',
-			array( $this, 'migrate_edition' ),
+			array(
+				$this,
+				'migrate_edition',
+			),
 			Version_Migrator::VERSION_COMPLETION_PRIORITY + 1
 		);
 	}
@@ -53,18 +56,15 @@ final class Edition_Migrator extends Actor_Base implements Actor {
 	}
 
 	public function migrate_edition(): void {
-		// another request may have migrated since this one loaded the settings.
-		$this->settings_storage->reload();
-
-		// a busy lock means a concurrent request is migrating, so just leave it to that request or a later one.
-		$is_lock_acquired = $this->is_edition_changed() && Migration_Locker::acquire_lock();
+		/**
+		 * Checked against the loaded settings first, so ordinary requests don't pay for the lock and reload.
+		 * A busy lock means a concurrent request is migrating, so it's left to that request or a later one.
+		 */
+		$is_lock_acquired = $this->is_edition_changed() &&
+			Migration_Locker::acquire_lock();
 
 		if ( $is_lock_acquired ) {
-			try {
-				$this->migrate_as_lock_owner();
-			} finally {
-				Migration_Locker::release_lock();
-			}
+			$this->migrate_with_lock();
 		}
 	}
 
@@ -81,8 +81,22 @@ final class Edition_Migrator extends Actor_Base implements Actor {
 		return $adjusted_edition !== $current_edition;
 	}
 
+	protected function migrate_with_lock(): void {
+		try {
+			// another request may have migrated since this one loaded the settings.
+			$this->settings_storage->reload();
+
+			if ( $this->is_edition_changed() ) {
+				$this->migrate_as_lock_owner();
+			}
+		} finally {
+			Migration_Locker::release_lock();
+		}
+	}
+
 	protected function migrate_as_lock_owner(): void {
-		$current_edition  = $this->get_current_edition();
+		$current_edition = $this->get_current_edition();
+
 		$previous_edition = $this->settings_storage->get_edition();
 		$is_known_change  = strlen( $previous_edition ) > 0;
 
@@ -96,11 +110,15 @@ final class Edition_Migrator extends Actor_Base implements Actor {
 
 	protected function run_edition_migrations( string $edition ): void {
 		foreach ( $this->edition_migrations as $edition_migration ) {
-			if ( Settings_Storage::ACTIVATED_PRO_EDITION === $edition ) {
-				$edition_migration->migrate_lite_to_pro();
-			} else {
-				$edition_migration->migrate_pro_to_lite();
-			}
+			self::run_edition_migration( $edition_migration, $edition );
+		}
+	}
+
+	protected static function run_edition_migration( Edition_Migration $edition_migration, string $edition ): void {
+		if ( Settings_Storage::ACTIVATED_PRO_EDITION === $edition ) {
+			$edition_migration->migrate_lite_to_pro();
+		} else {
+			$edition_migration->migrate_pro_to_lite();
 		}
 	}
 }

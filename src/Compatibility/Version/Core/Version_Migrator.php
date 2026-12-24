@@ -35,7 +35,6 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	private Error_Recorder $error_recorder;
 	private Upgrade_Notice $upgrade_notice;
 	private Cache_Flusher $cache_flusher;
-	private bool $is_lock_owner;
 
 	public function __construct(
 		Plugin_Meta $plugin_meta,
@@ -50,7 +49,6 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$this->logger         = $logger;
 		$this->upgrade_notice = $upgrade_notice;
 		$this->cache_flusher  = $cache_flusher;
-		$this->is_lock_owner  = false;
 		$this->error_recorder = $error_recorder;
 
 		$this->version_migrations = array();
@@ -59,24 +57,6 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
 		// avoid requests with incomplete hooks cycle.
 		return $route_detector->is_complete_cycle_request();
-	}
-
-	public function set_route_hooks( Route_Detector $route_detector ): void {
-		// don't use 'upgrader_process_complete' hook, as user can update the plugin manually by FTP.
-		$db_version   = $this->settings->get_version();
-		$code_version = $this->plugin_meta->get_version();
-
-		/**
-		 * Run upgrade if the DB version is set, and different from the code version.
-		 * (it's unset until the plugin activation hook called, which happens later than wp_loaded)
-		 */
-		$is_db_version_set   = strlen( $db_version ) > 0;
-		$is_migration_needed = $is_db_version_set &&
-			$db_version !== $code_version;
-
-		if ( $is_migration_needed ) {
-			$this->add_migration_hooks();
-		}
 	}
 
 	public static function is_version_lower( string $version, string $target_version ): bool {
@@ -91,6 +71,13 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 
 	public static function is_valid_version( string $version ): bool {
 		return 1 === preg_match( '/^\d+\.\d+\.\d+$/', $version );
+	}
+
+	public function set_route_hooks( Route_Detector $route_detector ): void {
+		// don't use 'upgrader_process_complete' hook, as user can update the plugin manually by FTP.
+		if ( $this->is_migration_needed() ) {
+			$this->add_migration_hooks();
+		}
 	}
 
 	/**
@@ -117,10 +104,8 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	}
 
 	public function migrate_from_previous_version(): void {
-		$is_lock_acquired = Migration_Locker::acquire_lock();
-
-		if ( $is_lock_acquired ) {
-			$this->migrate_as_lock_owner();
+		if ( Migration_Locker::acquire_lock() ) {
+			$this->migrate_with_lock();
 
 			return;
 		}
@@ -130,9 +115,13 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	}
 
 	public function complete_version_migration(): void {
-		if ( $this->is_lock_owner ) {
-			$this->finish_migration();
-		}
+		$this->cache_flusher->flush_caches();
+
+		$this->update_db_plugin_version();
+
+		Migration_Locker::release_lock();
+
+		$this->logger->info( 'Version upgrade is complete' );
 	}
 
 	public function migrate_from_version( string $from_version ): void {
@@ -153,8 +142,47 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$this->upgrade_notice->setup_upgrade_notice( $version_migrations );
 	}
 
+	/**
+	 * The DB version is unset until the plugin activation hook is called, which happens later than wp_loaded.
+	 */
+	protected function is_migration_needed(): bool {
+		$db_version   = $this->settings->get_version();
+		$code_version = $this->plugin_meta->get_version();
+
+		$is_db_version_set   = strlen( $db_version ) > 0;
+		$is_migration_needed = $is_db_version_set &&
+			$db_version !== $code_version;
+
+		return $is_migration_needed;
+	}
+
+	protected function migrate_with_lock(): void {
+		// another request may have migrated since this one loaded the settings.
+		$this->settings->reload();
+
+		if ( $this->is_migration_needed() ) {
+			$this->migrate_as_lock_owner();
+		} else {
+			Migration_Locker::release_lock();
+		}
+	}
+
 	protected function migrate_as_lock_owner(): void {
-		$this->is_lock_owner = true;
+		/**
+		 * Hooked here, so only the lock owner completes the upgrade.
+		 *
+		 * Running lately, inside the "wp_loaded" hook ensures all migration hooks are called.
+		 * Plus, we ensure that migration wasn't interrupted by some redirect or another request-breaker:
+		 * otherwise, we don't save the new version and will have another migration.
+		 */
+		self::add_action(
+			'wp_loaded',
+			array(
+				$this,
+				'complete_version_migration',
+			),
+			self::VERSION_COMPLETION_PRIORITY
+		);
 
 		// previous error logs are not relevant anymore.
 		$this->error_recorder->clear_error_logs();
@@ -163,17 +191,6 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$previous_version = $this->settings->get_version();
 
 		$this->migrate_from_version( $previous_version );
-	}
-
-	protected function finish_migration(): void {
-		$this->cache_flusher->flush_caches();
-
-		$this->update_db_plugin_version();
-
-		Migration_Locker::release_lock();
-		$this->is_lock_owner = false;
-
-		$this->logger->info( 'Version upgrade is complete' );
 	}
 
 	/**
@@ -210,18 +227,6 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 			// with the priority higher than in the Data_Vendors.
 			Field_Provider_Cluster::PLUGINS_LOADED_HOOK_PRIORITY + 1
 		);
-
-		/**
-		 * Running lately, inside the "wp_loaded" hook ensures all migration hooks are called.
-		 *
-		 * Plus, we ensure that migration wasn't interrupted by some redirect or another request-breaker:
-		 * otherwise, we don't save the new version and will have another migration.
-		 */
-		self::add_action(
-			'wp_loaded',
-			array( $this, 'complete_version_migration' ),
-			self::VERSION_COMPLETION_PRIORITY
-		);
 	}
 
 	/**
@@ -253,8 +258,10 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 			self::get_version_numbers( $version ) :
 			array();
 
+		$numbers_count = count( $numbers );
+
 		// check for IDE.
-		return 3 === count( $numbers ) ?
+		return 3 === $numbers_count ?
 			$numbers :
 			null;
 	}
