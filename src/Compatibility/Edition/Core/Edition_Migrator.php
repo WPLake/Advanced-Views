@@ -10,6 +10,7 @@ use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Version_Migrator;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
+use Org\Wplake\Advanced_Views\Plugin\Plugin;
 
 /**
  * Runs the edition migrations on every request, once the version migration is complete.
@@ -19,8 +20,10 @@ final class Edition_Migrator extends Actor_Base implements Actor {
 	 * @var Edition_Migration[]
 	 */
 	private array $edition_migrations;
+	private Plugin $plugin;
 
-	public function __construct() {
+	public function __construct( Plugin $plugin ) {
+		$this->plugin             = $plugin;
 		$this->edition_migrations = array();
 	}
 
@@ -45,8 +48,15 @@ final class Edition_Migrator extends Actor_Base implements Actor {
 	}
 
 	public function migrate_edition(): void {
+		// an inactive license counts as Lite.
+		$is_pro = $this->plugin->is_activated_pro();
+
 		foreach ( $this->edition_migrations as $edition_migration ) {
-			$edition_migration->migrate_edition();
+			if ( $is_pro ) {
+				$edition_migration->migrate_lite_to_pro();
+			} else {
+				$edition_migration->migrate_pro_to_lite();
+			}
 		}
 	}
 }

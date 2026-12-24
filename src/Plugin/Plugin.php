@@ -23,7 +23,7 @@ class Plugin extends Actor_Base implements Actor {
 	const PRODUCT_SLUG   = 'acf-views';
 	const REST_NAMESPACE = 'advanced_views/v1';
 
-	protected bool $is_pro_version = false;
+	protected bool $is_pro_edition = false;
 	private bool $is_switching_versions;
 
 	private Options_Storage $options;
@@ -185,8 +185,8 @@ class Plugin extends Actor_Base implements Actor {
 		return $label;
 	}
 
-	public function is_pro_version(): bool {
-		return $this->is_pro_version;
+	public function is_pro_edition(): bool {
+		return $this->is_pro_edition;
 	}
 
 	public function maybe_show_compatibility_warnings(): void {

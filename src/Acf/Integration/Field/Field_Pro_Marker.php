@@ -85,8 +85,8 @@ final class Field_Pro_Marker extends Actor_Base implements Actor {
 	}
 
 	protected function get_pro_label( string $label ): string {
-		$is_pro_version = $this->plugin->is_pro_version();
-		$action_label   = $is_pro_version ?
+		$is_pro_edition = $this->plugin->is_pro_edition();
+		$action_label   = $is_pro_edition ?
 			esc_html__( 'Unlock Pro', 'acf-views' ) :
 			esc_html__( 'Upgrade to Pro', 'acf-views' );
 

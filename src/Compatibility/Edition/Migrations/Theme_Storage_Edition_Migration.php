@@ -30,7 +30,11 @@ final class Theme_Storage_Edition_Migration implements Edition_Migration {
 		$this->logger                 = $logger;
 	}
 
-	public function migrate_edition(): void {
+	// the theme storage is enabled back only manually.
+	public function migrate_lite_to_pro(): void {
+	}
+
+	public function migrate_pro_to_lite(): void {
 		if ( $this->is_deactivation_needed() ) {
 			$this->deactivate_with_lock();
 		}

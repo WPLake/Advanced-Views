@@ -35,7 +35,7 @@ class State_Report extends Report_Base implements Actor {
 	public function send_do_not_track_request(): void {
 		// in Pro, the setting controls the usage data, but the license key/domain pair is always sent,
 		// so we mark as inactive only for the 'Lite' version.
-		$is_active = $this->plugin->is_pro_version();
+		$is_active = $this->plugin->is_pro_edition();
 
 		$this->send_active_installation_request( $is_active );
 	}
@@ -85,7 +85,7 @@ class State_Report extends Report_Base implements Actor {
 			array(
 				'_domain'  => string( wp_parse_url( get_site_url(), PHP_URL_HOST ) ),
 				'_version' => $this->plugin_meta->get_version(),
-				'_isPro'   => $this->plugin->is_pro_version(),
+				'_isPro'   => $this->plugin->is_pro_edition(),
 			),
 			Environment_Detector::get_theme_data()
 		);

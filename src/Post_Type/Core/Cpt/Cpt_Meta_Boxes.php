@@ -47,7 +47,7 @@ abstract class Cpt_Meta_Boxes extends Actor_Base implements Actor {
 			'core'
 		);
 
-		if ( ! $this->plugin->is_pro_version() ) {
+		if ( ! $this->plugin->is_pro_edition() ) {
 			$upgrade_title = __( 'Unlock with Pro', 'acf-views' );
 
 			add_meta_box(
