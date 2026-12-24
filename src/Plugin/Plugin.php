@@ -168,12 +168,12 @@ class Plugin extends Actor_Base implements Actor {
 		self::add_action( 'pre_current_active_plugins', array( $this, 'show_plugin_deactivated_notice' ) );
 	}
 
-	public function is_pro_field_locked(): bool {
-		return true;
+	public function is_activated_pro(): bool {
+		return false;
 	}
 
 	public function get_pro_field_label( string $label ): string {
-		if ( $this->is_pro_field_locked() ) {
+		if ( ! $this->is_activated_pro() ) {
 			$parts = array(
 				$label,
 				self::get_pro_only_label(),

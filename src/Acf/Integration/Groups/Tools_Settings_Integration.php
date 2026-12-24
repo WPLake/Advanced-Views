@@ -35,13 +35,13 @@ class Tools_Settings_Integration extends Acf_Integration_Base {
 	protected function get_choices_callbacks(): array {
 		return array(
 			Tools_Settings::FIELD_EXPORT_VIEWS =>
-				fn() => $this->layouts_settings_storage->get_unique_id_with_name_items_list(),
+				fn() => $this->layouts_settings_storage->get_item_names(),
 			Tools_Settings::FIELD_EXPORT_CARDS =>
-				fn() => $this->post_selections_settings_storage->get_unique_id_with_name_items_list(),
+				fn() => $this->post_selections_settings_storage->get_item_names(),
 			Tools_Settings::FIELD_DUMP_VIEWS   =>
-				fn() => $this->layouts_settings_storage->get_unique_id_with_name_items_list(),
+				fn() => $this->layouts_settings_storage->get_item_names(),
 			Tools_Settings::FIELD_DUMP_CARDS   =>
-				fn() => $this->post_selections_settings_storage->get_unique_id_with_name_items_list(),
+				fn() => $this->post_selections_settings_storage->get_item_names(),
 			Tools_Settings::FIELD_DOWNLOAD_BACKUP_VERSION =>
 				fn() => $this->get_backup_version_choices(),
 		);

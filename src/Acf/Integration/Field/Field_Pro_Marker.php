@@ -141,7 +141,7 @@ final class Field_Pro_Marker extends Actor_Base implements Actor {
 		$has_pro_flag = key_exists( 'a-pro', $field );
 
 		return $has_pro_flag &&
-				$this->plugin->is_pro_field_locked();
+				! $this->plugin->is_activated_pro();
 	}
 
 	/**

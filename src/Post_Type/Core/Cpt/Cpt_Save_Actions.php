@@ -617,7 +617,7 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 
 	protected function save_validation_instance_to_storage( string $unique_id, ?Group $group ): void {
 		// to avoid changing fields for Unlicensed users.
-		if ( $this->plugin->is_pro_field_locked() ) {
+		if ( ! $this->plugin->is_activated_pro() ) {
 			Field_Value_Guard::reset_pro_fields( $this->cpt_settings, $group );
 		}
 

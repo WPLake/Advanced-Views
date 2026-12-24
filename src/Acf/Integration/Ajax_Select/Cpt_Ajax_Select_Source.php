@@ -19,7 +19,7 @@ final class Cpt_Ajax_Select_Source implements Ajax_Select_Source {
 	}
 
 	public function get_items(): array {
-		return $this->settings_storage->get_unique_id_with_name_items_list();
+		return $this->settings_storage->get_item_names();
 	}
 
 	public function get_add_new_url(): string {

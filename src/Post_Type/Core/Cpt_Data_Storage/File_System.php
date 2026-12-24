@@ -8,22 +8,16 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Loggable_Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Post_Selection_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Utils\WP_Filesystem_Factory;
-use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Filesystem_Base;
 
-use function Org\Wplake\Advanced_Views\Template\Html\tag;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 defined( 'ABSPATH' ) || exit;
 
 class File_System extends Loggable_Actor implements Actor {
-	private static bool $is_fs_not_writable_notice_shown = false;
-
 	/**
 	 * For cache purposes.
 	 *
@@ -36,8 +30,8 @@ class File_System extends Loggable_Actor implements Actor {
 	private bool $is_base_folder_resolved;
 	private string $items_folder_name;
 	private ?WP_Filesystem_Base $wp_filesystem_base;
-	protected Html_Renderer $html_renderer;
 	private Plugin $plugin;
+	private Folder_Write_Checker $write_checker;
 
 	public function __construct(
 		Logger $logger,
@@ -55,8 +49,8 @@ class File_System extends Loggable_Actor implements Actor {
 		$this->is_base_folder_resolved = $this->is_external_base_folder;
 		$this->is_read_item_folders    = false;
 		$this->wp_filesystem_base      = null;
-		$this->html_renderer           = $html_renderer;
 		$this->plugin                  = $plugin;
+		$this->write_checker           = new Folder_Write_Checker( $html_renderer );
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -236,7 +230,7 @@ class File_System extends Loggable_Actor implements Actor {
 	 * Whether the theme storage may be switched: a Pro feature, requiring an active license.
 	 */
 	public function is_available(): bool {
-		return ! $this->plugin->is_pro_field_locked();
+		return $this->plugin->is_activated_pro();
 	}
 
 	/**
@@ -267,7 +261,9 @@ class File_System extends Loggable_Actor implements Actor {
 	}
 
 	protected function protect_base_folder( string $base_folder, ?Route_Detector $route_detector ): void {
-		$is_check_failed = $this->is_writable_check_failed( $route_detector );
+		// null if called from the SettingsPage.
+		$is_check_failed = $route_detector instanceof Route_Detector &&
+			Folder_Write_Checker::is_write_check_failed( $base_folder, $route_detector );
 
 		if ( ! $is_check_failed ) {
 			$this->create_protection_files( $base_folder );
@@ -275,7 +271,7 @@ class File_System extends Loggable_Actor implements Actor {
 			return;
 		}
 
-		$this->show_folder_is_not_writable_warning();
+		$this->write_checker->show_warning( $base_folder );
 	}
 
 	protected function resolve_base_folder(): void {
@@ -543,20 +539,6 @@ class File_System extends Loggable_Actor implements Actor {
 		return join( '/', $parts );
 	}
 
-	protected function is_writable_check_failed( ?Route_Detector $route_detector ): bool {
-		// null if called from the SettingsPage.
-		$is_checked = $route_detector instanceof Route_Detector &&
-			self::is_list_route( $route_detector );
-
-		if ( $is_checked ) {
-			$is_writable = $this->is_base_folder_writable();
-
-			return ! $is_writable;
-		}
-
-		return false;
-	}
-
 	protected function create_protection_files( string $base_folder ): void {
 		$wp_filesystem  = $this->get_wp_filesystem();
 		$htaccess_file  = sprintf( '%s/.htaccess', $base_folder );
@@ -579,83 +561,6 @@ class File_System extends Loggable_Actor implements Actor {
 		}
 	}
 
-	protected function show_folder_is_not_writable_warning(): void {
-		$print_notice = function (): void {
-			// it's going to be checked in both CPTs, but we need only one notice.
-			if ( false === self::$is_fs_not_writable_notice_shown ) {
-				$this->print_not_writable_notice();
-			}
-		};
-
-		self::add_action( 'admin_notices', $print_notice );
-	}
-
-	protected function print_not_writable_notice(): void {
-		self::$is_fs_not_writable_notice_shown = true;
-
-		$notice = $this->compose_not_writable_notice();
-
-		$this->html_renderer->print_html( $notice );
-	}
-
-	protected function compose_not_writable_notice(): Html_Tag {
-		$not_writable_label = __( 'The theme storage directory is not writable.', 'acf-views' );
-		$base_folder        = $this->get_base_folder();
-		$not_writable_text  = sprintf(
-			'%s (path = %s)',
-			$not_writable_label,
-			$base_folder
-		);
-		$permissions_label  = __( 'Check and fix file permissions to work with Views and Cards.', 'acf-views' );
-		$warning_label      = __(
-			'Note: Do not disable the Theme storage feature before fixing it, otherwise your data will be lost.',
-			'acf-views'
-		);
-
-		$line_break = tag( 'br' );
-		$paragraph  = tag( 'p' )
-			->content(
-				$not_writable_text,
-				$line_break,
-				$permissions_label,
-				$line_break,
-				$warning_label
-			);
-
-		return tag( 'div' )
-			->attributes( array( 'class' => 'notice notice-error' ) )
-			->content( $paragraph );
-	}
-
-	protected function is_base_folder_writable(): bool {
-		$base_folder   = $this->get_base_folder();
-		$test_file     = sprintf( '%s/test.txt', $base_folder );
-		$wp_filesystem = $this->get_wp_filesystem();
-
-		// the best way to check is to make test write
-		// (check of permissions or 'is_writable' is not enough, as it can be set to 777, but the folder can be owned by another user).
-
-		$is_written = false !== $wp_filesystem->put_contents( $test_file, 'test' );
-
-		if ( $is_written ) {
-			$content = $wp_filesystem->get_contents( $test_file );
-
-			$is_writable = 'test' === $content;
-
-			$is_removed = $wp_filesystem->delete( $test_file );
-
-			$is_confirmed = $is_writable &&
-				$is_removed;
-
-			return $is_confirmed;
-		}
-
-		return false;
-	}
-
-	/**
-	 * @param string[] $field_files
-	 */
 	protected function delete_files_from_item_folder( string $item_folder, array $field_files ): void {
 		$wp_filesystem    = $this->get_wp_filesystem();
 		$item_folder_path = $this->get_item_folder_path( $item_folder );
@@ -713,20 +618,5 @@ class File_System extends Loggable_Actor implements Actor {
 		}
 
 		return $item_folders;
-	}
-
-	/**
-	 * Checked only for the list screens (for better performance).
-	 */
-	protected static function is_list_route( Route_Detector $route_detector ): bool {
-		$layout_cpt_name    = Hard_Layout_Cpt::cpt_name();
-		$selection_cpt_name = Hard_Post_Selection_Cpt::cpt_name();
-
-		$is_layout_list    = $route_detector->is_cpt_admin_route( $layout_cpt_name, Route_Detector::CPT_LIST );
-		$is_selection_list = $route_detector->is_cpt_admin_route( $selection_cpt_name, Route_Detector::CPT_LIST );
-
-		$is_list = $is_layout_list || $is_selection_list;
-
-		return $is_list;
 	}
 }

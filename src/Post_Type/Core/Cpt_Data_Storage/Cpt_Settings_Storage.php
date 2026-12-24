@@ -18,7 +18,7 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 	/**
 	 * @return array<string,string>
 	 */
-	public function get_unique_id_with_name_items_list(): array {
+	public function get_item_names(): array {
 		$list     = array();
 		$post_ids = $this->get_db_management()
 			->get_post_ids();

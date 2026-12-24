@@ -7,7 +7,6 @@ namespace Org\Wplake\Advanced_Views\Plugin\Settings;
 
 use Exception;
 use Org\Wplake\Advanced_Views\Acf\Acf_Utils;
-use Org\Wplake\Advanced_Views\Acf\Groups\Git_Repository;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Group;
 use Org\Wplake\Advanced_Views\Acf\Groups\Plugin_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\State_Report;
@@ -36,7 +35,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 	private Layout_Settings_Storage $layouts_settings_storage;
 	private Theme_Storage_Switcher $theme_storage_switcher;
 	private string $saved_message;
-	private Git_Repository $git_repository;
+	private Settings_Form_Mapper $form_mapper;
 	private State_Report $state_report;
 	private Engines_Storage $engines_storage;
 
@@ -46,7 +45,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 		Settings_Storage $settings_storage,
 		Layout_Settings_Storage $layouts_settings_storage,
 		Theme_Storage_Switcher $theme_storage_switcher,
-		Git_Repository $git_repository,
+		Settings_Form_Mapper $form_mapper,
 		State_Report $state_report,
 		Engines_Storage $engines_storage
 	) {
@@ -58,7 +57,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 		$this->layouts_settings_storage         = $layouts_settings_storage;
 		$this->theme_storage_switcher           = $theme_storage_switcher;
 		$this->saved_message                    = '';
-		$this->git_repository                   = $git_repository->getDeepClone();
+		$this->form_mapper                      = $form_mapper;
 		$this->state_report                     = $state_report;
 		$this->engines_storage                  = $engines_storage;
 	}
@@ -194,7 +193,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 	}
 
 	protected function inject_values(): void {
-		$acf_field_values = $this->get_acf_field_values();
+		$acf_field_values = $this->form_mapper->get_acf_field_values();
 
 		$load_value = function ( $value, $post_id, $field ) use ( $acf_field_values ) {
 			// extra check, as probably it's about another post.
@@ -228,7 +227,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 		// resolve before the storage is updated.
 		$is_do_not_track_request_needed = $this->is_do_not_track_request_needed();
 
-		$this->update_settings_storage();
+		$this->form_mapper->update_storage();
 
 		// send only after the setting is updated.
 		if ( $is_do_not_track_request_needed ) {
@@ -255,39 +254,6 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 		return $is_needed;
 	}
 
-	protected function update_settings_storage(): void {
-		$this->settings_storage->set_is_dev_mode( $this->settings->is_dev_mode );
-		$this->settings_storage->set_live_reload_interval_seconds( $this->settings->live_reload_interval_seconds );
-		$this->settings_storage->set_live_reload_inactive_delay_seconds( $this->settings->live_reload_inactive_delay_seconds );
-		$this->settings_storage->set_template_engine( $this->settings->template_engine );
-		$this->settings_storage->set_web_components_type( $this->settings->web_components_type );
-		$this->settings_storage->set_classes_generation( $this->settings->classes_generation );
-		$this->settings_storage->set_is_cpt_admin_optimization_enabled( $this->settings->is_cpt_admin_optimization_enabled );
-		$this->settings_storage->set_sass_template( $this->settings->sass_template );
-		$this->settings_storage->set_is_automatic_reports_disabled( $this->settings->is_automatic_reports_disabled );
-
-		$git_repositories = $this->get_git_repositories_data();
-
-		$this->settings_storage->set_git_repositories( $git_repositories );
-	}
-
-	/**
-	 * @return array<int, array{id:string,accessToken:string, name:string}>
-	 */
-	protected function get_git_repositories_data(): array {
-		$git_repositories = array();
-
-		foreach ( $this->settings->git_repositories as $git_repository ) {
-			$git_repositories[] = array(
-				'id'          => $git_repository->id,
-				'accessToken' => $git_repository->access_token,
-				'name'        => $git_repository->name,
-			);
-		}
-
-		return $git_repositories;
-	}
-
 	protected function redirect_with_message(): void {
 		$query_args   = array(
 			'message'       => 1,
@@ -297,93 +263,6 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 
 		wp_safe_redirect( $redirect_url );
 		exit;
-	}
-
-	/**
-	 * @return array<string,mixed>
-	 */
-	protected function get_acf_field_values(): array {
-		$acf_field_values = array();
-		$field_values     = $this->get_field_values();
-
-		foreach ( $field_values as $field_name => $value ) {
-			$acf_field_name = Plugin_Settings::getAcfFieldName( $field_name );
-
-			$acf_field_values[ $acf_field_name ] = $value;
-		}
-
-		return $acf_field_values;
-	}
-
-	/**
-	 * @return array<string,mixed>
-	 */
-	protected function get_field_values(): array {
-		$is_fs_active = $this->layouts_settings_storage->get_file_system()
-			->is_active();
-
-		return array(
-			Plugin_Settings::FIELD_IS_DEV_MODE            => $this->settings_storage->is_dev_mode(),
-			Plugin_Settings::FIELD_IS_FILE_SYSTEM_STORAGE => $is_fs_active,
-			Plugin_Settings::FIELD_GIT_REPOSITORIES       => $this->resolve_git_repositories(),
-			Plugin_Settings::FIELD_IS_AUTOMATIC_REPORTS_DISABLED => $this->settings_storage->is_automatic_reports_disabled(),
-			Plugin_Settings::FIELD_TEMPLATE_ENGINE        => $this->settings_storage->get_template_engine(),
-			Plugin_Settings::FIELD_WEB_COMPONENTS_TYPE    => $this->settings_storage->get_web_component_type(),
-			Plugin_Settings::FIELD_CLASSES_GENERATION     => $this->settings_storage->get_classes_generation(),
-			Plugin_Settings::FIELD_IS_CPT_ADMIN_OPTIMIZATION_ENABLED => $this->settings_storage->is_cpt_admin_optimization_enabled(),
-			Plugin_Settings::FIELD_SASS_TEMPLATE          => $this->settings_storage->get_sass_code(),
-			Plugin_Settings::FIELD_LIVE_RELOAD_INTERVAL_SECONDS => $this->settings_storage->get_live_reload_interval_seconds(),
-			Plugin_Settings::FIELD_LIVE_RELOAD_INACTIVE_DELAY_SECONDS => $this->settings_storage->get_live_reload_inactive_delay_seconds(),
-		);
-	}
-
-	/**
-	 * @return mixed[]
-	 */
-	protected function resolve_git_repositories(): array {
-		$this->settings->git_repositories = $this->create_git_repositories();
-
-		$field_name = Plugin_Settings::getAcfFieldName( Plugin_Settings::FIELD_GIT_REPOSITORIES );
-		$values     = $this->settings->getFieldValues();
-		$value      = $values[ $field_name ] ?? array();
-
-		$value = is_array( $value ) ?
-			Group::convertRepeaterFieldValues(
-				$field_name,
-				$value,
-				false
-			) :
-			array();
-
-		$this->settings->git_repositories = array();
-
-		return $value;
-	}
-
-
-	/**
-	 * @return Git_Repository[]
-	 */
-	protected function create_git_repositories(): array {
-		$repositories_data = $this->settings_storage->get_git_repositories();
-
-		return array_map(
-			fn( array $repository_data ): Git_Repository => $this->create_git_repository( $repository_data ),
-			$repositories_data
-		);
-	}
-
-	/**
-	 * @param array<string,string> $repository_data
-	 */
-	protected function create_git_repository( array $repository_data ): Git_Repository {
-		$git_repository = $this->git_repository->getDeepClone();
-
-		$git_repository->id           = string( $repository_data, 'id' );
-		$git_repository->access_token = string( $repository_data, 'accessToken' );
-		$git_repository->name         = string( $repository_data, 'name' );
-
-		return $git_repository;
 	}
 
 	protected function switch_fs_storage(): void {
