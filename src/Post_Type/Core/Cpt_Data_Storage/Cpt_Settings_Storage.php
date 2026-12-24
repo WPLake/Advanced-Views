@@ -15,43 +15,169 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 	 */
 	abstract public function reset_cache(): self;
 
-	protected function reset_item_lists(): void {
-		$this->get_db_management()->reset_post_ids();
-		$this->get_file_system()->reset_item_folders();
-	}
-
 	/**
 	 * @return array<string,string>
 	 */
 	public function get_unique_id_with_name_items_list(): array {
-		$list = array();
+		$list     = array();
+		$post_ids = $this->get_db_management()
+			->get_post_ids();
 
-		foreach ( $this->get_db_management()->get_post_ids() as $unique_id => $post_id ) {
-			// use get_the_title if post is available,
-			// as it's better than parsing the whole json and create items for the title only.
-			$list[ $unique_id ] = 0 !== $post_id ?
-				get_the_title( $post_id ) :
-				$this->get( $unique_id )->title;
+		foreach ( $post_ids as $unique_id => $post_id ) {
+			$list[ $unique_id ] = $this->get_item_name( $unique_id, $post_id );
 		}
 
 		return $list;
 	}
 
 	public function activate_file_system_storage(): void {
-		$post_ids = array();
+		$post_ids = $this->save_items_to_file_system();
+
+		$this->clear_post_contents( $post_ids );
+
+		$this->get_logger()
+			->debug( 'activated theme storage' );
+	}
+
+	public function deactivate_file_system_storage(): void {
+		// without the trashed items, as we don't have them in the FS.
+		$post_ids = $this->get_db_management()
+			->get_post_ids();
+
+		foreach ( $post_ids as $unique_id => $post_id ) {
+			$this->save_item_to_database( $unique_id, $post_id );
+		}
+
+		$this->get_logger()
+			->debug( 'deactivated theme storage' );
+	}
+
+	public function delete_db_only_items(): void {
+		$removed_items = $this->delete_db_only_posts();
+		$removed_count = count( $removed_items );
+
+		if ( $removed_count > 0 ) {
+			$this->get_logger()
+				->info( 'deleted db only items', $removed_items );
+		}
+	}
+
+	public function rewrite_links_md_for_all_items(): void {
+		$post_ids = $this->get_db_management()
+			->get_post_ids();
+
+		foreach ( $post_ids as $unique_id => $post_id ) {
+			$cpt_data        = $this->get( $unique_id );
+			$short_unique_id = $cpt_data->get_unique_id( true );
+			// bulkRefresh updates only environment sensitive items (like links.md).
+			$fs_field_values = $this->get_fs_fields()
+				->get_fs_field_values( $cpt_data, true );
+
+			$this->get_file_system()
+				->write_fields_to_fs(
+					$short_unique_id,
+					$cpt_data->title,
+					$fs_field_values
+				);
+		}
+	}
+
+	public function get_fs_only_items_count( string $search_value ): int {
+		$unique_ids = $this->get_fs_only_unique_ids( $search_value );
+
+		return count( $unique_ids );
+	}
+
+	/**
+	 * @return Cpt_Settings[]
+	 */
+	public function get_fs_only_items( string $search_value, int $page_number, int $per_page ): array {
+		$unique_ids = $this->get_fs_only_unique_ids( $search_value );
+		$items      = array_map(
+			fn( string $unique_id ): Cpt_Settings => $this->get( $unique_id ),
+			$unique_ids
+		);
+
+		return self::get_page_items( $items, $page_number, $per_page );
+	}
+
+	public function is_fs_only_item( string $unique_id ): bool {
+		$post_ids = $this->get_db_management()
+			->get_post_ids();
+
+		$is_fs_only = key_exists( $unique_id, $post_ids ) &&
+			0 === $post_ids[ $unique_id ];
+
+		return $is_fs_only;
+	}
+
+	public function delete_all_items(): void {
+		$post_ids = $this->get_db_management()
+			->get_post_ids();
+
+		foreach ( $post_ids as $unique_id => $post_id ) {
+			$cpt_data = $this->get( $unique_id );
+
+			$this->delete_and_bypass_trash( $cpt_data );
+		}
+	}
+
+	/**
+	 * @return Cpt_Settings[]
+	 */
+	public function get_all(): array {
+		$items    = array();
+		$post_ids = $this->get_db_management()
+			->get_post_ids();
+
+		foreach ( $post_ids as $unique_id => $post_id ) {
+			$items[ $unique_id ] = $this->get( $unique_id );
+		}
+
+		return $items;
+	}
+
+	protected function reset_item_lists(): void {
+		$this->get_db_management()
+			->reset_post_ids();
+		$this->get_file_system()
+			->reset_item_folders();
+	}
+
+	protected function get_item_name( string $unique_id, int $post_id ): string {
+		// use get_the_title if post is available,
+		// as it's better than parsing the whole json and create items for the title only.
+		return 0 !== $post_id ?
+			get_the_title( $post_id ) :
+			$this->get( $unique_id )->title;
+	}
+
+	/**
+	 * @return int[] post ids of the saved items
+	 */
+	protected function save_items_to_file_system(): array {
+		$saved_post_ids = array();
+		$post_ids       = $this->get_db_management()
+			->get_post_ids();
 
 		// do not include trashed items to the FS, they're DB only.
-		foreach ( $this->get_db_management()->get_post_ids() as $unique_id => $post_id ) {
+		foreach ( $post_ids as $unique_id => $post_id ) {
 			// force loading from the DB (as FS option is enabled already).
 			$cpt_data = $this->get( $unique_id, true );
 			// save to the FS.
 			$this->save( $cpt_data );
 
 			// keep the post id for the batch update.
-			$post_ids[] = $cpt_data->get_post_id();
+			$saved_post_ids[] = $cpt_data->get_post_id();
 		}
 
-		// batch update to make the post_content empty.
+		return $saved_post_ids;
+	}
+
+	/**
+	 * @param int[] $post_ids
+	 */
+	protected function clear_post_contents( array $post_ids ): void {
 		global $wpdb;
 
 		// wp doesn't support %s in the IN clause, so paste "hardy" (it's safe for integers).
@@ -63,103 +189,95 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 		foreach ( $post_ids as $post_id ) {
 			clean_post_cache( $post_id );
 		}
-
-		$this->get_logger()->debug( 'activated theme storage' );
 	}
 
-	public function deactivate_file_system_storage(): void {
-		// without the trashed items, as we don't have them in the FS.
-		foreach ( $this->get_db_management()->get_post_ids() as $unique_id => $post_id ) {
-			$cpt_data = $this->get( $unique_id );
+	protected function save_item_to_database( string $unique_id, int $post_id ): void {
+		$cpt_data = $this->get( $unique_id );
 
-			// create posts for FS-only items (otherwise we'll lose them).
-			if ( 0 === $post_id ) {
-				$this->get_db_management()->make_new_post( $unique_id, 'publish', $cpt_data->title );
-			}
-
-			// force save to the DB, as FS option is active yet.
-			$this->save( $cpt_data, true );
+		// create posts for FS-only items (otherwise we'll lose them).
+		if ( 0 === $post_id ) {
+			$this->get_db_management()
+				->make_new_post( $unique_id, 'publish', $cpt_data->title );
 		}
 
-		$this->get_logger()->debug( 'deactivated theme storage' );
-	}
-
-	public function delete_db_only_items(): void {
-		$removed_db_only_items = array();
-
-		foreach ( $this->get_db_management()->get_post_ids() as $unique_id => $post_id ) {
-			$short_unique_id = explode( '_', $unique_id )[1] ?? '';
-
-			if ( '' !== $this->get_file_system()->get_item_folder_by_short_unique_id( $short_unique_id ) ) {
-				continue;
-			}
-
-			wp_delete_post( $post_id, true );
-
-			$removed_db_only_items[ $unique_id ] = $post_id;
-		}
-
-		if ( array() !== $removed_db_only_items ) {
-			$this->get_logger()->info( 'deleted db only items', $removed_db_only_items );
-		}
-	}
-
-	public function rewrite_links_md_for_all_items(): void {
-		foreach ( $this->get_db_management()->get_post_ids() as $unique_id => $post_id ) {
-			$cpt_data = $this->get( $unique_id );
-
-			$this->get_file_system()->write_fields_to_fs(
-				$cpt_data->get_unique_id( true ),
-				$cpt_data->title,
-				// bulkRefresh updates only environment sensitive items (like links.md).
-				$this->get_fs_fields()->get_fs_field_values( $cpt_data, true ),
-			);
-		}
-	}
-
-	public function get_fs_only_items_count( string $search_value ): int {
-		$fs_only_items = array_filter(
-			$this->get_db_management()->get_post_ids(),
-			function ( int $post_id, string $unique_id ) use ( $search_value ) {
-				if ( 0 !== $post_id ) {
-					return false;
-				}
-
-				if ( '' === $search_value ) {
-					return true;
-				}
-
-				$cpt_data = $this->get( $unique_id );
-
-				return false !== stripos( $cpt_data->title, $search_value );
-			},
-			ARRAY_FILTER_USE_BOTH
-		);
-
-		return count( $fs_only_items );
+		// force save to the DB, as FS option is active yet.
+		$this->save( $cpt_data, true );
 	}
 
 	/**
+	 * @return array<string,int> uniqueId => postId of the removed items
+	 */
+	protected function delete_db_only_posts(): array {
+		$removed_items = array();
+		$post_ids      = $this->get_db_management()
+			->get_post_ids();
+
+		foreach ( $post_ids as $unique_id => $post_id ) {
+			$is_db_only = $this->is_db_only_item( $unique_id );
+
+			if ( $is_db_only ) {
+				wp_delete_post( $post_id, true );
+
+				$removed_items[ $unique_id ] = $post_id;
+			}
+		}
+
+		return $removed_items;
+	}
+
+	protected function is_db_only_item( string $unique_id ): bool {
+		$unique_id_parts = explode( '_', $unique_id );
+		$short_unique_id = $unique_id_parts[1] ?? '';
+
+		$item_folder = $this->get_file_system()
+			->get_item_folder_by_short_unique_id( $short_unique_id );
+
+		return 0 === strlen( $item_folder );
+	}
+
+	/**
+	 * @return string[]
+	 */
+	protected function get_fs_only_unique_ids( string $search_value ): array {
+		$post_ids         = $this->get_db_management()
+			->get_post_ids();
+		$fs_only_post_ids = array_filter(
+			$post_ids,
+			fn( int $post_id ): bool => 0 === $post_id
+		);
+		$unique_ids       = array_keys( $fs_only_post_ids );
+
+		return array_filter(
+			$unique_ids,
+			fn( string $unique_id ): bool => $this->is_title_matching( $unique_id, $search_value )
+		);
+	}
+
+	protected function is_title_matching( string $unique_id, string $search_value ): bool {
+		$is_search_filled = strlen( $search_value ) > 0;
+
+		if ( $is_search_filled ) {
+			$cpt_data = $this->get( $unique_id );
+			$position = stripos( $cpt_data->title, $search_value );
+
+			return is_int( $position );
+		}
+
+		return true;
+	}
+
+	/**
+	 * @param Cpt_Settings[] $items
+	 *
 	 * @return Cpt_Settings[]
 	 */
-	public function get_fs_only_items( string $search_value, int $page_number, int $per_page ): array {
-		$fs_only_cpt_data_items = array();
+	protected static function get_page_items( array $items, int $page_number, int $per_page ): array {
+		$page_items = array();
 
 		$current_page_number = 1;
 		$current_counter     = 0;
 
-		foreach ( $this->get_db_management()->get_post_ids() as $unique_id => $post_id ) {
-			$cpt_data = $this->get( $unique_id );
-
-			if ( 0 !== $post_id ) {
-				continue;
-			}
-
-			if ( '' !== $search_value &&
-				false === stripos( $cpt_data->title, $search_value ) ) {
-				continue;
-			}
-
+		foreach ( $items as $item ) {
 			++$current_counter;
 
 			if ( $current_counter > $per_page ) {
@@ -167,39 +285,11 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 				++$current_page_number;
 			}
 
-			if ( $current_page_number !== $page_number ) {
-				continue;
+			if ( $current_page_number === $page_number ) {
+				$page_items[] = $item;
 			}
-
-			$fs_only_cpt_data_items[] = $cpt_data;
 		}
 
-		return $fs_only_cpt_data_items;
-	}
-
-	public function is_fs_only_item( string $unique_id ): bool {
-		$post_ids = $this->get_db_management()->get_post_ids();
-
-		return key_exists( $unique_id, $post_ids ) &&
-				0 === $post_ids[ $unique_id ];
-	}
-
-	public function delete_all_items(): void {
-		foreach ( $this->get_db_management()->get_post_ids() as $unique_id => $post_id ) {
-			$this->delete_and_bypass_trash( $this->get( $unique_id ) );
-		}
-	}
-
-	/**
-	 * @return Cpt_Settings[]
-	 */
-	public function get_all(): array {
-		$items = array();
-
-		foreach ( $this->get_db_management()->get_post_ids() as $unique_id => $post_id ) {
-			$items[ $unique_id ] = $this->get( $unique_id );
-		}
-
-		return $items;
+		return $page_items;
 	}
 }
