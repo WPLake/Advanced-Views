@@ -267,8 +267,9 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 
 	protected function switch_fs_storage(): void {
 		$is_requested = $this->settings->is_file_system_storage;
-		$is_active    = $this->layouts_settings_storage->get_file_system()
-			->is_active();
+		$file_system  = $this->layouts_settings_storage->get_file_system();
+		$theme_store  = $file_system->get_theme_store();
+		$is_active    = $theme_store->is_active();
 
 		$is_activation   = $is_requested && ! $is_active;
 		$is_deactivation = ! $is_requested && $is_active;

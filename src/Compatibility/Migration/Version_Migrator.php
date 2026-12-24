@@ -13,6 +13,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
+use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Error_Recorder;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
@@ -28,6 +29,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	 */
 	private array $version_migrations;
 	private Logger $logger;
+	private Error_Recorder $error_recorder;
 	private Upgrade_Notice $upgrade_notice;
 	private Cache_Flusher $cache_flusher;
 	private bool $is_lock_owner;
@@ -37,7 +39,8 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		Settings_Storage $settings,
 		Logger $logger,
 		Upgrade_Notice $upgrade_notice,
-		Cache_Flusher $cache_flusher
+		Cache_Flusher $cache_flusher,
+		Error_Recorder $error_recorder
 	) {
 		$this->plugin_meta    = $plugin_meta;
 		$this->settings       = $settings;
@@ -45,6 +48,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$this->upgrade_notice = $upgrade_notice;
 		$this->cache_flusher  = $cache_flusher;
 		$this->is_lock_owner  = false;
+		$this->error_recorder = $error_recorder;
 
 		$this->version_migrations = array();
 	}
@@ -73,23 +77,13 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	}
 
 	public static function is_version_lower( string $version, string $target_version ): bool {
-		$is_valid = self::is_valid_version( $version ) &&
-			self::is_valid_version( $target_version );
+		$current_numbers = self::get_version_triple( $version );
+		$target_numbers  = self::get_version_triple( $target_version );
+		$is_comparable   = is_array( $current_numbers ) &&
+			is_array( $target_numbers );
 
-		if ( $is_valid ) {
-			$current_numbers = self::get_version_numbers( $version );
-			$target_numbers  = self::get_version_numbers( $target_version );
-
-			// check for IDE.
-			$is_triple = 3 === count( $current_numbers ) &&
-				3 === count( $target_numbers );
-
-			if ( $is_triple ) {
-				return self::is_triple_lower( $current_numbers, $target_numbers );
-			}
-		}
-
-		return false;
+		return $is_comparable &&
+			self::is_triple_lower( $current_numbers, $target_numbers );
 	}
 
 	public static function is_valid_version( string $version ): bool {
@@ -160,7 +154,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$this->is_lock_owner = true;
 
 		// previous error logs are not relevant anymore.
-		$this->logger->clear_error_logs();
+		$this->error_recorder->clear_error_logs();
 
 		// all versions since 1.6.0 have a DB version record.
 		$previous_version = $this->settings->get_version();
@@ -196,7 +190,9 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	}
 
 	protected function update_db_plugin_version(): void {
-		$this->settings->set_version( $this->plugin_meta->get_version() );
+		$current_version = $this->plugin_meta->get_version();
+
+		$this->settings->set_version( $current_version );
 		$this->settings->save();
 	}
 
@@ -242,6 +238,21 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		);
 
 		return $target_migrations;
+	}
+
+	/**
+	 * @return int[]|null null for an invalid version
+	 */
+	protected static function get_version_triple( string $version ): ?array {
+		$is_valid = self::is_valid_version( $version );
+		$numbers  = $is_valid ?
+			self::get_version_numbers( $version ) :
+			array();
+
+		// check for IDE.
+		return 3 === count( $numbers ) ?
+			$numbers :
+			null;
 	}
 
 	/**

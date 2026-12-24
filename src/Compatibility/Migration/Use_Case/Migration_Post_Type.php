@@ -42,65 +42,60 @@ final class Migration_Post_Type extends Migration_Base {
 	public function replace_type_in_file_system(): void {
 		$file_system = $this->cpt_settings_storage->get_file_system();
 
-		if ( $file_system->is_active() ) {
-			$base_folder = $file_system->get_base_folder();
+		$theme_store = $file_system->get_theme_store();
+
+		if ( $theme_store->is_active() ) {
+			$base_folder = $theme_store->get_base_folder();
 
 			$this->rename_cpt_folder( $base_folder );
 		} else {
-			$this->logger->info(
-				'File system is not active, skipping folder replacement',
-				$this->get_log_args()
-			);
+			$log_args = $this->get_log_args();
+
+			$this->logger->info( 'File system is not active, skipping folder replacement', $log_args );
 		}
 	}
 
 	protected function replace_type_in_posts_table(): void {
 		global $wpdb;
 
+		$to_name   = $this->to_cpt->cpt_name();
+		$from_name = $this->from_cpt->cpt_name();
+
 		// @phpcs:ignore
-		$update_response = $wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$wpdb->posts} SET post_type = %s WHERE post_type = %s",
-				$this->to_cpt->cpt_name(),
-				$this->from_cpt->cpt_name()
-			)
-		);
+		$query = $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_type = %s WHERE post_type = %s", $to_name, $from_name );
+		// @phpcs:ignore
+		$update_response = $wpdb->query( $query );
 
 		$updated_rows_count = intval( $update_response );
+		$details            = array( 'updated_rows_count' => $updated_rows_count );
+		$log_args           = $this->get_log_args( $details );
 
-		$this->logger->info(
-			'Replaced post type in posts table.',
-			$this->get_log_args( array( 'updated_rows_count' => $updated_rows_count ) )
-		);
+		$this->logger->info( 'Replaced post type in posts table.', $log_args );
 	}
 
 	protected function rename_cpt_folder( string $base_folder ): void {
 		$wp_filesystem = WP_Filesystem_Factory::get_wp_filesystem();
 
-		$from_path = sprintf( '%s/%s', $base_folder, $this->from_cpt->folder_name() );
-		$to_path   = sprintf( '%s/%s', $base_folder, $this->to_cpt->folder_name() );
+		$from_folder = $this->from_cpt->folder_name();
+		$to_folder   = $this->to_cpt->folder_name();
+		$from_path   = sprintf( '%s/%s', $base_folder, $from_folder );
+		$to_path     = sprintf( '%s/%s', $base_folder, $to_folder );
 
 		if ( $wp_filesystem->exists( $from_path ) ) {
 			$wp_filesystem->move( $from_path, $to_path );
 
-			$this->logger->info(
-				'Renamed folder in file system.',
-				$this->get_log_args(
-					array(
-						'from_path' => $from_path,
-						'to_path'   => $to_path,
-					)
-				)
+			$details  = array(
+				'from_path' => $from_path,
+				'to_path'   => $to_path,
 			);
+			$log_args = $this->get_log_args( $details );
+
+			$this->logger->info( 'Renamed folder in file system.', $log_args );
 		} else {
-			$this->logger->info(
-				'Skipping folder renaming: folder does not exist.',
-				$this->get_log_args(
-					array(
-						'from_path' => $from_path,
-					)
-				)
-			);
+			$details  = array( 'from_path' => $from_path );
+			$log_args = $this->get_log_args( $details );
+
+			$this->logger->info( 'Skipping folder renaming: folder does not exist.', $log_args );
 		}
 	}
 

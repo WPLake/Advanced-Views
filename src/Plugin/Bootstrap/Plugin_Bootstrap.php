@@ -10,6 +10,7 @@ use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Theme_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\State_Report;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\Usage_Report;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
+use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Error_Recorder;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Core\Module\Bootstrap_Base;
 use Org\Wplake\Advanced_Views\Plugin\Environment\Plugin_Environment;
@@ -21,12 +22,12 @@ use Org\Wplake\Advanced_Views\Plugin\Utils\Cache_Flusher;
 use Org\Wplake\Advanced_Views\Plugin\Utils\WP_Html_Escaper;
 use Org\Wplake\Advanced_Views\Template\Html\Escaping\Html_Escaper;
 
-class Plugin_Bootstrap extends Bootstrap_Base {
+final class Plugin_Bootstrap extends Bootstrap_Base {
 	public static function get_type_definitions(): array {
-				return array(
-					Cpt_Theme_Settings::class => Settings_Storage::class,
-					Html_Escaper::class       => WP_Html_Escaper::class,
-				);
+		return array(
+			Cpt_Theme_Settings::class => Settings_Storage::class,
+			Html_Escaper::class       => WP_Html_Escaper::class,
+		);
 	}
 
 	public static function get_instance_factories( Instance_Container $container ): array {
@@ -34,6 +35,7 @@ class Plugin_Bootstrap extends Bootstrap_Base {
 
 		return array(
 			Logger::class             => fn() => $factory->logger(),
+			Error_Recorder::class     => fn() => Plugin_Factory::error_recorder(),
 			Plugin::class             => fn() => $factory->plugin(),
 			Cache_Flusher::class      => fn() => $factory->cache_flusher(),
 			Usage_Report::class       => fn() => $factory->usage_report(),
@@ -54,7 +56,7 @@ class Plugin_Bootstrap extends Bootstrap_Base {
 		$factory = $container->resolve( Plugin_Factory::class );
 
 		return array(
-			Logger::class              => fn() => $container->resolve( Logger::class ),
+			Error_Recorder::class      => fn() => $container->resolve( Error_Recorder::class ),
 			Plugin_Environment::class  => fn() => $container->resolve( Plugin_Environment::class ),
 			Plugin_Translations::class => fn() => $factory->plugin_translations(),
 		);

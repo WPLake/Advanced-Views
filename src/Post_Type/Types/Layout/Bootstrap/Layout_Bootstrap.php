@@ -10,7 +10,6 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Plugin\Core\Module\Bootstrap_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Assets_Reducer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Gutenberg_Editor_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Repeater_Field_Settings;
@@ -23,7 +22,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Table\Layout_Cpt_Table;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layout_Shortcode_Renderer;
 
-class Layout_Bootstrap extends Bootstrap_Base {
+final class Layout_Bootstrap extends Bootstrap_Base {
 	public static function get_instance_factories( Instance_Container $container ): array {
 		return array(
 			Layout_Settings::class         => fn() => $container->resolve( Layout_Cpt_Factory::class )
@@ -56,8 +55,6 @@ class Layout_Bootstrap extends Bootstrap_Base {
 		return array(
 			Cpt_Gutenberg_Editor_Settings::class => fn() => $factory->editor_settings(),
 			Cpt_Assets_Reducer::class            => fn() => $factory->assets_reducer(),
-			File_System::class                   => fn() => $container->resolve( Layout_Settings_Storage::class )
-				->get_file_system(),
 		);
 	}
 }

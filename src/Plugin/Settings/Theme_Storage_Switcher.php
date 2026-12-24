@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Plugin\Settings;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
 
@@ -29,7 +30,7 @@ final class Theme_Storage_Switcher {
 	}
 
 	public function is_available(): bool {
-		return $this->layouts_settings_storage->get_file_system()
+		return $this->get_theme_store()
 			->is_available();
 	}
 
@@ -37,16 +38,14 @@ final class Theme_Storage_Switcher {
 	 * @return bool false when the storage folder can't be created
 	 */
 	public function activate(): bool {
-		$file_system        = $this->layouts_settings_storage->get_file_system();
-		$target_base_folder = $file_system->get_target_base_folder();
-		$wp_filesystem      = $file_system->get_wp_filesystem();
+		$theme_store       = $this->get_theme_store();
+		$target_base_folder = $theme_store->get_target_base_folder();
+		$wp_filesystem      = $theme_store->get_wp_filesystem();
 		$is_folder_created  = false !== $wp_filesystem->mkdir( $target_base_folder, 0755 );
 
 		if ( $is_folder_created ) {
 			// set, as the folder was just created.
-			$file_system->set_base_folder();
-			$this->post_selections_settings_storage->get_file_system()
-				->set_base_folder();
+			$theme_store->set_base_folder();
 
 			$this->layouts_settings_storage->activate_file_system_storage();
 			$this->post_selections_settings_storage->activate_file_system_storage();
@@ -65,10 +64,10 @@ final class Theme_Storage_Switcher {
 	 * @return bool false when the storage is off already, or the folder can't be removed
 	 */
 	public function hard_deactivate(): bool {
-		$file_system = $this->layouts_settings_storage->get_file_system();
+		$theme_store = $this->get_theme_store();
 
 		return $this->deactivate_storage(
-			fn() => $file_system->remove_base_folder()
+			fn() => $theme_store->remove_base_folder()
 		);
 	}
 
@@ -79,11 +78,11 @@ final class Theme_Storage_Switcher {
 	 * @return bool false when the storage is off already, or the folder can't be renamed
 	 */
 	public function soft_deactivate(): bool {
-		$file_system = $this->layouts_settings_storage->get_file_system();
-		$request_id  = $this->logger->get_request_id();
+		$theme_store = $this->get_theme_store();
+		$request_id   = $this->logger->get_request_id();
 
 		return $this->deactivate_storage(
-			fn() => $file_system->archive_base_folder( $request_id )
+			fn() => $theme_store->archive_base_folder( $request_id )
 		);
 	}
 
@@ -91,10 +90,9 @@ final class Theme_Storage_Switcher {
 	 * @param callable(): bool $dispose_folder
 	 */
 	protected function deactivate_storage( callable $dispose_folder ): bool {
-		$is_active = $this->layouts_settings_storage->get_file_system()
-			->is_active();
+		$theme_store = $this->get_theme_store();
 
-		if ( $is_active ) {
+		if ( $theme_store->is_active() ) {
 			return $this->import_and_dispose( $dispose_folder );
 		}
 
@@ -119,7 +117,15 @@ final class Theme_Storage_Switcher {
 		return $is_disposed;
 	}
 
+	protected function get_theme_store(): Theme_Store {
+		return $this->layouts_settings_storage->get_file_system()
+			->get_theme_store();
+	}
+
 	protected function reset_storage_caches(): void {
+		$this->get_theme_store()
+			->reset_base_folder();
+
 		$storages = array(
 			$this->layouts_settings_storage,
 			$this->post_selections_settings_storage,
@@ -127,7 +133,7 @@ final class Theme_Storage_Switcher {
 
 		foreach ( $storages as $storage ) {
 			$storage->get_file_system()
-				->reset_base_folder();
+				->reset_item_folders();
 			$storage->reset_cache();
 		}
 	}

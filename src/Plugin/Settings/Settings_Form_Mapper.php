@@ -71,8 +71,9 @@ final class Settings_Form_Mapper {
 	 * @return array<string,mixed>
 	 */
 	protected function get_field_values(): array {
-		$is_fs_active = $this->layouts_settings_storage->get_file_system()
-			->is_active();
+		$file_system  = $this->layouts_settings_storage->get_file_system();
+		$theme_store  = $file_system->get_theme_store();
+		$is_fs_active = $theme_store->is_active();
 
 		return array(
 			Plugin_Settings::FIELD_IS_DEV_MODE            => $this->settings_storage->is_dev_mode(),

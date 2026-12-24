@@ -16,6 +16,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Fs_Only_Tab;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Row_Title_Printer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Db_Management;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Table\Layout_Cpt_Table;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Fs_Fields;
@@ -92,15 +93,18 @@ final class Layout_Tabs_Factory extends Factory_Base {
 		$folder_name    = $layout_cpt->folder_name();
 		$pre_built_path = $plugin_meta->get_root_path( 'pre_built' );
 		$plugin         = $this->resolve( Plugin::class );
-		$file_system    = new File_System(
-			$logger,
-			$folder_name,
+		$theme_store    = new Theme_Store(
 			$html_renderer,
 			$plugin,
 			$pre_built_path
 		);
-		$fs_fields      = new Layout_Fs_Fields( $engines_storage );
-		$db_management  = new Db_Management(
+		$file_system = new File_System(
+			$logger,
+			$folder_name,
+			$theme_store
+		);
+		$fs_fields     = new Layout_Fs_Fields( $engines_storage );
+		$db_management = new Db_Management(
 			$logger,
 			$file_system,
 			$layout_cpt,

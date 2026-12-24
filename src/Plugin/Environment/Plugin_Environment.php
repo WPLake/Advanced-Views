@@ -83,6 +83,7 @@ final class Plugin_Environment implements Actor {
 
 	public function prepare_environment(): void {
 		$is_initial_setup = $this->set_initial_plugin_version();
+
 		$this->template_engines->create_templates_dir();
 
 		$this->state_report->plugin_activated();
@@ -105,15 +106,7 @@ final class Plugin_Environment implements Actor {
 
 		$this->template_engines->remove_templates_dir();
 
-		// do not check for a security token, as the deactivation plugin link contains it,
-		// and WP already has checked it.
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$is_delete_data = key_exists( 'advanced-views-delete-data', $_GET ) &&
-		                  // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-							'yes' === $_GET['advanced-views-delete-data'];
-
-		if ( $is_delete_data ) {
+		if ( self::is_data_deletion_requested() ) {
 			$this->delete_data();
 		}
 	}
@@ -126,11 +119,10 @@ final class Plugin_Environment implements Actor {
 		$this->cpt_backup->delete_all_backups();
 
 		foreach ( $this->file_systems as $file_system ) {
-			if ( $file_system->is_active() ) {
-				$base_folder = $file_system->get_base_folder();
+			$theme_store = $file_system->get_theme_store();
 
-				$file_system->get_wp_filesystem()
-							->rmdir( $base_folder, true );
+			if ( $theme_store->is_active() ) {
+				$theme_store->remove_base_folder();
 			}
 		}
 
@@ -176,7 +168,7 @@ final class Plugin_Environment implements Actor {
 	 */
 	protected function set_initial_plugin_version(): bool {
 		$db_plugin_version   = $this->settings->get_version();
-		$is_db_version_unset = '' === $db_plugin_version;
+		$is_db_version_unset = 0 === strlen( $db_plugin_version );
 
 		if ( $is_db_version_unset ) {
 			$code_plugin_version = $this->plugin_meta->get_version();
@@ -188,5 +180,17 @@ final class Plugin_Environment implements Actor {
 		}
 
 		return false;
+	}
+
+	protected static function is_data_deletion_requested(): bool {
+		// do not check for a security token, as the deactivation plugin link contains it,
+		// and WP already has checked it.
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$is_requested = key_exists( 'advanced-views-delete-data', $_GET ) &&
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			'yes' === $_GET['advanced-views-delete-data'];
+
+		return $is_requested;
 	}
 }

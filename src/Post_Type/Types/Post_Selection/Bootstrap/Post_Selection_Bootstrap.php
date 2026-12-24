@@ -13,7 +13,6 @@ use Org\Wplake\Advanced_Views\Post_Query\Provider\Post_Provider;
 use Org\Wplake\Advanced_Views\Post_Query\Selection\Selection_Query_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Assets_Reducer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Gutenberg_Editor_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Post_Selection_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Selection_Git_Box;
@@ -25,7 +24,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Select
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Integration\Post_Selection_Shortcode;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Provider\Selection_Post_Provider;
 
-class Post_Selection_Bootstrap extends Bootstrap_Base {
+final class Post_Selection_Bootstrap extends Bootstrap_Base {
 	public static function get_type_definitions(): array {
 		return array(
 			Post_Query_Builder::class => Selection_Query_Builder::class,
@@ -61,8 +60,6 @@ class Post_Selection_Bootstrap extends Bootstrap_Base {
 		return array(
 			Cpt_Gutenberg_Editor_Settings::class => fn() => $factory->editor_settings(),
 			Cpt_Assets_Reducer::class            => fn() => $factory->assets_reducer(),
-			File_System::class                   => fn() => $container->resolve( Selection_Settings_Storage::class )
-				->get_file_system(),
 		);
 	}
 }

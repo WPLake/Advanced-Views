@@ -32,7 +32,9 @@ final class Migration_Fallback_Fields extends Migration_Base {
 	public function migrate_items(): void {
 		$file_system = $this->cpt_settings_storage->get_file_system();
 
-		if ( $file_system->is_active() ) {
+		$theme_store = $file_system->get_theme_store();
+
+		if ( $theme_store->is_active() ) {
 			foreach ( $this->get_all_with_fallback_fields() as $cpt_settings ) {
 				$this->migrate_item( $file_system, $cpt_settings );
 			}
@@ -58,9 +60,11 @@ final class Migration_Fallback_Fields extends Migration_Base {
 	protected function migrate_item( File_System $file_system, Cpt_Settings $cpt_settings ): void {
 		$short_unique_id      = $cpt_settings->get_unique_id( true );
 		$fallback_field_names = $this->cpt_settings_storage->get_fs_fields()->get_fallback_field_names();
-		$fallback_files       = $file_system->read_fields_from_fs( $short_unique_id, array_keys( $fallback_field_names ) );
+		$field_file_names     = array_keys( $fallback_field_names );
+		$fallback_files       = $file_system->read_fields_from_fs( $short_unique_id, $field_file_names );
+		$has_fallback_files   = count( $fallback_files ) > 0;
 
-		if ( array() !== $fallback_files ) {
+		if ( $has_fallback_files ) {
 			$this->cpt_settings_storage->save( $cpt_settings );
 		}
 	}

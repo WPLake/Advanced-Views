@@ -78,7 +78,8 @@ abstract class Item_Management extends Loggable_Actor {
 		$is_trashed       = 0 !== $post_id && $is_in_trash_list;
 
 		// the inactive FS is the case of the deactivation of the Theme storage option.
-		$is_fs_inactive = false === $this->file_system->is_active();
+		$theme_store    = $this->file_system->get_theme_store();
+		$is_fs_inactive = false === $theme_store->is_active();
 		$is_db_only     = $is_force_to_db || $is_trashed || $is_fs_inactive;
 
 		if ( $is_db_only ) {
@@ -93,8 +94,12 @@ abstract class Item_Management extends Loggable_Actor {
 	public function rename( Cpt_Settings $cpt_settings, string $new_title ): void {
 		$cpt_settings->title = $new_title;
 
-		if ( $this->file_system->is_active() ) {
-			$this->file_system->rename_item( $cpt_settings->get_unique_id( true ), $new_title );
+		$theme_store = $this->file_system->get_theme_store();
+
+		if ( $theme_store->is_active() ) {
+			$short_unique_id = $cpt_settings->get_unique_id( true );
+
+			$this->file_system->rename_item( $short_unique_id, $new_title );
 		}
 	}
 
@@ -110,7 +115,9 @@ abstract class Item_Management extends Loggable_Actor {
 		$this->get_logger()
 			->debug( 'trashed post', $log_context );
 
-		if ( $this->file_system->is_active() ) {
+		$theme_store = $this->file_system->get_theme_store();
+
+		if ( $theme_store->is_active() ) {
 			$this->move_trashed_item_from_fs_to_db( $post_id );
 		}
 	}
@@ -128,15 +135,21 @@ abstract class Item_Management extends Loggable_Actor {
 			->debug( 'Un_trashed post', $log_context );
 
 		// 2. save to FS (optionally)
-		if ( $this->file_system->is_active() ) {
+		$theme_store = $this->file_system->get_theme_store();
+
+		if ( $theme_store->is_active() ) {
 			$this->move_untrashed_item_from_db_to_fs( $post_id );
 		}
 	}
 
 	public function delete_and_bypass_trash( Cpt_Settings $cpt_settings ): void {
 		// 1. remove in FS (optionally)
-		if ( $this->file_system->is_active() ) {
-			$this->file_system->delete_item( $cpt_settings->get_unique_id( true ) );
+		$theme_store = $this->file_system->get_theme_store();
+
+		if ( $theme_store->is_active() ) {
+			$short_unique_id = $cpt_settings->get_unique_id( true );
+
+			$this->file_system->delete_item( $short_unique_id );
 		}
 
 		$this->db_management->delete_and_bypass_trash( $cpt_settings );
@@ -191,7 +204,8 @@ abstract class Item_Management extends Loggable_Actor {
 		}
 
 		// $isForceFromDb used in the activation method
-		$is_db_source = ! $this->file_system->is_active() || $is_force_from_db;
+		$theme_store  = $this->file_system->get_theme_store();
+		$is_db_source = ! $theme_store->is_active() || $is_force_from_db;
 
 		if ( $is_db_source ) {
 			if ( 0 === $post_id ) {
@@ -261,23 +275,31 @@ abstract class Item_Management extends Loggable_Actor {
 			$author_id
 		);
 
-		if ( 0 === $post_id ) {
-			return '';
+		if ( 0 !== $post_id ) {
+			$this->save_minimal_data(
+				$unique_id,
+				$title,
+				$post_id
+			);
+
+			return $unique_id;
 		}
 
-		// save the minimum data
-		// (otherwise next '->get()' call won't load the unique id for the CptData).
-		$json = $this->get_minimal_json( $unique_id, $title );
+		return '';
+	}
 
-		if ( $this->file_system->is_active() ) {
+	// saves the minimum data, otherwise the next '->get()' call won't load the unique id.
+	protected function save_minimal_data( string $unique_id, string $title, int $post_id ): void {
+		$json        = $this->get_minimal_json( $unique_id, $title );
+		$theme_store = $this->file_system->get_theme_store();
+
+		if ( $theme_store->is_active() ) {
 			$item_id = $this->get_item_by_unique_id( $unique_id );
 
 			$this->file_system->write_fields_to_fs(
 				$item_id,
 				$title,
-				array(
-					Fs_Fields::DATA_JSON => $json,
-				)
+				array( Fs_Fields::DATA_JSON => $json )
 			);
 		} else {
 			global $wpdb;
@@ -285,14 +307,10 @@ abstract class Item_Management extends Loggable_Actor {
 			// phpcs:ignore
 			$wpdb->update(
 				$wpdb->posts,
-				array(
-					'post_content' => $json,
-				),
+				array( 'post_content' => $json ),
 				array( 'ID' => $post_id )
 			);
 		}
-
-		return $unique_id;
 	}
 
 	protected function get_minimal_json( string $unique_id, string $title ): string {
@@ -378,6 +396,23 @@ abstract class Item_Management extends Loggable_Actor {
 		$unique_id = $cpt_settings->get_unique_id( true );
 		$post_id   = $cpt_settings->get_post_id();
 
+		$this->write_fs_fields( $cpt_settings, $unique_id );
+
+		$log_context = array(
+			'post_id'   => $post_id,
+			'unique_id' => $cpt_settings->get_unique_id(),
+		);
+
+		$this->get_logger()
+			->debug( 'saved Cpt_Date item to the FS', $log_context );
+
+		// keep the exposed post fields actual, if the post is present.
+		if ( 0 !== $post_id ) {
+			$this->update_exposed_post_fields( $cpt_settings, $post_id );
+		}
+	}
+
+	protected function write_fs_fields( Cpt_Settings $cpt_settings, string $unique_id ): void {
 		$fs_field_values = $this->fs_fields->get_fs_field_values( $cpt_settings );
 
 		$written_file_names = $this->file_system->write_fields_to_fs(
@@ -392,31 +427,14 @@ abstract class Item_Management extends Loggable_Actor {
 			$written_file_names
 		);
 
-		$this->file_system->delete_fields_from_fs(
-			$unique_id,
-			$obsolete_file_names
-		);
+		$this->file_system->delete_fields_from_fs( $unique_id, $obsolete_file_names );
+	}
 
-		$log_context = array(
-			'post_id'   => $post_id,
-			'unique_id' => $cpt_settings->get_unique_id(),
-		);
+	protected function update_exposed_post_fields( Cpt_Settings $cpt_settings, int $post_id ): void {
+		$exposed_fields = $cpt_settings->get_exposed_post_fields();
+		$post_data      = array_merge( $exposed_fields, array( 'ID' => $post_id ) );
 
-		$this->get_logger()
-			->debug( 'saved Cpt_Date item to the FS', $log_context );
-
-		// keep the exposed post fields actual, if the post is present.
-		if ( 0 !== $post_id ) {
-			$exposed_fields = $cpt_settings->get_exposed_post_fields();
-			$post_data      = array_merge(
-				$exposed_fields,
-				array(
-					'ID' => $post_id,
-				)
-			);
-
-			$this->db_management->update_post( $post_data );
-		}
+		$this->db_management->update_post( $post_data );
 	}
 
 	/**

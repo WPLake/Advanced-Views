@@ -57,65 +57,6 @@ class Db_Management extends Loggable_Actor {
 		$this->is_read_post_ids = false;
 	}
 
-	protected function read_post_ids(): void {
-		$this->is_read_post_ids = true;
-
-		// 1. read all the items from the FS initially, with 0 value for the postId
-		// in this way we load the FS only items to our list
-
-		if ( $this->file_system->is_active() ) {
-			$short_unique_ids = array_keys( $this->file_system->get_item_folders() );
-			$unique_ids       = array_map(
-				fn( string $short_unique_id ) => $this->get_unique_id_prefix() . $short_unique_id,
-				$short_unique_ids
-			);
-
-			// array_combine() returns false for empty arrays on PHP < 8.0.
-			$post_ids       = array_combine( $unique_ids, array_fill( 0, count( $unique_ids ), 0 ) );
-			$this->post_ids = false !== $post_ids ? $post_ids : array();
-		}
-
-		// do not query DB if it's an external storage
-		// (e.g. the Pre-Built folder).
-		if ( $this->is_external_storage ) {
-			return;
-		}
-
-		// 2. fill post ids for the items which are present in the DB
-		// (if Theme storage is disabled, then it'll be the only source)
-
-		$posts = $this->get_all_posts();
-
-		foreach ( $posts as $post ) {
-			// ignore posts with broken slugs (auto-save or something else).
-			if ( false === strpos( $post->post_name, '_' ) ) {
-				continue;
-			}
-
-			$this->post_ids[ $post->post_name ] = $post->ID;
-		}
-
-		// 3. trashed posts
-		// store separately, as we don't want these items to be listed in the field select lists
-
-		$wp_query = new WP_Query(
-			array(
-				'post_type'      => $this->get_post_type(),
-				'post_status'    => 'trash',
-				'posts_per_page' => - 1,
-			)
-		);
-
-		/**
-		 * @var WP_Post[] $posts
-		 */
-		$posts = $wp_query->get_posts();
-
-		foreach ( $posts as $post ) {
-			$this->trashed_post_ids[ $post->post_name ] = $post->ID;
-		}
-	}
-
 	// updates the post without executing SaveActions->maybeRenameTitle().
 
 	/**
@@ -134,11 +75,16 @@ class Db_Management extends Loggable_Actor {
 		$post_fields['post_modified']     = current_time( 'mysql' );
 		$post_fields['post_modified_gmt'] = current_time( 'mysql', true );
 
-		$wpdb->update( $wpdb->posts, $post_fields, array( 'ID' => $post_id ) );
+		$wpdb->update(
+			$wpdb->posts,
+			$post_fields,
+			array( 'ID' => $post_id )
+		);
 
 		clean_post_cache( $post_id );
 
-		$this->get_logger()->debug(
+		$this->get_logger()
+			->debug(
 			'updated post',
 			array(
 				'post_fields' => $post_fields,
@@ -165,36 +111,37 @@ class Db_Management extends Loggable_Actor {
 
 		$post_id = wp_insert_post( $args, true );
 
-		if ( is_wp_error( $post_id ) ) {
-			$this->get_logger()->warning(
-				'failed to create a new post',
-				array(
-					'error_message' => $post_id->get_error_message(),
-					'error_code'    => $post_id->get_error_code(),
-					'args'          => $args,
-				)
+		if ( is_int( $post_id ) ) {
+			$this->register_new_post(
+				$unique_id,
+				$post_id,
+				$args
 			);
 
-			return 0;
+			return $post_id;
 		}
 
-		// update cache (if present).
-		if ( $this->is_read_post_ids ) {
-			$this->post_ids[ $unique_id ] = $post_id;
-		}
-
-		$this->get_logger()->info(
-			'created a new post',
-			array(
-				'args' => $args,
-			)
+		$error_message = $post_id->get_error_message();
+		$error_code    = $post_id->get_error_code();
+		$log_context   = array(
+			'error_message' => $error_message,
+			'error_code'    => $error_code,
+			'args'          => $args,
 		);
 
-		return $post_id;
+		$this->get_logger()
+			->warning( 'failed to create a new post', $log_context );
+
+		return 0;
 	}
 
 	public function make_post_for_fs_only_item( Cpt_Settings $cpt_settings ): void {
-		$post_id = $this->make_new_post( $cpt_settings->get_unique_id(), 'publish', $cpt_settings->title );
+		$unique_id = $cpt_settings->get_unique_id();
+		$post_id   = $this->make_new_post(
+			$unique_id,
+			'publish',
+			$cpt_settings->title
+		);
 
 		if ( 0 === $post_id ) {
 			return;
@@ -205,18 +152,14 @@ class Db_Management extends Loggable_Actor {
 
 		// update the cache.
 		if ( $this->is_read_post_ids ) {
-			$this->post_ids[ $cpt_settings->get_unique_id() ] = $post_id;
+			$this->post_ids[ $unique_id ] = $post_id;
 		}
 
 		// update the post fields.
-		$this->update_post(
-			array_merge(
-				$cpt_settings->get_exposed_post_fields(),
-				array(
-					'ID' => $post_id,
-				)
-			)
-		);
+		$exposed_fields = $cpt_settings->get_exposed_post_fields();
+		$post_fields    = array_merge( $exposed_fields, array( 'ID' => $post_id ) );
+
+		$this->update_post( $post_fields );
 	}
 
 	/**
@@ -257,13 +200,15 @@ class Db_Management extends Loggable_Actor {
 	}
 
 	public function maybe_assign_unique_id( int $post_id, Cpt_Settings $cpt_settings ): void {
-		$current_slug = get_post( $post_id )->post_name ?? '';
+		$current_slug     = get_post( $post_id )->post_name ?? '';
+		$unique_id_prefix = $this->get_unique_id_prefix();
+		$prefix_position  = strpos( $current_slug, $unique_id_prefix );
 
-		if ( 0 === strpos( $current_slug, $this->get_unique_id_prefix() ) ) {
+		if ( 0 === $prefix_position ) {
 			return;
 		}
 
-		$cpt_settings->unique_id = uniqid( $this->get_unique_id_prefix() );
+		$cpt_settings->unique_id = uniqid( $unique_id_prefix );
 		$cpt_settings->setSource( $post_id );
 
 		$this->update_post(
@@ -288,7 +233,12 @@ class Db_Management extends Loggable_Actor {
 		$slug = get_post( $post_id )->post_name ?? '';
 
 		// 1. first of all restore the origin slug
-		$unique_id = str_replace( '__trashed', '', $slug );
+		$unique_id = str_replace(
+			'__trashed',
+			'',
+			$slug
+		);
+
 		$this->update_post(
 			array(
 				'ID'        => $post_id,
@@ -298,14 +248,11 @@ class Db_Management extends Loggable_Actor {
 
 		// 2. update the cache (if present)
 		if ( $this->is_read_post_ids ) {
-			if ( key_exists( $unique_id, $this->post_ids ) ) {
-				unset( $this->post_ids[ $unique_id ] );
-			}
-
-			$this->trashed_post_ids[ $unique_id ] = $post_id;
+			$this->move_cache_to_trash( $unique_id, $post_id );
 		}
 
-		$this->get_logger()->debug(
+		$this->get_logger()
+			->debug(
 			'trashed post',
 			array(
 				'post_id'   => $post_id,
@@ -321,8 +268,10 @@ class Db_Management extends Loggable_Actor {
 		// 1. update cache (if present)
 		// (it may be outdated, if the post was asked via ->get() before the wp untrash action)
 		// Note: it's important to do it before the FS restore, so ->get() call there will work properly
-		if ( $this->is_read_post_ids &&
-			key_exists( $unique_id, $this->trashed_post_ids ) ) {
+		$is_cached_as_trashed = $this->is_read_post_ids &&
+			key_exists( $unique_id, $this->trashed_post_ids );
+
+		if ( $is_cached_as_trashed ) {
 			$post_id = $this->trashed_post_ids[ $unique_id ];
 
 			unset( $this->trashed_post_ids[ $unique_id ] );
@@ -330,7 +279,8 @@ class Db_Management extends Loggable_Actor {
 			$this->post_ids[ $unique_id ] = $post_id;
 		}
 
-		$this->get_logger()->debug(
+		$this->get_logger()
+			->debug(
 			'un_trashed post',
 			array(
 				'post_id'   => $post_id,
@@ -341,8 +291,10 @@ class Db_Management extends Loggable_Actor {
 
 	public function delete_and_bypass_trash( Cpt_Settings $cpt_settings ): void {
 		// 1. remove in DB (if post is present)
-		if ( 0 !== $cpt_settings->get_post_id() ) {
-			wp_delete_post( $cpt_settings->get_post_id(), true );
+		$post_id = $cpt_settings->get_post_id();
+
+		if ( 0 !== $post_id ) {
+			wp_delete_post( $post_id, true );
 		}
 
 		// 2. remove in cache (if present)
@@ -361,7 +313,8 @@ class Db_Management extends Loggable_Actor {
 			unset( $this->trashed_post_ids[ $unique_id ] );
 		}
 
-		$this->get_logger()->debug(
+		$this->get_logger()
+			->debug(
 			'deleted post',
 			array(
 				'unique_id' => $unique_id,
@@ -373,21 +326,128 @@ class Db_Management extends Loggable_Actor {
 	 * @return WP_Post[]
 	 */
 	public function get_all_posts(): array {
-		$wp_query = new WP_Query(
-			array(
-				'post_type'      => $this->get_post_type(),
-				// do not consider 'trash', as no FS option is available for them
-				// (and we don't want to show these items in the field select lists)
-				// we act with all the other statuses as with published.
-				'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
-				'posts_per_page' => - 1,
-			)
+		$post_type  = $this->get_post_type();
+		$query_args = array(
+			'post_type'      => $post_type,
+			// do not consider 'trash', as no FS option is available for them
+			// (and we don't want to show these items in the field select lists)
+			// we act with all the other statuses as with published.
+			'post_status'    => array(
+				'publish',
+				'future',
+				'draft',
+				'pending',
+				'private',
+			),
+			'posts_per_page' => - 1,
 		);
+		$wp_query   = new WP_Query( $query_args );
+
 		/**
 		 * @var WP_Post[] $posts
 		 */
 		$posts = $wp_query->get_posts();
 
 		return $posts;
+	}
+
+	protected function read_post_ids(): void {
+		$this->is_read_post_ids = true;
+
+		// 1. read all the items from the FS initially, with 0 value for the postId
+		// in this way we load the FS only items to our list
+		$theme_store = $this->file_system->get_theme_store();
+
+		if ( $theme_store->is_active() ) {
+			$this->post_ids = $this->get_fs_post_ids();
+		}
+
+		// do not query DB if it's an external storage
+		// (e.g. the Pre-Built folder).
+		if ( $this->is_external_storage ) {
+			return;
+		}
+
+		$this->read_db_post_ids();
+		$this->read_db_trashed_post_ids();
+	}
+
+	/**
+	 * @return array<string,int> uniqueId => 0
+	 */
+	protected function get_fs_post_ids(): array {
+		$item_folders     = $this->file_system->get_item_folders();
+		$short_unique_ids = array_keys( $item_folders );
+		$unique_ids       = array_map(
+			fn( string $short_unique_id ) => $this->get_unique_id_prefix() . $short_unique_id,
+			$short_unique_ids
+		);
+
+		$ids_count = count( $unique_ids );
+		$zeros     = array_fill( 0, $ids_count, 0 );
+		// array_combine() returns false for empty arrays on PHP < 8.0.
+		$post_ids = array_combine( $unique_ids, $zeros );
+
+		return is_array( $post_ids ) ?
+			$post_ids :
+			array();
+	}
+
+	// fills post ids for the items which are present in the DB
+	// (if Theme storage is disabled, then it'll be the only source).
+	protected function read_db_post_ids(): void {
+		$posts = $this->get_all_posts();
+
+		foreach ( $posts as $post ) {
+			$separator_position = strpos( $post->post_name, '_' );
+
+			// ignore posts with broken slugs (auto-save or something else).
+			if ( false === $separator_position ) {
+				continue;
+			}
+
+			$this->post_ids[ $post->post_name ] = $post->ID;
+		}
+	}
+
+	// stored separately, as we don't want these items to be listed in the field select lists.
+	protected function read_db_trashed_post_ids(): void {
+		$post_type  = $this->get_post_type();
+		$query_args = array(
+			'post_type'      => $post_type,
+			'post_status'    => 'trash',
+			'posts_per_page' => - 1,
+		);
+		$wp_query   = new WP_Query( $query_args );
+
+		/**
+		 * @var WP_Post[] $posts
+		 */
+		$posts = $wp_query->get_posts();
+
+		foreach ( $posts as $post ) {
+			$this->trashed_post_ids[ $post->post_name ] = $post->ID;
+		}
+	}
+
+	/**
+	 * @param array<string,mixed> $args
+	 */
+	protected function register_new_post( string $unique_id, int $post_id, array $args ): void {
+		// update cache (if present).
+		if ( $this->is_read_post_ids ) {
+			$this->post_ids[ $unique_id ] = $post_id;
+		}
+
+		$this->get_logger()
+			->info( 'created a new post', array( 'args' => $args ) );
+	}
+
+	protected function move_cache_to_trash( string $unique_id, int $post_id ): void {
+		if ( key_exists( $unique_id, $this->post_ids ) ) {
+			unset( $this->post_ids[ $unique_id ] );
+		}
+
+		$this->trashed_post_ids[ $unique_id ] = $post_id;
 	}
 }

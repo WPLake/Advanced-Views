@@ -4,15 +4,15 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Assets\Runtime\Style\Tailwind;
 
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Theme_Store;
 
 defined( 'ABSPATH' ) || exit;
 
 final class Tailwind_Globals {
-	private File_System $file_system;
+	private Theme_Store $theme_store;
 
-	public function __construct( File_System $file_system ) {
-		$this->file_system = $file_system;
+	public function __construct( Theme_Store $theme_store ) {
+		$this->theme_store = $theme_store;
 	}
 
 	public function get_global_styles(): string {
@@ -20,7 +20,7 @@ final class Tailwind_Globals {
 		$is_found     = strlen( $globals_file ) > 0;
 
 		if ( $is_found ) {
-			$wp_filesystem = $this->file_system->get_wp_filesystem();
+			$wp_filesystem = $this->theme_store->get_wp_filesystem();
 
 			return (string) $wp_filesystem->get_contents( $globals_file );
 		}
@@ -29,16 +29,21 @@ final class Tailwind_Globals {
 	}
 
 	protected function find_globals_file(): string {
-		if ( $this->file_system->is_active() ) {
-			$base_folder           = $this->file_system->get_target_base_folder();
+		if ( $this->theme_store->is_active() ) {
+			$base_folder           = $this->theme_store->get_target_base_folder();
 			$tailwind_globals_file = sprintf( '%s/tailwind.css', $base_folder );
-			$wp_filesystem         = $this->file_system->get_wp_filesystem();
 
-			if ( $wp_filesystem->exists( $tailwind_globals_file ) ) {
-				return $tailwind_globals_file;
-			}
+			return $this->filter_existing_file( $tailwind_globals_file );
 		}
 
 		return '';
+	}
+
+	protected function filter_existing_file( string $file ): string {
+		$wp_filesystem = $this->theme_store->get_wp_filesystem();
+
+		return $wp_filesystem->exists( $file ) ?
+			$file :
+			'';
 	}
 }

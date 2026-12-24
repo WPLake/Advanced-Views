@@ -9,7 +9,6 @@ use Org\Wplake\Advanced_Views\Assets\Asset_Resolver;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
-use Org\Wplake\Advanced_Views\Plugin\Core\Avf_User;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Pub\Public_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Utils\Query_Arguments;
@@ -33,6 +32,7 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	const NOTICE_ANCHOR_CLASS = 'av-notice-anchor';
 
 	private Cpt_Settings_Storage $cpt_settings_storage;
+	private Item_Cloner $item_cloner;
 	private string $cpt_name;
 	/**
 	 * @var Tab_Data[]
@@ -68,6 +68,11 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		$this->current_search_value = null;
 		$this->pagination_per_page  = null;
 		$this->html_renderer        = $html_renderer;
+		$this->item_cloner          = new Item_Cloner(
+			$this,
+			$cpt_settings_storage,
+			$html_renderer
+		);
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -75,36 +80,52 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	}
 
 	public function set_route_hooks( Route_Detector $route_detector ): void {
-		self::add_filter(
-			sprintf( 'manage_%s_posts_columns', $this->get_cpt_name() ),
-			array( $this, 'get_columns' ),
-		);
-		self::add_filter(
-			sprintf( 'manage_%s_posts_columns', $this->get_cpt_name() ),
-			array( $this, 'rename_title_column' ),
-		);
+		$cpt_name     = $this->get_cpt_name();
+		$columns_hook = sprintf( 'manage_%s_posts_columns', $cpt_name );
+
+		self::add_filter( $columns_hook, array( $this, 'get_columns' ) );
+		self::add_filter( $columns_hook, array( $this, 'rename_title_column' ) );
 
 		if ( $route_detector->is_cpt_admin_route( $this->cpt_name, Route_Detector::CPT_LIST ) ) {
-			$table_decorator = new Table_Decorator( $this, $this->html_renderer, $this->asset_resolver );
+			$table_decorator = new Table_Decorator(
+				$this,
+				$this->html_renderer,
+				$this->asset_resolver
+			);
 			$table_decorator->decorate();
+
+			$views_hook = sprintf( 'views_edit-%s', $this->cpt_name );
 
 			self::add_action( 'admin_init', array( $this, 'make_table_actions' ) );
 			self::add_action( 'admin_notices', array( $this, 'show_action_result_message' ) );
-			self::add_filter( 'admin_body_class', array( $this, 'add_acf_class_to_body' ) );
-			self::add_filter( sprintf( 'views_edit-%s', $this->cpt_name ), array( $this, 'modify_table_header' ) );
+			self::add_filter( 'admin_body_class', array( self::class, 'add_acf_class_to_body' ) );
+			self::add_filter( $views_hook, array( $this, 'modify_table_header' ) );
 		}
 
+		$custom_column_hook = sprintf( 'manage_%s_posts_custom_column', $this->cpt_name );
+		$bulk_actions_hook  = sprintf( 'bulk_actions-edit-%s', $this->cpt_name );
+
 		self::add_action(
-			sprintf( 'manage_%s_posts_custom_column', $this->cpt_name ),
-			array( $this, 'printTableColumn' ),
+			$custom_column_hook,
+			array( $this, 'print_table_column' ),
 			10,
 			2
 		);
 		self::add_action( 'pre_get_posts', array( $this, 'add_post_name_to_search' ) );
 
-		self::add_filter( 'post_row_actions', array( $this, 'get_row_actions' ), 10, 2 );
-		self::add_filter( sprintf( 'bulk_actions-edit-%s', $this->cpt_name ), array( $this, 'get_bulk_table_actions' ) );
-		self::add_filter( 'get_the_excerpt', array( $this, 'hide_excerpt_from_extended_list_view' ), 10, 2 );
+		self::add_filter(
+			'post_row_actions',
+			array( $this, 'get_row_actions' ),
+			10,
+			2
+		);
+		self::add_filter( $bulk_actions_hook, array( $this, 'get_bulk_table_actions' ) );
+		self::add_filter(
+			'get_the_excerpt',
+			array( $this, 'hide_excerpt_from_extended_list_view' ),
+			10,
+			2
+		);
 	}
 
 	/**
@@ -121,138 +142,33 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	 */
 	abstract protected function column_nodes( string $short_column_name, Cpt_Settings $cpt_settings ): array;
 
-	protected function get_action_clone(): string {
-		return $this->cpt_name . '_clone';
-	}
-
-	protected function get_action_cloned(): string {
-		return $this->cpt_name . '_cloned';
-	}
-
-	protected function maybe_clone_item(): void {
-		$post_id = Query_Arguments::get_int_for_admin_action( $this->get_action_clone(), 'bulk-posts' );
-		$post    = 0 !== $post_id ?
-			get_post( $post_id ) :
-			null;
-
-		if ( null === $post ||
-			$this->cpt_name !== $post->post_type ||
-			! Avf_User::can_manage() ) {
-			return;
-		}
-
-		$origin_cpt_data = $this->cpt_settings_storage->get( $post->post_name );
-		$title           = $origin_cpt_data->title . ' ' . __( 'Clone', 'acf-views' );
-
-		// 1. make the new instance
-		$cpt_data = $this->cpt_settings_storage->create_new( 'draft', $title, (int) $post->post_author );
-
-		if ( null === $cpt_data ) {
-			return;
-		}
-
-		$new_unique_id = $cpt_data->get_unique_id();
-
-		// 2. load all the data from the origin post
-		$cpt_data->load( $cpt_data->get_post_id(), '', $origin_cpt_data->getFieldValues() );
-
-		// 3. restore the data that shouldn't be used from the origin post
-		$cpt_data->unique_id = $new_unique_id;
-		$cpt_data->title     = $title;
-
-		// 4. save
-		$this->cpt_settings_storage->save( $cpt_data );
-
-		wp_safe_redirect(
-			$this->get_tab_url(
-				'',
-				array(
-					$this->get_action_cloned() => '1',
-				)
-			)
-		);
-		exit;
-	}
-
-	protected function maybe_show_item_cloned_message(): void {
-		$cloned_action = Query_Arguments::get_string_for_non_action( $this->get_action_cloned() );
-
-		if ( '' === $cloned_action ) {
-			return;
-		}
-
-		$message = __( 'Item successfully cloned.', 'acf-views' );
-
-		$tags = tag( 'div' )
-			->attributes( array( 'class' => 'notice notice-success' ) )
-			->content(
-				tag( 'p' )
-					->content(
-						$message
-					)
-			);
-
-		$this->html_renderer->print_html( $tags );
+	// add the ACF's class to the body to have a nice look of the list table.
+	public static function add_acf_class_to_body( string $classes ): string {
+		return sprintf( '%s acf-internal-post-type', $classes );
 	}
 
 	/**
-	 * @param string[] $views
+	 * @param array<string,string> $items
+	 * @param array<string,string> $new_items
 	 *
-	 * @return string[]
+	 * @return array<string,string>
 	 */
-	protected function add_tabs( array $views ): array {
-		global $wp_list_table, $wp_query;
+	public static function insert_into_array_after_key( array $items, string $key, array $new_items ): array {
+		$keys  = array_keys( $items );
+		$index = array_search( $key, $keys, true );
 
-		foreach ( $this->tabs as $tab ) {
-			$is_tab_active = $tab->get_name() === $this->get_current_tab();
+		$pos = is_int( $index ) ?
+			$index + 1 :
+			count( $items );
 
-			$attrs = $is_tab_active ?
-				array( 'class' => 'current' ) :
-				array();
+		$head = array_slice( $items, 0, $pos );
+		$tail = array_slice( $items, $pos );
 
-			$attrs['href'] = $this->get_tab_url( $tab->get_name() );
-
-			$count = tag( 'span' )
-				->attributes( array( 'class' => 'count' ) )
-				->content(
-					sprintf( '(%s)', $tab->get_label_in_brackets() )
-				);
-
-			$count_span = '' !== $tab->get_label_in_brackets() ?
-				array(
-					' ',
-					$count,
-				) :
-				array();
-
-			$tab_link = tag( 'a' )
-				->attributes( $attrs )
-				->content(
-					$tab->get_label(),
-					...$count_span
-				);
-
-			$views[ $tab->get_name() ] = $this->html_renderer->render_html( $tab_link );
-
-			if ( false === $is_tab_active ) {
-				continue;
-			}
-
-			// Modify table pagination args to match JSON data.
-			$wp_list_table->set_pagination_args(
-				array(
-					'total_items' => $tab->get_total_items_count(),
-					'total_pages' => ceil( $tab->get_total_items_count() / $tab->get_pagination_per_page() ),
-					'per_page'    => $tab->get_pagination_per_page(),
-				)
-			);
-			// At least one post is needed to render bulk drop-down.
-			$wp_query->post_count = count( $tab->get_items() ) > 0 ?
-				1 :
-				0;
-		}
-
-		return $views;
+		return array_merge(
+			$head,
+			$new_items,
+			$tail
+		);
 	}
 
 	/**
@@ -281,69 +197,55 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	 * @param array<string, string|int> $extra_args
 	 */
 	public function get_tab_url( string $post_status, array $extra_args = array() ): string {
-		$url = get_admin_url( null, sprintf( '/edit.php?post_type=%s', $this->cpt_name ) );
+		$path = sprintf( '/edit.php?post_type=%s', $this->cpt_name );
+		$url  = get_admin_url( null, $path );
 
 		// can be empty (we if we need to show the 'all' tab).
-		if ( '' !== $post_status ) {
+		$has_status = strlen( $post_status ) > 0;
+
+		if ( $has_status ) {
 			$extra_args['post_status'] = $post_status;
 		}
 
-		if ( array() !== $extra_args ) {
+		$has_extra_args = count( $extra_args ) > 0;
+
+		if ( $has_extra_args ) {
 			$url = add_query_arg( $extra_args, $url );
 		}
 
 		return $url;
 	}
 
-	/**
-	 * @param array<string,string> $items
-	 * @param array<string,string> $new_items
-	 *
-	 * @return array<string,string>
-	 */
-	public function insert_into_array_after_key( array $items, string $key, array $new_items ): array {
-		$keys  = array_keys( $items );
-		$index = array_search( $key, $keys, true );
-
-		$pos = false === $index ?
-			count( $items ) :
-			$index + 1;
-
-		return array_merge( array_slice( $items, 0, $pos ), $new_items, array_slice( $items, $pos ) );
-	}
-
 	public function add_post_name_to_search( WP_Query $wp_query ): void {
-		$post_type = $wp_query->query_vars['post_type'] ?? '';
+		$is_list_search = $this->is_list_search( $wp_query );
+		$search         = string( $wp_query->query_vars, 's' );
+		// short unique id.
+		$is_short_id = $is_list_search &&
+			13 === strlen( $search ) &&
+			1 === preg_match( '/^[a-z0-9]+$/', $search );
 
-		if ( ! is_admin() ||
-			$this->get_cpt_name() !== $post_type ||
-			! $wp_query->is_main_query() ||
-			! $wp_query->is_search() ) {
-			return;
+		if ( $is_short_id ) {
+			$post_name = $this->get_unique_id_prefix() . $search;
+
+			$wp_query->set( 's', '' );
+			$wp_query->set( 'name', $post_name );
 		}
-
-		$search = $wp_query->query_vars['s'];
-
-		if ( 13 !== strlen( $search ) ||
-			false === preg_match( '/^[a-z0-9]+$/', $search ) ) {
-			return;
-		}
-
-		$wp_query->set( 's', '' );
-		$wp_query->set( 'name', $this->get_unique_id_prefix() . $search );
 	}
 
 	public function make_table_actions(): void {
-		$this->maybe_clone_item();
+		$this->item_cloner->maybe_clone_item();
 
-		if ( $this->cpt_settings_storage->get_file_system()->is_active() ) {
+		$file_system = $this->cpt_settings_storage->get_file_system();
+		$theme_store = $file_system->get_theme_store();
+
+		if ( $theme_store->is_active() ) {
 			$this->cpt_settings_storage->delete_db_only_items();
 			$this->cpt_settings_storage->rewrite_links_md_for_all_items();
 		}
 	}
 
 	public function show_action_result_message(): void {
-		$this->maybe_show_item_cloned_message();
+		$this->item_cloner->maybe_show_item_cloned_message();
 	}
 
 	/**
@@ -352,38 +254,9 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	 * @return array<string,string>
 	 */
 	public function get_row_actions( array $actions, WP_Post $wp_post ): array {
-		if ( $this->cpt_name !== $wp_post->post_type ) {
-			return $actions;
+		if ( $this->cpt_name === $wp_post->post_type ) {
+			return $this->compose_row_actions( $actions, $wp_post->ID );
 		}
-
-		$trash = str_replace(
-			'>Trash<',
-			sprintf( '>%s<', __( 'Delete', 'acf-views' ) ),
-			$actions['trash'] ?? ''
-		);
-
-		// quick edit.
-		unset( $actions['inline hide-if-no-js'] );
-		unset( $actions['trash'] );
-
-		$clone_link = $this->get_tab_url(
-			'',
-			array(
-				$this->get_action_clone() => $wp_post->ID,
-				'_wpnonce'                => wp_create_nonce( 'bulk-posts' ),
-			)
-		);
-
-		$clone_label = __( 'Clone', 'acf-views' );
-
-		$tags = tag( 'a' )
-			->attributes( array( 'href' => $clone_link ) )
-			->content(
-				$clone_label
-			);
-
-		$actions['clone'] = $this->html_renderer->render_html( $tags );
-		$actions['trash'] = $trash;
 
 		return $actions;
 	}
@@ -400,11 +273,8 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 
 		$views = $this->add_tabs( $views );
 
-		$current_tab_data = $this->get_current_tab_data();
-
 		// do not replace if tab is active, but no items are available (to display the not found message).
-		if ( null !== $current_tab_data &&
-			count( $current_tab_data->get_items() ) > 0 ) {
+		if ( $this->has_current_tab_items() ) {
 			self::add_action( 'admin_footer', array( $this, 'replace_table_items_with_custom' ) );
 		}
 
@@ -414,60 +284,12 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	public function replace_table_items_with_custom(): void {
 		$current_tab_data = $this->get_current_tab_data();
 
-		if ( null === $current_tab_data ) {
-			return;
+		if ( $current_tab_data instanceof Tab_Data ) {
+			$this->print_custom_table( $current_tab_data );
 		}
-
-		$custom_table_items = $current_tab_data->get_items();
-
-		global $wp_list_table;
-
-		// Get table columns.
-		$columns = $wp_list_table->get_columns();
-		$hidden  = get_hidden_columns( $wp_list_table->screen );
-
-		$rows = array();
-
-		foreach ( $custom_table_items as $cpt_data ) {
-			$cells = array();
-
-			foreach ( $columns as $column_name => $column_label ) {
-				$cells[] = $this->table_cell( $current_tab_data, $cpt_data, $column_name, $column_label, $hidden );
-			}
-
-			$rows[] = tag( 'tr' )
-				->content( ...$cells );
-		}
-
-		// hide the origin items until the custom items are pasted via JS.
-		$hide_style   = tag( 'style' )
-			->content(
-				raw_html( '#the-list{opacity: 0; transition: opacity ease .1s;}' )
-			);
-		$rows_table   = tag( 'div' )
-			->attributes( array( 'style' => array( 'display' => 'none' ) ) )
-			->content(
-				tag( 'table' )
-					->content(
-						tag( 'tbody' )
-							->attributes( array( 'id' => 'acf-views-the-list' ) )
-							->content( ...$rows )
-					)
-			);
-		$paste_script = tag( 'script' )
-			->attributes( array( 'type' => 'text/javascript' ) )
-			->content(
-				raw_html( 'jQuery(document).ready(function(){jQuery("#the-list").html(jQuery("#acf-views-the-list").children()).css("opacity","1");});' )
-			);
-
-		$this->html_renderer->print_html(
-			$hide_style,
-			$rows_table,
-			$paste_script
-		);
 	}
 
-	public function printTableColumn( string $column_name, int $post_id ): void {
+	public function print_table_column( string $column_name, int $post_id ): void {
 		$unique_id = get_post( $post_id )->post_name ?? '';
 		$cpt_data  = $this->cpt_settings_storage->get( $unique_id );
 
@@ -484,33 +306,18 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	public function get_bulk_table_actions( array $actions ): array {
 		$current_tab_data = $this->get_current_tab_data();
 
-		if ( null === $current_tab_data ) {
-			return $actions;
-		}
-
-		return $current_tab_data->get_bulk_actions();
+		return $current_tab_data instanceof Tab_Data ?
+			$current_tab_data->get_bulk_actions() :
+			$actions;
 	}
 
 	public function hide_excerpt_from_extended_list_view( string $excerpt, WP_Post $wp_post ): string {
-		if ( $this->cpt_name !== $wp_post->post_type ) {
-			return $excerpt;
-		}
+		$is_hidden = $this->cpt_name === $wp_post->post_type &&
+			$this->is_own_list_screen();
 
-		$request_uri  = Query_Arguments::get_string_for_non_action( 'REQUEST_URI', 'server' );
-		$is_edit_page = false !== strpos( $request_uri, '/edit.php' );
-		$post_type    = Query_Arguments::get_string_for_non_action( 'post_type' );
-
-		if ( ! $is_edit_page ||
-			$this->cpt_name !== $post_type ) {
-			return $excerpt;
-		}
-
-		return '';
-	}
-
-	// add the ACF's class to the body to have a nice look of the list table.
-	public function add_acf_class_to_body( string $classes ): string {
-		return $classes . ' acf-internal-post-type';
+		return $is_hidden ?
+			'' :
+			$excerpt;
 	}
 
 	public function get_cpt_name(): string {
@@ -553,19 +360,7 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 
 	public function get_pagination_per_page(): int {
 		if ( null === $this->pagination_per_page ) {
-			global $wp_list_table;
-
-			$default  = 10;
-			$per_page = $default;
-
-			if ( false !== ( $wp_list_table instanceof WP_List_Table ) ) {
-				$per_page = $wp_list_table->get_pagination_arg( 'per_page' );
-				$per_page = 0 === $per_page ?
-					$default :
-					$per_page;
-			}
-
-			$this->pagination_per_page = $per_page;
+			$this->pagination_per_page = self::get_list_table_per_page();
 		}
 
 		return $this->pagination_per_page;
@@ -575,11 +370,11 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		$current_tab = $this->get_current_tab();
 
 		foreach ( $this->tabs as $tab ) {
-			if ( $current_tab !== $tab->get_name() ) {
-				continue;
-			}
+			$tab_name = $tab->get_name();
 
-			return $tab;
+			if ( $current_tab === $tab_name ) {
+				return $tab;
+			}
 		}
 
 		return null;
@@ -600,8 +395,248 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		$is_with_titled = $is_copyable && $has_nodes;
 
 		return $is_with_titled ?
-			$this->compose_copyable_column( $nodes ) :
+			self::compose_copyable_column( $nodes ) :
 			$nodes;
+	}
+
+	protected function is_list_search( WP_Query $wp_query ): bool {
+		$post_type = $wp_query->query_vars['post_type'] ?? '';
+		$cpt_name  = $this->get_cpt_name();
+
+		$is_list_search = is_admin() &&
+			$cpt_name === $post_type &&
+			$wp_query->is_main_query() &&
+			$wp_query->is_search();
+
+		return $is_list_search;
+	}
+
+	protected function is_own_list_screen(): bool {
+		$request_uri   = Query_Arguments::get_string_for_non_action( 'REQUEST_URI', 'server' );
+		$edit_position = strpos( $request_uri, '/edit.php' );
+		$post_type     = Query_Arguments::get_string_for_non_action( 'post_type' );
+
+		$is_own_screen = is_int( $edit_position ) &&
+			$this->cpt_name === $post_type;
+
+		return $is_own_screen;
+	}
+
+	/**
+	 * @param array<string,string> $actions
+	 *
+	 * @return array<string,string>
+	 */
+	protected function compose_row_actions( array $actions, int $post_id ): array {
+		$delete_label = __( 'Delete', 'acf-views' );
+		$delete_text  = sprintf( '>%s<', $delete_label );
+		$trash_action = $actions['trash'] ?? '';
+		$trash        = str_replace(
+			'>Trash<',
+			$delete_text,
+			$trash_action
+		);
+
+		// quick edit.
+		unset( $actions['inline hide-if-no-js'], $actions['trash'] );
+
+		$actions['clone'] = $this->item_cloner->compose_clone_link( $post_id );
+		$actions['trash'] = $trash;
+
+		return $actions;
+	}
+
+	protected function has_current_tab_items(): bool {
+		$current_tab_data = $this->get_current_tab_data();
+		$items            = $current_tab_data instanceof Tab_Data ?
+			$current_tab_data->get_items() :
+			array();
+
+		return count( $items ) > 0;
+	}
+
+	/**
+	 * @param string[] $views
+	 *
+	 * @return string[]
+	 */
+	protected function add_tabs( array $views ): array {
+		foreach ( $this->tabs as $tab ) {
+			$tab_name      = $tab->get_name();
+			$current_tab   = $this->get_current_tab();
+			$is_tab_active = $tab_name === $current_tab;
+
+			$views[ $tab_name ] = $this->compose_tab_link( $tab, $is_tab_active );
+
+			if ( $is_tab_active ) {
+				$this->apply_tab_pagination( $tab );
+			}
+		}
+
+		return $views;
+	}
+
+	protected function compose_tab_link( Tab_Data $tab_data, bool $is_active ): string {
+		$attributes = $is_active ?
+			array( 'class' => 'current' ) :
+			array();
+		$tab_name   = $tab_data->get_name();
+
+		$attributes['href'] = $this->get_tab_url( $tab_name );
+
+		$count_label = $tab_data->get_label_in_brackets();
+		$has_count   = strlen( $count_label ) > 0;
+		$count_nodes = $has_count ?
+			self::compose_count_nodes( $count_label ) :
+			array();
+		$label       = $tab_data->get_label();
+
+		$tab_link = tag( 'a' )
+			->attributes( $attributes )
+			->content(
+				$label,
+				...$count_nodes
+			);
+
+		return $this->html_renderer->render_html( $tab_link );
+	}
+
+	// modifies table pagination args to match JSON data.
+	protected function apply_tab_pagination( Tab_Data $tab_data ): void {
+		global $wp_list_table, $wp_query;
+
+		$total_count = $tab_data->get_total_items_count();
+		$per_page    = $tab_data->get_pagination_per_page();
+		$pages_count = ceil( $total_count / $per_page );
+		$pagination  = array(
+			'total_items' => $total_count,
+			'total_pages' => $pages_count,
+			'per_page'    => $per_page,
+		);
+
+		$wp_list_table->set_pagination_args( $pagination );
+
+		$items = $tab_data->get_items();
+
+		// At least one post is needed to render bulk drop-down.
+		$wp_query->post_count = count( $items ) > 0 ?
+			1 :
+			0;
+	}
+
+	protected function print_custom_table( Tab_Data $tab_data ): void {
+		$rows  = $this->create_table_rows( $tab_data );
+		$nodes = self::compose_custom_table( $rows );
+
+		$this->html_renderer->print_html( ...$nodes );
+	}
+
+	/**
+	 * @return Html_Tag[]
+	 */
+	protected function create_table_rows( Tab_Data $tab_data ): array {
+		global $wp_list_table;
+
+		$custom_table_items = $tab_data->get_items();
+
+		// Get table columns.
+		$columns = $wp_list_table->get_columns();
+		$hidden  = get_hidden_columns( $wp_list_table->screen );
+
+		$rows = array();
+
+		foreach ( $custom_table_items as $cpt_data ) {
+			$rows[] = $this->create_table_row(
+				$tab_data,
+				$cpt_data,
+				$columns,
+				$hidden
+			);
+		}
+
+		return $rows;
+	}
+
+	/**
+	 * @param array<string,string> $columns
+	 * @param string[] $hidden_columns
+	 */
+	protected function create_table_row(
+		Tab_Data $tab_data,
+		Cpt_Settings $cpt_settings,
+		array $columns,
+		array $hidden_columns
+	): Html_Tag {
+		$cells = array();
+
+		foreach ( $columns as $column_name => $column_label ) {
+			$cells[] = $this->table_cell(
+				$tab_data,
+				$cpt_settings,
+				$column_name,
+				$column_label,
+				$hidden_columns
+			);
+		}
+
+		return tag( 'tr' )
+			->content( ...$cells );
+	}
+
+	/**
+	 * @param string[] $hidden_columns
+	 */
+	protected function table_cell(
+		Tab_Data $tab_data,
+		Cpt_Settings $cpt_settings,
+		string $column_name,
+		string $column_label,
+		array $hidden_columns
+	): Html_Tag {
+		$classes = self::get_cell_classes(
+			$column_name,
+			$column_label,
+			$hidden_columns
+		);
+		$content = $this->get_cell_content(
+			$tab_data,
+			$cpt_settings,
+			$column_name
+		);
+
+		$is_checkbox = 'cb' === $column_name;
+		$tag_name    = $is_checkbox ?
+			'th' :
+			'td';
+		$colname     = $is_checkbox ?
+			'' :
+			$column_label;
+
+		$attributes = array(
+			'class'        => $classes,
+			'data-colname' => $colname,
+		);
+
+		return tag( $tag_name )
+			->attributes( $attributes )
+			->content( ...$content );
+	}
+
+	/**
+	 * @return Html_Node[]
+	 */
+	protected function get_cell_content( Tab_Data $tab_data, Cpt_Settings $cpt_settings, string $column_name ): array {
+		$content_resolvers = array(
+			'cb'    => function () use ( $cpt_settings ) {
+				$unique_id = $cpt_settings->get_unique_id();
+
+				return self::checkbox_cell_content( $unique_id, $cpt_settings->title );
+			},
+			'title' => fn() => $tab_data->row_title_nodes( $cpt_settings ),
+		);
+		$resolve_content   = $content_resolvers[ $column_name ] ?? fn() => $this->get_column_nodes( $column_name, $cpt_settings );
+
+		return $resolve_content();
 	}
 
 	/**
@@ -609,7 +644,7 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	 *
 	 * @return Html_Node[]
 	 */
-	protected function compose_copyable_column( array $nodes ): array {
+	protected static function compose_copyable_column( array $nodes ): array {
 		$attributes = array(
 			'class' => self::NOTICE_ANCHOR_CLASS,
 			'title' => __( 'Click to copy', 'acf-views' ),
@@ -624,81 +659,115 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 
 	/**
 	 * @param string[] $hidden_columns
+	 *
+	 * @return string[]
 	 */
-	protected function table_cell(
-		Tab_Data $tab_data,
-		Cpt_Settings $cpt_settings,
-		string $column_name,
-		string $column_label,
-		array $hidden_columns
-	): Html_Tag {
-		$is_checkbox = 'cb' === $column_name;
-		$classes     = array(
+	protected static function get_cell_classes( string $column_name, string $column_label, array $hidden_columns ): array {
+		$known_classes = array(
 			'cb'    => 'check-column',
 			'title' => sprintf( '%s column-%1$s column-primary', $column_name ),
 		);
-		$classes     = array( $classes[ $column_name ] ?? sprintf( '%s column-%1$s', $column_label ) );
+		$classes       = array( $known_classes[ $column_name ] ?? sprintf( '%s column-%1$s', $column_label ) );
 
 		if ( in_array( $column_name, $hidden_columns, true ) ) {
 			$classes[] = 'hidden';
 		}
 
-		$content_resolvers = array(
-			'cb'    => fn() => $this->checkbox_cell_content( $cpt_settings->get_unique_id(), $cpt_settings->title ),
-			'title' => fn() => $tab_data->row_title_nodes( $cpt_settings ),
+		return $classes;
+	}
+
+	/**
+	 * @param Html_Tag[] $rows
+	 *
+	 * @return Html_Node[]
+	 */
+	protected static function compose_custom_table( array $rows ): array {
+		// hide the origin items until the custom items are pasted via JS.
+		$hide_css  = raw_html( '#the-list{opacity: 0; transition: opacity ease .1s;}' );
+		$paste_js  = raw_html( 'jQuery(document).ready(function(){jQuery("#the-list").html(jQuery("#acf-views-the-list").children()).css("opacity","1");});' );
+
+		$hide_style   = tag( 'style' )
+			->content( $hide_css );
+		$table_body   = tag( 'tbody' )
+			->attributes( array( 'id' => 'acf-views-the-list' ) )
+			->content( ...$rows );
+		$table        = tag( 'table' )
+			->content( $table_body );
+		$rows_table   = tag( 'div' )
+			->attributes( array( 'style' => array( 'display' => 'none' ) ) )
+			->content( $table );
+		$paste_script = tag( 'script' )
+			->attributes( array( 'type' => 'text/javascript' ) )
+			->content( $paste_js );
+
+		return array(
+			$hide_style,
+			$rows_table,
+			$paste_script,
 		);
-		$resolve_content   = $content_resolvers[ $column_name ] ?? fn() => $this->get_column_nodes( $column_name, $cpt_settings );
-		$content           = $resolve_content();
-
-		$tag_name = $is_checkbox ?
-			'th' :
-			'td';
-		$colname  = $is_checkbox ?
-			'' :
-			$column_label;
-
-		return tag( $tag_name )
-			->attributes(
-				array(
-					'class'        => $classes,
-					'data-colname' => $colname,
-				)
-			)
-			->content( ...$content );
 	}
 
 	/**
 	 * @return Html_Node[]
 	 */
-	protected function checkbox_cell_content( string $unique_id, string $title ): array {
+	protected static function compose_count_nodes( string $count_label ): array {
+		$count_text = sprintf( '(%s)', $count_label );
+		$count      = tag( 'span' )
+			->attributes( array( 'class' => 'count' ) )
+			->content( $count_text );
+
+		return array(
+			' ',
+			$count,
+		);
+	}
+
+	/**
+	 * @return Html_Node[]
+	 */
+	protected static function checkbox_cell_content( string $unique_id, string $title ): array {
 		$checkbox_id = sprintf( 'cb-select-%s', $unique_id );
 		// translators: %s: item title.
 		$select_label = __( 'Select %s', 'acf-views' );
 		$select_text  = sprintf( $select_label, $title );
 
-		$label = tag( 'label' )
-			->attributes(
-				array(
-					'for'   => $checkbox_id,
-					'class' => 'screen-reader-text',
-				)
-			)
-			->content(
-				$select_text
-			);
+		$label_attributes = array(
+			'for'   => $checkbox_id,
+			'class' => 'screen-reader-text',
+		);
+		$label            = tag( 'label' )
+			->attributes( $label_attributes )
+			->content( $select_text );
+
+		$checkbox_attributes = array(
+			'id'    => $checkbox_id,
+			'type'  => 'checkbox',
+			'value' => $unique_id,
+			'name'  => 'post[]',
+		);
+		$checkbox            = tag( 'input' )
+			->attributes( $checkbox_attributes );
 
 		return array(
 			$label,
-			tag( 'input' )
-				->attributes(
-					array(
-						'id'    => $checkbox_id,
-						'type'  => 'checkbox',
-						'value' => $unique_id,
-						'name'  => 'post[]',
-					)
-				),
+			$checkbox,
 		);
+	}
+
+	protected static function get_list_table_per_page(): int {
+		global $wp_list_table;
+
+		$default = 10;
+
+		if ( $wp_list_table instanceof WP_List_Table ) {
+			$per_page = $wp_list_table->get_pagination_arg( 'per_page' );
+
+			return 0 === $per_page ?
+				$default :
+				$per_page;
+		}
+
+		return $default;
 	}
 
 	/**
@@ -720,8 +789,9 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	 * @return Html_Node[]
 	 */
 	protected static function compose_date_column( int $timestamp ): array {
-		$date          = string( wp_date( 'Y-m-d', $timestamp ) );
-		$time_ago_text = self::time_ago( $timestamp );
+		$formatted_date = wp_date( 'Y-m-d', $timestamp );
+		$date           = string( $formatted_date );
+		$time_ago_text  = self::time_ago( $timestamp );
 
 		$time_ago_attrs = array(
 			'title' => $date,
@@ -767,6 +837,8 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		$time_diff = human_time_diff( $timestamp );
 
 		// translators: %s - time difference, e.g. '2 weeks'.
-		return sprintf( __( '%s ago', 'acf-views' ), $time_diff );
+		$template = __( '%s ago', 'acf-views' );
+
+		return sprintf( $template, $time_diff );
 	}
 }

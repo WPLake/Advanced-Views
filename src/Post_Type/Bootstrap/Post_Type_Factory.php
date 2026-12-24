@@ -8,7 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
+use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Options_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Git_Api\Git_Lab_Api;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Mount_Point\Point_Mounter;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Mount_Point\Point_Provider;
@@ -16,31 +18,45 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Setting
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Cpt;
+use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 
-class Post_Type_Factory extends Factory_Base {
+final class Post_Type_Factory extends Factory_Base {
+	public function theme_store(): Theme_Store {
+		$html_renderer = $this->resolve( Html_Renderer::class );
+		$plugin        = $this->resolve( Plugin::class );
+
+		return new Theme_Store( $html_renderer, $plugin );
+	}
+
 	public function git_lab_api(): Git_Lab_Api {
+		$logger          = $this->resolve( Logger::class );
+		$options_storage = $this->resolve( Options_Storage::class );
+		$layouts_cpt     = $this->resolve( Layout_Cpt::class );
+		$selections_cpt  = $this->resolve( Selection_Cpt::class );
+		$cpts            = array(
+			$layouts_cpt,
+			$selections_cpt,
+		);
+
 		return new Git_Lab_Api(
-			$this->resolve( Logger::class ),
-			$this->resolve( Options_Storage::class ),
-			array(
-				$this->resolve( Layout_Cpt::class ),
-				$this->resolve( Selection_Cpt::class ),
-			)
+			$logger,
+			$options_storage,
+			$cpts
 		);
 	}
 
 	public function point_mounter(): Point_Mounter {
-		return new Point_Mounter(
-			array(
-				new Point_Provider(
-					$this->resolve( Layout_Settings_Storage::class ),
-					$this->resolve( Layout_Cpt::class )
-				),
-				new Point_Provider(
-					$this->resolve( Selection_Settings_Storage::class ),
-					$this->resolve( Selection_Cpt::class )
-				),
-			)
+		$layouts_storage    = $this->resolve( Layout_Settings_Storage::class );
+		$layouts_cpt        = $this->resolve( Layout_Cpt::class );
+		$layout_provider    = new Point_Provider( $layouts_storage, $layouts_cpt );
+		$selections_storage = $this->resolve( Selection_Settings_Storage::class );
+		$selections_cpt     = $this->resolve( Selection_Cpt::class );
+		$selection_provider = new Point_Provider( $selections_storage, $selections_cpt );
+		$providers          = array(
+			$layout_provider,
+			$selection_provider,
 		);
+
+		return new Point_Mounter( $providers );
 	}
 }

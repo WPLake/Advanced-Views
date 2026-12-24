@@ -8,12 +8,12 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Assets_Reducer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Gutenberg_Editor_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Db_Management;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Repeater_Field_Settings;
@@ -66,16 +66,14 @@ final class Layout_Cpt_Factory extends Factory_Base {
 	}
 
 	public function settings_storage(): Layout_Settings_Storage {
-		$logger        = $this->resolve( Logger::class );
-		$layouts_cpt   = $this->resolve( Layout_Cpt::class );
-		$folder_name   = $layouts_cpt->folder_name();
-		$html_renderer = $this->resolve( Html_Renderer::class );
-		$plugin        = $this->resolve( Plugin::class );
-		$file_system   = new File_System(
+		$logger      = $this->resolve( Logger::class );
+		$layouts_cpt = $this->resolve( Layout_Cpt::class );
+		$folder_name = $layouts_cpt->folder_name();
+		$theme_store = $this->resolve( Theme_Store::class );
+		$file_system = new File_System(
 			$logger,
 			$folder_name,
-			$html_renderer,
-			$plugin
+			$theme_store
 		);
 
 		$fs_fields     = $this->resolve( Layout_Fs_Fields::class );
@@ -84,7 +82,7 @@ final class Layout_Cpt_Factory extends Factory_Base {
 			$file_system,
 			$layouts_cpt
 		);
-		$settings      = $this->resolve( Layout_Settings::class );
+		$settings = $this->resolve( Layout_Settings::class );
 
 		return new Layout_Settings_Storage(
 			$logger,
