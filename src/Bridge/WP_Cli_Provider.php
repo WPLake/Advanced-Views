@@ -51,7 +51,9 @@ final class WP_Cli_Provider implements Actor {
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
-		return defined( 'WP_CLI' ) && WP_CLI;
+		$is_cli = defined( 'WP_CLI' ) && WP_CLI;
+
+		return $is_cli;
 	}
 
 	public function set_route_hooks( Route_Detector $route_detector ): void {
@@ -80,6 +82,8 @@ final class WP_Cli_Provider implements Actor {
 	 * Moves the items to the theme storage (the files in the active theme folder).
 	 */
 	public function enable_theme_storage(): void {
+		$this->require_theme_storage();
+
 		if ( $this->theme_storage_switcher->activate() ) {
 			WP_CLI::success( 'The theme storage is enabled.' );
 
@@ -93,6 +97,8 @@ final class WP_Cli_Provider implements Actor {
 	 * Moves the items back to the database and removes the theme folder.
 	 */
 	public function disable_theme_storage(): void {
+		$this->require_theme_storage();
+
 		if ( $this->theme_storage_switcher->deactivate() ) {
 			WP_CLI::success( 'The theme storage is disabled.' );
 
@@ -106,6 +112,8 @@ final class WP_Cli_Provider implements Actor {
 	 * Creates the DB posts for all the theme-only Layouts and Post Selections.
 	 */
 	public function sync_theme_storage(): void {
+		$this->require_theme_storage();
+
 		$synced_amount = $this->theme_storage_syncer->sync_items();
 		$message       = sprintf( '%d items are synced.', $synced_amount );
 
@@ -126,7 +134,7 @@ final class WP_Cli_Provider implements Actor {
 		$path    = string( $args, 0 );
 		$content = $this->exporter->export();
 
-		$this->write_file( $path, $content );
+		self::write_file( $path, $content );
 	}
 
 	/**
@@ -162,14 +170,18 @@ final class WP_Cli_Provider implements Actor {
 	 * Prints the plugin version stored in the database.
 	 */
 	public function get_plugin_version(): void {
-		WP_CLI::line( $this->settings_storage->get_version() );
+		$version = $this->settings_storage->get_version();
+
+		WP_CLI::line( $version );
 	}
 
 	/**
 	 * Prints the version of the running plugin code (unlike get-plugin-version, which prints the stored one).
 	 */
 	public function get_version(): void {
-		WP_CLI::line( $this->plugin_meta->get_version() );
+		$version = $this->plugin_meta->get_version();
+
+		WP_CLI::line( $version );
 	}
 
 	/**
@@ -202,7 +214,7 @@ final class WP_Cli_Provider implements Actor {
 		$content = $this->backup_cpt->get_backup_content( $version );
 
 		if ( is_string( $content ) ) {
-			$this->write_file( $path, $content );
+			self::write_file( $path, $content );
 
 			return;
 		}
@@ -212,7 +224,18 @@ final class WP_Cli_Provider implements Actor {
 		WP_CLI::error( $error_message );
 	}
 
-	protected function write_file( string $path, string $content ): void {
+	/**
+	 * Stops the command with an error when the theme storage isn't available.
+	 */
+	protected function require_theme_storage(): void {
+		if ( $this->theme_storage_switcher->is_available() ) {
+			return;
+		}
+
+		WP_CLI::error( 'not available for Lite.' );
+	}
+
+	protected static function write_file( string $path, string $content ): void {
 		$wp_filesystem = WP_Filesystem_Factory::get_wp_filesystem();
 
 		if ( $wp_filesystem->put_contents( $path, $content ) ) {

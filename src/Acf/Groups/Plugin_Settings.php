@@ -10,7 +10,7 @@ use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Page;
 
 defined( 'ABSPATH' ) || exit;
 
-class Plugin_Settings extends Group {
+final class Plugin_Settings extends Group {
 	// to fix the group name in case class name changes.
 	const CUSTOM_GROUP_NAME = self::GROUP_NAME_PREFIX . 'settings-data';
 
@@ -39,6 +39,7 @@ class Plugin_Settings extends Group {
 	/**
 	 * @label Theme Storage
 	 * @instructions Enable to store Layout and Post Selection data inside the child theme folder (instead of the database). Switching it on or off moves the existing data. <br> This allows you to edit files using your favourite editor (IDE), and do version control with auto sync. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage'>Read more</a> <br> Important: you should use a <a target='_blank' href='https://developer.wordpress.org/themes/advanced-topics/child-themes/'>child theme</a>, otherwise automatic theme updates will erase the data.
+	 * @a-pro The field must be not required or have default value!
 	 */
 	public bool $is_file_system_storage;
 
@@ -78,6 +79,7 @@ class Plugin_Settings extends Group {
 	 * @label Sass Template (for Theme Storage)
 	 * @instructions Default content of the 'style.scss' file for new Layouts, useful e.g. when <a target='_blank' href='https://wplake.gitbook.io/advanced-views/features/file-system-storage/advanced-usage'>Tailwind is in use</a>. Existing Layouts aren't affected. <br> If empty, 'style.scss' isn't created. Applies only when Theme Storage is enabled.
 	 * @a-type textarea
+	 * @a-pro The field must be not required or have default value!
 	 */
 	public string $sass_template;
 
@@ -138,12 +140,11 @@ class Plugin_Settings extends Group {
 	public static function getGroupInfo(): array {
 		$group_info = parent::getGroupInfo();
 
-		return array_merge(
-			$group_info,
-			array(
-				'title' => __( 'Settings', 'acf-views' ),
-				'style' => 'seamless',
-			)
+		$overrides  = array(
+			'title' => __( 'Settings', 'acf-views' ),
+			'style' => 'seamless',
 		);
+
+		return array_merge( $group_info, $overrides );
 	}
 }

@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
@@ -138,7 +139,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 		// reset plugin version (we don't need it for instances outside of Git repository).
 		$cpt_settings->plugin_version = '';
 
-		$fs_title = $this->cpt_settings_storage->get_file_system()->get_fs_title( $cpt_settings->title );
+		$fs_title = File_System::get_fs_title( $cpt_settings->title );
 
 		return $this->git_api->push(
 			$repository_id,

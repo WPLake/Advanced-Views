@@ -46,6 +46,11 @@ class Settings_Storage implements Cpt_Theme_Settings {
 	 * True for any installation made before the v4 fork (set by the 3.9.10 migration), false for new ones.
 	 */
 	private bool $is_collaborative_installation;
+	/**
+	 * Set while the user has the theme storage switched on, so it can be turned off automatically once the storage
+	 * isn't available anymore. It doesn't tell whether the storage is active: the theme folder does.
+	 */
+	private bool $is_theme_storage_used;
 
 	public function __construct( Options_Storage $options ) {
 		$this->options = $options;
@@ -56,51 +61,19 @@ class Settings_Storage implements Cpt_Theme_Settings {
 		$this->load();
 	}
 
-	/**
-	 * @param array<int|string, mixed> $git_repositories
-	 *
-	 * @return array<int, array{id:string,accessToken:string, name:string}>
-	 */
-	protected function validate_git_repositories_array( array $git_repositories ): array {
-		$valid_git_repositories = array();
-
-		foreach ( $git_repositories as $git_repository ) {
-			if ( false === is_array( $git_repository ) ||
-				! key_exists( 'id', $git_repository ) ||
-				! key_exists( 'accessToken', $git_repository ) ||
-				! key_exists( 'name', $git_repository ) ) {
-				continue;
-			}
-
-			$valid_git_repositories[] = array(
-				'id'          => string( $git_repository, 'id' ),
-				'accessToken' => string( $git_repository, 'accessToken' ),
-				'name'        => string( $git_repository, 'name' ),
+	public static function get_page_dev_mode_manage_link( bool $is_activate ): string {
+		if ( $is_activate ) {
+			return add_query_arg(
+				array( self::QUERY_ARG_PAGE_DEV_MODE => '1' )
 			);
 		}
 
-		return $valid_git_repositories;
+		return remove_query_arg( self::QUERY_ARG_PAGE_DEV_MODE );
 	}
 
 	public function save(): void {
-		$this->settings = array_merge(
-			$this->settings,
-			array(
-				'version'                        => $this->version,
-				'isDevMode'                      => $this->is_dev_mode,
-				'gitRepositories'                => $this->git_repositories,
-				'isWithoutAutomaticReports'      => $this->is_automatic_reports_disabled,
-				'isAutomaticReportsConfirmed'    => $this->is_automatic_reports_confirmed,
-				'templateEngine'                 => $this->template_engine,
-				'webComponentsType'              => $this->web_components_type,
-				'classesGeneration'              => $this->classes_generation,
-				'isCptAdminOptimizationEnabled'  => $this->is_cpt_admin_optimization_enabled,
-				'sassTemplate'                   => $this->sass_template,
-				'isCollaborativeInstallation'    => $this->is_collaborative_installation,
-				'liveReloadIntervalSeconds'      => $this->live_reload_interval_seconds,
-				'liveReloadInactiveDelaySeconds' => $this->live_reload_inactive_delay_seconds,
-			)
-		);
+		$settings_values = $this->get_settings_values();
+		$this->settings  = array_merge( $this->settings, $settings_values );
 
 		$this->options->update_option( Options_Storage::OPTION_SETTINGS, $this->settings );
 	}
@@ -154,12 +127,12 @@ class Settings_Storage implements Cpt_Theme_Settings {
 	 * @return array{id:string, accessToken:string, name:string}
 	 */
 	public function get_git_repository_info_by_id( string $repository_id ): ?array {
-		foreach ( $this->get_git_repositories() as $git_repository ) {
-			if ( $git_repository['id'] !== $repository_id ) {
-				continue;
-			}
+		$git_repositories = $this->get_git_repositories();
 
-			return $git_repository;
+		foreach ( $git_repositories as $git_repository ) {
+			if ( $git_repository['id'] === $repository_id ) {
+				return $git_repository;
+			}
 		}
 
 		return null;
@@ -174,28 +147,20 @@ class Settings_Storage implements Cpt_Theme_Settings {
 	}
 
 	public function is_dev_mode(): bool {
-		return $this->is_dev_mode ||
-				$this->is_page_dev_mode();
+		$is_page_dev_mode = $this->is_page_dev_mode();
+		$is_enabled       = $this->is_dev_mode || $is_page_dev_mode;
+
+		return $is_enabled;
 	}
 
 	public function is_page_dev_mode(): bool {
 		if ( null === $this->is_page_dev_mode ) {
-			$this->is_page_dev_mode = '' !== Query_Arguments::get_string_for_non_action( self::QUERY_ARG_PAGE_DEV_MODE );
+			$query_value = Query_Arguments::get_string_for_non_action( self::QUERY_ARG_PAGE_DEV_MODE );
+
+			$this->is_page_dev_mode = strlen( $query_value ) > 0;
 		}
 
 		return $this->is_page_dev_mode;
-	}
-
-	public function get_page_dev_mode_manage_link( bool $is_activate ): string {
-		if ( $is_activate ) {
-			return add_query_arg(
-				array(
-					self::QUERY_ARG_PAGE_DEV_MODE => '1',
-				)
-			);
-		}
-
-		return remove_query_arg( self::QUERY_ARG_PAGE_DEV_MODE );
 	}
 
 	public function set_is_dev_mode( bool $is_dev_mode ): void {
@@ -206,7 +171,7 @@ class Settings_Storage implements Cpt_Theme_Settings {
 	 * @param array<int, array{id:string, accessToken:string, name:string}> $git_repositories
 	 */
 	public function set_git_repositories( array $git_repositories ): void {
-		$this->git_repositories = $this->validate_git_repositories_array( $git_repositories );
+		$this->git_repositories = self::validate_git_repositories_array( $git_repositories );
 	}
 
 	public function set_is_automatic_reports_disabled( bool $is_automatic_reports_disabled ): void {
@@ -233,6 +198,14 @@ class Settings_Storage implements Cpt_Theme_Settings {
 		$this->is_collaborative_installation = $is_collaborative_installation;
 	}
 
+	public function is_theme_storage_used(): bool {
+		return $this->is_theme_storage_used;
+	}
+
+	public function set_is_theme_storage_used( bool $is_theme_storage_used ): void {
+		$this->is_theme_storage_used = $is_theme_storage_used;
+	}
+
 	public function get_sass_code(): string {
 		return $this->sass_template;
 	}
@@ -255,6 +228,28 @@ class Settings_Storage implements Cpt_Theme_Settings {
 
 	public function set_live_reload_inactive_delay_seconds( int $live_reload_inactive_delay_seconds ): void {
 		$this->live_reload_inactive_delay_seconds = $live_reload_inactive_delay_seconds;
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	protected function get_settings_values(): array {
+		return array(
+			'version'                        => $this->version,
+			'isDevMode'                      => $this->is_dev_mode,
+			'gitRepositories'                => $this->git_repositories,
+			'isWithoutAutomaticReports'      => $this->is_automatic_reports_disabled,
+			'isAutomaticReportsConfirmed'    => $this->is_automatic_reports_confirmed,
+			'templateEngine'                 => $this->template_engine,
+			'webComponentsType'              => $this->web_components_type,
+			'classesGeneration'              => $this->classes_generation,
+			'isCptAdminOptimizationEnabled'  => $this->is_cpt_admin_optimization_enabled,
+			'sassTemplate'                   => $this->sass_template,
+			'isCollaborativeInstallation'    => $this->is_collaborative_installation,
+			'liveReloadIntervalSeconds'      => $this->live_reload_interval_seconds,
+			'liveReloadInactiveDelaySeconds' => $this->live_reload_inactive_delay_seconds,
+			'isThemeStorageUsed'             => $this->is_theme_storage_used,
+		);
 	}
 
 	protected function load(): void {
@@ -283,10 +278,45 @@ class Settings_Storage implements Cpt_Theme_Settings {
 		$this->is_cpt_admin_optimization_enabled  = bool( $this->settings, 'isCptAdminOptimizationEnabled' );
 		$this->sass_template                      = string( $this->settings, 'sassTemplate' );
 		$this->is_collaborative_installation      = bool( $this->settings, 'isCollaborativeInstallation' );
-		$this->live_reload_interval_seconds       = int( $this->settings, 'liveReloadIntervalSeconds', 5 );
-		$this->live_reload_inactive_delay_seconds = int( $this->settings, 'liveReloadInactiveDelaySeconds', 20 );
+		$this->live_reload_interval_seconds       = int(
+			$this->settings,
+			'liveReloadIntervalSeconds',
+			5
+		);
+		$this->live_reload_inactive_delay_seconds = int(
+			$this->settings,
+			'liveReloadInactiveDelaySeconds',
+			20
+		);
+		$this->is_theme_storage_used              = bool( $this->settings, 'isThemeStorageUsed' );
 
 		$git_repositories       = arr( $this->settings, 'gitRepositories' );
-		$this->git_repositories = $this->validate_git_repositories_array( $git_repositories );
+		$this->git_repositories = self::validate_git_repositories_array( $git_repositories );
+	}
+
+	/**
+	 * @param array<int|string, mixed> $git_repositories
+	 *
+	 * @return array<int, array{id:string,accessToken:string, name:string}>
+	 */
+	protected static function validate_git_repositories_array( array $git_repositories ): array {
+		$valid_git_repositories = array();
+
+		foreach ( $git_repositories as $git_repository ) {
+			$is_valid = is_array( $git_repository ) &&
+				key_exists( 'id', $git_repository ) &&
+				key_exists( 'accessToken', $git_repository ) &&
+				key_exists( 'name', $git_repository );
+
+			if ( $is_valid ) {
+				$valid_git_repositories[] = array(
+					'id'          => string( $git_repository, 'id' ),
+					'accessToken' => string( $git_repository, 'accessToken' ),
+					'name'        => string( $git_repository, 'name' ),
+				);
+			}
+		}
+
+		return $valid_git_repositories;
 	}
 }

@@ -31,9 +31,13 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 	}
 
 	public function activate_file_system_storage(): void {
-		$post_ids = $this->save_items_to_file_system();
+		$post_ids    = $this->save_items_to_file_system();
+		$posts_count = count( $post_ids );
 
-		$this->clear_post_contents( $post_ids );
+		// an empty IN () clause is an SQL syntax error.
+		if ( $posts_count > 0 ) {
+			self::clear_post_contents( $post_ids );
+		}
 
 		$this->get_logger()
 			->debug( 'activated theme storage' );
@@ -92,13 +96,18 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 	 * @return Cpt_Settings[]
 	 */
 	public function get_fs_only_items( string $search_value, int $page_number, int $per_page ): array {
-		$unique_ids = $this->get_fs_only_unique_ids( $search_value );
-		$items      = array_map(
-			fn( string $unique_id ): Cpt_Settings => $this->get( $unique_id ),
-			$unique_ids
+		$unique_ids      = $this->get_fs_only_unique_ids( $search_value );
+		$previous_pages  = max( 0, $page_number - 1 );
+		$page_unique_ids = array_slice(
+			$unique_ids,
+			$previous_pages * $per_page,
+			$per_page
 		);
 
-		return self::get_page_items( $items, $page_number, $per_page );
+		return array_map(
+			fn( string $unique_id ): Cpt_Settings => $this->get( $unique_id ),
+			$page_unique_ids
+		);
 	}
 
 	public function is_fs_only_item( string $unique_id ): bool {
@@ -174,30 +183,17 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 		return $saved_post_ids;
 	}
 
-	/**
-	 * @param int[] $post_ids
-	 */
-	protected function clear_post_contents( array $post_ids ): void {
-		global $wpdb;
-
-		// wp doesn't support %s in the IN clause, so paste "hardy" (it's safe for integers).
-		// no placeholders to bind here, so prepare() isn't applicable (it errors on a query with none).
-		$post_ids_string = implode( ',', $post_ids );
-		// phpcs:ignore
-		$wpdb->query( "UPDATE {$wpdb->posts} SET post_content = '' WHERE ID IN ({$post_ids_string})" );
-
-		foreach ( $post_ids as $post_id ) {
-			clean_post_cache( $post_id );
-		}
-	}
-
 	protected function save_item_to_database( string $unique_id, int $post_id ): void {
 		$cpt_data = $this->get( $unique_id );
 
 		// create posts for FS-only items (otherwise we'll lose them).
 		if ( 0 === $post_id ) {
 			$this->get_db_management()
-				->make_new_post( $unique_id, 'publish', $cpt_data->title );
+				->make_new_post(
+					$unique_id,
+					'publish',
+					$cpt_data->title
+				);
 		}
 
 		// force save to the DB, as FS option is active yet.
@@ -267,29 +263,19 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 	}
 
 	/**
-	 * @param Cpt_Settings[] $items
-	 *
-	 * @return Cpt_Settings[]
+	 * @param int[] $post_ids
 	 */
-	protected static function get_page_items( array $items, int $page_number, int $per_page ): array {
-		$page_items = array();
+	protected static function clear_post_contents( array $post_ids ): void {
+		global $wpdb;
 
-		$current_page_number = 1;
-		$current_counter     = 0;
+		// wp doesn't support %s in the IN clause, so paste "hardy" (it's safe for integers).
+		// no placeholders to bind here, so prepare() isn't applicable (it errors on a query with none).
+		$post_ids_string = implode( ',', $post_ids );
+		// phpcs:ignore
+		$wpdb->query( "UPDATE {$wpdb->posts} SET post_content = '' WHERE ID IN ({$post_ids_string})" );
 
-		foreach ( $items as $item ) {
-			++$current_counter;
-
-			if ( $current_counter > $per_page ) {
-				$current_counter = 0;
-				++$current_page_number;
-			}
-
-			if ( $current_page_number === $page_number ) {
-				$page_items[] = $item;
-			}
+		foreach ( $post_ids as $post_id ) {
+			clean_post_cache( $post_id );
 		}
-
-		return $page_items;
 	}
 }

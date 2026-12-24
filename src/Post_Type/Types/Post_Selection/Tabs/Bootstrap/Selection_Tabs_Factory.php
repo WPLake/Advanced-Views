@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
+use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Fs_Only_Tab;
@@ -25,7 +26,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Tabs\Post_Selection
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
 
-class Selection_Tabs_Factory extends Factory_Base {
+final class Selection_Tabs_Factory extends Factory_Base {
 	public function fs_only_tab(): Fs_Only_Tab {
 		$cpt_table        = $this->resolve( Selection_Cpt_Table::class );
 		$settings_storage = $this->resolve( Selection_Settings_Storage::class );
@@ -75,10 +76,12 @@ class Selection_Tabs_Factory extends Factory_Base {
 
 		$folder_name    = $selections_cpt->folder_name();
 		$pre_built_path = $plugin_meta->get_root_path( 'pre_built' );
+		$plugin         = $this->resolve( Plugin::class );
 		$file_system    = new File_System(
 			$logger,
 			$folder_name,
 			$html_renderer,
+			$plugin,
 			$pre_built_path
 		);
 		$fs_fields      = new Post_Selection_Fs_Fields( $engines_storage );
@@ -89,14 +92,12 @@ class Selection_Tabs_Factory extends Factory_Base {
 			true
 		);
 
-		$storage = new Selection_Settings_Storage(
+		return new Selection_Settings_Storage(
 			$logger,
 			$file_system,
 			$fs_fields,
 			$db_management,
 			$selection_settings
 		);
-
-		return $storage;
 	}
 }

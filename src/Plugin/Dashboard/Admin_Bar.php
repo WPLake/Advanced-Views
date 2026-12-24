@@ -80,7 +80,7 @@ class Admin_Bar extends Actor_Base implements Actor {
 				'parent' => Plugin::PRODUCT_SLUG,
 				'id'     => sprintf( '%s__dev-mode', Plugin::PRODUCT_SLUG ),
 				'title'  => $dev_mode_label,
-				'href'   => $this->settings->get_page_dev_mode_manage_link( false === $is_page_dev_mode_active ),
+				'href'   => Settings_Storage::get_page_dev_mode_manage_link( false === $is_page_dev_mode_active ),
 			),
 			array(
 				'parent' => Plugin::PRODUCT_SLUG,
