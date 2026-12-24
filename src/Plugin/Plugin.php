@@ -36,7 +36,7 @@ class Plugin extends Actor_Base implements Actor {
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
-		return $route_detector->is_admin_route();
+		return true;
 	}
 
 	public static function get_theme_text_domain(): string {
@@ -163,9 +163,13 @@ class Plugin extends Actor_Base implements Actor {
 	}
 
 	public function set_route_hooks( Route_Detector $route_detector ): void {
-		self::add_action( 'admin_notices', array( $this, 'maybe_show_compatibility_warnings' ) );
+		// not only the admin routes, as the other edition can be activated by WP-CLI too.
 		self::add_action( 'activated_plugin', array( $this, 'deactivate_other_instances' ) );
-		self::add_action( 'pre_current_active_plugins', array( $this, 'show_plugin_deactivated_notice' ) );
+
+		if ( $route_detector->is_admin_route() ) {
+			self::add_action( 'admin_notices', array( $this, 'maybe_show_compatibility_warnings' ) );
+			self::add_action( 'pre_current_active_plugins', array( $this, 'show_plugin_deactivated_notice' ) );
+		}
 	}
 
 	public function is_activated_pro(): bool {

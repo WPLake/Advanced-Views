@@ -246,26 +246,25 @@ abstract class Fs_Fields {
 
 	// returns the data.json content, without the defaults and template fields.
 	protected function get_data_json( Cpt_Settings $cpt_settings ): string {
+		$field_values            = $cpt_settings->getFieldValues( '', true );
 		$template_fs_field_names = $this->get_template_fs_field_names_without_json();
 
-		$tmp = array();
-
 		foreach ( $template_fs_field_names as $template_fs_field_name ) {
-			// @phpstan-ignore-next-line
-			$tmp[ $template_fs_field_name ] = $cpt_settings->{$template_fs_field_name};
-			// @phpstan-ignore-next-line
-			$cpt_settings->{$template_fs_field_name} = '';
+			$json_key = $cpt_settings::getAcfFieldName( $template_fs_field_name );
+
+			unset( $field_values[ $json_key ] );
 		}
 
-		// skip defaults, we don't need to store them.
-		$data_json = $cpt_settings->getJson( true );
+		// the same flags as in AcfGroup::getJson().
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode
+		$json = json_encode(
+			$field_values,
+			JSON_HEX_APOS | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS
+		);
 
-		foreach ( $template_fs_field_names as $template_fs_field_name ) {
-			// @phpstan-ignore-next-line
-			$cpt_settings->{$template_fs_field_name} = $tmp[ $template_fs_field_name ];
-		}
-
-		return $data_json;
+		return false !== $json ?
+			$json :
+			'';
 	}
 
 	/**
