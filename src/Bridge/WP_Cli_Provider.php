@@ -65,6 +65,8 @@ final class WP_Cli_Provider implements Actor {
 		WP_CLI::add_command( 'avf set-plugin-version', array( $this, 'set_plugin_version' ) );
 		WP_CLI::add_command( 'avf get-plugin-version', array( $this, 'get_plugin_version' ) );
 		WP_CLI::add_command( 'avf get-version', array( $this, 'get_version' ) );
+		WP_CLI::add_command( 'avf get-edition', array( $this, 'get_edition' ) );
+		WP_CLI::add_command( 'avf is-theme-storage-used', array( $this, 'is_theme_storage_used' ) );
 		WP_CLI::add_command( 'avf list-backups', array( $this, 'list_backups' ) );
 		WP_CLI::add_command( 'avf save-backup', array( $this, 'save_backup' ) );
 	}
@@ -182,6 +184,27 @@ final class WP_Cli_Provider implements Actor {
 		$version = $this->plugin_meta->get_version();
 
 		WP_CLI::line( $version );
+	}
+
+	/**
+	 * Prints the edition stored in the database.
+	 */
+	public function get_edition(): void {
+		$edition = $this->settings_storage->get_edition();
+
+		WP_CLI::line( $edition );
+	}
+
+	/**
+	 * Prints "true" when the items are kept in the theme storage, "false" otherwise.
+	 */
+	public function is_theme_storage_used(): void {
+		$is_used = $this->settings_storage->is_theme_storage_used();
+		$output  = $is_used ?
+			'true' :
+			'false';
+
+		WP_CLI::line( $output );
 	}
 
 	/**
