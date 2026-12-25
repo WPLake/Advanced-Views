@@ -83,7 +83,6 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 	public function migrate_previous_version(): void {
 		$this->save_installation_settings();
 
-		// the edition migration doesn't cover the upgrade, as the previous edition is unknown.
 		if ( $this->is_theme_storage_unavailable() ) {
 			$this->theme_storage_switcher->soft_deactivate();
 		}
@@ -159,10 +158,6 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 
 	protected function save_installation_settings(): void {
 		$this->settings_storage->set_is_collaborative_installation( true );
-
-		if ( $this->theme_store->is_active() ) {
-			$this->settings_storage->set_is_theme_storage_used( true );
-		}
 
 		$this->settings_storage->save();
 	}

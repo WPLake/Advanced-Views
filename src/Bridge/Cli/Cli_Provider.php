@@ -10,6 +10,7 @@ use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Version_Migrator;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Environment\Plugin_Environment;
+use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use WP_CLI;
@@ -19,18 +20,24 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
  * The general "wp avf <command>" commands.
  */
 final class Cli_Provider implements Actor {
+	const LITE_EDITION          = 'lite_edition';
+	const ACTIVATED_PRO_EDITION = 'activated_pro_edition';
+
 	private Plugin_Environment $plugin_environment;
 	private Settings_Storage $settings_storage;
 	private Plugin_Meta $plugin_meta;
+	private Plugin $plugin;
 
 	public function __construct(
 		Plugin_Environment $plugin_environment,
 		Settings_Storage $settings_storage,
-		Plugin_Meta $plugin_meta
+		Plugin_Meta $plugin_meta,
+		Plugin $plugin
 	) {
 		$this->plugin_environment = $plugin_environment;
 		$this->settings_storage   = $settings_storage;
 		$this->plugin_meta        = $plugin_meta;
+		$this->plugin             = $plugin;
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -104,10 +111,12 @@ final class Cli_Provider implements Actor {
 	}
 
 	/**
-	 * Prints the edition stored in the database.
+	 * Prints the current edition (an inactive license counts as Lite).
 	 */
 	public function get_edition(): void {
-		$edition = $this->settings_storage->get_edition();
+		$edition = $this->plugin->is_activated_pro() ?
+			self::ACTIVATED_PRO_EDITION :
+			self::LITE_EDITION;
 
 		WP_CLI::line( $edition );
 	}

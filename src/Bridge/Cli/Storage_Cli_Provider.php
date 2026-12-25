@@ -8,7 +8,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
-use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Syncer;
 use WP_CLI;
@@ -19,16 +18,13 @@ use WP_CLI;
 final class Storage_Cli_Provider implements Actor {
 	private Theme_Storage_Switcher $theme_storage_switcher;
 	private Theme_Storage_Syncer $theme_storage_syncer;
-	private Settings_Storage $settings_storage;
 
 	public function __construct(
 		Theme_Storage_Switcher $theme_storage_switcher,
-		Theme_Storage_Syncer $theme_storage_syncer,
-		Settings_Storage $settings_storage
+		Theme_Storage_Syncer $theme_storage_syncer
 	) {
 		$this->theme_storage_switcher = $theme_storage_switcher;
 		$this->theme_storage_syncer   = $theme_storage_syncer;
-		$this->settings_storage       = $settings_storage;
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -90,7 +86,7 @@ final class Storage_Cli_Provider implements Actor {
 	 * Prints "true" when the items are kept in the theme storage, "false" otherwise.
 	 */
 	public function is_theme_storage_used(): void {
-		$is_used = $this->settings_storage->is_theme_storage_used();
+		$is_used = $this->theme_storage_switcher->is_active();
 		$output  = $is_used ?
 			'true' :
 			'false';

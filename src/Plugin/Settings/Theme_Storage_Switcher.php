@@ -14,18 +14,15 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Select
 final class Theme_Storage_Switcher {
 	private Layout_Settings_Storage $layouts_settings_storage;
 	private Selection_Settings_Storage $post_selections_settings_storage;
-	private Settings_Storage $settings_storage;
 	private Logger $logger;
 
 	public function __construct(
 		Layout_Settings_Storage $layouts_settings_storage,
 		Selection_Settings_Storage $post_selections_settings_storage,
-		Settings_Storage $settings_storage,
 		Logger $logger
 	) {
 		$this->layouts_settings_storage         = $layouts_settings_storage;
 		$this->post_selections_settings_storage = $post_selections_settings_storage;
-		$this->settings_storage                 = $settings_storage;
 		$this->logger                           = $logger;
 	}
 
@@ -62,8 +59,6 @@ final class Theme_Storage_Switcher {
 
 			$this->layouts_settings_storage->activate_file_system_storage();
 			$this->post_selections_settings_storage->activate_file_system_storage();
-
-			$this->save_usage( true );
 
 			return true;
 		}
@@ -123,10 +118,6 @@ final class Theme_Storage_Switcher {
 
 		$this->reset_storage_caches();
 
-		if ( $is_disposed ) {
-			$this->save_usage( false );
-		}
-
 		return $is_disposed;
 	}
 
@@ -149,10 +140,5 @@ final class Theme_Storage_Switcher {
 				->reset_item_folders();
 			$storage->reset_cache();
 		}
-	}
-
-	protected function save_usage( bool $is_used ): void {
-		$this->settings_storage->set_is_theme_storage_used( $is_used );
-		$this->settings_storage->save();
 	}
 }

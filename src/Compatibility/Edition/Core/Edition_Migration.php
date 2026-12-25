@@ -8,10 +8,10 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Adjusts the data to the current edition and license state. Unlike the version migrations,
- * it's called every time the edition changes, in either direction.
+ * it's called on every request, so it must be cheap and a no-op once the data is adjusted.
  */
 interface Edition_Migration {
-	public function migrate_lite_to_pro(): void;
+	public function activate_pro_features(): void;
 
-	public function migrate_pro_to_lite(): void;
+	public function deactivate_pro_features(): void;
 }

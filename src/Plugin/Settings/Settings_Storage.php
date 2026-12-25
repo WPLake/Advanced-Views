@@ -18,9 +18,6 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 class Settings_Storage implements Cpt_Theme_Settings {
 	const QUERY_ARG_PAGE_DEV_MODE = 'avf_page-dev-mode';
-	const LITE_EDITION            = 'lite_edition';
-	const ACTIVATED_PRO_EDITION   = 'activated_pro_edition';
-
 
 	private Options_Storage $options;
 
@@ -48,15 +45,6 @@ class Settings_Storage implements Cpt_Theme_Settings {
 	 * True for any installation made before the v4 fork (set by the 3.9.10 migration), false for new ones.
 	 */
 	private bool $is_collaborative_installation;
-	/**
-	 * Set while the user has the theme storage switched on, so it can be turned off automatically once the storage
-	 * isn't available anymore. It doesn't tell whether the storage is active: the theme folder does.
-	 */
-	private bool $is_theme_storage_used;
-	/**
-	 * The edition the data is adjusted to, see Edition_Migrator.
-	 */
-	private string $edition;
 
 	public function __construct( Options_Storage $options ) {
 		$this->options = $options;
@@ -214,22 +202,6 @@ class Settings_Storage implements Cpt_Theme_Settings {
 		$this->is_collaborative_installation = $is_collaborative_installation;
 	}
 
-	public function is_theme_storage_used(): bool {
-		return $this->is_theme_storage_used;
-	}
-
-	public function set_is_theme_storage_used( bool $is_theme_storage_used ): void {
-		$this->is_theme_storage_used = $is_theme_storage_used;
-	}
-
-	public function get_edition(): string {
-		return $this->edition;
-	}
-
-	public function set_edition( string $edition ): void {
-		$this->edition = $edition;
-	}
-
 	public function get_sass_code(): string {
 		return $this->sass_template;
 	}
@@ -272,8 +244,6 @@ class Settings_Storage implements Cpt_Theme_Settings {
 			'isCollaborativeInstallation'    => $this->is_collaborative_installation,
 			'liveReloadIntervalSeconds'      => $this->live_reload_interval_seconds,
 			'liveReloadInactiveDelaySeconds' => $this->live_reload_inactive_delay_seconds,
-			'isThemeStorageUsed'             => $this->is_theme_storage_used,
-			'edition'                        => $this->edition,
 		);
 	}
 
@@ -313,8 +283,6 @@ class Settings_Storage implements Cpt_Theme_Settings {
 			'liveReloadInactiveDelaySeconds',
 			20
 		);
-		$this->is_theme_storage_used              = bool( $this->settings, 'isThemeStorageUsed' );
-		$this->edition                            = string( $this->settings, 'edition' );
 
 		$git_repositories       = arr( $this->settings, 'gitRepositories' );
 		$this->git_repositories = self::validate_git_repositories_array( $git_repositories );
