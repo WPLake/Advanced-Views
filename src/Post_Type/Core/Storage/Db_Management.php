@@ -333,9 +333,14 @@ final class Db_Management extends Loggable_Actor {
 		$posts = $this->get_all_posts();
 
 		foreach ( $posts as $post ) {
-			if ( $this->is_item_slug( $post->post_name ) ) {
-				$this->post_ids[ $post->post_name ] = $post->ID;
+			$separator_position = strpos( $post->post_name, '_' );
+
+			// ignore posts with broken slugs (auto-save or something else).
+			if ( false === $separator_position ) {
+				continue;
 			}
+
+			$this->post_ids[ $post->post_name ] = $post->ID;
 		}
 	}
 
@@ -355,13 +360,11 @@ final class Db_Management extends Loggable_Actor {
 		$posts = $wp_query->get_posts();
 
 		foreach ( $posts as $post ) {
-			if ( $this->is_item_slug( $post->post_name ) ) {
-				$this->trashed_post_ids[ $post->post_name ] = $post->ID;
-			}
+			$this->trashed_post_ids[ $post->post_name ] = $post->ID;
 		}
 	}
 
-	// filters out posts with broken slugs (auto-save, untitled or something else).
+	// whether the post already has an assigned unique id.
 	protected function is_item_slug( string $post_name ): bool {
 		return 0 === strpos( $post_name, $this->get_unique_id_prefix() );
 	}
