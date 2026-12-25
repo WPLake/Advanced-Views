@@ -11,7 +11,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use WP_Post;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
-final class Field_Choice_Provider implements Page_Context_Provider {
+final class Field_Context_Provider implements Page_Context_Provider {
 	protected Field_Provider_Cluster $provider_cluster;
 
 	protected Field_Select_Config $config;

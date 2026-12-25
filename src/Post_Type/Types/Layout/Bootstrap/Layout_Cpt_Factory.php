@@ -24,12 +24,12 @@ use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Layout_Postbox_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Layout_Preview_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Edit_Page_Localizer;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Page_Context_Localizer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\State_Route_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Page_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\State_Context_Provider;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Shared_Provider_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Field\Layout_Code_Editor_Config;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context_Provider_Factory;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Code\Layout_Code_Editor_Config;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Field\Layout_Field_Select_Config;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Field\Layout_Value_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Hint\Hint_Provider;
@@ -37,11 +37,11 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Git_Box;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Creator;
 
 final class Layout_Cpt_Factory extends Factory_Base {
-	public function edit_page_localizer(): Edit_Page_Localizer {
+	public function page_context_localizer(): Page_Context_Localizer {
 		$public_cpt = $this->resolve( Layout_Cpt::class );
 		$providers  = $this->page_context_providers();
 
-		return new Edit_Page_Localizer( $public_cpt, '/view-refresh', $providers );
+		return new Page_Context_Localizer( $public_cpt, '/view-refresh', $providers );
 	}
 
 	public function state_route_provider(): State_Route_Provider {
@@ -126,13 +126,13 @@ final class Layout_Cpt_Factory extends Factory_Base {
 	 * @return Page_Context_Provider[]
 	 */
 	protected function page_context_providers(): array {
-		$shared_factory       = $this->resolve( Shared_Provider_Factory::class );
+		$provider_factory     = $this->resolve( Context_Provider_Factory::class );
 		$instance_factory     = $this->resolve( Layout_Factory::class );
 		$cpt_settings_storage = $this->resolve( Layout_Settings_Storage::class );
 		$editor_config        = new Layout_Code_Editor_Config();
 		$select_config        = new Layout_Field_Select_Config();
 
-		$shared_providers = $shared_factory->create_page_providers(
+		$shared_providers = $provider_factory->create_page_providers(
 			$instance_factory,
 			$cpt_settings_storage,
 			$editor_config,
@@ -156,12 +156,12 @@ final class Layout_Cpt_Factory extends Factory_Base {
 	 * @return State_Context_Provider[]
 	 */
 	protected function state_context_providers(): array {
-		$shared_factory       = $this->resolve( Shared_Provider_Factory::class );
+		$provider_factory     = $this->resolve( Context_Provider_Factory::class );
 		$instance_factory     = $this->resolve( Layout_Factory::class );
 		$cpt_settings_storage = $this->resolve( Layout_Settings_Storage::class );
 		$editor_config        = new Layout_Code_Editor_Config();
 
-		$shared_providers = $shared_factory->create_state_providers(
+		$shared_providers = $provider_factory->create_state_providers(
 			$instance_factory,
 			$cpt_settings_storage,
 			$editor_config

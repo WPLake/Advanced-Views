@@ -13,7 +13,7 @@ use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
 use WP_Post;
 
-final class Autocomplete_Provider implements Page_Context_Provider, State_Context_Provider {
+final class Autocomplete_Context_Provider implements Page_Context_Provider, State_Context_Provider {
 	protected Instance_Factory $instance_factory;
 	protected Template_Integration_Storage $template_integration_storage;
 

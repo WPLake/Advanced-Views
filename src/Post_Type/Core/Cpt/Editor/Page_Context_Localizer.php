@@ -6,16 +6,16 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Page_Context_Provider;
 use Org\Wplake\Advanced_Views\Assets\Admin_Assets;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Pub\Public_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Page_Context_Provider;
 use WP_Screen;
 
-final class Edit_Page_Localizer extends Actor_Base implements Actor {
+final class Page_Context_Localizer extends Actor_Base implements Actor {
 	protected Public_Cpt $public_cpt;
 	protected string $state_route;
 	/**

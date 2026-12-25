@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Field;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Code;
 
 defined( 'ABSPATH' ) || exit;
 
