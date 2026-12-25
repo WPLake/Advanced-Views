@@ -13,7 +13,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Tax_Fiel
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_Base;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Field_Values;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Storage\Selection_Settings_Storage;
 
 final class Migration_3_9_6 extends Version_Migration_Base {
 	const INTRODUCED_VERSION = '3.9.6';

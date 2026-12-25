@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table;
+namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Import;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Related_Groups\Related_Groups_Import_Result;
 

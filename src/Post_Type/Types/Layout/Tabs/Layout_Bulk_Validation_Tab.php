@@ -4,11 +4,11 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Tabs;
 
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Bulk_Validation_Tab;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Local\Bulk_Validation_Tab;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Fs_Only_Tab;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Row_Title_Printer;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Cpt_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Local\Fs_Only_Tab;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Row_Title_Composer;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Post\Post_Source;
@@ -23,13 +23,13 @@ final class Layout_Bulk_Validation_Tab extends Bulk_Validation_Tab {
 		Cpt_Settings_Storage $cpt_settings_storage,
 		Fs_Only_Tab $fs_only_tab,
 		Layout_Factory $layout_factory,
-		Row_Title_Printer $row_title_printer
+		Row_Title_Composer $row_title_composer
 	) {
 		parent::__construct(
 			$cpt_table,
 			$cpt_settings_storage,
 			$fs_only_tab,
-			$row_title_printer
+			$row_title_composer
 		);
 
 		$this->layout_factory = $layout_factory;

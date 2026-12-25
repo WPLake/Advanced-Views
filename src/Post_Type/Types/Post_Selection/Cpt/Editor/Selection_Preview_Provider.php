@@ -11,7 +11,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\State_Context_Pr
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Element_Selector;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Selection_Results_Preview;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Storage\Selection_Settings_Storage;
 use WP_Post;
 
 final class Selection_Preview_Provider implements Page_Context_Provider, State_Context_Provider {

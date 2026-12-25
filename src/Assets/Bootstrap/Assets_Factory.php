@@ -10,7 +10,7 @@ use Org\Wplake\Advanced_Views\Assets\Admin_Assets;
 use Org\Wplake\Advanced_Views\Assets\Asset_Resolver;
 use Org\Wplake\Advanced_Views\Assets\Runtime\Style\Tailwind\Tailwind_Globals;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Theme_Store;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 
 class Assets_Factory extends Factory_Base {
 	public function admin_assets(): Admin_Assets {

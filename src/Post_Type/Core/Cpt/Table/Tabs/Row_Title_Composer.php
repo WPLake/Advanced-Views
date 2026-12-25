@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table;
+namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs;
 
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * @phpstan-import-type Html_Node from Html_Tag
  */
-final class Row_Title_Printer {
+final class Row_Title_Composer {
 	/**
 	 * @param string $action_class e.g. 'import' or 'sync'
 	 *

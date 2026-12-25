@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Assets\Runtime\Style\Tailwind;
 
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Theme_Store;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 
 defined( 'ABSPATH' ) || exit;
 

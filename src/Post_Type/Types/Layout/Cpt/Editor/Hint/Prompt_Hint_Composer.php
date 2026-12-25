@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 final class Prompt_Hint_Composer {
 	const CHAT_GPT_URL = 'https://chatgpt.com/';
@@ -58,7 +59,7 @@ final class Prompt_Hint_Composer {
 	protected static function compose_sentence( string $sentence, array $tags ): Html_Tag {
 		$parts = self::split_sentence( $sentence );
 		$nodes = array_map(
-			fn( $part ) => $tags[ (string) $part ] ?? (string) $part,
+			fn( $part ) => $tags[ string( $part ) ] ?? string( $part ),
 			$parts
 		);
 

@@ -12,16 +12,16 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Fs_Only_Tab;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Row_Title_Printer;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Db_Management;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Theme_Store;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Local\Fs_Only_Tab;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Row_Title_Composer;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Db_Management;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\File_System;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Tabs\Layout_Pre_Built_Tab;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Table\Selection_Cpt_Table;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Post_Selection_Fs_Fields;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Storage\Post_Selection_Fs_Fields;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Tabs\Post_Selection_Pre_Built_Tab;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
@@ -32,7 +32,7 @@ final class Selection_Tabs_Factory extends Factory_Base {
 		$cpt_table        = $this->resolve( Selection_Cpt_Table::class );
 		$settings_storage = $this->resolve( Selection_Settings_Storage::class );
 		$html_renderer    = $this->resolve( Html_Renderer::class );
-		$row_title        = $this->resolve( Row_Title_Printer::class );
+		$row_title        = $this->resolve( Row_Title_Composer::class );
 
 		return new Fs_Only_Tab(
 			$cpt_table,
@@ -52,7 +52,7 @@ final class Selection_Tabs_Factory extends Factory_Base {
 		$settings_storage      = $this->resolve( Selection_Settings_Storage::class );
 		$migrator              = $this->resolve( Cpt_Settings_Migrator::class );
 		$layouts_pre_built_tab = $this->resolve( Layout_Pre_Built_Tab::class );
-		$row_title             = $this->resolve( Row_Title_Printer::class );
+		$row_title             = $this->resolve( Row_Title_Composer::class );
 
 		return new Post_Selection_Pre_Built_Tab(
 			$cpt_table,

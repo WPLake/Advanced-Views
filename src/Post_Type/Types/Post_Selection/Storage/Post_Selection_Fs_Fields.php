@@ -2,13 +2,13 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Storage;
 
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Fs_Fields;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Fs_Fields;
 
 final class Post_Selection_Fs_Fields extends Fs_Fields {
 	public function set_fs_field( Cpt_Settings $cpt_settings, string $field_file, string $field_value ): void {

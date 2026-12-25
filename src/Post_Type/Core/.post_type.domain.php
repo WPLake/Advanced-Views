@@ -39,5 +39,6 @@ class post_type_domain extends Domain_Policy {
 		'WP_List_Table',
 		'WP_Post_Type',
 		'WP_Error',
+		'WP_Screen',
 	];
 }

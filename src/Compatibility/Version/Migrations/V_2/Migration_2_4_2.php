@@ -11,7 +11,7 @@ use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu\Menu_Fields;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Fields;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Storage\Layout_Settings_Storage;
 
 final class Migration_2_4_2 extends Version_Migration_Base {
 	private Layout_Settings_Storage $layouts_settings_storage;

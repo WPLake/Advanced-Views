@@ -2,8 +2,9 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table;
+namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Core\Avf_User;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
@@ -20,11 +21,11 @@ defined( 'ABSPATH' ) || exit;
 abstract class Cpt_Table_Tab extends Actor_Base implements Actor {
 
 	private Cpt_Table $cpt_table;
-	protected Row_Title_Printer $row_title_printer;
+	protected Row_Title_Composer $row_title_composer;
 
-	public function __construct( Cpt_Table $cpt_table, Row_Title_Printer $row_title_printer ) {
+	public function __construct( Cpt_Table $cpt_table, Row_Title_Composer $row_title_composer ) {
 		$this->cpt_table         = $cpt_table;
-		$this->row_title_printer = $row_title_printer;
+		$this->row_title_composer = $row_title_composer;
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {

@@ -2,10 +2,14 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table;
+namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Local;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Cpt_Table_Tab;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Tab_Data;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Row_Title_Composer;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Cpt_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
@@ -25,9 +29,9 @@ abstract class Bulk_Validation_Tab extends Cpt_Table_Tab {
 		Cpt_Table $cpt_table,
 		Cpt_Settings_Storage $cpt_settings_storage,
 		Fs_Only_Tab $fs_only_tab,
-		Row_Title_Printer $row_title_printer
+		Row_Title_Composer $row_title_composer
 	) {
-		parent::__construct( $cpt_table, $row_title_printer );
+		parent::__construct( $cpt_table, $row_title_composer );
 
 		$this->cpt_settings_storage = $cpt_settings_storage;
 		$this->fs_only_tab          = $fs_only_tab;
@@ -125,7 +129,7 @@ abstract class Bulk_Validation_Tab extends Cpt_Table_Tab {
 					)
 			);
 
-		return $this->row_title_printer->title_and_action_nodes(
+		return $this->row_title_composer->title_and_action_nodes(
 			$title_tags,
 			'edit',
 			$edit_post_link,

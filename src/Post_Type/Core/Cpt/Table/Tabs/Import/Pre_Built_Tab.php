@@ -2,16 +2,19 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table;
+namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Import;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Tab_Data;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Row_Title_Composer;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Plugin\Core\Avf_User;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Cpt_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 
@@ -46,7 +49,7 @@ abstract class Pre_Built_Tab extends External_Storage_Tab {
 		Cpt_Settings_Migrator $cpt_settings_migrator,
 		Logger $logger,
 		Html_Renderer $html_renderer,
-		Row_Title_Printer $row_title_printer
+		Row_Title_Composer $row_title_composer
 	) {
 		parent::__construct(
 			$cpt_table,
@@ -55,7 +58,7 @@ abstract class Pre_Built_Tab extends External_Storage_Tab {
 			$cpt_settings_migrator,
 			$logger,
 			$html_renderer,
-			$row_title_printer
+			$row_title_composer
 		);
 
 		$this->external_cpt_settings_storage = $external_cpt_data_storage;
@@ -110,7 +113,7 @@ abstract class Pre_Built_Tab extends External_Storage_Tab {
 		$url   = add_query_arg( $url_args );
 		$label = __( 'Import', 'acf-views' );
 
-		return $this->row_title_printer->row_title_nodes(
+		return $this->row_title_composer->row_title_nodes(
 			$cpt_settings->title,
 			'import',
 			$url,

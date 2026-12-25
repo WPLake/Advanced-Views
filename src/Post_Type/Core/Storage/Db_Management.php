@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage;
+namespace Org\Wplake\Advanced_Views\Post_Type\Core\Storage;
 
 defined( 'ABSPATH' ) || exit;
 

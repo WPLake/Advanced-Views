@@ -11,11 +11,11 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Import_Result;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Pre_Built_Tab;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Row_Title_Printer;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Import\Import_Result;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Import\Pre_Built_Tab;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Row_Title_Composer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 
@@ -34,7 +34,7 @@ class Layout_Pre_Built_Tab extends Pre_Built_Tab {
 		Cpt_Settings_Migrator $cpt_settings_migrator,
 		Logger $logger,
 		Html_Renderer $html_renderer,
-		Row_Title_Printer $row_title_printer
+		Row_Title_Composer $row_title_composer
 	) {
 		parent::__construct(
 			$cpt_table,
@@ -44,7 +44,7 @@ class Layout_Pre_Built_Tab extends Pre_Built_Tab {
 			$cpt_settings_migrator,
 			$logger,
 			$html_renderer,
-			$row_title_printer
+			$row_title_composer
 		);
 
 		$this->layouts_settings_storage = $views_data_storage;

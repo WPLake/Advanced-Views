@@ -9,14 +9,14 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Assets_Reducer;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Gutenberg_Editor_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Db_Management;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\Theme_Store;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Edit_Screen\Cpt_Assets_Reducer;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Edit_Screen\Cpt_Editor_Enforcer;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Db_Management;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\File_System;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Post_Selection_Fs_Fields;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Storage\Post_Selection_Fs_Fields;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Cpt;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Editor\Selection_Postbox_Provider;
@@ -48,13 +48,13 @@ final class Post_Selection_Cpt_Factory extends Factory_Base {
 		return new State_Route_Provider( $public_cpt, '/card-refresh', $providers );
 	}
 
-	public function editor_settings(): Cpt_Gutenberg_Editor_Settings {
+	public function editor_settings(): Cpt_Editor_Enforcer {
 		$selections_cpt = $this->resolve( Selection_Cpt::class );
 		$cpt_name       = $selections_cpt->cpt_name();
 
 		$html_renderer = $this->resolve( Html_Renderer::class );
 
-		return new Cpt_Gutenberg_Editor_Settings( $cpt_name, $html_renderer );
+		return new Cpt_Editor_Enforcer( $cpt_name, $html_renderer );
 	}
 
 	public function assets_reducer(): Cpt_Assets_Reducer {

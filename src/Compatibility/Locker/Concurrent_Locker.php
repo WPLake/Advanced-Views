@@ -83,7 +83,10 @@ final class Concurrent_Locker {
 			$this->locked_at = null;
 
 			// without ABSPATH, to avoid disclosure during logs sharing.
-			$last_error = str_replace( ABSPATH, '', (array) error_get_last() );
+			$last_error = array_map(
+				fn( $value ) => str_replace( ABSPATH, '', (string) $value ),
+				(array) error_get_last()
+			);
 
 			$this->logger->warning(
 				'Version upgrade failed: the migration did not complete, it will be retried',
