@@ -16,6 +16,8 @@ use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Rendering\Template_Renderer;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Template_Engine;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
+use ReflectionClass;
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\stringOrNull;
 
 final class Blade_Template_Engine implements Template_Engine {
 	private Logger $logger;
@@ -41,12 +43,20 @@ final class Blade_Template_Engine implements Template_Engine {
 			__( 'Blade (not available, PHP < 8.2)', 'acf-views' );
 	}
 
+	public function get_version(): ?string {
+		return class_exists( Blade_Engine::class ) ?
+			self::get_package_version() :
+			null;
+	}
+
 	public function create_renderer( string $render_folder ): Template_Renderer {
+		$filesystem = WP_Filesystem_Factory::get_wp_filesystem();
+
 		return new Blade_Renderer(
 			$render_folder,
 			$this->logger,
 			$this->settings,
-			WP_Filesystem_Factory::get_wp_filesystem(),
+			$filesystem,
 			$this->html_renderer
 		);
 	}
@@ -57,5 +67,24 @@ final class Blade_Template_Engine implements Template_Engine {
 
 	public function create_token_factory(): Token_Factory {
 		return new Blade_Tokens( Blade_Printer::class, $this->escaper );
+	}
+
+	// the package has no version constant, so it's read from the Composer's metadata of its vendor folder.
+	protected static function get_package_version(): ?string {
+		$reflection    = new ReflectionClass( Blade_Engine::class );
+		$blade_file    = (string) $reflection->getFileName();
+		$vendor_folder = dirname( $blade_file, 4 );
+		$packages_file = sprintf( '%s/composer/installed.php', $vendor_folder );
+		$packages      = require $packages_file;
+		$version       = stringOrNull(
+			$packages,
+			'versions',
+			'illuminate/view',
+			'pretty_version'
+		);
+
+		return is_string( $version ) ?
+			ltrim( $version, 'v' ) :
+			null;
 	}
 }

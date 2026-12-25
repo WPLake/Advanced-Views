@@ -24,7 +24,7 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\any;
 /**
  * @phpstan-import-type Html_Node from Html_Tag
  */
-class Layout_Cpt_Table extends Cpt_Table {
+final class Layout_Cpt_Table extends Cpt_Table {
 	const COLUMN_TYPE          = self::COLUMN_PREFIX . 'type';
 	const COLUMN_DESCRIPTION   = self::COLUMN_PREFIX . 'description';
 	const COLUMN_SHORTCODE     = self::COLUMN_PREFIX . 'shortcode';
@@ -83,16 +83,9 @@ class Layout_Cpt_Table extends Cpt_Table {
 		);
 		$type_column = array( self::COLUMN_TYPE => __( 'Type', 'acf-views' ) );
 
-		$title_end_position = self::get_title_end_position( $columns );
-		$before_columns     = array_slice( $columns, 0, $title_end_position, true );
-		$after_columns      = array_slice( $columns, $title_end_position, null, true );
+		$typed_columns = self::insert_after_title( $columns, $type_column );
 
-		return array_merge(
-			$before_columns,
-			$type_column,
-			$after_columns,
-			$own_columns
-		);
+		return array_merge( $typed_columns, $own_columns );
 	}
 
 	public function set_route_hooks( Route_Detector $route_detector ): void {
@@ -100,10 +93,10 @@ class Layout_Cpt_Table extends Cpt_Table {
 
 		self::add_action( 'pre_get_posts', array( $this, 'add_sortable_columns_to_request' ) );
 
-		self::add_filter(
-			sprintf( 'manage_edit-%s_sortable_columns', $this->get_cpt_name() ),
-			array( $this, 'get_sortable_columns' )
-		);
+		$cpt_name    = $this->get_cpt_name();
+		$filter_name = sprintf( 'manage_edit-%s_sortable_columns', $cpt_name );
+
+		self::add_filter( $filter_name, array( $this, 'get_sortable_columns' ) );
 	}
 
 	public function get_copyable_columns(): array {
@@ -138,13 +131,13 @@ class Layout_Cpt_Table extends Cpt_Table {
 	/**
 	 * @return array<string, Closure(): Html_Node[]>
 	 */
-	protected function get_column_resolvers( Layout_Settings $view_data ): array {
+	protected function get_column_resolvers( Layout_Settings $layout_settings ): array {
 		return array(
-			self::COLUMN_TYPE          => fn() => array( self::type_label( $view_data ) ),
-			self::COLUMN_DESCRIPTION   => fn() => array( $view_data->description ),
-			self::COLUMN_SHORTCODE     => fn() => $this->shortcode_nodes( $view_data ),
-			self::COLUMN_RELATIONS     => fn() => $this->relation_nodes( $view_data ),
-			self::COLUMN_LAST_MODIFIED => fn() => self::get_date_column( $view_data, 'modified' ),
+			self::COLUMN_TYPE          => fn() => array( $layout_settings->get_type_label() ),
+			self::COLUMN_DESCRIPTION   => fn() => array( $layout_settings->description ),
+			self::COLUMN_SHORTCODE     => fn() => $this->shortcode_nodes( $layout_settings ),
+			self::COLUMN_RELATIONS     => fn() => $this->relation_nodes( $layout_settings ),
+			self::COLUMN_LAST_MODIFIED => fn() => self::get_date_column( $layout_settings, 'modified' ),
 		);
 	}
 
@@ -188,6 +181,34 @@ class Layout_Cpt_Table extends Cpt_Table {
 
 	/**
 	 * @param array<string,string> $columns
+	 * @param array<string,string> $inserted_columns
+	 *
+	 * @return array<string,string>
+	 */
+	protected static function insert_after_title( array $columns, array $inserted_columns ): array {
+		$title_end_position = self::get_title_end_position( $columns );
+		$before_columns     = array_slice(
+			$columns,
+			0,
+			$title_end_position,
+			true
+		);
+		$after_columns      = array_slice(
+			$columns,
+			$title_end_position,
+			null,
+			true
+		);
+
+		return array_merge(
+			$before_columns,
+			$inserted_columns,
+			$after_columns
+		);
+	}
+
+	/**
+	 * @param array<string,string> $columns
 	 */
 	protected static function get_title_end_position( array $columns ): int {
 		$column_names   = array_keys( $columns );
@@ -196,15 +217,5 @@ class Layout_Cpt_Table extends Cpt_Table {
 		return is_int( $title_position ) ?
 			$title_position + 1 :
 			count( $columns );
-	}
-
-	protected static function type_label( Layout_Settings $layout_settings ): string {
-		$typeless_types = array( Layout_Settings::ITEM_TYPE_CUSTOM, Layout_Settings::ITEM_TYPE_OPTIONS );
-		$is_typeless    = in_array( $layout_settings->item_type, $typeless_types, true );
-		$type           = ucfirst( $layout_settings->item_type );
-
-		return $is_typeless ?
-			$type :
-			sprintf( '%s: %s', $type, ucfirst( $layout_settings->item_format ) );
 	}
 }

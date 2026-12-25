@@ -15,6 +15,8 @@ interface Template_Engine {
 
 	public function get_label(): string;
 
+	public function get_version(): ?string;
+
 	public function create_renderer( string $render_folder ): Template_Renderer;
 
 	public function create_integration(): Template_Integration;

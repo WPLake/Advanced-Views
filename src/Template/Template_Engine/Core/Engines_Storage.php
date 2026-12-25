@@ -14,7 +14,7 @@ use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Rendering\File_Templ
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Rendering\Template_Renderer;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Rendering\Template_Renderer_Storage;
 
-class Engines_Storage implements
+final class Engines_Storage implements
 	Template_Integration_Storage,
 	Token_Factory_Storage,
 	Template_Renderer_Storage {
@@ -49,7 +49,9 @@ class Engines_Storage implements
 		$this->render_folder   = $render_folder;
 
 		foreach ( $engines as $engine ) {
-			$this->engines[ $engine->get_name() ] = $engine;
+			$name = $engine->get_name();
+
+			$this->engines[ $name ] = $engine;
 		}
 	}
 
@@ -63,32 +65,16 @@ class Engines_Storage implements
 
 	public function resolve_token_factory( string $template_engine ): Token_Factory {
 		if ( key_exists( $template_engine, $this->engines ) ) {
-			if ( ! key_exists( $template_engine, $this->token_factories ) ) {
-				$this->token_factories[ $template_engine ] = $this->engines[ $template_engine ]->create_token_factory();
-			}
-
-			return $this->token_factories[ $template_engine ];
+			return $this->get_engine_token_factory( $template_engine );
 		}
 
-		$fallback_engine = $this->fallback_engine->get_name();
-
-		if ( key_exists( $fallback_engine, $this->engines ) ) {
-			return $this->resolve_token_factory( $fallback_engine );
-		}
-
-		return $this->fallback_engine->create_token_factory();
+		return $this->get_fallback_token_factory();
 	}
 
 	public function resolve_integration( string $template_engine ): ?Template_Integration {
-		if ( ! key_exists( $template_engine, $this->engines ) ) {
-			return null;
-		}
-
-		if ( ! key_exists( $template_engine, $this->integrations ) ) {
-			$this->integrations[ $template_engine ] = $this->engines[ $template_engine ]->create_integration();
-		}
-
-		return $this->integrations[ $template_engine ];
+		return key_exists( $template_engine, $this->engines ) ?
+			$this->get_engine_integration( $template_engine ) :
+			null;
 	}
 
 	/**
@@ -102,6 +88,12 @@ class Engines_Storage implements
 		return $this->integrations;
 	}
 
+	public function resolve_version( string $template_engine ): ?string {
+		return key_exists( $template_engine, $this->engines ) ?
+			$this->engines[ $template_engine ]->get_version() :
+			null;
+	}
+
 	/**
 	 * @return array<string,string>
 	 */
@@ -109,25 +101,53 @@ class Engines_Storage implements
 		$choices = array();
 
 		foreach ( $this->engines as $engine ) {
-			$choices[ $engine->get_name() ] = $engine->get_label();
+			$name = $engine->get_name();
+
+			$choices[ $name ] = $engine->get_label();
 		}
 
 		return $choices;
 	}
 
 	protected function make_renderer( string $name ): ?Template_Renderer {
-		if ( key_exists( $name, $this->engines ) ) {
-			$renderer = $this->engines[ $name ]->create_renderer( $this->render_folder );
+		return key_exists( $name, $this->engines ) ?
+			$this->create_available_renderer( $name ) :
+			null;
+	}
 
-			// not every file renderer is guaranteed to be available (e.g. Blade requires PHP >= 8.2.0).
-			$is_available = ! ( $renderer instanceof File_Template_Renderer_Base ) ||
-							$renderer->is_available();
+	protected function create_available_renderer( string $name ): ?Template_Renderer {
+		$renderer = $this->engines[ $name ]->create_renderer( $this->render_folder );
 
-			if ( $is_available ) {
-				return $renderer;
-			}
+		// not every file renderer is guaranteed to be available (e.g. Blade requires PHP >= 8.2.0).
+		$is_available = ! ( $renderer instanceof File_Template_Renderer_Base ) ||
+						$renderer->is_available();
+
+		return $is_available ?
+			$renderer :
+			null;
+	}
+
+	protected function get_engine_token_factory( string $template_engine ): Token_Factory {
+		if ( ! key_exists( $template_engine, $this->token_factories ) ) {
+			$this->token_factories[ $template_engine ] = $this->engines[ $template_engine ]->create_token_factory();
 		}
 
-		return null;
+		return $this->token_factories[ $template_engine ];
+	}
+
+	protected function get_fallback_token_factory(): Token_Factory {
+		$fallback_name = $this->fallback_engine->get_name();
+
+		return key_exists( $fallback_name, $this->engines ) ?
+			$this->resolve_token_factory( $fallback_name ) :
+			$this->fallback_engine->create_token_factory();
+	}
+
+	protected function get_engine_integration( string $template_engine ): Template_Integration {
+		if ( ! key_exists( $template_engine, $this->integrations ) ) {
+			$this->integrations[ $template_engine ] = $this->engines[ $template_engine ]->create_integration();
+		}
+
+		return $this->integrations[ $template_engine ];
 	}
 }

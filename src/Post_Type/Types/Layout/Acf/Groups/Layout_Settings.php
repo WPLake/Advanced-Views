@@ -457,12 +457,314 @@ class Layout_Settings extends Cpt_Settings {
 	 * @throws Exception
 	 */
 	public static function getGroupInfo(): array {
-		return array_merge(
-			parent::getGroupInfo(),
-			array(
-				'title' => __( 'View settings', 'acf-views' ),
-			)
+		$group_info = parent::getGroupInfo();
+		$own_info   = array( 'title' => __( 'View settings', 'acf-views' ) );
+
+		return array_merge( $group_info, $own_info );
+	}
+
+	/**
+	 * @return string[]
+	 */
+	public function get_used_meta_group_ids(): array {
+		$field_keys   = $this->get_field_keys();
+		$field_groups = array();
+
+		foreach ( $field_keys as $field_key ) {
+			$field_group = self::get_meta_group_id( $field_key );
+
+			if ( is_string( $field_group ) ) {
+				$field_groups[] = $field_group;
+			}
+		}
+
+		return array_unique( $field_groups );
+	}
+
+	public function get_css_code( string $mode ): string {
+		$aliases  = array( 'view', self::MAGIC_CSS_SELECTOR );
+		$css_code = $this->css_code;
+
+		foreach ( $aliases as $alias ) {
+			$css_code = $this->resolved_css_code( $css_code, $mode, $alias );
+		}
+
+		return $css_code;
+	}
+
+	public function is_classes_generation_enabled(): bool {
+		return self::CLASS_GENERATION_NONE !== $this->classes_generation;
+	}
+
+	public function has_unique_bem_name(): bool {
+		$bem_name      = trim( $this->bem_name );
+		$is_filled     = strlen( $bem_name ) > 0;
+		$default_names = array(
+			'acf-view',
+			Hard_Layout_Cpt::cpt_name(),
 		);
+		$is_default    = in_array( $bem_name, $default_names, true );
+		$is_unique     = $is_filled && ! $is_default;
+
+		return $is_unique;
+	}
+
+	/**
+	 * @return array<string,string[]>
+	 */
+	public function get_multilingual_strings(): array {
+		$strings = $this->get_multilingual_strings_from_fields();
+
+		return $this->get_multilingual_strings_from_sub_fields( $strings );
+	}
+
+	/**
+	 * @return array<string|int,mixed>
+	 */
+	public function get_exposed_post_fields(): array {
+		$is_has_gutenberg_block = 'off' !== $this->gutenberg_block_vendor;
+
+		$post_fields = parent::get_exposed_post_fields();
+		$own_fields  = array(
+			static::POST_FIELD_IS_HAS_GUTENBERG => $is_has_gutenberg_block ?
+				static::POST_VALUE_IS_HAS_GUTENBERG :
+				'',
+		);
+
+		return array_merge( $post_fields, $own_fields );
+	}
+
+	/**
+	 * @return string[]
+	 */
+	public function get_roles_with(): array {
+		return $this->source_roles_with;
+	}
+
+	/**
+	 * @return string[]
+	 */
+	public function get_roles_without(): array {
+		return $this->source_roles_without;
+	}
+
+	public function get_bem_name(): string {
+		$bem_name  = trim( $this->bem_name );
+		$is_filled = strlen( $bem_name ) > 0;
+
+		if ( $is_filled ) {
+			return self::get_sanitized_bem_name( $bem_name );
+		}
+
+		return Hard_Layout_Cpt::cpt_name();
+	}
+
+	public function get_tag_name( string $prefix = '' ): string {
+		$markup_name = Hard_Layout_Cpt::markup_name();
+
+		return parent::get_tag_name( $markup_name );
+	}
+
+	public function get_view_selector(): string {
+		if ( '' !== $this->bem_name ) {
+			return sprintf( '.%s', esc_html( $this->bem_name ) );
+		}
+
+		$bem_name  = $this->get_bem_name();
+		$markup_id = $this->get_markup_id();
+
+		return sprintf(
+			'.%s--id--%s',
+			esc_html( $bem_name ),
+			esc_html( $markup_id )
+		);
+	}
+
+	public function get_field_selector(
+		Field_Settings $field,
+		string $target,
+		bool $is_inner_target = false
+	): string {
+		$bem_name = $this->get_bem_name();
+		$selector = sprintf(
+			'.%s__%s',
+			esc_html( $bem_name ),
+			esc_html( $field->id )
+		);
+
+		$is_unwrapped = ! $this->is_with_unnecessary_wrappers &&
+			'' === $field->label &&
+			! $is_inner_target;
+		// target can be empty, in case we need the field itself.
+		$is_field_itself = $is_unwrapped || '' === $target;
+
+		return $is_field_itself ?
+			$selector :
+			$this->get_target_selector( $selector, $field, $target );
+	}
+
+	/**
+	 * @return Field_Settings[]
+	 */
+	public function get_fields_with_view_link(): array {
+		$fields_with_active_view_link = array();
+
+		foreach ( $this->items as $item ) {
+			$item_fields                  = self::get_item_fields_with_view_link( $item );
+			$fields_with_active_view_link = array_merge( $fields_with_active_view_link, $item_fields );
+		}
+
+		return $fields_with_active_view_link;
+	}
+
+	public function is_for_internal_usage_only(): bool {
+		return '' !== $this->parent_field;
+	}
+
+	public function get_type_label(): string {
+		$type   = ucfirst( $this->item_type );
+		$format = ucfirst( $this->item_format );
+
+		return $this->is_typed_item() ?
+			sprintf( '%s: %s', $type, $format ) :
+			$type;
+	}
+
+	public function is_multiple(): bool {
+		$is_multiple_format = self::ITEM_FORMAT_MULTIPLE === $this->item_format;
+		$is_typed           = $this->is_typed_item();
+
+		return $is_multiple_format && $is_typed;
+	}
+
+	public function get_items_variable(): string {
+		return self::ITEMS_VARIABLES[ $this->item_type ] ?? '';
+	}
+
+	public function allows_empty_rendering(): bool {
+		// automatically allow rendering for custom-data Layouts.
+		$is_without_items  = 0 === count( $this->items );
+		$has_custom_markup = $this->has_custom_markup();
+		$is_allowed        = $this->is_render_when_empty || ( $is_without_items && $has_custom_markup );
+
+		return $is_allowed;
+	}
+
+	/**
+	 * @return array<string,string[]>
+	 */
+	protected function get_multilingual_strings_from_fields(): array {
+		$labels       = $this->get_item_labels();
+		$labels_count = count( $labels );
+
+		if ( $labels_count > 0 ) {
+			$theme_text_domain = Plugin::get_theme_text_domain();
+			$unique_labels     = array_unique( $labels );
+
+			return array( $theme_text_domain => $unique_labels );
+		}
+
+		return array();
+	}
+
+	/**
+	 * @param array<string,string[]> $ml_strings
+	 *
+	 * @return array<string,string[]>
+	 */
+	protected function get_multilingual_strings_from_sub_fields( array $ml_strings ): array {
+		$theme_text_domain = Plugin::get_theme_text_domain();
+		$domain_strings    = $ml_strings[ $theme_text_domain ] ?? array();
+		$repeater_labels   = $this->get_repeater_labels();
+
+		array_push( $domain_strings, ...$repeater_labels );
+
+		$unique_strings = array_unique( $domain_strings );
+		$strings_count  = count( $unique_strings );
+
+		$ml_strings[ $theme_text_domain ] = $unique_strings;
+
+		// do not keep empty.
+		if ( 0 === $strings_count ) {
+			unset( $ml_strings[ $theme_text_domain ] );
+		}
+
+		return $ml_strings;
+	}
+
+	/**
+	 * @return string[]
+	 */
+	protected function get_field_keys(): array {
+		$field_keys = array();
+
+		foreach ( $this->items as $item ) {
+			$field_keys[] = $item->field->key;
+
+			foreach ( $item->repeater_fields as $repeater_field ) {
+				$field_keys[] = $repeater_field->key;
+			}
+		}
+
+		return $field_keys;
+	}
+
+	/**
+	 * @return string[]
+	 */
+	protected function get_item_labels(): array {
+		$labels = array();
+
+		foreach ( $this->items as $item ) {
+			$field_labels = self::get_field_labels( $item->field );
+			$labels       = array_merge( $labels, $field_labels );
+		}
+
+		return $labels;
+	}
+
+	/**
+	 * @return string[]
+	 */
+	protected function get_repeater_labels(): array {
+		$labels = array();
+
+		foreach ( $this->items as $item ) {
+			foreach ( $item->repeater_fields as $repeater_field ) {
+				$field_labels = self::get_field_labels( $repeater_field );
+				$labels       = array_merge( $labels, $field_labels );
+			}
+		}
+
+		return $labels;
+	}
+
+	protected function is_typed_item(): bool {
+		$typeless_types = array(
+			self::ITEM_TYPE_CUSTOM,
+			self::ITEM_TYPE_OPTIONS,
+		);
+
+		return ! in_array( $this->item_type, $typeless_types, true );
+	}
+
+	protected function get_target_selector( string $selector, Field_Settings $field, string $target ): string {
+		$bem_name = $this->get_bem_name();
+
+		return $this->is_with_common_classes ?
+			sprintf(
+				'%s .%s__%s',
+				esc_html( $selector ),
+				esc_html( $bem_name ),
+				$target
+			) :
+			sprintf(
+				'%s .%s__%s-%s',
+				esc_html( $selector ),
+				esc_html( $bem_name ),
+				$field->id,
+				$target
+			);
 	}
 
 	// @phpcs:ignore
@@ -470,10 +772,14 @@ class Layout_Settings extends Cpt_Settings {
 		// @phpcs:ignore
 		$field_info = parent::getFieldInfo( $fieldName );
 
-		if ( is_null( $field_info ) ) {
-			return null;
+		if ( $field_info instanceof FieldInfoInterface ) {
+			self::apply_field_arguments( $field_info );
 		}
 
+		return $field_info;
+	}
+
+	protected static function apply_field_arguments( FieldInfoInterface $field_info ): void {
 		switch ( $field_info->getName() ) {
 			case self::FIELD_MARKUP:
 				// the joined editor switcher tabs are the labels
@@ -504,278 +810,54 @@ return new class extends Layout_Controller_Base {
 				);
 				break;
 		}
-
-		return $field_info;
 	}
 
-	/**
-	 * @return string[]
-	 */
-	public function get_used_meta_group_ids(): array {
-		$field_groups = array();
+	protected static function get_meta_group_id( string $field_key ): ?string {
+		$key_parts = explode( '|', $field_key );
+		$group_id  = $key_parts[0];
+		// ignore 'magic' groups.
+		$is_regular = 0 !== strpos( $group_id, '$' );
 
-		foreach ( $this->items as $item ) {
-			$field_group = explode( '|', $item->field->key )[0];
-
-			// ignore 'magic' groups.
-			if ( 0 !== strpos( $field_group, '$' ) ) {
-				$field_groups[] = $field_group;
-			}
-
-			foreach ( $item->repeater_fields as $repeater_field ) {
-				$sub_field_group = explode( '|', $repeater_field->key )[0];
-
-				// ignore 'magic' groups.
-				if ( 0 !== strpos( $sub_field_group, '$' ) ) {
-					$field_groups[] = $sub_field_group;
-				}
-			}
-		}
-
-		$field_groups = array_unique( $field_groups );
-
-		return $field_groups;
+		return $is_regular ?
+			$group_id :
+			null;
 	}
 
-	public function get_css_code( string $mode ): string {
-		$aliases  = array( 'view', self::MAGIC_CSS_SELECTOR );
-		$css_code = $this->css_code;
+	protected static function get_sanitized_bem_name( string $bem_name ): string {
+		$sanitized = self::sanitize_bem_name( $bem_name );
 
-		foreach ( $aliases as $alias ) {
-			$css_code = $this->resolved_css_code( $css_code, $mode, $alias );
-		}
-
-		return $css_code;
-	}
-
-	public function is_classes_generation_enabled(): bool {
-		return self::CLASS_GENERATION_NONE !== $this->classes_generation;
-	}
-
-	public function has_unique_bem_name(): bool {
-		$bem_name = trim( $this->bem_name );
-
-		return strlen( $bem_name ) > 0 &&
-				! in_array( $bem_name, array( 'acf-view', Hard_Layout_Cpt::cpt_name() ), true );
-	}
-
-	/**
-	 * @return array<string,string[]>
-	 */
-	public function get_multilingual_strings(): array {
-		$strings = $this->get_multilingual_strings_from_fields();
-
-		return $this->get_multilingual_strings_from_sub_fields( $strings );
-	}
-
-	/**
-	 * @return array<string|int,mixed>
-	 */
-	public function get_exposed_post_fields(): array {
-		$is_has_gutenberg_block = 'off' !== $this->gutenberg_block_vendor;
-
-		return array_merge(
-			parent::get_exposed_post_fields(),
-			array(
-				static::POST_FIELD_IS_HAS_GUTENBERG => $is_has_gutenberg_block ?
-					static::POST_VALUE_IS_HAS_GUTENBERG :
-					'',
-			)
-		);
-	}
-
-	/**
-	 * @return string[]
-	 */
-	public function get_roles_with(): array {
-		return $this->source_roles_with;
-	}
-
-	/**
-	 * @return string[]
-	 */
-	public function get_roles_without(): array {
-		return $this->source_roles_without;
-	}
-
-	public function get_bem_name(): string {
-		$bem_name  = trim( $this->bem_name );
-		$is_filled = strlen( $bem_name ) > 0;
-
-		if ( $is_filled ) {
-			$sanitized = self::sanitize_bem_name( $bem_name );
-
-			return is_string( $sanitized ) ?
-				$sanitized :
-				Hard_Layout_Cpt::markup_name();
-		}
-
-		return Hard_Layout_Cpt::cpt_name();
-	}
-
-	public function get_tag_name( string $prefix = '' ): string {
-		return parent::get_tag_name( Hard_Layout_Cpt::markup_name() );
-	}
-
-	public function get_item_selector(
-		Field_Settings $field,
-		string $target,
-		bool $is_inner_target = false,
-		bool $is_skip_view = false
-	): string {
-		$markup_id = $this->get_markup_id();
-
-		$selector = '';
-
-		if ( ! $is_skip_view ) {
-			$selector .= '' !== $this->bem_name ?
-				'.' . $this->bem_name :
-				sprintf(
-					'.%s--id--%s',
-					$this->get_bem_name(),
-					$markup_id
-				);
-			$selector .= ' ';
-		}
-
-		$selector .= sprintf(
-			'.%s__%s',
-			esc_html( $this->get_bem_name() ),
-			esc_html( $field->id )
-		);
-
-		// target can be empty, in case we need the field itself.
-		if ( ( ! $this->is_with_unnecessary_wrappers &&
-				'' === $field->label &&
-				! $is_inner_target ) ||
-			'' === $target ) {
-			return $selector;
-		}
-
-		$selector = $this->is_with_common_classes ?
-			sprintf(
-				'%s .%s__%s',
-				esc_html( $selector ),
-				esc_html( $this->get_bem_name() ),
-				$target
-			) :
-			sprintf(
-				'%s .%s__%s-%s',
-				esc_html( $selector ),
-				esc_html( $this->get_bem_name() ),
-				$field->id,
-				$target
-			);
-
-		return $selector;
+		return is_string( $sanitized ) ?
+			$sanitized :
+			Hard_Layout_Cpt::markup_name();
 	}
 
 	/**
 	 * @return Field_Settings[]
 	 */
-	public function get_fields_with_view_link(): array {
-		$fields_with_active_view_link = array();
-
-		foreach ( $this->items as $item ) {
-			if ( '' !== $item->field->acf_view_id ) {
-				$fields_with_active_view_link[] = $item->field;
-				continue;
-			}
-
-			foreach ( $item->repeater_fields as $repeater_field ) {
-				if ( '' === $repeater_field->acf_view_id ) {
-					continue;
-				}
-
-				$fields_with_active_view_link[] = $repeater_field;
-			}
+	protected static function get_item_fields_with_view_link( Item_Settings $item ): array {
+		if ( '' !== $item->field->acf_view_id ) {
+			return array( $item->field );
 		}
 
-		return $fields_with_active_view_link;
-	}
-
-	public function is_for_internal_usage_only(): bool {
-		return '' !== $this->parent_field;
-	}
-
-	public function is_multiple(): bool {
-		$is_multiple_format = self::ITEM_FORMAT_MULTIPLE === $this->item_format;
-		$is_typed           = ! in_array( $this->item_type, array( self::ITEM_TYPE_CUSTOM, self::ITEM_TYPE_OPTIONS ), true );
-
-		return $is_multiple_format && $is_typed;
-	}
-
-	public function get_items_variable(): string {
-		return self::ITEMS_VARIABLES[ $this->item_type ] ?? '';
-	}
-
-	public function allows_empty_rendering(): bool {
-		if ( $this->is_render_when_empty ) {
-			return true;
-		}
-
-		// automatically allow rendering for custom-data Layouts.
-		return 0 === count( $this->items ) &&
-			$this->has_custom_markup();
+		return array_filter(
+			$item->repeater_fields,
+			fn( Field_Settings $repeater_field ): bool => '' !== $repeater_field->acf_view_id
+		);
 	}
 
 	/**
-	 * @return array<string,string[]>
+	 * @return string[]
 	 */
-	protected function get_multilingual_strings_from_fields(): array {
-		$labels = array();
+	protected static function get_field_labels( Field_Settings $field ): array {
+		$labels = array(
+			$field->label,
+			$field->link_label,
+			$field->map_marker_icon_title,
+		);
 
-		foreach ( $this->items as $item ) {
-			if ( '' !== $item->field->label ) {
-				$labels[] = $item->field->label;
-			}
-			if ( '' !== $item->field->link_label ) {
-				$labels[] = $item->field->link_label;
-			}
-			if ( '' !== $item->field->map_marker_icon_title ) {
-				$labels[] = $item->field->map_marker_icon_title;
-			}
-		}
-
-		return array() !== $labels ?
-			array(
-				Plugin::get_theme_text_domain() => array_unique( $labels ),
-			) :
-			array();
-	}
-
-	/**
-	 * @param array<string,string[]> $ml_strings
-	 *
-	 * @return array<string,string[]>
-	 */
-	protected function get_multilingual_strings_from_sub_fields( array $ml_strings ): array {
-		$theme_text_domain                = Plugin::get_theme_text_domain();
-		$ml_strings[ $theme_text_domain ] = $ml_strings[ $theme_text_domain ] ?? array();
-
-		foreach ( $this->items as $item ) {
-			foreach ( $item->repeater_fields as $repeater_field ) {
-				if ( '' !== $repeater_field->label ) {
-					$ml_strings[ $theme_text_domain ][] = $repeater_field->label;
-				}
-
-				if ( '' !== $repeater_field->link_label ) {
-					$ml_strings[ $theme_text_domain ][] = $repeater_field->link_label;
-				}
-
-				if ( '' !== $repeater_field->map_marker_icon_title ) {
-					$ml_strings[ $theme_text_domain ][] = $repeater_field->map_marker_icon_title;
-				}
-			}
-		}
-
-		$ml_strings[ $theme_text_domain ] = array_unique( $ml_strings[ $theme_text_domain ] );
-
-		// do not keep empty.
-		if ( array() === $ml_strings[ $theme_text_domain ] ) {
-			unset( $ml_strings[ $theme_text_domain ] );
-		}
-
-		return $ml_strings;
+		return array_filter(
+			$labels,
+			fn( string $label ): bool => '' !== $label
+		);
 	}
 }

@@ -124,12 +124,15 @@ abstract class Layout_Library_Base implements Layout_Library {
 			$target = '';
 		}
 
-		$item_selector = $layout_settings->get_item_selector(
-			$field_settings,
-			$target,
-			false,
-			! $is_full
-		);
+		$item_selector = $layout_settings->get_field_selector( $field_settings, $target );
+
+		if ( $is_full ) {
+			$selector_parts = array(
+				$layout_settings->get_view_selector(),
+				$item_selector,
+			);
+			$item_selector  = join( ' ', $selector_parts );
+		}
 
 		// short version isn't available when common classes are used
 		// e.g. ".acf-view__name .acf-view__field" required full.

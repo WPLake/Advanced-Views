@@ -48,7 +48,11 @@ class Map_Library extends Layout_Library_Base {
 			if ( 'open_street_map' !== $map_type ) {
 				$is_with_google_map = true;
 				$is_inner_target    = $this->is_google_map_selector_inner( $map_field );
-				$this->maps[]       = $layout_settings->get_item_selector( $map_field, 'map', $is_inner_target );
+				$selector_parts     = array(
+					$layout_settings->get_view_selector(),
+					$layout_settings->get_field_selector( $map_field, 'map', $is_inner_target ),
+				);
+				$this->maps[]       = join( ' ', $selector_parts );
 			}
 		}
 

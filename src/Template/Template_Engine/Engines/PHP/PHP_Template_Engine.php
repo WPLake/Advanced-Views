@@ -37,6 +37,10 @@ final class PHP_Template_Engine implements Template_Engine {
 		return __( 'PHP', 'acf-views' );
 	}
 
+	public function get_version(): ?string {
+		return PHP_VERSION;
+	}
+
 	public function create_renderer( string $render_folder ): Template_Renderer {
 		return new PHP_Renderer( $this->logger, $this->settings, $this->html_renderer );
 	}

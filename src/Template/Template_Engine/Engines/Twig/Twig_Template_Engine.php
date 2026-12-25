@@ -15,6 +15,7 @@ use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Rendering\Template_Renderer;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Template_Engine;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
+use Org\Wplake\Advanced_Views\Vendors\Twig\Environment;
 
 class Twig_Template_Engine implements Template_Engine {
 	const NAME = 'twig';
@@ -39,12 +40,18 @@ class Twig_Template_Engine implements Template_Engine {
 		return __( 'Twig', 'acf-views' );
 	}
 
+	public function get_version(): ?string {
+		return Environment::VERSION;
+	}
+
 	public function create_renderer( string $render_folder ): Template_Renderer {
+		$filesystem = WP_Filesystem_Factory::get_wp_filesystem();
+
 		return new Twig_Renderer(
 			$render_folder,
 			$this->logger,
 			$this->settings,
-			WP_Filesystem_Factory::get_wp_filesystem(),
+			$filesystem,
 			$this->html_renderer
 		);
 	}
