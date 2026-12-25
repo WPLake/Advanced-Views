@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Bootstrap;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Migration_Notice;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Upgrade_Notice;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Version_Migrator;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
@@ -18,7 +19,7 @@ final class Version_Migrations_Bootstrap extends Bootstrap_Base {
 	}
 
 	public static function get_actor_classes(): array {
-		return array( Upgrade_Notice::class );
+		return array( Migration_Notice::class, Upgrade_Notice::class );
 	}
 
 	public static function get_actor_factories( Instance_Container $container ): array {

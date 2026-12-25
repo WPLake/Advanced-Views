@@ -13,7 +13,6 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
-use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Error_Recorder;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
@@ -32,9 +31,9 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	 */
 	private array $version_migrations;
 	private Logger $logger;
-	private Error_Recorder $error_recorder;
 	private Upgrade_Notice $upgrade_notice;
 	private Cache_Flusher $cache_flusher;
+	private Migration_Locker $locker;
 
 	public function __construct(
 		Plugin_Meta $plugin_meta,
@@ -42,14 +41,14 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		Logger $logger,
 		Upgrade_Notice $upgrade_notice,
 		Cache_Flusher $cache_flusher,
-		Error_Recorder $error_recorder
+		Migration_Locker $locker
 	) {
 		$this->plugin_meta    = $plugin_meta;
 		$this->settings       = $settings;
 		$this->logger         = $logger;
 		$this->upgrade_notice = $upgrade_notice;
 		$this->cache_flusher  = $cache_flusher;
-		$this->error_recorder = $error_recorder;
+		$this->locker         = $locker;
 
 		$this->version_migrations = array();
 	}
@@ -104,7 +103,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	}
 
 	public function migrate_from_previous_version(): void {
-		if ( Migration_Locker::acquire_lock() ) {
+		if ( $this->locker->acquire_lock() ) {
 			$this->migrate_with_lock();
 
 			return;
@@ -119,7 +118,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 
 		$this->update_db_plugin_version();
 
-		Migration_Locker::release_lock();
+		$this->locker->release_lock();
 
 		$this->logger->info( 'Version upgrade is complete' );
 	}
@@ -163,7 +162,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		if ( $this->is_migration_needed() ) {
 			$this->migrate_as_lock_owner();
 		} else {
-			Migration_Locker::release_lock();
+			$this->locker->release_lock();
 		}
 	}
 
@@ -183,9 +182,6 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 			),
 			self::VERSION_COMPLETION_PRIORITY
 		);
-
-		// previous error logs are not relevant anymore.
-		$this->error_recorder->clear_error_logs();
 
 		// all versions since 1.6.0 have a DB version record.
 		$previous_version = $this->settings->get_version();

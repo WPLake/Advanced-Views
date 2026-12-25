@@ -10,6 +10,7 @@ use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Version_Backuper;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
+use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Error_Recorder;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
@@ -21,10 +22,16 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 final class Migration_Backuper extends Actor_Base implements Actor {
 	private Plugin_Meta $plugin_meta;
 	private Version_Backuper $version_backuper;
+	private Error_Recorder $error_recorder;
 
-	public function __construct( Plugin_Meta $plugin_meta, Version_Backuper $version_backuper ) {
+	public function __construct(
+		Plugin_Meta $plugin_meta,
+		Version_Backuper $version_backuper,
+		Error_Recorder $error_recorder
+	) {
 		$this->plugin_meta      = $plugin_meta;
 		$this->version_backuper = $version_backuper;
+		$this->error_recorder   = $error_recorder;
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -40,6 +47,9 @@ final class Migration_Backuper extends Actor_Base implements Actor {
 	 */
 	public function backup_before_update( string $source, string $remote_source, object $upgrader, array $hook_extra ): string {
 		if ( $this->is_own_package( $source, $hook_extra ) ) {
+			// previous error logs are not relevant for the new version.
+			$this->error_recorder->clear_error_logs();
+
 			$this->version_backuper->add_version_backup( $this->plugin_meta->get_version() );
 		}
 

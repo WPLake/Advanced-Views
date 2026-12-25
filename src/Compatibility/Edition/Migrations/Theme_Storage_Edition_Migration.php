@@ -17,10 +17,16 @@ use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
 final class Theme_Storage_Edition_Migration implements Edition_Migration {
 	private Theme_Storage_Switcher $theme_storage_switcher;
 	private Logger $logger;
+	private Migration_Locker $locker;
 
-	public function __construct( Theme_Storage_Switcher $theme_storage_switcher, Logger $logger ) {
+	public function __construct(
+		Theme_Storage_Switcher $theme_storage_switcher,
+		Logger $logger,
+		Migration_Locker $locker
+	) {
 		$this->theme_storage_switcher = $theme_storage_switcher;
 		$this->logger                 = $logger;
+		$this->locker                 = $locker;
 	}
 
 	// the theme storage is enabled back only manually.
@@ -30,7 +36,7 @@ final class Theme_Storage_Edition_Migration implements Edition_Migration {
 	public function deactivate_pro_features(): void {
 		// a busy lock means a concurrent request is migrating, so it's left to that request or a later one.
 		$is_lock_acquired = $this->theme_storage_switcher->is_active() &&
-			Migration_Locker::acquire_lock();
+			$this->locker->acquire_lock();
 
 		if ( $is_lock_acquired ) {
 			$this->deactivate_with_lock();
@@ -46,7 +52,7 @@ final class Theme_Storage_Edition_Migration implements Edition_Migration {
 				$this->deactivate_theme_storage();
 			}
 		} finally {
-			Migration_Locker::release_lock();
+			$this->locker->release_lock();
 		}
 	}
 

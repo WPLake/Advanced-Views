@@ -40,7 +40,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class Tools_Page extends Actor_Base implements Actor {
 
-	const SLUG = 'avf-tools';
+	const SLUG = Plugin::TOOLS_PAGE_SLUG;
 	/**
 	 * @var array<string,mixed>
 	 */

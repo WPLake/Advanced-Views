@@ -19,6 +19,7 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 defined( 'ABSPATH' ) || exit;
 
 class Plugin extends Actor_Base implements Actor {
+	const TOOLS_PAGE_SLUG = 'avf-tools';
 	// single product slug. Do not override in Pro, as it's used as a prefix for Gutenberg blocks and more.
 	const PRODUCT_SLUG   = 'acf-views';
 	const REST_NAMESPACE = 'advanced_views/v1';
