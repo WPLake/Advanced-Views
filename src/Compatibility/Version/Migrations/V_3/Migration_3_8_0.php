@@ -7,8 +7,8 @@ namespace Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\V_3;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_Base;
-use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Use_Case\Migration_Fs_Field;
-use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Use_Case\Migration_Post_Type;
+use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Fs_Field;
+use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Post_Type;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt_Base;

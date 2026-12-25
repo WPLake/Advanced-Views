@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Compatibility\Version\Core\Use_Case;
+namespace Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case;
 
 defined( 'ABSPATH' ) || exit;
 
