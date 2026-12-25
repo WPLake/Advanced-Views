@@ -134,8 +134,8 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		$copy_link = self::compose_copy_link( $context_key );
 		$chat_link = self::compose_chat_link();
 
-		// translators: %1$s is the "Copy Context Prompt" link, %2$s is the "ChatGPT" link.
-		$sentence = __( '%1$s and let %2$s make the change for you', 'acf-views' );
+		// translators: %1$s is the "context prompt" link, %2$s is the "ChatGPT" link.
+		$sentence = __( 'Copy the %1$s and ask %2$s to make the change for you.', 'acf-views' );
 		$tags     = array(
 			'%1$s' => $copy_link,
 			'%2$s' => $chat_link,
@@ -331,7 +331,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 			'data-context-link' => $context_key,
 			'data-copied-label' => $copied_label,
 		);
-		$text         = __( 'Copy Context Prompt', 'acf-views' );
+		$text         = __( 'context prompt', 'acf-views' );
 
 		return tag( 'a' )
 			->attributes( $attributes )
