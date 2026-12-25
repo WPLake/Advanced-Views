@@ -75,7 +75,7 @@ abstract class Cpt_Settings_Storage extends Item_Management {
 			$short_unique_id = $cpt_data->get_unique_id( true );
 			// bulkRefresh updates only environment sensitive items (like links.md).
 			$fs_field_values = $this->get_fs_fields()
-				->get_fs_field_values( $cpt_data, true );
+				->get_links_file_values( $cpt_data );
 
 			$this->get_file_system()
 				->write_fields_to_fs(

@@ -69,36 +69,104 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 		}
 
 		if ( wp_doing_ajax() ) {
-			self::add_action(
-				sprintf( 'wp_ajax_acf-views__git_meta_box_%s', $this->cpt_name ),
-				array( $this, 'push_item_ajax' )
-			);
+			$ajax_action = sprintf( 'wp_ajax_acf-views__git_meta_box_%s', $this->cpt_name );
+
+			self::add_action( $ajax_action, array( $this, 'push_item_ajax' ) );
 		}
 	}
 
+	public function add_meta_box(): void {
+		// for feature-promotion, show the meta-box even there are no set repositories.
+		$title = __( 'Cross-installation Library', 'acf-views' );
+
+		add_meta_box(
+			self::BOX_ID,
+			$title,
+			fn( ?WP_Post $post ) => $this->print_git_box( $post ),
+			array( $this->cpt_name ),
+			'side'
+		);
+	}
+
+	public function print_git_box( ?WP_Post $post ): void {
+		if ( Cpt_Meta_Boxes::is_published( $post ) ) {
+			$this->print_git_lab_repositories_meta_box();
+
+			return;
+		}
+
+		$message = Cpt_Meta_Boxes::unpublished_message();
+
+		echo esc_html( $message );
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	public function get_box_element_response( WP_Post $post ): array {
+		ob_start();
+		$this->print_git_box( $post );
+
+		$html     = (string) ob_get_clean();
+		$selector = sprintf( '#%s .inside', self::BOX_ID );
+
+		return array(
+			$selector => $html,
+		);
+	}
+
+	public function push_item_ajax(): void {
+		$post_id          = Query_Arguments::get_int_for_admin_action(
+			'_postId',
+			self::NONCE_PUSH,
+			'post'
+		);
+		$repository_id    = Query_Arguments::get_string_for_admin_action(
+			'_repositoryId',
+			self::NONCE_PUSH,
+			'post'
+		);
+		$with_groups_flag = Query_Arguments::get_string_for_admin_action(
+			'_isWithMetaGroups',
+			self::NONCE_PUSH,
+			'post'
+		);
+
+		$is_with_meta_groups = '1' === $with_groups_flag;
+		$message             = $this->get_push_message(
+			$post_id,
+			$repository_id,
+			$is_with_meta_groups
+		);
+
+		echo esc_html( $message );
+		exit;
+	}
+
 	protected function print_git_lab_repositories_meta_box(): void {
-		$intro        = $this->intro_tags();
-		$nonce        = $this->nonce_tags();
+		$intro        = self::intro_tags();
+		$nonce        = self::nonce_tags();
 		$repositories = $this->repositories_tags();
-		$with_fields  = $this->with_fields_tags();
-		$reminder     = $this->save_reminder_tags();
-		$button       = $this->button_tags();
+		$with_fields  = self::with_fields_tags();
+		$reminder     = self::save_reminder_tags();
+		$button       = self::button_tags();
+
+		$line_break = tag( 'br' );
+		$attributes = array(
+			'class' => 'av-git-meta-box',
+			'style' => array( 'transition' => 'all .3s ease' ),
+		);
 
 		$tags = tag( 'av-git-meta-box' )
-			->attributes(
-				array(
-					'class' => 'av-git-meta-box',
-					'style' => array( 'transition' => 'all .3s ease' ),
-				)
-			)
+			->attributes( $attributes )
 			->content(
 				$intro,
 				$nonce,
 				$repositories,
-				tag( 'br' ),
-				tag( 'br' ),
+				$line_break,
+				$line_break,
 				$with_fields,
-				tag( 'br' ),
+				$line_break,
 				$reminder,
 				$button
 			);
@@ -110,12 +178,10 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 	 * @return array<string|int, string>
 	 */
 	protected function get_export_fs_field_values( Cpt_Settings $cpt_settings, bool $is_with_meta_groups ): array {
-		// skip auto-generates files, they shouldn't be included.
-		return $this->cpt_settings_storage->get_fs_fields()->get_fs_field_values(
-			$cpt_settings,
-			false,
-			true
-		);
+		// derived files shouldn't be included.
+		return $this->cpt_settings_storage
+			->get_fs_fields()
+			->get_data_file_values( $cpt_settings );
 	}
 
 	abstract protected function push_related_cpt_data_items(
@@ -139,13 +205,14 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 		// reset plugin version (we don't need it for instances outside of Git repository).
 		$cpt_settings->plugin_version = '';
 
-		$fs_title = File_System::get_fs_title( $cpt_settings->title );
+		$short_unique_id = $cpt_settings->get_unique_id( true );
+		$fs_title        = File_System::get_fs_title( $cpt_settings->title );
 
 		return $this->git_api->push(
 			$repository_id,
 			$access_token,
 			$this->cpt_name,
-			$cpt_settings->get_unique_id( true ),
+			$short_unique_id,
 			$fs_title,
 			$fs_field_values
 		);
@@ -160,116 +227,95 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 		$unique_id = $cpt_settings->get_unique_id();
 
 		// avoid recursion (only if the user made the recursion setup).
-		if ( key_exists( $unique_id, $this->pushing_unique_ids ) ) {
-			return false;
+		$is_new_item = ! key_exists( $unique_id, $this->pushing_unique_ids );
+
+		if ( $is_new_item ) {
+			return $this->push_new_item(
+				$cpt_settings,
+				$repository_id,
+				$access_token,
+				$is_with_meta_groups
+			);
 		}
 
-		if ( false === $this->push_cpt_data( $cpt_settings, $repository_id, $access_token, $is_with_meta_groups ) ) {
-			return false;
-		}
+		return false;
+	}
 
-		$this->pushing_unique_ids[ $unique_id ] = true;
-
-		$is_successful = $this->push_related_cpt_data_items(
+	protected function push_new_item(
+		Cpt_Settings $cpt_settings,
+		string $repository_id,
+		string $access_token,
+		bool $is_with_meta_groups
+	): bool {
+		$is_pushed = $this->push_cpt_data(
 			$cpt_settings,
 			$repository_id,
 			$access_token,
 			$is_with_meta_groups
 		);
 
-		unset( $this->pushing_unique_ids[ $unique_id ] );
+		if ( $is_pushed ) {
+			$unique_id = $cpt_settings->get_unique_id();
 
-		return $is_successful;
-	}
+			$this->pushing_unique_ids[ $unique_id ] = true;
 
-	public function add_meta_box(): void {
-		// for feature-promotion, show the meta-box even there are no set repositories.
+			$is_successful = $this->push_related_cpt_data_items(
+				$cpt_settings,
+				$repository_id,
+				$access_token,
+				$is_with_meta_groups
+			);
 
-		add_meta_box(
-			self::BOX_ID,
-			__( 'Cross-installation Library', 'acf-views' ),
-			fn( ?WP_Post $post ) => $this->print_git_box( $post ),
-			array(
-				$this->cpt_name,
-			),
-			'side'
-		);
-	}
+			unset( $this->pushing_unique_ids[ $unique_id ] );
 
-	public function print_git_box( ?WP_Post $post ): void {
-		if ( Cpt_Meta_Boxes::is_published( $post ) ) {
-			$this->print_git_lab_repositories_meta_box();
-
-			return;
+			return $is_successful;
 		}
 
-		echo esc_html( Cpt_Meta_Boxes::unpublished_message() );
+		return false;
 	}
 
-	/**
-	 * @return array<string,string>
-	 */
-	public function get_box_element_response( WP_Post $post ): array {
-		ob_start();
-		$this->print_git_box( $post );
+	protected function get_push_message( int $post_id, string $repository_id, bool $is_with_meta_groups ): string {
+		$can_manage        = Avf_User::can_manage();
+		$is_repository_set = strlen( $repository_id ) > 0;
 
-		return array(
-			sprintf( '#%s .inside', self::BOX_ID ) => (string) ob_get_clean(),
-		);
-	}
+		$is_permitted = 0 !== $post_id &&
+			$is_repository_set &&
+			$can_manage;
 
-	public function push_item_ajax(): void {
-		$post_id             = Query_Arguments::get_int_for_admin_action(
-			'_postId',
-			self::NONCE_PUSH,
-			'post'
-		);
-		$repository_id       = Query_Arguments::get_string_for_admin_action(
-			'_repositoryId',
-			self::NONCE_PUSH,
-			'post'
-		);
-		$is_with_meta_groups = '1' === Query_Arguments::get_string_for_admin_action(
-			'_isWithMetaGroups',
-			self::NONCE_PUSH,
-			'post'
-		);
-
-		if ( 0 === $post_id ||
-			'' === $repository_id ||
-			! Avf_User::can_manage() ) {
-			echo esc_html( __( 'Error!', 'acf-views' ) );
-			exit;
+		if ( $is_permitted ) {
+			return $this->push_post( $post_id, $repository_id, $is_with_meta_groups );
 		}
 
-		$post_type       = get_post( $post_id )->post_type ?? '';
+		return __( 'Error!', 'acf-views' );
+	}
+
+	protected function push_post( int $post_id, string $repository_id, bool $is_with_meta_groups ): string {
+		$post            = get_post( $post_id );
+		$post_type       = $post->post_type ?? '';
 		$repository_info = $this->settings->get_git_repository_info_by_id( $repository_id );
 
-		if ( $this->cpt_name !== $post_type ||
-			null === $repository_info ) {
-			echo esc_html( __( 'Error!', 'acf-views' ) );
-			exit;
+		$is_valid = $this->cpt_name === $post_type &&
+			is_array( $repository_info );
+
+		if ( $is_valid ) {
+			$unique_id = $post->post_name ?? '';
+			$cpt_data  = $this->cpt_settings_storage->get( $unique_id );
+			$is_pushed = $this->push_cpt_data_with_all_related_items(
+				$cpt_data,
+				$repository_info['id'],
+				$repository_info['accessToken'],
+				$is_with_meta_groups
+			);
+
+			return $is_pushed ?
+				__( 'Pushed!', 'acf-views' ) :
+				__( 'Failed!', 'acf-views' );
 		}
 
-		$unique_id = get_post( $post_id )->post_name ?? '';
-
-		$cpt_data = $this->cpt_settings_storage->get( $unique_id );
-
-		if ( $this->push_cpt_data_with_all_related_items(
-			$cpt_data,
-			$repository_info['id'],
-			$repository_info['accessToken'],
-			$is_with_meta_groups
-		) ) {
-			echo esc_html( __( 'Pushed!', 'acf-views' ) );
-		} else {
-			echo esc_html( __( 'Failed!', 'acf-views' ) );
-		}
-
-		exit;
+		return __( 'Error!', 'acf-views' );
 	}
 
-	protected function intro_tags(): Html_Tag {
+	protected static function intro_tags(): Html_Tag {
 		$intro_text = __( 'Besides manual item import/export, you can create your own', 'acf-views' );
 		$link_label = __( 'cross-installation Git library', 'acf-views' );
 		$intro      = sprintf( '%s ', $intro_text );
@@ -293,7 +339,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 			);
 	}
 
-	protected function nonce_tags(): Html_Tag {
+	protected static function nonce_tags(): Html_Tag {
 		$nonce = wp_create_nonce( self::NONCE_PUSH );
 
 		return tag( 'input' )
@@ -340,7 +386,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 			);
 	}
 
-	protected function with_fields_tags(): Html_Tag {
+	protected static function with_fields_tags(): Html_Tag {
 		$label_text = __( 'Include related Meta groups', 'acf-views' );
 
 		$label = tag( 'label' )
@@ -349,37 +395,40 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 				$label_text
 			);
 
-		return tag( 'div' )
+		$checkbox = tag( 'input' )
 			->attributes(
 				array(
-					'style' => array(
-						'display'     => 'flex',
-						'align-items' => 'center',
-					),
+					'type' => 'checkbox',
+					'name' => '_git-repo-with-fields',
+					'id'   => 'av_git-repo-with-fields',
 				)
-			)
+			);
+
+		$attributes = array(
+			'style' => array(
+				'display'     => 'flex',
+				'align-items' => 'center',
+			),
+		);
+
+		return tag( 'div' )
+			->attributes( $attributes )
 			->content(
-				tag( 'input' )
-					->attributes(
-						array(
-							'type' => 'checkbox',
-							'name' => '_git-repo-with-fields',
-							'id'   => 'av_git-repo-with-fields',
-						)
-					),
+				$checkbox,
 				$label
 			);
 	}
 
-	protected function save_reminder_tags(): Html_Tag {
+	protected static function save_reminder_tags(): Html_Tag {
+		$note = __( 'Note: all changes must be already saved.', 'acf-views' );
 
 		return tag( 'p' )
 			->content(
-				__( 'Note: all changes must be already saved.', 'acf-views' )
+				$note
 			);
 	}
 
-	protected function button_tags(): Html_Tag {
+	protected static function button_tags(): Html_Tag {
 		$button_label = __( 'Push to the repository', 'acf-views' );
 
 		return tag( 'button' )

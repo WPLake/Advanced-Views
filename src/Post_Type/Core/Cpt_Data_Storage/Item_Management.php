@@ -66,21 +66,15 @@ abstract class Item_Management extends Loggable_Actor {
 	}
 
 	public function save( Cpt_Settings $cpt_settings, bool $is_force_to_db = false ): void {
-		$post_id          = $cpt_settings->get_post_id();
-		$trashed_post_ids = $this->db_management->get_trashed_post_ids();
-
 		// trashed posts are saved to DB only.
-		$is_in_trash_list = in_array(
-			$post_id,
-			$trashed_post_ids,
-			true
-		);
-		$is_trashed       = 0 !== $post_id && $is_in_trash_list;
+		$post_id    = $cpt_settings->get_post_id();
+		$is_trashed = $this->is_trashed_post( $post_id );
 
 		// the inactive FS is the case of the deactivation of the Theme storage option.
-		$theme_store    = $this->file_system->get_theme_store();
-		$is_fs_inactive = false === $theme_store->is_active();
-		$is_db_only     = $is_force_to_db || $is_trashed || $is_fs_inactive;
+		$theme_store  = $this->file_system->get_theme_store();
+		$is_fs_active = $theme_store->is_active();
+
+		$is_db_only = $is_force_to_db || $is_trashed || ! $is_fs_active;
 
 		if ( $is_db_only ) {
 			$this->save_to_db( $cpt_settings );
@@ -204,34 +198,70 @@ abstract class Item_Management extends Loggable_Actor {
 		}
 
 		// $isForceFromDb used in the activation method
+		$this->load_from_source(
+			$cpt_settings,
+			$unique_id,
+			$post_id,
+			$is_force_from_db
+		);
+	}
+
+	protected function is_trashed_post( int $post_id ): bool {
+		$trashed_post_ids = $this->db_management->get_trashed_post_ids();
+		$is_in_trash_list = in_array(
+			$post_id,
+			$trashed_post_ids,
+			true
+		);
+
+		return 0 !== $post_id && $is_in_trash_list;
+	}
+
+	protected function load_from_source(
+		Cpt_Settings $cpt_settings,
+		string $unique_id,
+		int $post_id,
+		bool $is_force_from_db
+	): void {
 		$theme_store  = $this->file_system->get_theme_store();
-		$is_db_source = ! $theme_store->is_active() || $is_force_from_db;
+		$is_fs_active = $theme_store->is_active();
+		$is_fs_source = $is_fs_active && ! $is_force_from_db;
 
-		if ( $is_db_source ) {
-			if ( 0 === $post_id ) {
-				return;
-			}
-
-			$cpt_settings->loadFromPostContent( $post_id );
+		if ( $is_fs_source ) {
+			$this->load_from_fs( $cpt_settings, $unique_id, $post_id );
 
 			return;
 		}
 
-		$this->load_from_fs( $cpt_settings, $unique_id, $post_id );
+		if ( 0 !== $post_id ) {
+			$cpt_settings->loadFromPostContent( $post_id );
+		}
 	}
 
 	protected function load_from_fs( Cpt_Settings $cpt_settings, string $unique_id, int $post_id ): void {
+		$fs_field_values = $this->read_item_fields( $unique_id );
+		$items_count     = count( $fs_field_values );
+
+		// do not mark loaded, if the item is missing in the FS.
+		if ( $items_count > 0 ) {
+			$this->load_fs_field_values( $cpt_settings, $post_id, $fs_field_values );
+		}
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	protected function read_item_fields( string $unique_id ): array {
 		$item_id             = $this->get_item_by_unique_id( $unique_id );
 		$fs_field_file_names = $this->get_fs_field_file_names_to_read();
-		$fs_field_values     = $this->file_system->read_fields_from_fs( $item_id, $fs_field_file_names );
 
-		$is_item_missing = 0 === count( $fs_field_values );
+		return $this->file_system->read_fields_from_fs( $item_id, $fs_field_file_names );
+	}
 
-		if ( $is_item_missing ) {
-			// do not mark loaded, as item is missing in the FS.
-			return;
-		}
-
+	/**
+	 * @param array<string,mixed> $fs_field_values
+	 */
+	protected function load_fs_field_values( Cpt_Settings $cpt_settings, int $post_id, array $fs_field_values ): void {
 		$json = self::get_fs_data_json( $fs_field_values );
 
 		$cpt_settings->load( $post_id, '', $json );
@@ -251,7 +281,7 @@ abstract class Item_Management extends Loggable_Actor {
 	 * @return string[]
 	 */
 	protected function get_fs_field_file_names_to_read(): array {
-		$file_names          = $this->fs_fields->get_fs_field_file_names();
+		$file_names          = $this->fs_fields->get_file_names();
 		$fallback_file_names = $this->fs_fields->get_fallback_fs_field_file_names();
 
 		return array_merge( $file_names, $fallback_file_names );
@@ -316,8 +346,7 @@ abstract class Item_Management extends Loggable_Actor {
 	protected function get_minimal_json( string $unique_id, string $title ): string {
 		$unique_id_field_name = $this->get_unique_id_field_name();
 		$title_field_name     = $this->get_title_field_name();
-
-		$data = array(
+		$data                 = array(
 			$unique_id_field_name => $unique_id,
 			$title_field_name     => $title,
 		);
@@ -339,16 +368,13 @@ abstract class Item_Management extends Loggable_Actor {
 	}
 
 	protected function move_trashed_item_from_fs_to_db( int $post_id ): void {
-		$post      = get_post( $post_id );
-		$post_name = $post->post_name ?? '';
-
+		$post_name = self::get_post_slug( $post_id );
 		// get the right unique id (slug is fixed, but __trashed can be cached in WP cache).
 		$unique_id = str_replace(
 			'__trashed',
 			'',
 			$post_name
 		);
-		$item_id   = $this->get_item_by_unique_id( $unique_id );
 
 		// force from FS, as atm in the DB the post_content is empty.
 		$cpt_data = $this->get(
@@ -359,12 +385,13 @@ abstract class Item_Management extends Loggable_Actor {
 
 		$this->save( $cpt_data );
 
+		$item_id = $this->get_item_by_unique_id( $unique_id );
+
 		$this->file_system->delete_item( $item_id );
 	}
 
 	protected function move_untrashed_item_from_db_to_fs( int $post_id ): void {
-		$post      = get_post( $post_id );
-		$unique_id = $post->post_name ?? '';
+		$unique_id = self::get_post_slug( $post_id );
 
 		// force from DB, as trashed posts aren't present in FS.
 		$cpt_data = $this->get( $unique_id, true );
@@ -413,7 +440,7 @@ abstract class Item_Management extends Loggable_Actor {
 	}
 
 	protected function write_fs_fields( Cpt_Settings $cpt_settings, string $unique_id ): void {
-		$fs_field_values = $this->fs_fields->get_fs_field_values( $cpt_settings );
+		$fs_field_values = $this->fs_fields->get_file_values( $cpt_settings );
 
 		$written_file_names = $this->file_system->write_fields_to_fs(
 			$unique_id,
@@ -464,13 +491,26 @@ abstract class Item_Management extends Loggable_Actor {
 		$is_all_written       = 0 === count( $unwritten_file_names );
 
 		if ( $is_all_written ) {
-			$empty_file_names    = $this->fs_fields->get_empty_fs_field_file_names( $cpt_settings );
-			$fallback_file_names = $this->fs_fields->get_fallback_fs_field_file_names();
-
-			return array_merge( $empty_file_names, $fallback_file_names );
+			return $this->get_removable_file_names( $cpt_settings );
 		}
 
 		return array();
+	}
+
+	/**
+	 * @return string[]
+	 */
+	protected function get_removable_file_names( Cpt_Settings $cpt_settings ): array {
+		$empty_file_names    = $this->fs_fields->get_empty_fs_field_file_names( $cpt_settings );
+		$fallback_file_names = $this->fs_fields->get_fallback_fs_field_file_names();
+
+		return array_merge( $empty_file_names, $fallback_file_names );
+	}
+
+	protected static function get_post_slug( int $post_id ): string {
+		$post = get_post( $post_id );
+
+		return $post->post_name ?? '';
 	}
 
 	protected static function get_post_name_from_post_id( string $id, string $post_type ): string {

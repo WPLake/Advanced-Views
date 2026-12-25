@@ -63,7 +63,8 @@ abstract class Fs_Fields {
 		foreach ( $fallback_field_names as $field_file => $field_name ) {
 			$field_value   = $fs_field_values[ $field_file ] ?? null;
 			$json_key      = $cpt_settings::getAcfFieldName( $field_name );
-			$is_applicable = is_string( $field_value ) && ! key_exists( $json_key, $data_json );
+			$is_in_json    = key_exists( $json_key, $data_json );
+			$is_applicable = is_string( $field_value ) && ! $is_in_json;
 
 			if ( $is_applicable ) {
 				// @phpstan-ignore-next-line
@@ -75,7 +76,19 @@ abstract class Fs_Fields {
 	/**
 	 * @return string[]
 	 */
-	public function get_fs_field_file_names( bool $is_without_auto_generated = false ): array {
+	public function get_file_names(): array {
+		$data_file_names    = $this->get_data_file_names();
+		$derived_file_names = $this->get_derived_file_names();
+
+		return array_merge( $data_file_names, $derived_file_names );
+	}
+
+	/**
+	 * Files the settings are stored in and loaded from.
+	 *
+	 * @return string[]
+	 */
+	public function get_data_file_names(): array {
 		$static_file_names   = array(
 			self::STYLE_CSS,
 			self::STYLE_SCSS,
@@ -84,47 +97,67 @@ abstract class Fs_Fields {
 		);
 		$template_file_names = $this->get_integration_template_file_names();
 
-		$file_names = array_merge( $static_file_names, $template_file_names );
-
-		if ( ! $is_without_auto_generated ) {
-			$file_names = array_merge(
-				$file_names,
-				array(
-					self::MULTILINGUAL_PHP,
-					self::LINKS_MD,
-				)
-			);
-		}
-
-		return $file_names;
+		return array_merge( $static_file_names, $template_file_names );
 	}
 
 	/**
-	 * @return array<string, string>
+	 * Files computed from the settings, which are never loaded back.
+	 *
+	 * @return string[]
 	 */
-	public function get_fs_field_values(
-		Cpt_Settings $cpt_settings,
-		bool $is_bulk_refresh = false,
-		bool $is_skip_auto_generated = false
-	): array {
-		// only links.md is needed for bulk refresh.
-		if ( $is_bulk_refresh ) {
-			return array(
-				self::LINKS_MD => self::get_links_md_content( $cpt_settings ),
-			);
-		}
+	public function get_derived_file_names(): array {
+		return array(
+			self::MULTILINGUAL_PHP,
+			self::LINKS_MD,
+		);
+	}
 
-		$auto_generated = array(
-			self::MULTILINGUAL_PHP => $this->get_multilingual_strings_file_content( $cpt_settings ),
-			self::LINKS_MD         => self::get_links_md_content( $cpt_settings ),
+	/**
+	 * @return array<string,string>
+	 */
+	public function get_file_values( Cpt_Settings $cpt_settings ): array {
+		$derived_file_values = $this->get_derived_file_values( $cpt_settings );
+		$data_file_values    = $this->get_data_file_values( $cpt_settings );
+
+		return array_merge( $derived_file_values, $data_file_values );
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	public function get_data_file_values( Cpt_Settings $cpt_settings ): array {
+		$data_json_field = array(
+			self::DATA_JSON => $this->get_data_json( $cpt_settings ),
 		);
 
 		$template_file_extension = $this->get_template_file_extension( $cpt_settings );
-		$std_fields              = $this->get_std_fields( $cpt_settings, $template_file_extension );
+		$template_fields         = $this->get_template_fields( $cpt_settings, $template_file_extension );
 
-		return false === $is_skip_auto_generated ?
-			array_merge( $auto_generated, $std_fields ) :
-			$std_fields;
+		return array_merge( $data_json_field, $template_fields );
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	public function get_derived_file_values( Cpt_Settings $cpt_settings ): array {
+		$multilingual_field = array(
+			self::MULTILINGUAL_PHP => $this->get_multilingual_strings_file_content( $cpt_settings ),
+		);
+
+		$links_file_values = $this->get_links_file_values( $cpt_settings );
+
+		return array_merge( $multilingual_field, $links_file_values );
+	}
+
+	/**
+	 * The only environment sensitive file: it holds the site URL.
+	 *
+	 * @return array<string,string>
+	 */
+	public function get_links_file_values( Cpt_Settings $cpt_settings ): array {
+		return array(
+			self::LINKS_MD => self::get_links_md_content( $cpt_settings ),
+		);
 	}
 
 	/**
@@ -158,32 +191,20 @@ abstract class Fs_Fields {
 	}
 
 	public function set_fs_field( Cpt_Settings $cpt_settings, string $field_file, string $field_value ): void {
-		$integration = $this->template_integration_storage->resolve_integration( $cpt_settings->template_engine );
+		$file_extension    = $this->get_template_file_extension( $cpt_settings );
+		$default_file_name = sprintf( 'default%s', $file_extension );
+		$custom_file_name  = sprintf( 'custom%s', $file_extension );
 
-		$file_extension    = $integration instanceof Template_Integration ?
-			$integration->get_file_extension() :
-			null;
-		$is_template_field = fn( string $test_name ) => is_string( $file_extension ) &&
-				sprintf( '%s%s', $test_name, $file_extension ) === $field_file;
+		$setters = array(
+			$default_file_name => fn() => $cpt_settings->markup = $field_value,
+			$custom_file_name  => fn() => $cpt_settings->custom_markup = $field_value,
+			self::STYLE_CSS    => fn() => $cpt_settings->css_code = $field_value,
+			self::STYLE_SCSS   => fn() => $cpt_settings->sass_code = $field_value,
+			self::SCRIPT_JS    => fn() => $cpt_settings->js_code = $field_value,
+		);
 
-		if ( $is_template_field( 'default' ) ) {
-			$cpt_settings->markup = $field_value;
-		}
-
-		if ( $is_template_field( 'custom' ) ) {
-			$cpt_settings->custom_markup = $field_value;
-		}
-
-		switch ( $field_file ) {
-			case self::STYLE_CSS:
-				$cpt_settings->css_code = $field_value;
-				break;
-			case self::STYLE_SCSS:
-				$cpt_settings->sass_code = $field_value;
-				break;
-			case self::SCRIPT_JS:
-				$cpt_settings->js_code = $field_value;
-				break;
+		if ( key_exists( $field_file, $setters ) ) {
+			$setters[ $field_file ]();
 		}
 	}
 
@@ -204,20 +225,6 @@ abstract class Fs_Fields {
 			'css_code',
 			'sass_code',
 			'js_code',
-		);
-	}
-
-	/**
-	 * @return array<string,string>
-	 */
-	abstract protected function get_std_fields( Cpt_Settings $cpt_settings, string $template_file_extension ): array;
-
-	/**
-	 * @return array<string,string>
-	 */
-	protected function get_data_fields( Cpt_Settings $cpt_settings ): array {
-		return array(
-			self::DATA_JSON => $this->get_data_json( $cpt_settings ),
 		);
 	}
 
@@ -246,6 +253,24 @@ abstract class Fs_Fields {
 
 	// returns the data.json content, without the defaults and template fields.
 	protected function get_data_json( Cpt_Settings $cpt_settings ): string {
+		$field_values = $this->get_json_field_values( $cpt_settings );
+
+		// the same flags as in AcfGroup::getJson().
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode
+		$json = json_encode(
+			$field_values,
+			JSON_HEX_APOS | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS
+		);
+
+		return is_string( $json ) ?
+			$json :
+			'';
+	}
+
+	/**
+	 * @return array<string|int,mixed>
+	 */
+	protected function get_json_field_values( Cpt_Settings $cpt_settings ): array {
 		$field_values            = $cpt_settings->getFieldValues( '', true );
 		$template_fs_field_names = $this->get_template_fs_field_names_without_json();
 
@@ -255,16 +280,7 @@ abstract class Fs_Fields {
 			unset( $field_values[ $json_key ] );
 		}
 
-		// the same flags as in AcfGroup::getJson().
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode
-		$json = json_encode(
-			$field_values,
-			JSON_HEX_APOS | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS
-		);
-
-		return false !== $json ?
-			$json :
-			'';
+		return $field_values;
 	}
 
 	/**
@@ -276,11 +292,7 @@ abstract class Fs_Fields {
 
 		$strings = array_merge_recursive( $labels, $markup_strings );
 
-		foreach ( $strings as $domain => $domain_labels ) {
-			$strings[ $domain ] = array_unique( $domain_labels );
-		}
-
-		return $strings;
+		return self::deduplicate_labels( $strings );
 	}
 
 	/**
@@ -309,15 +321,7 @@ abstract class Fs_Fields {
 
 		foreach ( $strings as $text_domain => $labels ) {
 			foreach ( $labels as $label ) {
-				// to avoid breaking the PHP string.
-				$label = str_replace( "'", '&#039;', $label );
-				$label = str_replace( '"', '&quot;', $label );
-
-				$file_lines[] = sprintf(
-					"__('%s', '%s');",
-					$label,
-					$text_domain
-				);
+				$file_lines[] = self::compose_multilingual_line( $label, $text_domain );
 			}
 		}
 
@@ -349,6 +353,39 @@ abstract class Fs_Fields {
 		return $integration instanceof Template_Integration ?
 			$integration->get_file_extension() :
 			'';
+	}
+
+	/**
+	 * @param array<string,string[]> $strings
+	 *
+	 * @return array<string,string[]>
+	 */
+	protected static function deduplicate_labels( array $strings ): array {
+		foreach ( $strings as $domain => $domain_labels ) {
+			$strings[ $domain ] = array_unique( $domain_labels );
+		}
+
+		return $strings;
+	}
+
+	protected static function compose_multilingual_line( string $label, string $text_domain ): string {
+		// to avoid breaking the PHP string.
+		$label = str_replace(
+			"'",
+			'&#039;',
+			$label
+		);
+		$label = str_replace(
+			'"',
+			'&quot;',
+			$label
+		);
+
+		return sprintf(
+			"__('%s', '%s');",
+			$label,
+			$text_domain
+		);
 	}
 
 	protected static function get_links_md_content( Cpt_Settings $cpt_settings ): string {

@@ -61,13 +61,69 @@ abstract class Git_Tabs extends External_Storage_Tab {
 		Html_Renderer $html_renderer,
 		Row_Title_Printer $row_title_printer
 	) {
-		parent::__construct( $cpt_table, $cpt_settings_storage, $provider_cluster, $cpt_settings_migrator, $logger, $html_renderer, $row_title_printer );
+		parent::__construct(
+			$cpt_table,
+			$cpt_settings_storage,
+			$provider_cluster,
+			$cpt_settings_migrator,
+			$logger,
+			$html_renderer,
+			$row_title_printer
+		);
 
 		$this->settings           = $settings;
 		$this->git_api            = $git_api;
 		$this->cpt_settings       = $cpt_settings->getDeepClone();
 		$this->pulling_unique_ids = array();
 		$this->provider_cluster   = $provider_cluster;
+	}
+
+	/**
+	 * @return Html_Node[]
+	 */
+	public function row_title_nodes( Tab_Data $tab_data, Cpt_Settings $cpt_settings ): array {
+		$unique_id     = $cpt_settings->get_unique_id();
+		$remote_source = $tab_data->get_remote_source();
+		$nonce         = wp_create_nonce( 'bulk-posts' );
+		$url_args      = array(
+			self::KEY_SINGLE_ACTION => $unique_id,
+			self::KEY_REMOTE_SOURCE => $remote_source,
+			'_wpnonce'              => $nonce,
+		);
+
+		$cpt_table   = $this->get_cpt_table();
+		$current_tab = $cpt_table->get_current_tab();
+		$import_link = $cpt_table->get_tab_url( $current_tab, $url_args );
+		$label       = __( 'Import', 'acf-views' );
+
+		return $this->row_title_printer->row_title_nodes(
+			$cpt_settings->title,
+			'import',
+			$import_link,
+			$label
+		);
+	}
+
+	public function add_tab(): void {
+		$git_repositories = $this->settings->get_git_repositories();
+
+		foreach ( $git_repositories as $git_repository ) {
+			$tab_data = $this->create_tab_data( $git_repository );
+
+			$this->get_cpt_table()
+				->add_tab( $tab_data );
+		}
+	}
+
+	public function maybe_perform_actions(): void {
+		$this->maybe_perform_import();
+		$this->maybe_perform_cache_clear();
+	}
+
+	public function maybe_show_action_result_message(): void {
+		parent::maybe_show_action_result_message();
+
+		$this->maybe_show_cache_cleared_message();
 	}
 
 	abstract protected function get_unique_id_prefix(): string;
@@ -99,7 +155,8 @@ abstract class Git_Tabs extends External_Storage_Tab {
 			->content(
 				$read_more_label
 			);
-		$reset_link     = tag( 'a' )
+
+		$reset_link = tag( 'a' )
 			->attributes( array( 'href' => $reset_cache_link ) )
 			->content(
 				$here_label
@@ -122,7 +179,8 @@ abstract class Git_Tabs extends External_Storage_Tab {
 	}
 
 	protected function get_reset_cache_link( string $repository_id ): string {
-		$current_tab = $this->get_cpt_table()->get_current_tab();
+		$cpt_table   = $this->get_cpt_table();
+		$current_tab = $cpt_table->get_current_tab();
 		$nonce       = wp_create_nonce( 'bulk-posts' );
 
 		$url_args = array(
@@ -131,7 +189,7 @@ abstract class Git_Tabs extends External_Storage_Tab {
 			self::KEY_REMOTE_SOURCE      => $repository_id,
 		);
 
-		return $this->get_cpt_table()->get_tab_url( $current_tab, $url_args );
+		return $cpt_table->get_tab_url( $current_tab, $url_args );
 	}
 
 	/**
@@ -144,31 +202,20 @@ abstract class Git_Tabs extends External_Storage_Tab {
 		int $page_number,
 		int $per_page
 	): array {
-		$cpt_data_items = array();
-
+		$cpt_data_items   = array();
 		$unique_id_prefix = $this->get_unique_id_prefix();
 
-		$current_page_number = 1;
-		$current_counter     = 0;
+		$offset     = ( $page_number - 1 ) * $per_page;
+		$page_items = array_slice(
+			$json_data_repository_items_info,
+			$offset,
+			$per_page,
+			true
+		);
 
-		foreach ( $json_data_repository_items_info as $short_unique_id => $human_readable_name ) {
-			++$current_counter;
-
-			if ( $current_counter > $per_page ) {
-				$current_counter = 0;
-				++$current_page_number;
-			}
-
-			if ( $current_page_number !== $page_number ) {
-				continue;
-			}
-
-			$virtual_cpt_data = $this->cpt_settings->getDeepClone();
-
-			$virtual_cpt_data->title     = $human_readable_name;
-			$virtual_cpt_data->unique_id = $unique_id_prefix . $short_unique_id;
-
-			$cpt_data_items[] = $virtual_cpt_data;
+		foreach ( $page_items as $short_unique_id => $human_readable_name ) {
+			$unique_id        = $unique_id_prefix . $short_unique_id;
+			$cpt_data_items[] = $this->create_virtual_item( $unique_id, $human_readable_name );
 		}
 
 		return $cpt_data_items;
@@ -178,34 +225,77 @@ abstract class Git_Tabs extends External_Storage_Tab {
 	 * @return Cpt_Settings[]
 	 */
 	protected function get_items( int $pagination_per_page, int &$total_items_count ): array {
-		if ( false === strpos( $this->get_cpt_table()->get_current_tab(), self::TAB_PREFIX ) ) {
-			return array();
+		$repository = $this->find_current_repository();
+
+		if ( is_array( $repository ) ) {
+			return $this->get_repository_items( $repository, $pagination_per_page, $total_items_count );
 		}
 
-		$repository_id = str_replace( self::TAB_PREFIX, '', $this->get_cpt_table()->get_current_tab() );
+		return array();
+	}
 
-		$git_repository_info = $this->settings->get_git_repository_info_by_id( $repository_id );
+	/**
+	 * @return array{id:string, accessToken:string, name:string}|null
+	 */
+	protected function find_current_repository(): ?array {
+		$current_tab  = $this->get_cpt_table()
+			->get_current_tab();
+		$tab_position = strpos( $current_tab, self::TAB_PREFIX );
 
-		if ( null === $git_repository_info ) {
-			return array();
+		if ( is_int( $tab_position ) ) {
+			$repository_id = $this->get_current_tab_repository_id();
+
+			return $this->settings->get_git_repository_info_by_id( $repository_id );
 		}
 
-		$access_token = $git_repository_info['accessToken'];
+		return null;
+	}
 
-		$data_json_repository_items_info = $this->git_api->get_data_json_items_info(
-			$this->get_cpt_name(),
-			$repository_id,
-			$access_token,
-			$this->get_cpt_table()->get_current_search_value()
+	protected function get_current_tab_repository_id(): string {
+		$current_tab = $this->get_cpt_table()
+			->get_current_tab();
+
+		return str_replace(
+			self::TAB_PREFIX,
+			'',
+			$current_tab
+		);
+	}
+
+	/**
+	 * @param array{id:string, accessToken:string, name:string} $repository
+	 *
+	 * @return Cpt_Settings[]
+	 */
+	protected function get_repository_items( array $repository, int $pagination_per_page, int &$total_items_count ): array {
+		$cpt_table = $this->get_cpt_table();
+		$cpt_name  = $this->get_cpt_name();
+		$search    = $cpt_table->get_current_search_value();
+
+		$repository_items_info = $this->git_api->get_data_json_items_info(
+			$cpt_name,
+			$repository['id'],
+			$repository['accessToken'],
+			$search
 		);
 
-		$total_items_count = count( $data_json_repository_items_info );
+		$total_items_count = count( $repository_items_info );
+		$page_number       = $cpt_table->get_current_page_number();
 
 		return $this->get_cpt_data_items(
-			$data_json_repository_items_info,
-			$this->get_cpt_table()->get_current_page_number(),
+			$repository_items_info,
+			$page_number,
 			$pagination_per_page
 		);
+	}
+
+	protected function create_virtual_item( string $unique_id, string $title ): Cpt_Settings {
+		$virtual_cpt_data = $this->cpt_settings->getDeepClone();
+
+		$virtual_cpt_data->title     = $title;
+		$virtual_cpt_data->unique_id = $unique_id;
+
+		return $virtual_cpt_data;
 	}
 
 	protected function get_tab(): ?Tab_Data {
@@ -223,10 +313,29 @@ abstract class Git_Tabs extends External_Storage_Tab {
 		array $repository_item_files
 	): ?Import_Result {
 		// avoid recursion (only if the user made the recursion setup).
-		if ( key_exists( $unique_id, $this->pulling_unique_ids ) ) {
-			return null;
+		$is_new_item = ! key_exists( $unique_id, $this->pulling_unique_ids );
+
+		if ( $is_new_item ) {
+			return $this->import_new_item(
+				$repository_id,
+				$repository_access_token,
+				$unique_id,
+				$repository_item_files
+			);
 		}
 
+		return null;
+	}
+
+	/**
+	 * @param Git_Repository_Item[] $repository_item_files
+	 */
+	protected function import_new_item(
+		string $repository_id,
+		string $repository_access_token,
+		string $unique_id,
+		array $repository_item_files
+	): ?Import_Result {
 		$import_result = $this->import_item(
 			$repository_id,
 			$repository_access_token,
@@ -234,21 +343,19 @@ abstract class Git_Tabs extends External_Storage_Tab {
 			$repository_item_files
 		);
 
-		if ( null === $import_result ) {
-			return null;
+		if ( $import_result instanceof Import_Result ) {
+			$this->pulling_unique_ids[ $unique_id ] = true;
+
+			$related_items_import_result = $this->import_related_cpt_data_items(
+				$repository_id,
+				$repository_access_token,
+				$unique_id
+			);
+
+			unset( $this->pulling_unique_ids[ $unique_id ] );
+
+			$import_result->merge( $related_items_import_result );
 		}
-
-		$this->pulling_unique_ids[ $unique_id ] = true;
-
-		$related_items_import_result = $this->import_related_cpt_data_items(
-			$repository_id,
-			$repository_access_token,
-			$unique_id
-		);
-
-		unset( $this->pulling_unique_ids[ $unique_id ] );
-
-		$import_result->merge( $related_items_import_result );
 
 		return $import_result;
 	}
@@ -262,6 +369,25 @@ abstract class Git_Tabs extends External_Storage_Tab {
 		string $unique_id,
 		array $repository_item_files
 	): ?Import_Result {
+		$field_values = $this->read_repository_files(
+			$repository_id,
+			$repository_access_token,
+			$repository_item_files
+		);
+
+		return $this->import_cpt_data( $unique_id, $field_values );
+	}
+
+	/**
+	 * @param Git_Repository_Item[] $repository_item_files
+	 *
+	 * @return array<string,string> file name => content
+	 */
+	protected function read_repository_files(
+		string $repository_id,
+		string $repository_access_token,
+		array $repository_item_files
+	): array {
 		$field_values = array();
 
 		foreach ( $repository_item_files as $repository_item_file ) {
@@ -271,14 +397,12 @@ abstract class Git_Tabs extends External_Storage_Tab {
 				$repository_item_file->path
 			);
 
-			if ( null === $file_content ) {
-				continue;
+			if ( is_string( $file_content ) ) {
+				$field_values[ $repository_item_file->name ] = $file_content;
 			}
-
-			$field_values[ $repository_item_file->name ] = $file_content;
 		}
 
-		return $this->import_cpt_data( $unique_id, $field_values );
+		return $field_values;
 	}
 
 	/**
@@ -292,34 +416,68 @@ abstract class Git_Tabs extends External_Storage_Tab {
 		array $target_file_names,
 		string $unique_id
 	): array {
-		$short_unique_id = explode( '_', $unique_id )[1] ?? '';
+		$unique_id_parts = explode( '_', $unique_id );
+		$short_unique_id = $unique_id_parts[1] ?? '';
+		$is_filled       = strlen( $short_unique_id ) > 0;
 
-		if ( '' === $short_unique_id ) {
-			return array();
+		if ( $is_filled ) {
+			return self::filter_item_files(
+				$all_repository_items,
+				$target_file_names,
+				$short_unique_id
+			);
 		}
 
+		return array();
+	}
+
+	/**
+	 * @param Git_Repository_Item[] $all_repository_items
+	 * @param string[] $target_file_names
+	 *
+	 * @return Git_Repository_Item[]
+	 */
+	protected static function filter_item_files(
+		array $all_repository_items,
+		array $target_file_names,
+		string $short_unique_id
+	): array {
 		$target_repository_items = array();
 
 		// full: views/some-name_shortUniqueId/data.json
 		// targetPiece: _shortUniqueId/.
-		$target_path_piece = '_' . $short_unique_id . '/';
+		$target_path_piece = sprintf( '_%s/', $short_unique_id );
 
 		foreach ( $all_repository_items as $repository_item ) {
-			if ( false === strpos( $repository_item->path, $target_path_piece ) ) {
-				continue;
+			$is_target = self::is_target_file(
+				$repository_item->path,
+				$target_path_piece,
+				$target_file_names
+			);
+
+			if ( $is_target ) {
+				$target_repository_items[] = $repository_item;
 			}
-
-			$file_name = explode( '/', $repository_item->path );
-			$file_name = end( $file_name );
-
-			if ( ! in_array( $file_name, $target_file_names, true ) ) {
-				continue;
-			}
-
-			$target_repository_items[] = $repository_item;
 		}
 
 		return $target_repository_items;
+	}
+
+	/**
+	 * @param string[] $target_file_names
+	 */
+	protected static function is_target_file( string $path, string $target_path_piece, array $target_file_names ): bool {
+		$piece_position = strpos( $path, $target_path_piece );
+
+		$path_parts   = explode( '/', $path );
+		$file_name    = end( $path_parts );
+		$is_file_name = in_array(
+			$file_name,
+			$target_file_names,
+			true
+		);
+
+		return is_int( $piece_position ) && $is_file_name;
 	}
 
 	/**
@@ -330,17 +488,11 @@ abstract class Git_Tabs extends External_Storage_Tab {
 		string $repository_access_token,
 		array $unique_ids
 	): Import_Result {
-		$fs_fields = $this->get_cpt_data_storage()->get_fs_fields();
-		// skip auto-generates files, they useless for us.
-		$fs_field_file_names = $fs_fields->get_fs_field_file_names( true );
-		// old-format files, used only if data.json misses the related field.
-		$fallback_file_names = $fs_fields->get_fallback_fs_field_file_names();
-		$fs_field_file_names = array_merge( $fs_field_file_names, $fallback_file_names );
-		// include all vendor export files to the 'known' list of files.
-		$fs_field_file_names = array_merge( $fs_field_file_names, $this->provider_cluster->get_export_file_names() );
+		$fs_field_file_names = $this->get_importable_file_names();
 
+		$cpt_name             = $this->get_cpt_name();
 		$all_repository_items = $this->git_api->get_all_items(
-			$this->get_cpt_name(),
+			$cpt_name,
 			$repository_id,
 			$repository_access_token
 		);
@@ -361,47 +513,82 @@ abstract class Git_Tabs extends External_Storage_Tab {
 				$repository_item_files
 			);
 
-			if ( null === $item_import_result ) {
-				continue;
+			if ( $item_import_result instanceof Import_Result ) {
+				$import_result->merge( $item_import_result );
 			}
-
-			$import_result->merge( $item_import_result );
 		}
 
 		return $import_result;
 	}
 
-	protected function maybe_perform_import(): void {
-		$unique_ids = $this->get_action_unique_ids( self::KEY_SINGLE_ACTION, self::KEY_BATCH_ACTION );
+	/**
+	 * @return string[]
+	 */
+	protected function get_importable_file_names(): array {
+		$fs_fields = $this->get_cpt_data_storage()
+			->get_fs_fields();
 
+		// derived files are useless for us.
+		$data_file_names = $fs_fields->get_data_file_names();
+		// old-format files, used only if data.json misses the related field.
+		$fallback_file_names = $fs_fields->get_fallback_fs_field_file_names();
+		// include all vendor export files to the 'known' list of files.
+		$export_file_names = $this->provider_cluster->get_export_file_names();
+
+		return array_merge(
+			$data_file_names,
+			$fallback_file_names,
+			$export_file_names
+		);
+	}
+
+	protected function maybe_perform_import(): void {
+		$unique_ids    = $this->get_action_unique_ids( self::KEY_SINGLE_ACTION, self::KEY_BATCH_ACTION );
+		$repository_id = $this->get_action_repository_id();
+
+		$ids_count         = count( $unique_ids );
+		$is_repository_set = strlen( $repository_id ) > 0;
+		$can_manage        = Avf_User::can_manage();
+
+		$is_requested = $ids_count > 0 &&
+			$is_repository_set &&
+			$can_manage;
+
+		if ( $is_requested ) {
+			$this->perform_import( $repository_id, $unique_ids );
+		}
+	}
+
+	protected function get_action_repository_id(): string {
 		$repository_id = Query_Arguments::get_string_for_admin_action( self::KEY_REMOTE_SOURCE, 'bulk-posts' );
+		$is_filled     = strlen( $repository_id ) > 0;
 
 		// bulk actions don't have extra args, so we must use the current tab.
-		$repository_id = '' === $repository_id ?
-			str_replace( self::TAB_PREFIX, '', $this->get_cpt_table()->get_current_tab() ) :
-			$repository_id;
+		return $is_filled ?
+			$repository_id :
+			$this->get_current_tab_repository_id();
+	}
 
-		if ( array() === $unique_ids ||
-			'' === $repository_id ||
-			! Avf_User::can_manage() ) {
-			return;
+	/**
+	 * @param string[] $unique_ids
+	 */
+	protected function perform_import( string $repository_id, array $unique_ids ): void {
+		$repository_info = $this->settings->get_git_repository_info_by_id( $repository_id );
+		$access_token    = $repository_info['accessToken'] ?? '';
+		$is_token_set    = strlen( $access_token ) > 0;
+
+		if ( $is_token_set ) {
+			$import_result = $this->import_items( $repository_id, $access_token, $unique_ids );
+
+			$cpt_table   = $this->get_cpt_table();
+			$current_tab = $cpt_table->get_current_tab();
+			$result_args = $import_result->get_query_string_args( self::KEY_RESULT_ITEMS, self::KEY_RESULT_GROUPS );
+
+			$success_message_url = $cpt_table->get_tab_url( $current_tab, $result_args );
+
+			wp_safe_redirect( $success_message_url );
+			exit;
 		}
-
-		$repository_access_token = $this->settings->get_git_repository_info_by_id( $repository_id )['accessToken'] ?? '';
-
-		if ( '' === $repository_access_token ) {
-			return;
-		}
-
-		$import_result = $this->import_items( $repository_id, $repository_access_token, $unique_ids );
-
-		$success_message_url = $this->get_cpt_table()->get_tab_url(
-			$this->get_cpt_table()->get_current_tab(),
-			$import_result->get_query_string_args( self::KEY_RESULT_ITEMS, self::KEY_RESULT_GROUPS )
-		);
-
-		wp_safe_redirect( $success_message_url );
-		exit;
 	}
 
 	protected function maybe_perform_cache_clear(): void {
@@ -410,28 +597,32 @@ abstract class Git_Tabs extends External_Storage_Tab {
 			'bulk-posts'
 		);
 
-		if ( '' === $cache_clear_action ||
-			! Avf_User::can_manage() ) {
-			return;
-		}
+		$is_action_set = strlen( $cache_clear_action ) > 0;
+		$can_manage    = Avf_User::can_manage();
+		$is_requested  = $is_action_set && $can_manage;
 
-		$repository_id = Query_Arguments::get_string_for_admin_action(
-			self::KEY_REMOTE_SOURCE,
-			'bulk-posts'
+		$repository_id = $is_requested ?
+			Query_Arguments::get_string_for_admin_action( self::KEY_REMOTE_SOURCE, 'bulk-posts' ) :
+			'';
+		$is_filled     = strlen( $repository_id ) > 0;
+
+		if ( $is_filled ) {
+			$this->clear_repository_cache( $repository_id );
+		}
+	}
+
+	protected function clear_repository_cache( string $repository_id ): void {
+		$cpt_name = $this->get_cpt_name();
+
+		$this->git_api->clear_cache( $cpt_name, $repository_id );
+
+		$cpt_table   = $this->get_cpt_table();
+		$current_tab = $cpt_table->get_current_tab();
+		$url_args    = array(
+			self::KEY_CACHE_CLEARED => 1,
 		);
 
-		if ( '' === $repository_id ) {
-			return;
-		}
-
-		$this->git_api->clear_cache( $this->get_cpt_name(), $repository_id );
-
-		$success_message_url = $this->get_cpt_table()->get_tab_url(
-			$this->get_cpt_table()->get_current_tab(),
-			array(
-				self::KEY_CACHE_CLEARED => 1,
-			)
-		);
+		$success_message_url = $cpt_table->get_tab_url( $current_tab, $url_args );
 
 		wp_safe_redirect( $success_message_url );
 		exit;
@@ -439,78 +630,57 @@ abstract class Git_Tabs extends External_Storage_Tab {
 
 	protected function maybe_show_cache_cleared_message(): void {
 		$cache_cleared = Query_Arguments::get_string_for_non_action( self::KEY_CACHE_CLEARED );
+		$is_cleared    = strlen( $cache_cleared ) > 0;
 
-		if ( '' === $cache_cleared ) {
-			return;
+		if ( $is_cleared ) {
+			$this->print_cache_cleared_message();
 		}
+	}
 
+	protected function print_cache_cleared_message(): void {
 		$message = __( 'Cache successfully cleared.', 'acf-views' );
+
+		$paragraph = tag( 'p' )
+			->content(
+				$message
+			);
 
 		$tags = tag( 'div' )
 			->attributes( array( 'class' => 'notice notice-success' ) )
 			->content(
-				tag( 'p' )
-					->content(
-						$message
-					)
+				$paragraph
 			);
 
 		$this->html_renderer->print_html( $tags );
 	}
 
 	/**
-	 * @return Html_Node[]
+	 * @param array{id:string, accessToken:string, name:string} $git_repository
 	 */
-	public function row_title_nodes( Tab_Data $tab_data, Cpt_Settings $cpt_settings ): array {
-		$import_link = $this->get_cpt_table()->get_tab_url(
-			$this->get_cpt_table()->get_current_tab(),
-			array(
-				self::KEY_SINGLE_ACTION => $cpt_settings->get_unique_id(),
-				self::KEY_REMOTE_SOURCE => $tab_data->get_remote_source(),
-				'_wpnonce'              => wp_create_nonce( 'bulk-posts' ),
-			)
+	protected function create_tab_data( array $git_repository ): Tab_Data {
+		$total_items_count   = 0;
+		$pagination_per_page = $this->get_pagination_per_page();
+
+		$name         = self::TAB_PREFIX . $git_repository['id'];
+		$description  = $this->description_nodes( $git_repository );
+		$label        = __( 'gitlab', 'acf-views' );
+		$items        = $this->get_items( $pagination_per_page, $total_items_count );
+		$import_label = __( 'Import', 'acf-views' );
+		$bulk_actions = array(
+			self::KEY_BATCH_ACTION => $import_label,
 		);
 
-		return $this->row_title_printer->row_title_nodes(
-			$cpt_settings->title,
-			'import',
-			$import_link,
-			__( 'Import', 'acf-views' )
-		);
-	}
+		$tab_data = new Tab_Data( $this );
+		$tab_data->set_name( $name );
+		$tab_data->set_label( $git_repository['name'] );
+		$tab_data->set_description_nodes( $description );
+		$tab_data->set_label_in_brackets( $label );
+		$tab_data->set_items( $items );
+		$tab_data->set_total_items_count( $total_items_count );
+		$tab_data->set_remote_source( $git_repository['id'] );
+		$tab_data->set_pagination_per_page( $pagination_per_page );
+		$tab_data->set_bulk_actions( $bulk_actions );
 
-	public function add_tab(): void {
-		foreach ( $this->settings->get_git_repositories() as $git_repository ) {
-			$total_items_count   = 0;
-			$pagination_per_page = $this->get_pagination_per_page();
-
-			$tab_data = new Tab_Data( $this );
-			$tab_data->set_name( self::TAB_PREFIX . $git_repository['id'] );
-			$tab_data->set_label( $git_repository['name'] );
-			$tab_data->set_description_nodes( $this->description_nodes( $git_repository ) );
-			$tab_data->set_label_in_brackets( __( 'gitlab', 'acf-views' ) );
-			$tab_data->set_items( $this->get_items( $pagination_per_page, $total_items_count ) );
-			$tab_data->set_total_items_count( $total_items_count );
-			$tab_data->set_remote_source( $git_repository['id'] );
-			$tab_data->set_pagination_per_page( $pagination_per_page );
-			$tab_data->set_bulk_actions(
-				array(
-					self::KEY_BATCH_ACTION => __( 'Import', 'acf-views' ),
-				)
-			);
-
-			$this->get_cpt_table()->add_tab( $tab_data );
-		}
-	}
-
-	public function maybe_perform_actions(): void {
-		$this->maybe_perform_import();
-		$this->maybe_perform_cache_clear();
-	}
-
-	public function maybe_show_action_result_message(): void {
-		parent::maybe_show_action_result_message();
-
-		$this->maybe_show_cache_cleared_message();
+		return $tab_data;
 	}
 }
