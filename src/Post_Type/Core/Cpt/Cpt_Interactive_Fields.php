@@ -118,7 +118,7 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 			'allFieldChoicesInEnglish' => $this->get_all_field_choices_in_english(),
 			'enginesMeta'              => $engines_meta,
 			'lazyFields'               => $this->get_lazy_fields( $post ),
-			'fieldHints'               => $this->get_field_hints(),
+			'fieldHints'               => $this->compose_field_hints(),
 			'contexts'                 => $this->get_contexts( $post ),
 		);
 	}
@@ -215,7 +215,7 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 	}
 
 	/**
-	 * HTML shown once on the field's label line: field selector => HTML.
+	 * HTML shown once below the field's input: field name => HTML.
 	 *
 	 * @return array<string,string>
 	 */
@@ -347,6 +347,36 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 		return function_exists( 'transliterator_transliterate' ) ?
 			self::transliterate_values( $field_choices ) :
 			$field_choices;
+	}
+
+	/**
+	 * @return array<string,string> field selector => HTML
+	 */
+	protected function compose_field_hints(): array {
+		$hints = array();
+
+		foreach ( $this->get_field_hints() as $field_name => $html ) {
+			// only one of the joined fields is visible, so each of them needs the hint.
+			foreach ( $this->resolve_joined_field_names( $field_name ) as $joined_field_name ) {
+				$selector           = self::resolve_selector( $joined_field_name );
+				$hints[ $selector ] = $html;
+			}
+		}
+
+		return $hints;
+	}
+
+	/**
+	 * @return string[] the whole group of a joined field, or just the field itself
+	 */
+	protected function resolve_joined_field_names( string $field_name ): array {
+		foreach ( $this->get_joined_editors() as $field_names ) {
+			if ( in_array( $field_name, $field_names, true ) ) {
+				return $field_names;
+			}
+		}
+
+		return array( $field_name );
 	}
 
 	protected static function resolve_selector( string $field_name ): string {

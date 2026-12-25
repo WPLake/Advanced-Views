@@ -106,15 +106,12 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	}
 
 	protected function get_field_hints(): array {
-		// the first of the joined template fields, as only its label stays visible.
 		$field_name = Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_CUSTOM_MARKUP );
-
-		$selector = self::resolve_selector( $field_name );
-		$hint     = $this->compose_context_hint( self::TEMPLATE_CONTEXT );
-		$html     = $this->html_renderer->render_html( $hint );
+		$hint       = $this->compose_context_hint( self::TEMPLATE_CONTEXT );
+		$html       = $this->html_renderer->render_html( $hint );
 
 		return array(
-			$selector => $html,
+			$field_name => $html,
 		);
 	}
 
