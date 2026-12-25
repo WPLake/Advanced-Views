@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Table;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Assets\Asset_Resolver;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
+use Org\Wplake\Advanced_Views\Plugin\Dashboard\Html\Postbox_Printer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Storage\Selection_Settings_Storage;
@@ -21,20 +22,25 @@ defined( 'ABSPATH' ) || exit;
 /**
  * @phpstan-import-type Html_Node from Html_Tag
  */
-class Selection_Cpt_Table extends Cpt_Table {
+final class Selection_Cpt_Table extends Cpt_Table {
 	const COLUMN_ID            = self::COLUMN_PREFIX . 'id';
 	const COLUMN_DESCRIPTION   = self::COLUMN_PREFIX . 'description';
 	const COLUMN_POST_TYPES    = self::COLUMN_PREFIX . 'postTypes';
 	const COLUMN_LAST_MODIFIED = self::COLUMN_PREFIX . 'lastModified';
 	const COLUMN_CREATED       = self::COLUMN_PREFIX . 'created';
 
+	private Postbox_Printer $postbox;
+
 	public function __construct(
 		Selection_Settings_Storage $post_selections_settings_storage,
 		Selection_Cpt $public_cpt,
+		Postbox_Printer $postbox,
 		Html_Renderer $html_renderer,
 		Asset_Resolver $asset_resolver
 	) {
 		parent::__construct( $post_selections_settings_storage, $public_cpt, $html_renderer, $asset_resolver );
+
+		$this->postbox = $postbox;
 	}
 
 	public function add_sortable_columns_to_request( WP_Query $wp_query ): void {
@@ -106,20 +112,50 @@ class Selection_Cpt_Table extends Cpt_Table {
 	 */
 	protected function column_nodes( string $short_column_name, Cpt_Settings $cpt_settings ): array {
 		if ( $cpt_settings instanceof Post_Selection_Settings ) {
-			$builders = array(
-				self::COLUMN_POST_TYPES    => fn() => array( self::post_type_labels( $cpt_settings ) ),
-				self::COLUMN_DESCRIPTION   => fn() => array( $cpt_settings->description ),
-				self::COLUMN_ID            => fn() => array( $cpt_settings->get_layout_argument() ),
-				self::COLUMN_LAST_MODIFIED => fn() => self::get_date_column( $cpt_settings, 'modified' ),
-				self::COLUMN_CREATED       => fn() => self::get_date_column( $cpt_settings, 'date' ),
-			);
-
-			if ( key_exists( $short_column_name, $builders ) ) {
-				return $builders[ $short_column_name ]();
-			}
+			return $this->settings_column_nodes( $short_column_name, $cpt_settings );
 		}
 
 		return array();
+	}
+
+	/**
+	 * @return Html_Node[]
+	 */
+	protected function settings_column_nodes( string $short_column_name, Post_Selection_Settings $selection_settings ): array {
+		$builders = array(
+			self::COLUMN_POST_TYPES    => fn() => array( self::post_type_labels( $selection_settings ) ),
+			self::COLUMN_DESCRIPTION   => fn() => array( $selection_settings->description ),
+			self::COLUMN_ID            => fn() => $this->compose_shortcode_nodes( $selection_settings ),
+			self::COLUMN_LAST_MODIFIED => fn() => self::get_date_column( $selection_settings, 'modified' ),
+			self::COLUMN_CREATED       => fn() => self::get_date_column( $selection_settings, 'date' ),
+		);
+
+		if ( key_exists( $short_column_name, $builders ) ) {
+			return $builders[ $short_column_name ]();
+		}
+
+		return array();
+	}
+
+	/**
+	 * Templated Selections are embedded on their own, query-only ones are passed to a Layout shortcode.
+	 *
+	 * @return Html_Node[]
+	 */
+	protected function compose_shortcode_nodes( Post_Selection_Settings $selection_settings ): array {
+		if ( $selection_settings->has_template() ) {
+			$short_unique_id = $selection_settings->get_unique_id( true );
+
+			return $this->postbox->postbox_shortcode_nodes(
+				$short_unique_id,
+				true,
+				$this->public_plugin_cpt,
+				$selection_settings->title,
+				true
+			);
+		}
+
+		return array( $selection_settings->get_layout_argument() );
 	}
 
 	protected function get_unique_id_prefix(): string {

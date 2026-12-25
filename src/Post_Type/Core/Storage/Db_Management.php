@@ -14,7 +14,7 @@ use WP_Post;
 use WP_Query;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 
-class Db_Management extends Loggable_Actor {
+final class Db_Management extends Loggable_Actor {
 	private File_System $file_system;
 	private Plugin_Cpt $plugin_cpt;
 	/**
@@ -83,13 +83,12 @@ class Db_Management extends Loggable_Actor {
 
 		clean_post_cache( $post_id );
 
-		$this->get_logger()
-			->debug(
-			'updated post',
-			array(
-				'post_fields' => $post_fields,
-			)
+		$log_context = array(
+			'post_fields' => $post_fields,
 		);
+
+		$this->get_logger()
+			->debug( 'updated post', $log_context );
 	}
 
 	public function make_new_post(
@@ -103,30 +102,27 @@ class Db_Management extends Loggable_Actor {
 		$args = $this->get_new_post_fields( $unique_id, $post_status, $title, $author_id );
 
 		// direct DB write instead of wp_insert_post(), for the same reason as in update_post().
-		if ( false === $wpdb->insert( $wpdb->posts, $args ) ) {
-			$log_context = array(
-				'error_message' => $wpdb->last_error,
-				'args'          => $args,
-			);
+		$inserted = $wpdb->insert( $wpdb->posts, $args );
 
-			$this->get_logger()
-				->warning( 'failed to create a new post', $log_context );
+		if ( is_int( $inserted ) ) {
+			$post_id = int( $wpdb->insert_id );
 
-			return 0;
+			$this->assign_guid( $post_id );
+			$this->clear_post_caches( $post_id );
+			$this->register_new_post( $unique_id, $post_id, $args );
+
+			return $post_id;
 		}
 
-		$post_id = int( $wpdb->insert_id );
-		$guid    = home_url( sprintf( '?post_type=%s&p=%d', $this->get_post_type(), $post_id ) );
+		$log_context = array(
+			'error_message' => $wpdb->last_error,
+			'args'          => $args,
+		);
 
-		$wpdb->update( $wpdb->posts, array( 'guid' => $guid ), array( 'ID' => $post_id ) );
-		clean_post_cache( $post_id );
-		// the cached counts of the items list, which wp_insert_post() would clear.
-		wp_cache_delete( _count_posts_cache_key( $this->get_post_type() ), 'counts' );
-		wp_cache_delete( _count_posts_cache_key( $this->get_post_type(), 'readable' ), 'counts' );
+		$this->get_logger()
+			->warning( 'failed to create a new post', $log_context );
 
-		$this->register_new_post( $unique_id, $post_id, $args );
-
-		return $post_id;
+		return 0;
 	}
 
 	public function make_post_for_fs_only_item( Cpt_Settings $cpt_settings ): void {
@@ -137,23 +133,9 @@ class Db_Management extends Loggable_Actor {
 			$cpt_settings->title
 		);
 
-		if ( 0 === $post_id ) {
-			return;
+		if ( 0 !== $post_id ) {
+			$this->attach_fs_only_item( $cpt_settings, $post_id );
 		}
-
-		// now the cptData has the postId.
-		$cpt_settings->setSource( $post_id );
-
-		// update the cache.
-		if ( $this->is_read_post_ids ) {
-			$this->post_ids[ $unique_id ] = $post_id;
-		}
-
-		// update the post fields.
-		$exposed_fields = $cpt_settings->get_exposed_post_fields();
-		$post_fields    = array_merge( $exposed_fields, array( 'ID' => $post_id ) );
-
-		$this->update_post( $post_fields );
 	}
 
 	/**
@@ -194,32 +176,12 @@ class Db_Management extends Loggable_Actor {
 	}
 
 	public function maybe_assign_unique_id( int $post_id, Cpt_Settings $cpt_settings ): void {
-		$current_slug     = get_post( $post_id )->post_name ?? '';
-		$unique_id_prefix = $this->get_unique_id_prefix();
-		$prefix_position  = strpos( $current_slug, $unique_id_prefix );
+		$current_slug = get_post( $post_id )->post_name ?? '';
+		$is_assigned  = $this->is_item_slug( $current_slug );
 
-		if ( 0 === $prefix_position ) {
-			return;
+		if ( ! $is_assigned ) {
+			$this->assign_unique_id( $post_id, $cpt_settings );
 		}
-
-		$cpt_settings->unique_id = uniqid( $unique_id_prefix );
-		$cpt_settings->setSource( $post_id );
-
-		$this->update_post(
-			array(
-				'ID'        => $post_id,
-				'post_name' => $cpt_settings->unique_id,
-			)
-		);
-
-		// we always need to update the cache, even the IDs aren't read it
-		// otherwise it'll call read later, and the id will be missing (as the item missing in FS).
-
-		if ( $this->is_read_post_ids ) {
-			$this->read_post_ids();
-		}
-
-		$this->post_ids[ $cpt_settings->unique_id ] = $post_id;
 	}
 
 	// note: the post must already be trashed by WP.
@@ -292,28 +254,9 @@ class Db_Management extends Loggable_Actor {
 		}
 
 		// 2. remove in cache (if present)
-
-		if ( false === $this->is_read_post_ids ) {
-			return;
+		if ( $this->is_read_post_ids ) {
+			$this->delete_from_cache( $cpt_settings->get_unique_id() );
 		}
-
-		$unique_id = $cpt_settings->get_unique_id();
-
-		if ( key_exists( $unique_id, $this->post_ids ) ) {
-			unset( $this->post_ids[ $unique_id ] );
-		}
-
-		if ( key_exists( $unique_id, $this->trashed_post_ids ) ) {
-			unset( $this->trashed_post_ids[ $unique_id ] );
-		}
-
-		$this->get_logger()
-			->debug(
-			'deleted post',
-			array(
-				'unique_id' => $unique_id,
-			)
-		);
 	}
 
 	/**
@@ -356,14 +299,11 @@ class Db_Management extends Loggable_Actor {
 			$this->post_ids = $this->get_fs_post_ids();
 		}
 
-		// do not query DB if it's an external storage
-		// (e.g. the Pre-Built folder).
-		if ( $this->is_external_storage ) {
-			return;
+		// do not query DB if it's an external storage (e.g. the Pre-Built folder).
+		if ( ! $this->is_external_storage ) {
+			$this->read_db_post_ids();
+			$this->read_db_trashed_post_ids();
 		}
-
-		$this->read_db_post_ids();
-		$this->read_db_trashed_post_ids();
 	}
 
 	/**
@@ -393,14 +333,9 @@ class Db_Management extends Loggable_Actor {
 		$posts = $this->get_all_posts();
 
 		foreach ( $posts as $post ) {
-			$separator_position = strpos( $post->post_name, '_' );
-
-			// ignore posts with broken slugs (auto-save or something else).
-			if ( false === $separator_position ) {
-				continue;
+			if ( $this->is_item_slug( $post->post_name ) ) {
+				$this->post_ids[ $post->post_name ] = $post->ID;
 			}
-
-			$this->post_ids[ $post->post_name ] = $post->ID;
 		}
 	}
 
@@ -420,8 +355,15 @@ class Db_Management extends Loggable_Actor {
 		$posts = $wp_query->get_posts();
 
 		foreach ( $posts as $post ) {
-			$this->trashed_post_ids[ $post->post_name ] = $post->ID;
+			if ( $this->is_item_slug( $post->post_name ) ) {
+				$this->trashed_post_ids[ $post->post_name ] = $post->ID;
+			}
 		}
+	}
+
+	// filters out posts with broken slugs (auto-save, untitled or something else).
+	protected function is_item_slug( string $post_name ): bool {
+		return 0 === strpos( $post_name, $this->get_unique_id_prefix() );
 	}
 
 	/**
@@ -464,6 +406,86 @@ class Db_Management extends Loggable_Actor {
 
 		$this->get_logger()
 			->info( 'created a new post', array( 'args' => $args ) );
+	}
+
+	protected function assign_guid( int $post_id ): void {
+		global $wpdb;
+
+		$path = sprintf( '?post_type=%s&p=%d', $this->get_post_type(), $post_id );
+		$guid = home_url( $path );
+
+		$wpdb->update(
+			$wpdb->posts,
+			array( 'guid' => $guid ),
+			array( 'ID' => $post_id )
+		);
+	}
+
+	protected function clear_post_caches( int $post_id ): void {
+		clean_post_cache( $post_id );
+
+		// the cached counts of the items list, which wp_insert_post() would clear.
+		$post_type    = $this->get_post_type();
+		$counts_key   = _count_posts_cache_key( $post_type );
+		$readable_key = _count_posts_cache_key( $post_type, 'readable' );
+
+		wp_cache_delete( $counts_key, 'counts' );
+		wp_cache_delete( $readable_key, 'counts' );
+	}
+
+	protected function attach_fs_only_item( Cpt_Settings $cpt_settings, int $post_id ): void {
+		// now the cptData has the postId.
+		$cpt_settings->setSource( $post_id );
+
+		// update the cache.
+		if ( $this->is_read_post_ids ) {
+			$unique_id = $cpt_settings->get_unique_id();
+
+			$this->post_ids[ $unique_id ] = $post_id;
+		}
+
+		// update the post fields.
+		$exposed_fields = $cpt_settings->get_exposed_post_fields();
+		$post_fields    = array_merge( $exposed_fields, array( 'ID' => $post_id ) );
+
+		$this->update_post( $post_fields );
+	}
+
+	protected function assign_unique_id( int $post_id, Cpt_Settings $cpt_settings ): void {
+		$unique_id_prefix = $this->get_unique_id_prefix();
+
+		$cpt_settings->unique_id = uniqid( $unique_id_prefix );
+		$cpt_settings->setSource( $post_id );
+
+		$this->update_post(
+			array(
+				'ID'        => $post_id,
+				'post_name' => $cpt_settings->unique_id,
+			)
+		);
+
+		/**
+		 * The cache is updated even if the IDs aren't read yet, otherwise a later read
+		 * would miss the id (as the item is missing in FS).
+		 */
+		if ( $this->is_read_post_ids ) {
+			$this->read_post_ids();
+		}
+
+		$this->post_ids[ $cpt_settings->unique_id ] = $post_id;
+	}
+
+	protected function delete_from_cache( string $unique_id ): void {
+		if ( key_exists( $unique_id, $this->post_ids ) ) {
+			unset( $this->post_ids[ $unique_id ] );
+		}
+
+		if ( key_exists( $unique_id, $this->trashed_post_ids ) ) {
+			unset( $this->trashed_post_ids[ $unique_id ] );
+		}
+
+		$this->get_logger()
+			->debug( 'deleted post', array( 'unique_id' => $unique_id ) );
 	}
 
 	protected function move_cache_to_trash( string $unique_id, int $post_id ): void {

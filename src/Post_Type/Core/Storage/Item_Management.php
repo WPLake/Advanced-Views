@@ -9,6 +9,7 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Loggable_Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use WP_Post;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\intOrNull;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -171,39 +172,56 @@ abstract class Item_Management extends Loggable_Actor {
 		bool $is_force_from_db = false,
 		bool $is_force_from_fs = false
 	): void {
+		// a not yet saved post has no slug, so it must not resolve to any item.
+		$is_saved = strlen( $unique_id ) > 0;
+
+		if ( $is_saved ) {
+			$this->load_by_unique_id(
+				$cpt_settings,
+				$unique_id,
+				$is_force_from_db,
+				$is_force_from_fs
+			);
+		}
+	}
+
+	protected function load_by_unique_id(
+		Cpt_Settings $cpt_settings,
+		string $unique_id,
+		bool $is_force_from_db,
+		bool $is_force_from_fs
+	): void {
 		$post_ids = $this->db_management->get_post_ids();
+		$post_id  = intOrNull( $post_ids, $unique_id );
 
-		$post_id            = 0;
-		$is_present_in_list = false;
+		// FS only items are listed with the 0 id, so the trashed list is checked for them too.
+		$is_without_post = 0 === ( $post_id ?? 0 );
+		$trashed_post_id = $is_without_post ?
+			$this->get_trashed_post_id( $unique_id ) :
+			null;
 
-		if ( key_exists( $unique_id, $post_ids ) ) {
-			$post_id            = $post_ids[ $unique_id ];
-			$is_present_in_list = true;
+		if ( is_int( $trashed_post_id ) ) {
+			// trashed items are loaded from the DB, unless forced from FS (which the trashing process needs).
+			$this->load_from_source(
+				$cpt_settings,
+				$unique_id,
+				$trashed_post_id,
+				! $is_force_from_fs
+			);
+		} elseif ( is_int( $post_id ) ) {
+			$this->load_from_source(
+				$cpt_settings,
+				$unique_id,
+				$post_id,
+				$is_force_from_db
+			);
 		}
+	}
 
-		// try and set postId from the trashed items list.
-		if ( 0 === $post_id ) {
-			$trashed_post_ids = $this->db_management->get_trashed_post_ids();
+	protected function get_trashed_post_id( string $unique_id ): ?int {
+		$trashed_post_ids = $this->db_management->get_trashed_post_ids();
 
-			if ( key_exists( $unique_id, $trashed_post_ids ) ) {
-				$post_id = $trashed_post_ids[ $unique_id ];
-
-				// trashed items should be loaded from the DB
-				// [but consider $isForceFromFs, as within the trash process we need to load from FS, even it's marked as trash].
-				$is_force_from_db = false === $is_force_from_fs;
-				// skip loading if it's missing in the DB and FS [but continue if $isPresentInList, as it's true for FS only items].
-			} elseif ( false === $is_present_in_list ) {
-				return;
-			}
-		}
-
-		// $isForceFromDb used in the activation method
-		$this->load_from_source(
-			$cpt_settings,
-			$unique_id,
-			$post_id,
-			$is_force_from_db
-		);
+		return intOrNull( $trashed_post_ids, $unique_id );
 	}
 
 	protected function is_trashed_post( int $post_id ): bool {
@@ -264,7 +282,11 @@ abstract class Item_Management extends Loggable_Actor {
 	protected function load_fs_field_values( Cpt_Settings $cpt_settings, int $post_id, array $fs_field_values ): void {
 		$json = self::get_fs_data_json( $fs_field_values );
 
-		$cpt_settings->load( $post_id, '', $json );
+		$cpt_settings->load(
+			$post_id,
+			'',
+			$json
+		);
 
 		unset( $fs_field_values[ Fs_Fields::DATA_JSON ] );
 
@@ -324,23 +346,32 @@ abstract class Item_Management extends Loggable_Actor {
 		$theme_store = $this->file_system->get_theme_store();
 
 		if ( $theme_store->is_active() ) {
-			$item_id = $this->get_item_by_unique_id( $unique_id );
-
-			$this->file_system->write_fields_to_fs(
-				$item_id,
-				$title,
-				array( Fs_Fields::DATA_JSON => $json )
-			);
+			$this->write_minimal_data_to_fs( $unique_id, $title, $json );
 		} else {
-			global $wpdb;
-			// don't use 'wp_update_post' to avoid the kses issue https://core.trac.wordpress.org/ticket/38715.
-			// phpcs:ignore
-			$wpdb->update(
-				$wpdb->posts,
-				array( 'post_content' => $json ),
-				array( 'ID' => $post_id )
-			);
+			$this->write_minimal_data_to_db( $post_id, $json );
 		}
+	}
+
+	protected function write_minimal_data_to_fs( string $unique_id, string $title, string $json ): void {
+		$item_id = $this->get_item_by_unique_id( $unique_id );
+
+		$this->file_system->write_fields_to_fs(
+			$item_id,
+			$title,
+			array( Fs_Fields::DATA_JSON => $json )
+		);
+	}
+
+	protected function write_minimal_data_to_db( int $post_id, string $json ): void {
+		global $wpdb;
+
+		// don't use 'wp_update_post' to avoid the kses issue https://core.trac.wordpress.org/ticket/38715.
+		// phpcs:ignore
+		$wpdb->update(
+			$wpdb->posts,
+			array( 'post_content' => $json ),
+			array( 'ID' => $post_id )
+		);
 	}
 
 	protected function get_minimal_json( string $unique_id, string $title ): string {
@@ -368,13 +399,7 @@ abstract class Item_Management extends Loggable_Actor {
 	}
 
 	protected function move_trashed_item_from_fs_to_db( int $post_id ): void {
-		$post_name = self::get_post_slug( $post_id );
-		// get the right unique id (slug is fixed, but __trashed can be cached in WP cache).
-		$unique_id = str_replace(
-			'__trashed',
-			'',
-			$post_name
-		);
+		$unique_id = self::get_untrashed_slug( $post_id );
 
 		// force from FS, as atm in the DB the post_content is empty.
 		$cpt_data = $this->get(
@@ -511,6 +536,17 @@ abstract class Item_Management extends Loggable_Actor {
 		$post = get_post( $post_id );
 
 		return $post->post_name ?? '';
+	}
+
+	// the slug is restored by now, but the __trashed one can still be in the WP cache.
+	protected static function get_untrashed_slug( int $post_id ): string {
+		$post_slug = self::get_post_slug( $post_id );
+
+		return str_replace(
+			'__trashed',
+			'',
+			$post_slug
+		);
 	}
 
 	protected static function get_post_name_from_post_id( string $id, string $post_type ): string {
