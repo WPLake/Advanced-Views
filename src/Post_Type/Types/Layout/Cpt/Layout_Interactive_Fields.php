@@ -20,7 +20,9 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Layout_Template_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Layout_Preview_Page;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\Layout_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layout_Shortcode_Builder;
+use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
 use WP_Post;
@@ -28,6 +30,8 @@ use function Org\Wplake\Advanced_Views\Template\Html\tag;
 
 final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	const REST_REFRESH_ROUTE = '/view-refresh';
+	const TEMPLATE_CONTEXT   = 'template';
+	const CHAT_GPT_URL       = 'https://chatgpt.com/';
 
 	protected Layout_Settings_Storage $layout_settings_storage;
 	protected Layout_Factory $layout_factory;
@@ -35,6 +39,7 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	protected Layout_Meta_Boxes $layout_meta_boxes;
 	protected Layout_Git_Box $layout_git_box;
 	protected Html_Renderer $html_renderer;
+	protected Layout_Context_Provider $context_provider;
 
 	public function __construct(
 		Layout_Cpt $public_cpt,
@@ -47,7 +52,8 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		Layout_Template_Generator $template_generator,
 		Layout_Meta_Boxes $layout_meta_boxes,
 		Layout_Git_Box $layout_git_box,
-		Html_Renderer $html_renderer
+		Html_Renderer $html_renderer,
+		Layout_Context_Provider $context_provider
 	) {
 		parent::__construct(
 			$public_cpt,
@@ -65,11 +71,11 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		$this->layout_meta_boxes       = $layout_meta_boxes;
 		$this->layout_git_box          = $layout_git_box;
 		$this->html_renderer           = $html_renderer;
+		$this->context_provider        = $context_provider;
 	}
 
 	protected function get_interactive_response( WP_Post $post ): array {
 		$layout_unique_id = $post->post_name;
-
 		$layout_settings = $this->layout_settings_storage->get( $layout_unique_id );
 
 		$parent_response        = parent::get_interactive_response( $post );
@@ -97,6 +103,45 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 		}
 
 		return array();
+	}
+
+	protected function get_field_hints(): array {
+		// the first of the joined template fields, as only its label stays visible.
+		$field_name = Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_CUSTOM_MARKUP );
+
+		$selector = self::resolve_selector( $field_name );
+		$hint     = $this->compose_context_hint( self::TEMPLATE_CONTEXT );
+		$html     = $this->html_renderer->render_html( $hint );
+
+		return array(
+			$selector => $html,
+		);
+	}
+
+	protected function get_contexts( WP_Post $post ): array {
+		$layout_settings = $this->layout_settings_storage->get( $post->post_name );
+
+		if ( $layout_settings->isLoaded() ) {
+			return array(
+				self::TEMPLATE_CONTEXT => $this->context_provider->get_ui_template_context( $layout_settings ),
+			);
+		}
+
+		return array();
+	}
+
+	protected function compose_context_hint( string $context_key ): Html_Tag {
+		$copy_link = self::compose_copy_link( $context_key );
+		$chat_link = self::compose_chat_link();
+
+		// translators: %1$s is the "Copy Context Prompt" link, %2$s is the "ChatGPT" link.
+		$sentence = __( '%1$s and let %2$s make the change for you', 'acf-views' );
+		$tags     = array(
+			'%1$s' => $copy_link,
+			'%2$s' => $chat_link,
+		);
+
+		return self::compose_sentence( $sentence, $tags );
 	}
 
 	protected function get_editor_fields(): array {
@@ -134,6 +179,25 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 
 		$shortcode_arguments = Layout_Shortcode_Builder::build_arguments( $layout_settings );
 
+		$shortcodes         = $this->compose_shortcode_box( $layout_settings );
+		$relations_meta_box = $this->compose_relations_box( $layout_settings );
+		$git_elements       = $this->layout_git_box->get_box_element_response( $post );
+
+		return array_merge(
+			array(
+				'#acf-views_shortcode .inside' => $shortcodes,
+				'#acf-views_relations .inside' => $relations_meta_box,
+			),
+			$git_elements
+		);
+	}
+
+	protected function compose_shortcode_box( Layout_Settings $layout_settings ): string {
+		$unique_id           = $layout_settings->get_unique_id( true );
+		$title               = $layout_settings->title;
+		$is_internal_usage   = $layout_settings->is_for_internal_usage_only();
+		$shortcode_arguments = Layout_Shortcode_Builder::build_arguments( $layout_settings );
+
 		ob_start();
 		$this->postbox->print_postbox_shortcode(
 			$unique_id,
@@ -144,19 +208,15 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 			$is_internal_usage,
 			$shortcode_arguments
 		);
-		$shortcodes = (string) ob_get_clean();
 
+		return (string) ob_get_clean();
+	}
+
+	protected function compose_relations_box( Layout_Settings $layout_settings ): string {
 		ob_start();
 		$this->layout_meta_boxes->print_relations_meta_box( $layout_settings );
-		$relations_meta_box = (string) ob_get_clean();
 
-		return array_merge(
-			array(
-				'#acf-views_shortcode .inside' => $shortcodes,
-				'#acf-views_relations .inside' => $relations_meta_box,
-			),
-			$this->layout_git_box->get_box_element_response( $post )
-		);
+		return (string) ob_get_clean();
 	}
 
 	protected function get_editors_js_data(): array {
@@ -235,17 +295,8 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 	}
 
 	protected function compose_preview_iframe( Layout_Settings $layout_settings ): string {
-		$unique_id     = $layout_settings->get_unique_id( true );
-		$arguments     = Layout_Shortcode_Builder::build_arguments( $layout_settings );
-		$url_arguments = array_merge(
-			array(
-				'name' => $layout_settings->title,
-				'id'   => $unique_id,
-			),
-			$arguments
-		);
-		$url           = Layout_Preview_Page::build_preview_url( $url_arguments );
-		$title         = __( 'Layout preview', 'acf-views' );
+		$url   = self::resolve_preview_url( $layout_settings );
+		$title = __( 'Layout preview', 'acf-views' );
 
 		$iframe = tag( 'iframe' )
 			->attributes(
@@ -257,5 +308,64 @@ final class Layout_Interactive_Fields extends Cpt_Interactive_Fields {
 			);
 
 		return $this->html_renderer->render_html( $iframe );
+	}
+
+	protected static function resolve_preview_url( Layout_Settings $layout_settings ): string {
+		$unique_id     = $layout_settings->get_unique_id( true );
+		$arguments     = Layout_Shortcode_Builder::build_arguments( $layout_settings );
+		$url_arguments = array_merge(
+			array(
+				'name' => $layout_settings->title,
+				'id'   => $unique_id,
+			),
+			$arguments
+		);
+
+		return Layout_Preview_Page::build_preview_url( $url_arguments );
+	}
+
+	protected static function compose_copy_link( string $context_key ): Html_Tag {
+		$copied_label = __( 'Copied', 'acf-views' );
+		$attributes   = array(
+			'href'              => '#',
+			'data-context-link' => $context_key,
+			'data-copied-label' => $copied_label,
+		);
+		$text         = __( 'Copy Context Prompt', 'acf-views' );
+
+		return tag( 'a' )
+			->attributes( $attributes )
+			->content( $text );
+	}
+
+	protected static function compose_chat_link(): Html_Tag {
+		return tag( 'a' )
+			->attributes(
+				array(
+					'href'   => self::CHAT_GPT_URL,
+					'target' => '_blank',
+					'rel'    => 'noopener noreferrer',
+				)
+			)
+			->content( 'ChatGPT' );
+	}
+
+	/**
+	 * @param array<string,Html_Tag> $tags placeholder => tag
+	 */
+	protected static function compose_sentence( string $sentence, array $tags ): Html_Tag {
+		$parts = (array) preg_split(
+			'/(%\d\$s)/',
+			$sentence,
+			-1,
+			PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY
+		);
+		$nodes = array_map(
+			fn( $part ) => $tags[ (string) $part ] ?? (string) $part,
+			$parts
+		);
+
+		return tag( 'span' )
+			->content( ...$nodes );
 	}
 }

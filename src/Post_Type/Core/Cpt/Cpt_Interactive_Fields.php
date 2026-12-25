@@ -24,6 +24,7 @@ use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
 use WP_Post;
 use WP_REST_Request;
+use WP_Screen;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\any;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
@@ -70,15 +71,21 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 	}
 
 	public function register_rest_routes(): void {
+		$process_request = function ( WP_REST_Request $request ): array {
+			$params = $request->get_json_params();
+
+			return $this->process_refresh_request( $params );
+		};
+		$route_args      = array(
+			'methods'             => 'POST',
+			'callback'            => $process_request,
+			'permission_callback' => fn(): bool => Avf_User::can_manage(),
+		);
+
 		register_rest_route(
 			Plugin::REST_NAMESPACE,
 			static::REST_REFRESH_ROUTE,
-			array(
-				'methods'             => 'POST',
-				'callback'            => fn( WP_REST_Request $request ): array =>
-				$this->process_refresh_request( $request->get_json_params() ),
-				'permission_callback' => fn(): bool => Avf_User::can_manage(),
-			)
+			$route_args
 		);
 	}
 
@@ -90,32 +97,11 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 	 * @return array<string,mixed>
 	 */
 	public function get_page_js_data(): array {
-		$screen = get_current_screen();
 		global $post;
 
-		$is_our_add_screen = null !== $screen &&
-							'post' === $screen->base &&
-							'add' === $screen->action &&
-							$screen->post_type === $this->public_cpt->cpt_name();
-
-		// if permalink structure isn't set (?id=x), then the first postbox request is required
-		// (otherwise the post status will left 'auto-draft').
-		$is_post_box_request_required = '' === get_option( 'permalink_structure' ) &&
-										$is_our_add_screen;
-
-		$is_published           = 'publish' === $post->post_status;
-		$autocomplete_variables = $is_published ?
-			$this->instance_factory->get_autocomplete_variables( $post->post_name ) :
-			array();
-
-		$engines_meta = array_map(
-			fn ( Template_Integration $integration )=>array(
-				'autocompleteFunctions' => $integration->get_autocomplete_functions(),
-				'autocompleteFilters'   => $integration->get_autocomplete_filters(),
-				'provocativeSymbolsMap' => $integration->get_provocative_symbols_map(),
-			),
-			$this->template_integration_storage->get_integrations()
-		);
+		$is_post_box_request_required = $this->is_post_box_request_required();
+		$autocomplete_variables       = $this->resolve_autocomplete_variables( $post );
+		$engines_meta                 = $this->compose_engines_meta();
 
 		return array(
 			'autocompleteVariables'    => $autocomplete_variables,
@@ -132,6 +118,8 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 			'allFieldChoicesInEnglish' => $this->get_all_field_choices_in_english(),
 			'enginesMeta'              => $engines_meta,
 			'lazyFields'               => $this->get_lazy_fields( $post ),
+			'fieldHints'               => $this->get_field_hints(),
+			'contexts'                 => $this->get_contexts( $post ),
 		);
 	}
 
@@ -142,17 +130,60 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 	 */
 	protected function process_refresh_request( array $args ): array {
 		$post_id = int( $args, '_postId' );
+		$post    = get_post( $post_id );
 
-		$post = get_post( $post_id );
+		$cpt_name    = $this->public_cpt->cpt_name();
+		$is_cpt_post = $post instanceof WP_Post &&
+						$cpt_name === $post->post_type;
 
-		if ( is_null( $post ) ||
-			$post->post_type !== $this->public_cpt->cpt_name() ) {
-			return array( 'error' => 'Post id is wrong' );
+		if ( $is_cpt_post ) {
+			return $this->get_interactive_response( $post );
 		}
 
-		return $this->get_interactive_response( $post );
+		return array( 'error' => 'Post id is wrong' );
 	}
 
+	protected function is_post_box_request_required(): bool {
+		// if permalink structure isn't set (?id=x), then the first postbox request is required
+		// (otherwise the post status will left 'auto-draft').
+		$permalink_structure = get_option( 'permalink_structure' );
+
+		return '' === $permalink_structure &&
+				$this->is_our_add_screen();
+	}
+
+	protected function is_our_add_screen(): bool {
+		$screen   = get_current_screen();
+		$cpt_name = $this->public_cpt->cpt_name();
+
+		return $screen instanceof WP_Screen &&
+				'post' === $screen->base &&
+				'add' === $screen->action &&
+				$cpt_name === $screen->post_type;
+	}
+
+	/**
+	 * @return mixed
+	 */
+	protected function resolve_autocomplete_variables( WP_Post $post ) {
+		return 'publish' === $post->post_status ?
+			$this->instance_factory->get_autocomplete_variables( $post->post_name ) :
+			array();
+	}
+
+	/**
+	 * @return array<mixed>
+	 */
+	protected function compose_engines_meta(): array {
+		$integrations = $this->template_integration_storage->get_integrations();
+		$compose_meta = fn( Template_Integration $integration ) => array(
+			'autocompleteFunctions' => $integration->get_autocomplete_functions(),
+			'autocompleteFilters'   => $integration->get_autocomplete_filters(),
+			'provocativeSymbolsMap' => $integration->get_provocative_symbols_map(),
+		);
+
+		return array_map( $compose_meta, $integrations );
+	}
 
 	/**
 	 * @return array<string,mixed>
@@ -160,6 +191,7 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 	protected function get_interactive_response( WP_Post $post ): array {
 		return array(
 			'editorsData' => $this->resolve_editor_data( $post ),
+			'contexts'    => $this->get_contexts( $post ),
 		);
 	}
 
@@ -179,6 +211,24 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 	 * @return array<string,string>
 	 */
 	protected function get_lazy_fields( WP_Post $post ): array {
+		return array();
+	}
+
+	/**
+	 * HTML shown once on the field's label line: field selector => HTML.
+	 *
+	 * @return array<string,string>
+	 */
+	protected function get_field_hints(): array {
+		return array();
+	}
+
+	/**
+	 * Data copied by the context links, refreshed on each save: link key => context.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	protected function get_contexts( WP_Post $post ): array {
 		return array();
 	}
 
@@ -213,22 +263,13 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 	 * @return array<int,array<int,array<string,string>>>
 	 */
 	protected function compose_joined_editors(): array {
-		$tab_labels = $this->get_editor_tab_labels();
+		$tab_labels    = $this->get_editor_tab_labels();
+		$joined_groups = $this->get_joined_editors();
 
 		return array_map(
-			fn( array $field_names )=>array_map(
-				fn( string $field_name )=>array(
-					'selector' => self::resolve_selector( $field_name ),
-					'label'    => $tab_labels[ $field_name ] ?? $field_name,
-				),
-				$field_names
-			),
-			$this->get_joined_editors()
+			fn( array $field_names ) => self::compose_joined_editor( $field_names, $tab_labels ),
+			$joined_groups
 		);
-	}
-
-	protected static function resolve_selector( string $field_name ): string {
-		return sprintf( '.acf-field[data-name="%s"]', $field_name );
 	}
 
 	protected function resolve_theme_settings( WP_Post $post ): Cpt_Theme_Settings {
@@ -250,23 +291,32 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 		foreach ( $textareas as &$field ) {
 			$mode = any( $field, 'mode' );
 
-			if ( is_string( $mode ) ) {
-				continue;
+			if ( ! is_string( $mode ) ) {
+				$field = $this->apply_editor_mod( $field, $theme_settings );
 			}
-
-			$field_id   = string( $field, 'idSelector' );
-			$field_name = Group::resolve_field_name_from_id( $field_id );
-
-			$template_engine   = $this->instance_factory->resolve_template_field_engine( $field_name, $theme_settings );
-			$field_integration = $this->template_integration_storage->resolve_integration( $template_engine );
-
-			$field['engine'] = $template_engine;
-			$field['mode']   = $field_integration instanceof Template_Integration ?
-				$field_integration->get_ace_mode() :
-				'_unknown';
 		}
 
 		return $textareas;
+	}
+
+	/**
+	 * @param array<string,mixed> $field
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected function apply_editor_mod( array $field, Cpt_Theme_Settings $theme_settings ): array {
+		$field_id   = string( $field, 'idSelector' );
+		$field_name = Group::resolve_field_name_from_id( $field_id );
+
+		$template_engine   = $this->instance_factory->resolve_template_field_engine( $field_name, $theme_settings );
+		$field_integration = $this->template_integration_storage->resolve_integration( $template_engine );
+
+		$field['engine'] = $template_engine;
+		$field['mode']   = $field_integration instanceof Template_Integration ?
+			$field_integration->get_ace_mode() :
+			'_unknown';
+
+		return $field;
 	}
 
 	/**
@@ -281,30 +331,56 @@ abstract class Cpt_Interactive_Fields extends Actor_Base implements Actor {
 	protected function get_all_field_choices_in_english(): array {
 		// with flag to use field names instead of labels, it's more logical,
 		// especially for ML websites, which may have non-English labels, while English names.
+		$fields     = $this->provider_cluster->get_field_choices(
+			false,
+			false,
+			true
+		);
+		$sub_fields = $this->provider_cluster->get_sub_field_choices( false, true );
+
 		/**
 		 * @var array<string, string> $field_choices
 		 */
-		$field_choices = array_merge(
-			$this->provider_cluster->get_field_choices(
-				false,
-				false,
-				true
-			),
-			$this->provider_cluster->get_sub_field_choices( false, true )
+		$field_choices = array_merge( $fields, $sub_fields );
+
+		// this function is part of the Intl extension, and can be missing in some environments.
+		return function_exists( 'transliterator_transliterate' ) ?
+			self::transliterate_values( $field_choices ) :
+			$field_choices;
+	}
+
+	protected static function resolve_selector( string $field_name ): string {
+		return sprintf( '.acf-field[data-name="%s"]', $field_name );
+	}
+
+	/**
+	 * @param string[] $field_names
+	 * @param array<string,string> $tab_labels
+	 *
+	 * @return array<int,array<string,string>>
+	 */
+	protected static function compose_joined_editor( array $field_names, array $tab_labels ): array {
+		$compose_tab = fn( string $field_name ) => array(
+			'selector' => self::resolve_selector( $field_name ),
+			'label'    => $tab_labels[ $field_name ] ?? $field_name,
 		);
 
-		// optionally: convert all non-English pieces in names to English:
-		// this function is part of the Intl extension, and can be missing in some environments.
-		if ( ! function_exists( 'transliterator_transliterate' ) ) {
-			return $field_choices;
-		}
+		return array_map( $compose_tab, $field_names );
+	}
 
-		foreach ( $field_choices as &$value ) {
-			// converts non-english strings, like 'як справи' to 'jak spravi'.
+	/**
+	 * Converts non-english strings, like 'як справи' to 'jak spravi'.
+	 *
+	 * @param array<string, string> $values
+	 *
+	 * @return array<string, string>
+	 */
+	protected static function transliterate_values( array $values ): array {
+		foreach ( $values as &$value ) {
 			$transliterated = transliterator_transliterate( 'Any-Latin; Latin-ASCII;', $value );
 			$value          = string( $transliterated );
 		}
 
-		return $field_choices;
+		return $values;
 	}
 }

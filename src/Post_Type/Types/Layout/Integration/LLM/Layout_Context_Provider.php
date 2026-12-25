@@ -12,6 +12,21 @@ final class Layout_Context_Provider {
 	/**
 	 * @return array<string,mixed>
 	 */
+	public function get_ui_template_context( Layout_Settings $layout_settings ): array {
+		$description  = __( 'Context of a WordPress template, to use when editing it', 'acf-views' );
+		$file_context = $this->get_file_template_context( $layout_settings );
+
+		return array_merge(
+			array(
+				'description' => $description,
+			),
+			$file_context
+		);
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function get_file_template_context( Layout_Settings $layout_settings ): array {
 		// todo replace the dummy data with the actual template context.
 		return array(
