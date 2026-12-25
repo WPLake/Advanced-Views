@@ -88,10 +88,18 @@ final class Engines_Storage implements
 		return $this->integrations;
 	}
 
-	public function resolve_version( string $template_engine ): ?string {
-		return key_exists( $template_engine, $this->engines ) ?
-			$this->engines[ $template_engine ]->get_version() :
-			null;
+	public function get_versioned_label( string $template_engine ): string {
+		if ( key_exists( $template_engine, $this->engines ) ) {
+			$engine  = $this->engines[ $template_engine ];
+			$label   = $engine->get_label();
+			$version = $engine->get_version();
+
+			return is_string( $version ) ?
+				sprintf( '%s v%s', $label, $version ) :
+				$label;
+		}
+
+		return $template_engine;
 	}
 
 	/**
@@ -107,6 +115,35 @@ final class Engines_Storage implements
 		}
 
 		return $choices;
+	}
+
+	/**
+	 * @return string[] engine names
+	 */
+	public function get_available_engines(): array {
+		// an engine without a renderer can't be used on this site.
+		$engines = array_filter(
+			array_keys( $this->engines ),
+			function ( string $name ): bool {
+				return null !== $this->resolve_renderer( $name );
+			}
+		);
+
+		return array_values( $engines );
+	}
+
+	/**
+	 * @param string[] $engines engine names
+	 *
+	 * @return string[]
+	 */
+	public function get_versioned_labels( array $engines ): array {
+		return array_map(
+			function ( string $name ): string {
+				return $this->get_versioned_label( $name );
+			},
+			$engines
+		);
 	}
 
 	protected function make_renderer( string $name ): ?Template_Renderer {
