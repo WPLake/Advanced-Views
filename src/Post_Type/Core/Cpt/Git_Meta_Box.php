@@ -6,6 +6,8 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\State_Context_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Element_Selector;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Data_Storage\File_System;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
@@ -23,7 +25,7 @@ use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
 use WP_Post;
 
-abstract class Git_Meta_Box extends Actor_Base implements Actor {
+abstract class Git_Meta_Box extends Actor_Base implements Actor, State_Context_Provider {
 
 	const NONCE_PUSH = 'av-git-item-push';
 	const BOX_ID     = 'acf-views_gitlab_repositories';
@@ -100,18 +102,17 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 		echo esc_html( $message );
 	}
 
-	/**
-	 * @return array<string,string>
-	 */
-	public function get_box_element_response( WP_Post $post ): array {
+	public function get_state_context( WP_Post $post ): array {
 		ob_start();
 		$this->print_git_box( $post );
+		$html = (string) ob_get_clean();
 
-		$html     = (string) ob_get_clean();
-		$selector = sprintf( '#%s .inside', self::BOX_ID );
+		$selector = Element_Selector::resolve_box_selector( self::BOX_ID );
 
 		return array(
-			$selector => $html,
+			'elements' => array(
+				$selector => $html,
+			),
 		);
 	}
 
@@ -144,12 +145,12 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 	}
 
 	protected function print_git_lab_repositories_meta_box(): void {
-		$intro        = self::intro_tags();
-		$nonce        = self::nonce_tags();
-		$repositories = $this->repositories_tags();
-		$with_fields  = self::with_fields_tags();
-		$reminder     = self::save_reminder_tags();
-		$button       = self::button_tags();
+		$intro        = self::compose_intro();
+		$nonce        = self::compose_nonce();
+		$repositories = $this->compose_repositories();
+		$with_fields  = self::compose_with_fields();
+		$reminder     = self::compose_save_reminder();
+		$button       = self::compose_button();
 
 		$line_break = tag( 'br' );
 		$attributes = array(
@@ -299,23 +300,78 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 
 		if ( $is_valid ) {
 			$unique_id = $post->post_name ?? '';
-			$cpt_data  = $this->cpt_settings_storage->get( $unique_id );
-			$is_pushed = $this->push_cpt_data_with_all_related_items(
-				$cpt_data,
+
+			return $this->push_item(
+				$unique_id,
 				$repository_info['id'],
 				$repository_info['accessToken'],
 				$is_with_meta_groups
 			);
-
-			return $is_pushed ?
-				__( 'Pushed!', 'acf-views' ) :
-				__( 'Failed!', 'acf-views' );
 		}
 
 		return __( 'Error!', 'acf-views' );
 	}
 
-	protected static function intro_tags(): Html_Tag {
+	protected function push_item(
+		string $unique_id,
+		string $repository_id,
+		string $access_token,
+		bool $is_with_meta_groups
+	): string {
+		$cpt_data  = $this->cpt_settings_storage->get( $unique_id );
+		$is_pushed = $this->push_cpt_data_with_all_related_items(
+			$cpt_data,
+			$repository_id,
+			$access_token,
+			$is_with_meta_groups
+		);
+
+		return $is_pushed ?
+			__( 'Pushed!', 'acf-views' ) :
+			__( 'Failed!', 'acf-views' );
+	}
+
+	protected function compose_repositories(): Html_Tag {
+		$option_chains     = $this->compose_repository_options();
+		$placeholder_label = __( 'Select repository', 'acf-views' );
+
+		$placeholder_option = tag( 'option' )
+			->attributes( array( 'value' => '' ) )
+			->content(
+				$placeholder_label
+			);
+
+		return tag( 'select' )
+			->attributes(
+				array(
+					'name'     => '_git-repo',
+					'required' => true,
+				)
+			)
+			->content(
+				$placeholder_option,
+				...$option_chains
+			);
+	}
+
+	/**
+	 * @return Html_Tag[]
+	 */
+	protected function compose_repository_options(): array {
+		$create_option = static function ( array $git_repository ): Html_Tag {
+			return tag( 'option' )
+				->attributes( array( 'value' => $git_repository['id'] ) )
+				->content(
+					$git_repository['name']
+				);
+		};
+
+		$git_repositories = $this->settings->get_git_repositories();
+
+		return array_map( $create_option, $git_repositories );
+	}
+
+	protected static function compose_intro(): Html_Tag {
 		$intro_text = __( 'Besides manual item import/export, you can create your own', 'acf-views' );
 		$link_label = __( 'cross-installation Git library', 'acf-views' );
 		$intro      = sprintf( '%s ', $intro_text );
@@ -339,7 +395,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 			);
 	}
 
-	protected static function nonce_tags(): Html_Tag {
+	protected static function compose_nonce(): Html_Tag {
 		$nonce = wp_create_nonce( self::NONCE_PUSH );
 
 		return tag( 'input' )
@@ -352,41 +408,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 			);
 	}
 
-	protected function repositories_tags(): Html_Tag {
-		$create_option = static function ( array $git_repository ): Html_Tag {
-
-			return tag( 'option' )
-				->attributes( array( 'value' => $git_repository['id'] ) )
-				->content(
-					$git_repository['name']
-				);
-		};
-
-		$git_repositories = $this->settings->get_git_repositories();
-		$option_chains    = array_map( $create_option, $git_repositories );
-
-		$placeholder_label = __( 'Select repository', 'acf-views' );
-
-		$placeholder_option = tag( 'option' )
-			->attributes( array( 'value' => '' ) )
-			->content(
-				$placeholder_label
-			);
-
-		return tag( 'select' )
-			->attributes(
-				array(
-					'name'     => '_git-repo',
-					'required' => true,
-				)
-			)
-			->content(
-				$placeholder_option,
-				...$option_chains
-			);
-	}
-
-	protected static function with_fields_tags(): Html_Tag {
+	protected static function compose_with_fields(): Html_Tag {
 		$label_text = __( 'Include related Meta groups', 'acf-views' );
 
 		$label = tag( 'label' )
@@ -419,7 +441,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 			);
 	}
 
-	protected static function save_reminder_tags(): Html_Tag {
+	protected static function compose_save_reminder(): Html_Tag {
 		$note = __( 'Note: all changes must be already saved.', 'acf-views' );
 
 		return tag( 'p' )
@@ -428,7 +450,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor {
 			);
 	}
 
-	protected static function button_tags(): Html_Tag {
+	protected static function compose_button(): Html_Tag {
 		$button_label = __( 'Push to the repository', 'acf-views' );
 
 		return tag( 'button' )

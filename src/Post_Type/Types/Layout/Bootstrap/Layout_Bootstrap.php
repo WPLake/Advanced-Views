@@ -10,11 +10,12 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Plugin\Core\Module\Bootstrap_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Assets_Reducer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Gutenberg_Editor_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Edit_Page_Localizer;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\State_Route_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Repeater_Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Git_Box;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Interactive_Fields;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Meta_Boxes;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Save_Actions;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Cpt as Layouts_Cpt_Hookable;
@@ -25,13 +26,17 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layou
 final class Layout_Bootstrap extends Bootstrap_Base {
 	public static function get_instance_factories( Instance_Container $container ): array {
 		return array(
-			Layout_Settings::class         => fn() => $container->resolve( Layout_Cpt_Factory::class )
+			Layout_Settings::class         => fn() => $container
+				->resolve( Layout_Cpt_Factory::class )
 				->layout_settings(),
-			Item_Settings::class           => fn() => $container->resolve( Layout_Cpt_Factory::class )
+			Item_Settings::class           => fn() => $container
+				->resolve( Layout_Cpt_Factory::class )
 				->item_settings(),
-			Repeater_Field_Settings::class => fn() => $container->resolve( Layout_Cpt_Factory::class )
+			Repeater_Field_Settings::class => fn() => $container
+				->resolve( Layout_Cpt_Factory::class )
 				->repeater_field_settings(),
-			Layout_Settings_Storage::class => fn() => $container->resolve( Layout_Cpt_Factory::class )
+			Layout_Settings_Storage::class => fn() => $container
+				->resolve( Layout_Cpt_Factory::class )
 				->settings_storage(),
 		);
 	}
@@ -44,7 +49,6 @@ final class Layout_Bootstrap extends Bootstrap_Base {
 			Layout_Save_Actions::class,
 			Layout_Shortcode_Renderer::class,
 			Layout_Git_Box::class,
-			Layout_Interactive_Fields::class,
 		);
 	}
 
@@ -55,6 +59,8 @@ final class Layout_Bootstrap extends Bootstrap_Base {
 		return array(
 			Cpt_Gutenberg_Editor_Settings::class => fn() => $factory->editor_settings(),
 			Cpt_Assets_Reducer::class            => fn() => $factory->assets_reducer(),
+			Edit_Page_Localizer::class           => fn() => $factory->edit_page_localizer(),
+			State_Route_Provider::class           => fn() => $factory->state_route_provider(),
 		);
 	}
 }

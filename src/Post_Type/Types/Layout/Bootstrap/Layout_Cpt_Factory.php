@@ -21,9 +21,36 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Fs_Fiel
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Data_Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Layout_Postbox_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Layout_Preview_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Edit_Page_Localizer;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\State_Route_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Page_Context_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\State_Context_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Shared_Provider_Factory;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Field\Layout_Code_Editor_Config;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Field\Layout_Field_Select_Config;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Field\Layout_Value_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Hint\Hint_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Git_Box;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Creator;
 
 final class Layout_Cpt_Factory extends Factory_Base {
+	public function edit_page_localizer(): Edit_Page_Localizer {
+		$public_cpt = $this->resolve( Layout_Cpt::class );
+		$providers  = $this->page_context_providers();
+
+		return new Edit_Page_Localizer( $public_cpt, '/view-refresh', $providers );
+	}
+
+	public function state_route_provider(): State_Route_Provider {
+		$public_cpt = $this->resolve( Layout_Cpt::class );
+		$providers  = $this->state_context_providers();
+
+		return new State_Route_Provider( $public_cpt, '/view-refresh', $providers );
+	}
+
 	public function editor_settings(): Cpt_Gutenberg_Editor_Settings {
 		$layouts_cpt = $this->resolve( Layout_Cpt::class );
 		$cpt_name    = $layouts_cpt->cpt_name();
@@ -77,11 +104,13 @@ final class Layout_Cpt_Factory extends Factory_Base {
 		);
 
 		$fs_fields     = $this->resolve( Layout_Fs_Fields::class );
+
 		$db_management = new Db_Management(
 			$logger,
 			$file_system,
 			$layouts_cpt
 		);
+
 		$settings = $this->resolve( Layout_Settings::class );
 
 		return new Layout_Settings_Storage(
@@ -91,5 +120,67 @@ final class Layout_Cpt_Factory extends Factory_Base {
 			$db_management,
 			$settings
 		);
+	}
+
+	/**
+	 * @return Page_Context_Provider[]
+	 */
+	protected function page_context_providers(): array {
+		$shared_factory       = $this->resolve( Shared_Provider_Factory::class );
+		$instance_factory     = $this->resolve( Layout_Factory::class );
+		$cpt_settings_storage = $this->resolve( Layout_Settings_Storage::class );
+		$editor_config        = new Layout_Code_Editor_Config();
+		$select_config        = new Layout_Field_Select_Config();
+
+		$shared_providers = $shared_factory->create_page_providers(
+			$instance_factory,
+			$cpt_settings_storage,
+			$editor_config,
+			$select_config
+		);
+
+		$value_provider   = $this->resolve( Layout_Value_Provider::class );
+		$preview_provider = $this->resolve( Layout_Preview_Provider::class );
+		$hint_provider    = $this->resolve( Hint_Provider::class );
+
+		$own_providers = array(
+			$value_provider,
+			$preview_provider,
+			$hint_provider,
+		);
+
+		return array_merge( $shared_providers, $own_providers );
+	}
+
+	/**
+	 * @return State_Context_Provider[]
+	 */
+	protected function state_context_providers(): array {
+		$shared_factory       = $this->resolve( Shared_Provider_Factory::class );
+		$instance_factory     = $this->resolve( Layout_Factory::class );
+		$cpt_settings_storage = $this->resolve( Layout_Settings_Storage::class );
+		$editor_config        = new Layout_Code_Editor_Config();
+
+		$shared_providers = $shared_factory->create_state_providers(
+			$instance_factory,
+			$cpt_settings_storage,
+			$editor_config
+		);
+
+		$value_provider   = $this->resolve( Layout_Value_Provider::class );
+		$preview_provider = $this->resolve( Layout_Preview_Provider::class );
+		$postbox_provider = $this->resolve( Layout_Postbox_Provider::class );
+		$git_box          = $this->resolve( Layout_Git_Box::class );
+		$hint_provider    = $this->resolve( Hint_Provider::class );
+
+		$own_providers = array(
+			$value_provider,
+			$preview_provider,
+			$postbox_provider,
+			$git_box,
+			$hint_provider,
+		);
+
+		return array_merge( $shared_providers, $own_providers );
 	}
 }

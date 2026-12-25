@@ -19,9 +19,35 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Post_S
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Data_Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Cpt;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Editor\Selection_Postbox_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Editor\Selection_Preview_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Factory;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Edit_Page_Localizer;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\State_Route_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Page_Context_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\State_Context_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Shared_Provider_Factory;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Editor\Field\Selection_Code_Editor_Config;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Editor\Field\Selection_Field_Select_Config;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Editor\Field\Selection_Value_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Selection_Git_Box;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Creator;
 
 final class Post_Selection_Cpt_Factory extends Factory_Base {
+	public function edit_page_localizer(): Edit_Page_Localizer {
+		$public_cpt = $this->resolve( Selection_Cpt::class );
+		$providers  = $this->page_context_providers();
+
+		return new Edit_Page_Localizer( $public_cpt, '/card-refresh', $providers );
+	}
+
+	public function state_route_provider(): State_Route_Provider {
+		$public_cpt = $this->resolve( Selection_Cpt::class );
+		$providers  = $this->state_context_providers();
+
+		return new State_Route_Provider( $public_cpt, '/card-refresh', $providers );
+	}
+
 	public function editor_settings(): Cpt_Gutenberg_Editor_Settings {
 		$selections_cpt = $this->resolve( Selection_Cpt::class );
 		$cpt_name       = $selections_cpt->cpt_name();
@@ -63,11 +89,13 @@ final class Post_Selection_Cpt_Factory extends Factory_Base {
 		);
 
 		$fs_fields     = $this->resolve( Post_Selection_Fs_Fields::class );
+
 		$db_management = new Db_Management(
 			$logger,
 			$file_system,
 			$selections_cpt
 		);
+
 		$settings = $this->resolve( Post_Selection_Settings::class );
 
 		return new Selection_Settings_Storage(
@@ -77,5 +105,63 @@ final class Post_Selection_Cpt_Factory extends Factory_Base {
 			$db_management,
 			$settings
 		);
+	}
+
+	/**
+	 * @return Page_Context_Provider[]
+	 */
+	protected function page_context_providers(): array {
+		$shared_factory       = $this->resolve( Shared_Provider_Factory::class );
+		$instance_factory     = $this->resolve( Selection_Factory::class );
+		$cpt_settings_storage = $this->resolve( Selection_Settings_Storage::class );
+		$editor_config        = new Selection_Code_Editor_Config();
+		$select_config        = new Selection_Field_Select_Config();
+
+		$shared_providers = $shared_factory->create_page_providers(
+			$instance_factory,
+			$cpt_settings_storage,
+			$editor_config,
+			$select_config
+		);
+
+		$value_provider   = $this->resolve( Selection_Value_Provider::class );
+		$preview_provider = $this->resolve( Selection_Preview_Provider::class );
+
+		$own_providers = array(
+			$value_provider,
+			$preview_provider,
+		);
+
+		return array_merge( $shared_providers, $own_providers );
+	}
+
+	/**
+	 * @return State_Context_Provider[]
+	 */
+	protected function state_context_providers(): array {
+		$shared_factory       = $this->resolve( Shared_Provider_Factory::class );
+		$instance_factory     = $this->resolve( Selection_Factory::class );
+		$cpt_settings_storage = $this->resolve( Selection_Settings_Storage::class );
+		$editor_config        = new Selection_Code_Editor_Config();
+
+		$shared_providers = $shared_factory->create_state_providers(
+			$instance_factory,
+			$cpt_settings_storage,
+			$editor_config
+		);
+
+		$value_provider   = $this->resolve( Selection_Value_Provider::class );
+		$preview_provider = $this->resolve( Selection_Preview_Provider::class );
+		$postbox_provider = $this->resolve( Selection_Postbox_Provider::class );
+		$git_box          = $this->resolve( Selection_Git_Box::class );
+
+		$own_providers = array(
+			$value_provider,
+			$preview_provider,
+			$postbox_provider,
+			$git_box,
+		);
+
+		return array_merge( $shared_providers, $own_providers );
 	}
 }
