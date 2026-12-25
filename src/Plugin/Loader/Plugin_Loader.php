@@ -12,6 +12,7 @@ use Org\Wplake\Advanced_Views\Bridge\Bootstrap\Bridge_Bootstrap;
 use Org\Wplake\Advanced_Views\Compatibility\Backup\Bootstrap\Backup_Bootstrap;
 use Org\Wplake\Advanced_Views\Compatibility\Edition\Migrations\Bootstrap\Edition_Migrations_Bootstrap;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Bootstrap\Version_Migrations_Bootstrap;
+use Org\Wplake\Advanced_Views\Compatibility\Locker\Bootstrap\Locker_Bootstrap;
 use Org\Wplake\Advanced_Views\Field_Provider\Bootstrap\Field_Provider_Bootstrap;
 use Org\Wplake\Advanced_Views\Plugin\Bootstrap\Plugin_Bootstrap;
 use Org\Wplake\Advanced_Views\Plugin\Core\Module\Bootstrap_Base;
@@ -85,6 +86,7 @@ class Plugin_Loader {
 			// backups.
 			Backup_Bootstrap::class,
 			// migrations.
+			Locker_Bootstrap::class,
 			Version_Migrations_Bootstrap::class,
 			Edition_Migrations_Bootstrap::class,
 		);

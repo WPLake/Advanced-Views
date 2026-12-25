@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Compatibility\Version\Core;
+namespace Org\Wplake\Advanced_Views\Compatibility\Locker;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,10 +18,10 @@ use function Org\Wplake\Advanced_Views\Template\Html\tag;
  * Shown while the migration lock is held: by a running migration, or a failed one waiting for a retry.
  */
 final class Migration_Notice extends Actor_Base implements Actor {
-	private Migration_Locker $locker;
+	private Concurrent_Locker $locker;
 	private Html_Renderer $html_renderer;
 
-	public function __construct( Migration_Locker $locker, Html_Renderer $html_renderer ) {
+	public function __construct( Concurrent_Locker $locker, Html_Renderer $html_renderer ) {
 		$this->locker        = $locker;
 		$this->html_renderer = $html_renderer;
 	}

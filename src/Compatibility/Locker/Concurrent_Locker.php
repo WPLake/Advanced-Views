@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Compatibility\Version\Core;
+namespace Org\Wplake\Advanced_Views\Compatibility\Locker;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,9 +16,9 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
  * Works on the DB level (the unique option name), as the object cache can make the options API checks stale.
  * A lock that wasn't released by the end of its request expires shortly, so the migration is retried soon.
  */
-final class Migration_Locker {
+final class Concurrent_Locker {
 	const OPTION_NAME = Options_Storage::PREFIX . 'migration_lock';
-	const TTL_SECONDS = 300;
+	const TTL_SECONDS = 180;
 	const RETRY_DELAY_SECONDS = 30;
 
 	private Logger $logger;

@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Compatibility\Version\Core;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Compatibility\Locker\Concurrent_Locker;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Migration;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
@@ -33,7 +34,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	private Logger $logger;
 	private Upgrade_Notice $upgrade_notice;
 	private Cache_Flusher $cache_flusher;
-	private Migration_Locker $locker;
+	private Concurrent_Locker $locker;
 
 	public function __construct(
 		Plugin_Meta $plugin_meta,
@@ -41,7 +42,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		Logger $logger,
 		Upgrade_Notice $upgrade_notice,
 		Cache_Flusher $cache_flusher,
-		Migration_Locker $locker
+		Concurrent_Locker $locker
 	) {
 		$this->plugin_meta    = $plugin_meta;
 		$this->settings       = $settings;

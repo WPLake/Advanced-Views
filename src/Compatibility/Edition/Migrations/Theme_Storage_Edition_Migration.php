@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Compatibility\Edition\Migrations;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Compatibility\Edition\Core\Edition_Migration;
-use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Migration_Locker;
+use Org\Wplake\Advanced_Views\Compatibility\Locker\Concurrent_Locker;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
 
@@ -17,12 +17,12 @@ use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
 final class Theme_Storage_Edition_Migration implements Edition_Migration {
 	private Theme_Storage_Switcher $theme_storage_switcher;
 	private Logger $logger;
-	private Migration_Locker $locker;
+	private Concurrent_Locker $locker;
 
 	public function __construct(
 		Theme_Storage_Switcher $theme_storage_switcher,
 		Logger $logger,
-		Migration_Locker $locker
+		Concurrent_Locker $locker
 	) {
 		$this->theme_storage_switcher = $theme_storage_switcher;
 		$this->logger                 = $logger;
