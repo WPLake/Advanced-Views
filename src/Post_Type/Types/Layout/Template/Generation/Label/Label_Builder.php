@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\L
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Layout_Class_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Item_Context;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;

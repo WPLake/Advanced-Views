@@ -1,0 +1,63 @@
+<?php
+
+declare( strict_types=1 );
+
+namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Post_Object;
+
+defined( 'ABSPATH' ) || exit;
+
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Context_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Context\List_Context_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Variable_Description;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Template_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Variable_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Settings_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\List\List_Field;
+
+class Post_Object_Field extends List_Field {
+	const LOOP_ITEM_NAME = 'post_item';
+
+	protected Link_Field $link_field;
+
+	public function __construct( Link_Field $link_field ) {
+		$this->link_field = $link_field;
+	}
+
+	public function get_template_provider(): Template_Provider {
+		return new Post_Object_Template_Provider( $this->link_field );
+	}
+
+	public function get_variable_provider(): Variable_Provider {
+		return new Post_Object_Variable_Provider( $this->link_field );
+	}
+
+	public function get_settings_provider(): Settings_Provider {
+		return new Post_Object_Settings_Provider();
+	}
+
+	public function get_context_provider(): Context_Provider {
+		return new List_Context_Provider(
+			array(
+				self::VALUE => Variable_Description::string()
+					->description( 'URL of the item.' ),
+				Link_Field::TARGET => Variable_Description::string()
+					->description( 'Value of the target attribute: _self or _blank.' ),
+				Link_Field::TITLE => Variable_Description::string()
+					->description( 'Title of the item.' ),
+				Link_Field::LINK_LABEL => Variable_Description::string()
+					->description( 'Custom link label from the field settings.' ),
+			),
+			array(
+				self::VALUE => Variable_Description::int()
+					->description( 'Post ID.' ),
+			),
+			array(
+				self::VIEW_ID => Variable_Description::string()
+					->description( 'ID of the Layout displaying the items.' ),
+				self::LAYOUT_ID => Variable_Description::string()
+					->description( 'ID of the Layout displaying the items.' ),
+			)
+		);
+	}
+}

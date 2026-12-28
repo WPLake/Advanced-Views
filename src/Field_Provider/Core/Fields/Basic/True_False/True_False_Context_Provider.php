@@ -1,0 +1,26 @@
+<?php
+
+declare( strict_types=1 );
+
+namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\True_False;
+
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Context_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Variable_Description;
+
+defined( 'ABSPATH' ) || exit;
+
+final class True_False_Context_Provider implements Context_Provider {
+	/**
+	 * @return array<string,Variable_Description>
+	 */
+	public function describe_template_variables( Field_Context $field_context ): array {
+		return array(
+			Markup_Field::VALUE => Variable_Description::bool()
+				->description( 'Whether the field is checked.' ),
+			True_False_Field::STATE => Variable_Description::string()
+				->description( 'checked or unchecked.' ),
+		);
+	}
+}

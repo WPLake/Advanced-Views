@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Va
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
@@ -48,6 +48,7 @@ final class Field_Variable_Describer {
 		);
 		$field_keys    = $field_context instanceof Field_Context ?
 			$field_context->get_markup_field()
+				->get_context_provider()
 				->describe_template_variables( $field_context ) :
 			array();
 		$label_keys    = array(

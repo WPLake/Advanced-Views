@@ -4,8 +4,8 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Field_Provider\Core;
 
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Pro_Stub_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Pro_Stub\Pro_Stub_Field;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Loggable_Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
@@ -79,7 +79,8 @@ abstract class Field_Provider_Base extends Loggable_Actor implements Field_Provi
 		$field_instance = $this->field_types[ $field_type ] ?? null;
 
 		if ( $field_instance instanceof Markup_Field ) {
-			return $field_instance->is_empty_value_supported_in_markup();
+			return $field_instance->get_template_provider()
+				->is_empty_value_supported_in_markup();
 		}
 
 		return false;
@@ -94,7 +95,7 @@ abstract class Field_Provider_Base extends Loggable_Actor implements Field_Provi
 		$field_instance = $this->field_types[ $field_type ] ?? null;
 
 		return null !== $field_instance ?
-			$field_instance->get_front_assets( $field_settings ) :
+			$field_instance->get_settings_provider()->get_front_assets( $field_settings ) :
 			array();
 	}
 
@@ -105,7 +106,7 @@ abstract class Field_Provider_Base extends Loggable_Actor implements Field_Provi
 		$field_types_with_sub_fields = array();
 
 		foreach ( $this->field_types as $field_type => $instance ) {
-			$is_sub_fields_supported = $instance->is_sub_fields_supported();
+			$is_sub_fields_supported = $instance->get_settings_provider()->is_sub_fields_supported();
 
 			if ( $is_sub_fields_supported ) {
 				$field_types_with_sub_fields[] = $field_type;
@@ -149,7 +150,7 @@ abstract class Field_Provider_Base extends Loggable_Actor implements Field_Provi
 		$field_instance = $this->get_markup_field_instance( $field_meta->get_type() );
 
 		if ( $is_field_exist && $field_instance instanceof Markup_Field ) {
-			$conditional_field_keys = $field_instance->get_conditional_fields( $field_meta );
+			$conditional_field_keys = $field_instance->get_settings_provider()->get_conditional_fields( $field_meta );
 			$repeatable_keys        = $this->get_repeatable_conditional_field_keys( $field_meta );
 
 			// add repeatable setting to the field settings too.
@@ -175,7 +176,7 @@ abstract class Field_Provider_Base extends Loggable_Actor implements Field_Provi
 			$repeatable_instance = $this->get_markup_field_instance( $self_repeatable_meta->get_type() );
 
 			if ( null !== $repeatable_instance ) {
-				return $repeatable_instance->get_conditional_fields( $field_meta );
+				return $repeatable_instance->get_settings_provider()->get_conditional_fields( $field_meta );
 			}
 		}
 

@@ -7,10 +7,10 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core;
 defined( 'ABSPATH' ) || exit;
 
 use DateTime;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Related_Groups\Related_Groups_Exporter;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Related_Groups\Related_Groups_Import_Result;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Related_Groups\Related_Groups_Exporter;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Related_Groups\Related_Groups_Import_Result;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
@@ -537,7 +537,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 		 */
 		if ( $has_external_layout && $markup_instance instanceof Markup_Field ) {
 			$field_meta         = $field_settings->get_field_meta();
-			$conditional_fields = $markup_instance->get_conditional_fields( $field_meta );
+			$conditional_fields = $markup_instance->get_settings_provider()->get_conditional_fields( $field_meta );
 
 			return in_array(
 				Field_Settings::FIELD_ACF_VIEW_ID,

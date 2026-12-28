@@ -14,21 +14,21 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Base;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Date_Picker_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Html_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Plain_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Post_Object_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Pro_Stub_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Select_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\True_False_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Url_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\User_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_File_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_Gallery_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_Image_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_Map_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_Taxonomy_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Date_Picker\Date_Picker_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Html\Html_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Plain\Plain_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Post_Object\Post_Object_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Pro_Stub\Pro_Stub_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Select\Select_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\True_False\True_False_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Url\Url_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\User\User_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_File\Mb_File_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_Gallery\Mb_Gallery_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_Image\Mb_Image_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_Map\Mb_Map_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_Taxonomy\Mb_Taxonomy_Field;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Save_Actions;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Storage\Layout_Settings_Storage;
@@ -41,6 +41,7 @@ use WP_Post;
 use RWMB_Field;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Field;
 
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\boolExtended;
@@ -137,10 +138,10 @@ class Meta_Box_Data_Vendor extends Field_Provider_Base {
 			'file_advanced'  => new Mb_File_Field( new Link_Field() ),
 			'file_input'     => new Mb_File_Field( new Link_Field() ),
 			'file_upload'    => new Mb_File_Field( new Link_Field() ),
-			'image'          => new Mb_Gallery_Field( new Mb_Image_Field() ),
-			'image_advanced' => new Mb_Gallery_Field( new Mb_Image_Field() ),
-			'image_upload'   => new Mb_Gallery_Field( new Mb_Image_Field() ),
-			'single_image'   => new Mb_Image_Field(),
+			'image'          => new Mb_Gallery_Field( new Mb_Image_Field( new Image_Field() ) ),
+			'image_advanced' => new Mb_Gallery_Field( new Mb_Image_Field( new Image_Field() ) ),
+			'image_upload'   => new Mb_Gallery_Field( new Mb_Image_Field( new Image_Field() ) ),
+			'single_image'   => new Mb_Image_Field( new Image_Field() ),
 			'video'          => new Html_Field(),
 		);
 

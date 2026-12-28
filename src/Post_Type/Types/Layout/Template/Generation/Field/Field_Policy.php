@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\F
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Item_Context;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 
@@ -25,10 +25,12 @@ final class Field_Policy {
 			$pattern_tag    = self::resolve_pattern_field_wrapper_tag( $context );
 			$is_pattern_tag = strlen( $pattern_tag ) > 0;
 
-			$custom_tag    = $markup_field->get_custom_field_wrapper_tag();
+			$template_provider = $markup_field->get_template_provider();
+
+			$custom_tag    = $template_provider->get_custom_field_wrapper_tag();
 			$is_custom_tag = strlen( $custom_tag ) > 0;
 
-			$is_with_wrapper = $markup_field->is_with_field_wrapper(
+			$is_with_wrapper = $template_provider->is_with_field_wrapper(
 				$layout_settings,
 				$field_settings,
 				$field_meta
@@ -50,7 +52,7 @@ final class Field_Policy {
 
 		$markup_field  = $context->get_markup_field();
 		$custom_tag    = $markup_field instanceof Markup_Field ?
-			$markup_field->get_custom_field_wrapper_tag() :
+			$markup_field->get_template_provider()->get_custom_field_wrapper_tag() :
 			'';
 		$is_custom_tag = strlen( $custom_tag ) > 0;
 

@@ -9,48 +9,48 @@ defined( 'ABSPATH' ) || exit;
 use DateTime;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\{Comment_Date_Field};
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Email_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Name_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Name_Link_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Content_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Date\{Comment_Date_Field};
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Email\Comment_Author_Email_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Name\Comment_Author_Name_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Name_Link\Comment_Author_Name_Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Content\Comment_Content_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Fields;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Parent_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Status_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_User_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Parent\Comment_Parent_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Status\Comment_Status_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_User\Comment_User_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu\{Menu_Fields};
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu\Menu_Items_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\{Post_Attachment_Link};
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Attachment_Video;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Author_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Comments_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Content_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Date_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Excerpt_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu\Menu_Items\Menu_Items_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Attachment_Link\{Post_Attachment_Link};
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Attachment_Video\Post_Attachment_Video;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Author\Post_Author_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Comments\Post_Comments_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Content\Post_Content_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Date\Post_Date_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Excerpt\Post_Excerpt_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Fields;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Menu_Link_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Modified_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Thumbnail_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Thumbnail_Link_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Title_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Title_Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Menu_Link\Post_Menu_Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Modified\Post_Modified_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Thumbnail\Post_Thumbnail_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Thumbnail_Link\Post_Thumbnail_Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Title\Post_Title_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Title_Link\Post_Title_Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Taxonomy_Terms\{Taxonomy_Terms_Field};
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\{Term_Description_Field};
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\Term_Description\{Term_Description_Field};
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\Term_Fields;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\Term_Name_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\Term_Name_Link_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\Term_Slug_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\{User_Display_Name_Field};
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Author_Link_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Bio_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Email_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\Term_Name\Term_Name_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\Term_Name_Link\Term_Name_Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Term\Term_Slug\Term_Slug_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Display_Name\{User_Display_Name_Field};
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Author_Link\User_Author_Link_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Bio\User_Bio_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Email\User_Email_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Fields;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_First_Name_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Last_Name_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Website_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_First_Name\User_First_Name_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Last_Name\User_Last_Name_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Website\User_Website_Field;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
@@ -240,7 +240,7 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 			Post_Fields::FIELD_TITLE_LINK       => new Post_Title_Link_Field(),
 			Post_Fields::FIELD_CONTENT          => new Post_Content_Field(),
 			Post_Fields::FIELD_EXCERPT          => new Post_Excerpt_Field(),
-			Post_Fields::FIELD_THUMBNAIL        => new Post_Thumbnail_Field(),
+			Post_Fields::FIELD_THUMBNAIL        => new Post_Thumbnail_Field( new Image_Field() ),
 			Post_Fields::FIELD_THUMBNAIL_LINK   => new Post_Thumbnail_Link_Field( new Image_Field() ),
 			Post_Fields::FIELD_AUTHOR           => new Post_Author_Field( new Link_Field() ),
 			Post_Fields::FIELD_DATE             => new Post_Date_Field(),

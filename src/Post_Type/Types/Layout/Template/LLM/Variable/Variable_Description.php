@@ -28,6 +28,10 @@ final class Variable_Description {
 		return new self( 'int' );
 	}
 
+	public static function bool(): self {
+		return new self( 'bool' );
+	}
+
 	public static function list(): self {
 		return new self( 'list' );
 	}

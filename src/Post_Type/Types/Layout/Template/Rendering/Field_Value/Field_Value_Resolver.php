@@ -40,10 +40,10 @@ final class Field_Value_Resolver {
 			$field_value->set_formatted_value( $formatted_value );
 		}
 
-		$markup_field = $field_context->get_markup_field();
-		$field_data   = $is_for_validation ?
-			$markup_field->get_validation_template_variables( $field_value ) :
-			$markup_field->get_template_variables( $field_value );
+		$variable_provider = $field_context->get_markup_field()->get_variable_provider();
+		$field_data        = $is_for_validation ?
+			$variable_provider->get_validation_template_variables( $field_value ) :
+			$variable_provider->get_template_variables( $field_value );
 
 		$layout_settings = $field_context->get_layout_settings();
 		$short_unique_id = $layout_settings->get_unique_id( true );
