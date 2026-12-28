@@ -2,13 +2,13 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Multi;
 
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Instance;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Native\Field_Variable_Builder;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Native\System_Variable_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\System\Field_Variable_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\System\System_Variable_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Custom\Custom_Variable_Merger;
 use Psr\Container\ContainerInterface;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
@@ -16,7 +16,7 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 /**
  * Builds the template variables of a Layout that displays multiple items.
  */
-final class Multiple_Variable_Builder {
+final class Multi_Variable_Builder {
 	private Field_Variable_Builder $field_variable_builder;
 	private Custom_Variable_Merger $custom_variable_merger;
 
@@ -40,10 +40,18 @@ final class Multiple_Variable_Builder {
 		?ContainerInterface $container
 	): array {
 		$layout_settings = $layout->get_view_data();
-		$load_item     = fn( $item_id ): array => $this->load_item_fields( $layout, int( $item_id ) );
+		$load_item       = function ( $item_id ) use ( $layout ): array {
+			$id = int( $item_id );
+
+			return $this->load_item_fields( $layout, $id );
+		};
 
 		$item_ids          = $layout->get_item_ids();
-		$items_variables   = $this->get_items_variables( $layout, $item_ids, $load_item );
+		$items_variables   = self::get_items_variables(
+			$layout,
+			$item_ids,
+			$load_item
+		);
 		$default_variables = System_Variable_Builder::get_system_variables(
 			$layout_settings,
 			$classes,
@@ -70,9 +78,17 @@ final class Multiple_Variable_Builder {
 		?ContainerInterface $container
 	): array {
 		$layout_settings = $layout->get_view_data();
-		$load_item     = fn( $item_id ): array => $this->load_item_validation_fields( $layout, int( $item_id ) );
+		$load_item       = function ( $item_id ) use ( $layout ): array {
+			$id = int( $item_id );
 
-		$items_variables   = $this->get_items_variables( $layout, array( 0 ), $load_item );
+			return $this->load_item_validation_fields( $layout, $id );
+		};
+
+		$items_variables   = self::get_items_variables(
+			$layout,
+			array( 0 ),
+			$load_item
+		);
 		$default_variables = System_Variable_Builder::get_system_variables(
 			$layout_settings,
 			$classes,
@@ -93,20 +109,30 @@ final class Multiple_Variable_Builder {
 	 * @return array<string,mixed>
 	 */
 	protected function load_item_fields( Layout_Instance $layout, int $item_id ): array {
-		$item_source       = $layout->get_source()->get_item_source( $item_id );
+		$item_source       = $layout->get_source()
+			->get_item_source( $item_id );
 		$item_field_values = array();
 
-		return $this->field_variable_builder->get_fields_variables( $layout, $item_source, $item_field_values );
+		return $this->field_variable_builder->get_fields_variables(
+			$layout,
+			$item_source,
+			$item_field_values
+		);
 	}
 
 	/**
 	 * @return array<string,mixed>
 	 */
 	protected function load_item_validation_fields( Layout_Instance $layout, int $item_id ): array {
-		$item_source       = $layout->get_source()->get_item_source( $item_id );
+		$item_source       = $layout->get_source()
+			->get_item_source( $item_id );
 		$item_field_values = array();
 
-		return $this->field_variable_builder->get_validation_fields_variables( $layout, $item_source, $item_field_values );
+		return $this->field_variable_builder->get_validation_fields_variables(
+			$layout,
+			$item_source,
+			$item_field_values
+		);
 	}
 
 	/**
@@ -117,7 +143,7 @@ final class Multiple_Variable_Builder {
 	 *
 	 * @return array<string,mixed>
 	 */
-	protected function get_items_variables( Layout_Instance $layout, array $item_ids, callable $load_item ): array {
+	protected static function get_items_variables( Layout_Instance $layout, array $item_ids, callable $load_item ): array {
 		$layout_settings = $layout->get_view_data();
 		$items_key       = $layout_settings->get_items_variable();
 

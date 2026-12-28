@@ -77,7 +77,7 @@ trait Markup_Field_Base {
 		$item_outers = $markup_field_data->get_item_outers( $item_id );
 		$item_nodes  = $this->compose_item_markup( $field_id, $item_id, $markup_field_data );
 
-		return $markup_field_data->wrap_with_item_outers( $item_outers, $item_nodes );
+		return Template_Field_Meta::wrap_with_item_outers( $item_outers, $item_nodes );
 	}
 
 	protected function get_field_class( string $suffix, Template_Field_Meta $markup_field_data ): string {

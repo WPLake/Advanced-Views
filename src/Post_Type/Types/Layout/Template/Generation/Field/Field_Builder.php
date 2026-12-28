@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\F
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Context\Field\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Item_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Template_Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Row_Composer;
@@ -55,7 +55,7 @@ final class Field_Builder {
 
 		if ( $is_existing && $markup_field instanceof Markup_Field ) {
 			$field_id          = $context->get_field_id();
-			$markup_field_data = $this->create_field_meta( $context, $markup_field, $row_builder );
+			$markup_field_data = self::create_field_meta( $context, $markup_field, $row_builder );
 
 			return $markup_field->compose_html( $field_id, $markup_field_data );
 		}
@@ -63,7 +63,7 @@ final class Field_Builder {
 		return array();
 	}
 
-	protected function create_field_meta( Item_Context $context, Markup_Field $markup_field, Row_Composer $row_builder ): Template_Field_Meta {
+	protected static function create_field_meta( Item_Context $context, Markup_Field $markup_field, Row_Composer $row_builder ): Template_Field_Meta {
 		$layout_settings = $context->get_layout_settings();
 		$item_settings   = $context->get_item_settings();
 		$field_settings  = $context->get_field_settings();

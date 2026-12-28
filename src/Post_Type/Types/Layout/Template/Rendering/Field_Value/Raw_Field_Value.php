@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTime;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Context\Field\Field_Context;
 
 final class Raw_Field_Value {
 	private Field_Context $context;
@@ -40,8 +40,7 @@ final class Raw_Field_Value {
 		$this->field_value_resolver   = $field_value_resolver;
 		$this->formatted_value        = null;
 		$this->is_set_formatted_value = false;
-
-		$this->value = null;
+		$this->value                  = null;
 	}
 
 	public function get_context(): Field_Context {
@@ -53,8 +52,7 @@ final class Raw_Field_Value {
 	 */
 	public function set_formatted_value( $formatted_value ): void {
 		$this->is_set_formatted_value = true;
-
-		$this->formatted_value = $formatted_value;
+		$this->formatted_value        = $formatted_value;
 	}
 
 	/**

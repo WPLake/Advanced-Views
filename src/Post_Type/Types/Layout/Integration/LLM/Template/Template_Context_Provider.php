@@ -2,33 +2,39 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\Template;
 
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Multi\Multi_Variable_Describer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\System\System_Variable_Describer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
 
 final class Template_Context_Provider implements Field_Context_Provider {
 	private Engines_Storage $engines_storage;
+	private Variable_Describer $variable_describer;
 
-	public function __construct( Engines_Storage $engines_storage ) {
-		$this->engines_storage = $engines_storage;
+	public function __construct( Engines_Storage $engines_storage, Variable_Describer $variable_describer ) {
+		$this->engines_storage    = $engines_storage;
+		$this->variable_describer = $variable_describer;
 	}
 
 	public function get_ui_context( Layout_Settings $layout_settings ): array {
-		$extended_meta = array_merge(
-			$this->get_meta( $layout_settings ),
-			$this->get_ui_meta()
-		);
+		$meta          = $this->get_meta( $layout_settings );
+		$ui_meta       = $this->get_ui_meta();
+		$extended_meta = array_merge( $meta, $ui_meta );
 
 		// translators: %s: plugin name.
-		$assistant_context = __( 'WordPress. %s plugin. Layout: Template field.', 'acf-views' );
+		$context_template  = __( 'WordPress. %s plugin. Layout: Template field.', 'acf-views' );
+		$plugin_name       = Plugin::get_name();
+		$assistant_context = sprintf( $context_template, $plugin_name );
 
 		return array(
-			'assistant_context'        => sprintf( $assistant_context, Plugin::get_name() ),
+			'assistant_context'        => $assistant_context,
 			'default_assistant_format' => __( 'Provide the complete updated template first, followed by a brief description of the changes.', 'acf-views' ),
 			'default_template'         => $layout_settings->markup,
 			'custom_template'          => $layout_settings->custom_markup,
@@ -46,9 +52,14 @@ final class Template_Context_Provider implements Field_Context_Provider {
 	 * @return array<string,mixed>
 	 */
 	protected function get_meta( Layout_Settings $layout_settings ): array {
+		$variables = $layout_settings->is_multiple() ?
+			Multi_Variable_Describer::describe_variables( $layout_settings ) :
+			System_Variable_Describer::describe_system_variables( $layout_settings );
+
 		return array(
-			'template_type'   => $layout_settings->get_type_label(),
-			'template_engine' => $this->engines_storage->get_versioned_label( $layout_settings->template_engine ),
+			'template_type'      => $layout_settings->get_type_label(),
+			'template_engine'    => $this->engines_storage->get_versioned_label( $layout_settings->template_engine ),
+			'template_variables' => $this->variable_describer->compose_definitions( $variables ),
 		);
 	}
 
@@ -58,10 +69,9 @@ final class Template_Context_Provider implements Field_Context_Provider {
 	protected function get_ui_meta(): array {
 		$available_engines = $this->engines_storage->get_available_engines();
 
-		$description_sentences = array_merge(
-			Layout_Cpt::get_description_sentences(),
-			$this->get_ui_description_sentences()
-		);
+		$cpt_sentences         = Layout_Cpt::get_description_sentences();
+		$ui_sentences          = self::get_ui_description_sentences();
+		$description_sentences = array_merge( $cpt_sentences, $ui_sentences );
 
 		return array(
 			'available_engines' => $this->engines_storage->get_versioned_labels( $available_engines ),
@@ -72,7 +82,7 @@ final class Template_Context_Provider implements Field_Context_Provider {
 	/**
 	 * @return string[]
 	 */
-	protected function get_ui_description_sentences(): array {
+	protected static function get_ui_description_sentences(): array {
 		return array(
 			__( 'Users can create Layouts of different types, nest one Layout inside another, customize layout templates, and switch between template engines on a per-Layout basis.', 'acf-views' ),
 			__( "Adding template fields through the plugin's field list is the recommended approach.", 'acf-views' ),

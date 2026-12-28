@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Context\Field\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Row\Row_Composer;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Outers_Builder;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Pattern_Container;
@@ -35,13 +35,26 @@ final class Template_Field_Meta {
 		Row_Composer $field_markup,
 		Token_Factory $token_factory
 	) {
+		$layout_settings = $context->get_layout_settings();
+		$field_settings  = $context->get_field_settings();
+
 		$this->context               = $context;
 		$this->field_assets          = array();
-		$this->patterns              = new Pattern_Container( array(), $context->get_layout_settings(), $context->get_field_settings() );
+		$this->patterns              = new Pattern_Container( array(), $layout_settings, $field_settings );
 		$this->is_with_field_wrapper = false;
 		$this->is_with_row_wrapper   = false;
 		$this->token_factory         = $token_factory;
 		$this->field_markup          = $field_markup;
+	}
+
+	/**
+	 * @param Html_Tag[] $item_outers
+	 * @param Html_Node[] $nodes
+	 *
+	 * @return Html_Node[]
+	 */
+	public static function wrap_with_item_outers( array $item_outers, array $nodes ): array {
+		return Outers_Builder::compose_outers( $item_outers, $nodes );
 	}
 
 	public function get_context(): Field_Context {
@@ -67,16 +80,6 @@ final class Template_Field_Meta {
 	}
 
 	/**
-	 * @param Html_Tag[] $item_outers
-	 * @param Html_Node[] $nodes
-	 *
-	 * @return Html_Node[]
-	 */
-	public function wrap_with_item_outers( array $item_outers, array $nodes ): array {
-		return Outers_Builder::compose_outers( $item_outers, $nodes );
-	}
-
-	/**
 	 * @return  Layout_Library[]
 	 */
 	public function get_field_assets(): array {
@@ -87,8 +90,11 @@ final class Template_Field_Meta {
 	 * @param Layout_Library[] $field_assets
 	 */
 	public function set_field_assets( array $field_assets ): void {
+		$layout_settings = $this->context->get_layout_settings();
+		$field_settings  = $this->context->get_field_settings();
+
 		$this->field_assets = $field_assets;
-		$this->patterns     = new Pattern_Container( $field_assets, $this->context->get_layout_settings(), $this->context->get_field_settings() );
+		$this->patterns     = new Pattern_Container( $field_assets, $layout_settings, $field_settings );
 	}
 
 	public function is_with_field_wrapper(): bool {

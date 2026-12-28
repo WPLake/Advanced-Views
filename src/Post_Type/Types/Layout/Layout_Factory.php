@@ -15,7 +15,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Storage\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Post\Post_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Template_Renderer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Multiple_Variable_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Multi\Multi_Variable_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Single_Variable_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_REST_Request;
@@ -25,7 +25,7 @@ class Layout_Factory extends Instance_Factory {
 	protected Field_Provider_Cluster $provider_cluster;
 	protected Html_Renderer $html_renderer;
 	protected Single_Variable_Builder $single_variable_builder;
-	protected Multiple_Variable_Builder $multiple_variable_builder;
+	protected Multi_Variable_Builder $multi_variable_builder;
 	protected Template_Renderer $template_renderer;
 
 	public function __construct(
@@ -33,14 +33,14 @@ class Layout_Factory extends Instance_Factory {
 		Field_Provider_Cluster $provider_cluster,
 		Html_Renderer $html_renderer,
 		Single_Variable_Builder $single_variable_builder,
-		Multiple_Variable_Builder $multiple_variable_builder,
+		Multi_Variable_Builder $multi_variable_builder,
 		Template_Renderer $template_renderer
 	) {
 		$this->layouts_settings_storage = $layouts_settings_storage;
 		$this->provider_cluster         = $provider_cluster;
 		$this->html_renderer            = $html_renderer;
 		$this->single_variable_builder   = $single_variable_builder;
-		$this->multiple_variable_builder = $multiple_variable_builder;
+		$this->multi_variable_builder = $multi_variable_builder;
 		$this->template_renderer        = $template_renderer;
 	}
 
@@ -114,7 +114,7 @@ class Layout_Factory extends Instance_Factory {
 		return new Layout_Instance(
 			new Item_Field_Reader( $this->provider_cluster, $local_data ),
 			$this->single_variable_builder,
-			$this->multiple_variable_builder,
+			$this->multi_variable_builder,
 			$this->template_renderer,
 			$settings,
 			$source,

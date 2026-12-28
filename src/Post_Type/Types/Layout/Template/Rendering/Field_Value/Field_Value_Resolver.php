@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Context\Field\Field_Context;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 
 final class Field_Value_Resolver {
@@ -80,32 +80,35 @@ final class Field_Value_Resolver {
 		);
 
 		if ( $field_meta->is_native_type() ) {
+			$type_hooks = array(
+				sprintf( 'advanced_views/layout/field_data/type=%s', $field_type ),
+				sprintf( 'acf_views/view/field_data/type=%s', $field_type ),
+			);
 			$field_data = Plugin::apply_filters(
-				array(
-					sprintf( 'advanced_views/layout/field_data/type=%s', $field_type ),
-					sprintf( 'acf_views/view/field_data/type=%s', $field_type ),
-				),
+				$type_hooks,
 				$field_data,
 				$field_meta,
 				$short_unique_view_id
 			);
 		}
 
+		$name_hooks = array(
+			sprintf( 'advanced_views/layout/field_data/name=%s', $field_name ),
+			sprintf( 'acf_views/view/field_data/name=%s', $field_name ),
+		);
 		$field_data = Plugin::apply_filters(
-			array(
-				sprintf( 'advanced_views/layout/field_data/name=%s', $field_name ),
-				sprintf( 'acf_views/view/field_data/name=%s', $field_name ),
-			),
+			$name_hooks,
 			$field_data,
 			$field_meta,
 			$short_unique_view_id
 		);
 
+		$id_hooks = array(
+			sprintf( 'advanced_views/layout/field_data/layout_id=%s', $short_unique_view_id ),
+			sprintf( 'acf_views/view/field_data/view_id=%s', $short_unique_view_id ),
+		);
 		$field_data = Plugin::apply_filters(
-			array(
-				sprintf( 'advanced_views/layout/field_data/layout_id=%s', $short_unique_view_id ),
-				sprintf( 'acf_views/view/field_data/view_id=%s', $short_unique_view_id ),
-			),
+			$id_hooks,
 			$field_data,
 			$field_meta,
 			$short_unique_view_id
