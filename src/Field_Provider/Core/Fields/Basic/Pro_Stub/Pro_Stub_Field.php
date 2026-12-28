@@ -17,6 +17,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 class Pro_Stub_Field implements Markup_Field {
 	use Markup_Field_Base;
 
+	public function get_field_description(): string {
+		return 'Field type that is available in the Pro edition only.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Pro_Stub_Template();
 	}

@@ -17,6 +17,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 class Tab_Field implements Markup_Field {
 	use Markup_Field_Base;
 
+	public function get_field_description(): string {
+		return 'Tab that groups the fields in the editor.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Tab_Template();
 	}

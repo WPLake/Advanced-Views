@@ -46,19 +46,25 @@ final class Field_Variable_Describer {
 			$item->field,
 			$field_meta
 		);
-		$field_keys    = $field_context instanceof Field_Context ?
-			$field_context->get_markup_field()
-				->get_context_provider()
-				->describe_template_variables( $field_context ) :
+		$field_keys        = array();
+		$field_description = '';
+
+		if ( $field_context instanceof Field_Context ) {
+			$markup_field      = $field_context->get_markup_field();
+			$field_description = $markup_field->get_field_description();
+			$field_keys        = $markup_field->get_context_provider()
+				->describe_template_variables( $field_context );
+		}
+
+		$label_keys = $item->field->has_label() ?
+			array(
+				Markup_Field::LABEL => Variable_Description::string()
+					->description( 'Field label.' ),
+			) :
 			array();
-		$label_keys    = array(
-			Markup_Field::LABEL => Variable_Description::string()
-				->description( 'Field label.' ),
-		);
-		$label         = $item->field->get_label_translation();
 
 		return Variable_Description::object()
-			->description( $label )
+			->description( $field_description )
 			->nested( array_merge( $label_keys, $field_keys ) );
 	}
 }

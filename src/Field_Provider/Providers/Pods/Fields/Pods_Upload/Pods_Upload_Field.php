@@ -26,6 +26,10 @@ final class Pods_Upload_Field implements Markup_Field, Field_Context_Provider {
 		$this->instance_resolver = new Pods_Upload_Instance_Resolver( $image_field, $file_field, $gallery_field );
 	}
 
+	public function get_field_description(): string {
+		return 'Uploaded files.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Pods_Upload_Template( $this->instance_resolver );
 	}

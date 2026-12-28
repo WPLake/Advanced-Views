@@ -18,6 +18,10 @@ class Select_Field extends List_Field {
 	const TITLE          = 'title';
 	const CHOICES        = 'choices';
 
+	public function get_field_description(): string {
+		return 'Choices selected from a predefined list.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Select_Template();
 	}

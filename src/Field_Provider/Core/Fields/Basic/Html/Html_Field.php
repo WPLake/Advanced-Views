@@ -34,6 +34,10 @@ class Html_Field implements Markup_Field {
 		$this->is_with_replace_new_line_to_br = $is_with_replace_new_line_to_br;
 	}
 
+	public function get_field_description(): string {
+		return 'Formatted HTML content.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Html_Template();
 	}

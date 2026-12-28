@@ -17,6 +17,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 final class User_First_Name_Field implements Markup_Field {
 	use Markup_Field_Base;
 
+	public function get_field_description(): string {
+		return 'WordPress user first name.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new User_First_Name_Template();
 	}

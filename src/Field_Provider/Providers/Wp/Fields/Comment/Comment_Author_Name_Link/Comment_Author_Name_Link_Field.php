@@ -22,6 +22,10 @@ final class Comment_Author_Name_Link_Field implements Markup_Field {
 		$this->link_field = $link_field;
 	}
 
+	public function get_field_description(): string {
+		return 'Link with the WordPress comment author name.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Comment_Author_Name_Link_Template( $this->link_field );
 	}

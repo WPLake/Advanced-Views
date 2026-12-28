@@ -25,6 +25,10 @@ final class Post_Thumbnail_Link_Field implements Markup_Field {
 		$this->image_field = $image_field;
 	}
 
+	public function get_field_description(): string {
+		return 'WordPress post featured image linking to the post.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Post_Thumbnail_Link_Template( $this->image_field );
 	}

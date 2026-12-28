@@ -10,6 +10,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 
 final class User_Author_Link_Field extends Link_Field {
+	public function get_field_description(): string {
+		return 'Link to the WordPress user author archive.';
+	}
+
 	public function get_variable_provider(): Field_Variable_Provider {
 		return new User_Author_Link_Variable();
 	}

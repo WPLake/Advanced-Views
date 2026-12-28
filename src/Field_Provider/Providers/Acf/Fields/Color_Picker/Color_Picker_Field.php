@@ -21,6 +21,10 @@ final class Color_Picker_Field implements Markup_Field {
 	const BLUE  = 'blue';
 	const ALPHA = 'alpha';
 
+	public function get_field_description(): string {
+		return 'Color chosen in a color picker.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Color_Picker_Template();
 	}

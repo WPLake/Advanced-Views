@@ -24,6 +24,10 @@ final class Icon_Picker_Field implements Markup_Field {
 		$this->image_field = $image_field;
 	}
 
+	public function get_field_description(): string {
+		return 'Icon chosen in an icon picker.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Icon_Picker_Template( $this->image_field );
 	}

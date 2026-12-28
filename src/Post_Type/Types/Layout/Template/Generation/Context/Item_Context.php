@@ -66,7 +66,7 @@ final class Item_Context {
 	}
 
 	public function has_label(): bool {
-		return strlen( $this->field_settings->label ) > 0;
+		return $this->field_settings->has_label();
 	}
 
 	public function is_row_wrapper_required(): bool {

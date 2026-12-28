@@ -22,6 +22,10 @@ class Gallery_Field implements Markup_Field {
 		$this->image_field = $image_field;
 	}
 
+	public function get_field_description(): string {
+		return 'Gallery of images.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Gallery_Template( $this->image_field );
 	}

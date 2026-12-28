@@ -18,6 +18,10 @@ class Date_Picker_Field implements Markup_Field {
 
 	const TIMESTAMP = 'timestamp';
 
+	public function get_field_description(): string {
+		return 'Date chosen in a date picker.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Date_Picker_Template();
 	}

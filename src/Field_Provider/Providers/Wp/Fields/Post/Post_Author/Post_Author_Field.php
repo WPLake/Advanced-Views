@@ -12,6 +12,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Field_Settings_Provider;
 
 final class Post_Author_Field extends User_Field {
+	public function get_field_description(): string {
+		return 'WordPress post author.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Post_Author_Template( $this->link_field );
 	}

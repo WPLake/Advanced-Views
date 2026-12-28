@@ -10,6 +10,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 
 final class Post_Menu_Link_Field extends Link_Field {
+	public function get_field_description(): string {
+		return 'Menu link to the WordPress post.';
+	}
+
 	public function get_variable_provider(): Field_Variable_Provider {
 		return new Post_Menu_Link_Variable();
 	}

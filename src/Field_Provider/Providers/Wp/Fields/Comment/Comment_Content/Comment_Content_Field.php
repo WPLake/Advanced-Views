@@ -17,6 +17,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 final class Comment_Content_Field implements Markup_Field {
 	use Markup_Field_Base;
 
+	public function get_field_description(): string {
+		return 'WordPress comment text.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Comment_Content_Template();
 	}

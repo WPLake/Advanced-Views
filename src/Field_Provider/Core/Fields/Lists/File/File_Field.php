@@ -22,6 +22,10 @@ class File_Field extends List_Field {
 		$this->link_field = $link_field;
 	}
 
+	public function get_field_description(): string {
+		return 'Attached files.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new File_Template( $this->link_field );
 	}

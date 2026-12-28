@@ -35,6 +35,10 @@ final class Pods_Pick_Field implements Markup_Field, Field_Context_Provider {
 		$this->instance_resolver = new Pods_Pick_Instance_Resolver( $select_field, $user_field, $post_object_field, $taxonomy_field, $file_field );
 	}
 
+	public function get_field_description(): string {
+		return 'Related items selected in the field.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Pods_Pick_Template( $this->instance_resolver );
 	}

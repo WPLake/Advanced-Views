@@ -321,6 +321,10 @@ class Field_Settings extends Group {
 		return str_replace( '-', '_', $this->id );
 	}
 
+	public function has_label(): bool {
+		return strlen( $this->label ) > 0;
+	}
+
 	public function get_label_translation(): string {
 		if ( '' !== $this->label &&
 			'' === $this->label_translation ) {

@@ -26,6 +26,10 @@ final class Post_Thumbnail_Field implements Markup_Field {
 		$this->settings_provider = $image_field->get_settings_provider();
 	}
 
+	public function get_field_description(): string {
+		return 'WordPress post featured image.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return $this->template_provider;
 	}

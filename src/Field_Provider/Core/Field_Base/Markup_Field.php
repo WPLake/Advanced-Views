@@ -18,6 +18,11 @@ interface Markup_Field {
 	const LAYOUT_ID = 'layout_id';
 	const LABEL     = 'label';
 
+	/**
+	 * Overview of the field's purpose, a part of the template variables description.
+	 */
+	public function get_field_description(): string;
+
 	public function get_template_provider(): Field_Template_Provider;
 
 	public function get_variable_provider(): Field_Variable_Provider;

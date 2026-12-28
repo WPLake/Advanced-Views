@@ -26,6 +26,10 @@ final class Mb_Image_Field implements Markup_Field {
 		$this->settings_provider = $image_field->get_settings_provider();
 	}
 
+	public function get_field_description(): string {
+		return 'Single image.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return $this->template_provider;
 	}

@@ -15,6 +15,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Field_Sett
 class Map_Field extends Map_Field_Base {
 	const MAP = 'map';
 
+	public function get_field_description(): string {
+		return 'Map location.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Map_Template();
 	}

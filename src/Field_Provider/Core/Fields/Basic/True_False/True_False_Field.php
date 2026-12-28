@@ -18,6 +18,10 @@ class True_False_Field implements Markup_Field {
 
 	const STATE = 'state';
 
+	public function get_field_description(): string {
+		return 'Yes or no toggle.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new True_False_Template();
 	}

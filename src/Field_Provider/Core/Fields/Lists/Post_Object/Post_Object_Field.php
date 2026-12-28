@@ -24,6 +24,10 @@ class Post_Object_Field extends List_Field {
 		$this->link_field = $link_field;
 	}
 
+	public function get_field_description(): string {
+		return 'Posts selected in the field.';
+	}
+
 	public function get_template_provider(): Field_Template_Provider {
 		return new Post_Object_Template( $this->link_field );
 	}

@@ -11,6 +11,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Field_Settings_Provider;
 
 final class Taxonomy_Terms_Field extends Taxonomy_Field {
+	public function get_field_description(): string {
+		return 'Taxonomy terms of the WordPress post.';
+	}
+
 	public function get_variable_provider(): Field_Variable_Provider {
 		return new Taxonomy_Terms_Variable( $this->link_field );
 	}

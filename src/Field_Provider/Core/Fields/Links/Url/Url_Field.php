@@ -10,6 +10,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
 
 class Url_Field extends Link_Field {
+	public function get_field_description(): string {
+		return 'Web address.';
+	}
+
 	public function get_variable_provider(): Field_Variable_Provider {
 		return new Url_Variable();
 	}
