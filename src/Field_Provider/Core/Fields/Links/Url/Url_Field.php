@@ -6,11 +6,11 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Url;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Variable_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
 
 class Url_Field extends Link_Field {
-	public function get_variable_provider(): Variable_Provider {
-		return new Url_Variable_Provider();
+	public function get_variable_provider(): Field_Variable_Provider {
+		return new Url_Variable();
 	}
 }

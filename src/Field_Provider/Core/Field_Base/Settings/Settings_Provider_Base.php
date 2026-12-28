@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Settings of a field without conditional fields, sub fields and front assets.
  */
-class Settings_Provider_Base implements Settings_Provider {
+class Settings_Provider_Base implements Field_Settings_Provider {
 	/**
 	 * @return string[]
 	 */

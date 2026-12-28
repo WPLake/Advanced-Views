@@ -8,10 +8,10 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Context_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Template_Provider;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Variable_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Field_Template_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 
 final class Comment_Author_Name_Link_Field implements Markup_Field {
 	use Markup_Field_Base;
@@ -22,15 +22,15 @@ final class Comment_Author_Name_Link_Field implements Markup_Field {
 		$this->link_field = $link_field;
 	}
 
-	public function get_template_provider(): Template_Provider {
-		return new Comment_Author_Name_Link_Template_Provider( $this->link_field );
+	public function get_template_provider(): Field_Template_Provider {
+		return new Comment_Author_Name_Link_Template( $this->link_field );
 	}
 
-	public function get_variable_provider(): Variable_Provider {
-		return new Comment_Author_Name_Link_Variable_Provider( $this->link_field );
+	public function get_variable_provider(): Field_Variable_Provider {
+		return new Comment_Author_Name_Link_Variable( $this->link_field );
 	}
 
-	public function get_context_provider(): Context_Provider {
+	public function get_context_provider(): Field_Context_Provider {
 		return $this->link_field->get_context_provider();
 	}
 }

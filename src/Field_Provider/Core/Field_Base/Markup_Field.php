@@ -7,10 +7,10 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Context_Provider;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Settings_Provider;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Template_Provider;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Variable_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Context_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Field_Settings_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Field_Template_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 
 interface Markup_Field {
 	const VALUE     = 'value';
@@ -18,11 +18,11 @@ interface Markup_Field {
 	const LAYOUT_ID = 'layout_id';
 	const LABEL     = 'label';
 
-	public function get_template_provider(): Template_Provider;
+	public function get_template_provider(): Field_Template_Provider;
 
-	public function get_variable_provider(): Variable_Provider;
+	public function get_variable_provider(): Field_Variable_Provider;
 
-	public function get_context_provider(): Context_Provider;
+	public function get_context_provider(): Field_Context_Provider;
 
-	public function get_settings_provider(): Settings_Provider;
+	public function get_settings_provider(): Field_Settings_Provider;
 }

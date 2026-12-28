@@ -8,8 +8,8 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field_Base;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Template_Provider;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Settings_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Field_Template_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Field_Settings_Provider;
 
 abstract class List_Field implements Markup_Field {
 	use Markup_Field_Base;
@@ -18,11 +18,11 @@ abstract class List_Field implements Markup_Field {
 	const LOOP_ITEM_NAME    = 'item';
 	const OPTIONS_DELIMITER = 'options_delimiter';
 
-	public function get_template_provider(): Template_Provider {
-		return new List_Template_Provider();
+	public function get_template_provider(): Field_Template_Provider {
+		return new List_Template();
 	}
 
-	public function get_settings_provider(): Settings_Provider {
-		return new List_Settings_Provider();
+	public function get_settings_provider(): Field_Settings_Provider {
+		return new List_Settings();
 	}
 }

@@ -13,14 +13,14 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Post_Object\Post_
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Select\Select_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Taxonomy\Taxonomy_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\User\User_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Context_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Variable_Description;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Template_Provider;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Variable_Provider;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Settings_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Field_Template_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Field_Settings_Provider;
 
-final class Pods_Pick_Field implements Markup_Field, Context_Provider {
+final class Pods_Pick_Field implements Markup_Field, Field_Context_Provider {
 	use Markup_Field_Base;
 
 	private Pods_Pick_Instance_Resolver $instance_resolver;
@@ -35,19 +35,19 @@ final class Pods_Pick_Field implements Markup_Field, Context_Provider {
 		$this->instance_resolver = new Pods_Pick_Instance_Resolver( $select_field, $user_field, $post_object_field, $taxonomy_field, $file_field );
 	}
 
-	public function get_template_provider(): Template_Provider {
-		return new Pods_Pick_Template_Provider( $this->instance_resolver );
+	public function get_template_provider(): Field_Template_Provider {
+		return new Pods_Pick_Template( $this->instance_resolver );
 	}
 
-	public function get_variable_provider(): Variable_Provider {
-		return new Pods_Pick_Variable_Provider( $this->instance_resolver );
+	public function get_variable_provider(): Field_Variable_Provider {
+		return new Pods_Pick_Variable( $this->instance_resolver );
 	}
 
-	public function get_settings_provider(): Settings_Provider {
-		return new Pods_Pick_Settings_Provider( $this->instance_resolver );
+	public function get_settings_provider(): Field_Settings_Provider {
+		return new Pods_Pick_Settings( $this->instance_resolver );
 	}
 
-	public function get_context_provider(): Context_Provider {
+	public function get_context_provider(): Field_Context_Provider {
 		return $this;
 	}
 

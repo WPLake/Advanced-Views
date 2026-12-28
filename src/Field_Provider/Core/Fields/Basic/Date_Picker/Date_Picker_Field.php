@@ -7,10 +7,10 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Date_Picker
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Context_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Template_Provider;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Variable_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Field_Template_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 
 class Date_Picker_Field implements Markup_Field {
 	use Markup_Field_Base;
@@ -18,15 +18,15 @@ class Date_Picker_Field implements Markup_Field {
 
 	const TIMESTAMP = 'timestamp';
 
-	public function get_template_provider(): Template_Provider {
-		return new Date_Picker_Template_Provider();
+	public function get_template_provider(): Field_Template_Provider {
+		return new Date_Picker_Template();
 	}
 
-	public function get_variable_provider(): Variable_Provider {
-		return new Date_Picker_Variable_Provider();
+	public function get_variable_provider(): Field_Variable_Provider {
+		return new Date_Picker_Variable();
 	}
 
-	public function get_context_provider(): Context_Provider {
-		return new Date_Picker_Context_Provider();
+	public function get_context_provider(): Field_Context_Provider {
+		return new Date_Picker_Context();
 	}
 }
