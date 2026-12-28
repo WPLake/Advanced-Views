@@ -24,59 +24,77 @@ final class Template_Context_Provider implements Field_Context_Provider {
 	}
 
 	public function get_ui_context( Layout_Settings $layout_settings ): array {
-		$meta          = $this->get_meta( $layout_settings );
-		$ui_meta       = $this->get_ui_meta();
-		$extended_meta = array_merge( $meta, $ui_meta );
+		$engine_meta   = $this->get_engine_meta( $layout_settings );
+		$engines_meta  = $this->get_available_engines_meta();
+		$variable_meta = $this->get_variable_meta( $layout_settings );
+		$meta          = array_merge( $engine_meta, $engines_meta, $variable_meta );
 
 		// translators: %s: plugin name.
 		$context_template  = __( 'WordPress. %s plugin. Layout: Template field.', 'acf-views' );
 		$plugin_name       = Plugin::get_name();
 		$assistant_context = sprintf( $context_template, $plugin_name );
 
+		$field_description = self::get_field_description();
+
 		return array(
 			'assistant_context'        => $assistant_context,
 			'default_assistant_format' => __( 'Provide the complete updated template first, followed by a brief description of the changes.', 'acf-views' ),
+			'field_description'        => $field_description,
 			'default_template'         => $layout_settings->markup,
 			'custom_template'          => $layout_settings->custom_markup,
-			'meta'                     => $extended_meta,
+			'meta'                     => $meta,
 		);
 	}
 
 	public function get_file_context( Layout_Settings $layout_settings ): array {
+		$engine_meta   = $this->get_engine_meta( $layout_settings );
+		$variable_meta = $this->get_variable_meta( $layout_settings );
+
 		return array(
-			'meta' => $this->get_meta( $layout_settings ),
+			'meta' => array_merge( $engine_meta, $variable_meta ),
 		);
 	}
 
 	/**
 	 * @return array<string,mixed>
 	 */
-	protected function get_meta( Layout_Settings $layout_settings ): array {
+	protected function get_engine_meta( Layout_Settings $layout_settings ): array {
+		return array(
+			'template_type'   => $layout_settings->get_type_label(),
+			'template_engine' => $this->engines_storage->get_versioned_label( $layout_settings->template_engine ),
+		);
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	protected function get_available_engines_meta(): array {
+		$available_engines = $this->engines_storage->get_available_engines();
+
+		return array(
+			'available_engines' => $this->engines_storage->get_versioned_labels( $available_engines ),
+		);
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	protected function get_variable_meta( Layout_Settings $layout_settings ): array {
 		$variables = $layout_settings->is_multiple() ?
 			Multi_Variable_Describer::describe_variables( $layout_settings ) :
 			System_Variable_Describer::describe_system_variables( $layout_settings );
 
 		return array(
-			'template_type'      => $layout_settings->get_type_label(),
-			'template_engine'    => $this->engines_storage->get_versioned_label( $layout_settings->template_engine ),
 			'template_variables' => $this->variable_describer->compose_definitions( $variables ),
 		);
 	}
 
-	/**
-	 * @return array<string,mixed>
-	 */
-	protected function get_ui_meta(): array {
-		$available_engines = $this->engines_storage->get_available_engines();
-
+	protected static function get_field_description(): string {
 		$cpt_sentences         = Layout_Cpt::get_description_sentences();
 		$ui_sentences          = self::get_ui_description_sentences();
 		$description_sentences = array_merge( $cpt_sentences, $ui_sentences );
 
-		return array(
-			'available_engines' => $this->engines_storage->get_versioned_labels( $available_engines ),
-			'field_description' => implode( ' ', $description_sentences ),
-		);
+		return implode( ' ', $description_sentences );
 	}
 
 	/**
