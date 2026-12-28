@@ -16,7 +16,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Storage\Layout_Settings_Sto
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Post\Post_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Template_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Multi\Multi_Variable_Builder;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Single_Variable_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Single\Single_Variable_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_REST_Request;
 

@@ -9,24 +9,24 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Multi\Multi_Variable_Describer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Single_Variable_Describer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Variable_Describer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Single\Single_Variable_Describer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Variable_Definition_Composer;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
 
 final class Template_File_Context implements Field_Context_Provider {
 	private Engines_Storage $engines_storage;
-	private Variable_Describer $variable_describer;
+	private Variable_Definition_Composer $variable_definition_composer;
 	private Multi_Variable_Describer $multi_variable_describer;
 	private Single_Variable_Describer $single_variable_describer;
 
 	public function __construct(
 		Engines_Storage $engines_storage,
-		Variable_Describer $variable_describer,
+		Variable_Definition_Composer $variable_definition_composer,
 		Multi_Variable_Describer $multi_variable_describer,
 		Single_Variable_Describer $single_variable_describer
 	) {
 		$this->engines_storage           = $engines_storage;
-		$this->variable_describer        = $variable_describer;
+		$this->variable_definition_composer        = $variable_definition_composer;
 		$this->multi_variable_describer  = $multi_variable_describer;
 		$this->single_variable_describer = $single_variable_describer;
 	}
@@ -59,7 +59,7 @@ final class Template_File_Context implements Field_Context_Provider {
 			$this->single_variable_describer->describe_variables( $layout_settings );
 
 		return array(
-			'template_variables' => $this->variable_describer->compose_definitions( $variables ),
+			'template_variables' => $this->variable_definition_composer->compose_definitions( $variables ),
 		);
 	}
 }

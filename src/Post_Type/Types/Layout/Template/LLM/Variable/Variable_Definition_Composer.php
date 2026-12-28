@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable
 
 defined( 'ABSPATH' ) || exit;
 
-final class Variable_Describer {
+final class Variable_Definition_Composer {
 	/**
 	 * @param array<string,Variable_Description> $descriptions
 	 *
