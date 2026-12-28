@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
 
 final class Template_Context_Provider implements Field_Context_Provider {
@@ -57,25 +58,29 @@ final class Template_Context_Provider implements Field_Context_Provider {
 	protected function get_ui_meta(): array {
 		$available_engines = $this->engines_storage->get_available_engines();
 
+		$description_sentences = array_merge(
+			Layout_Cpt::get_description_sentences(),
+			$this->get_ui_description_sentences()
+		);
+
 		return array(
 			'available_engines' => $this->engines_storage->get_versioned_labels( $available_engines ),
-			'field_description' => $this->get_ui_description(),
+			'field_description' => implode( ' ', $description_sentences ),
 		);
 	}
 
-	protected function get_ui_description(): string {
-		$sentences = array(
-			__( 'A reusable template that can display data from different sources.', 'acf-views' ),
-			__( 'Users can customize the template and switch between template engines.', 'acf-views' ),
-			__( "Using the plugin's field list is the preferred approach.", 'acf-views' ),
-			__( 'Selected fields are automatically added to the default template, and their values are loaded and formatted by the plugin, which handles format conversions.', 'acf-views' ),
-			__( "If a user reports that a required field isn't available in the plugin's field list, you can apply or recommend from these alternatives:", 'acf-views' ),
-			__( 'call functions directly in the template, if supported by the selected template engine;', 'acf-views' ),
-			__( 'ask to switch to another template engine that supports the required functionality;', 'acf-views' ),
-			__( 'ask to provide and modify the PHP Controller field.', 'acf-views' ),
-			__( 'The last one is particularly useful for complex cases, as it keeps the template clean and avoids overloading it with data-processing logic.', 'acf-views' ),
+	/**
+	 * @return string[]
+	 */
+	protected function get_ui_description_sentences(): array {
+		return array(
+			__( 'Users can create Layouts of different types, nest one Layout inside another, customize layout templates, and switch between template engines on a per-Layout basis.', 'acf-views' ),
+			__( "Adding template fields through the plugin's field list is the recommended approach.", 'acf-views' ),
+			__( 'Selected fields are automatically added to the default template, while their values are loaded and formatted by the plugin, which handles the necessary database-to-template value conversions.', 'acf-views' ),
+			__( "If a user reports that a required field is missing from the plugin's field list, consider the following alternatives:", 'acf-views' ),
+			__( '1. Call functions directly in the template, if supported by the selected template engine.', 'acf-views' ),
+			__( '2. Ask to switch to another template engine that supports the required functionality.', 'acf-views' ),
+			__( '3. Ask to provide and modify the PHP Controller field. This approach is particularly useful for complex cases, as it keeps the template clean and prevents it from becoming overloaded with data-processing logic.', 'acf-views' ),
 		);
-
-		return implode( ' ', $sentences );
 	}
 }

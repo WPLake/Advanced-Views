@@ -21,16 +21,28 @@ class Layout_Cpt extends Cpt {
 		parent::__construct( $plugin_cpt, $settings_storage, $html_renderer );
 	}
 
+	/**
+	 * @return string[]
+	 */
+	public static function get_description_sentences(): array {
+		return array(
+			__( 'Layout is a reusable template that can display data from different sources, specified by shortcode arguments.', 'acf-views' ),
+			__( 'If no shortcode arguments are provided, the Layout uses the context item(s).', 'acf-views' ),
+		);
+	}
+
 	public function add_cpt(): void {
 		$plural_name = $this->plugin_cpt->labels()->plural_name();
 
 		$line_break = tag( 'br' );
+		$tags       = array();
 
-		$tags = array(
-			__( 'Layout is a reusable template that can display data from different sources, specified by shortcode arguments.', 'acf-views' ),
-			$line_break,
-			__( 'If no shortcode arguments are provided, the Layout uses the context item(s).', 'acf-views' ),
-		);
+		foreach ( self::get_description_sentences() as $sentence ) {
+			array_push( $tags, $line_break, $sentence );
+		}
+
+		// drop the leading break.
+		array_shift( $tags );
 
 		$description  = $this->html_renderer->render_html( ...$tags );
 		$description .= $this->get_storage_label();
