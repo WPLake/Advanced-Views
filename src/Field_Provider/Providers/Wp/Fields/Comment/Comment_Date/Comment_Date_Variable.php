@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\C
 
 defined( 'ABSPATH' ) || exit;
 
-use WP_Comment;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Text_Value_Resolver;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Wp_Object\Wp_Object_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
@@ -14,6 +14,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 
 final class Comment_Date_Variable implements Field_Variable_Provider {
 	use Wp_Object_Loader;
+	use Text_Value_Resolver;
 
 	/**
 	 * @return array<string, mixed>
@@ -31,7 +32,9 @@ final class Comment_Date_Variable implements Field_Variable_Provider {
 		$comment = self::get_comment( $value );
 
 		if ( is_object( $comment ) ) {
-			$args[ Markup_Field::VALUE ] = self::get_date_value( $comment, $args[ Markup_Field::VALUE ] );
+			$date = get_comment_date( '', $comment );
+
+			$args[ Markup_Field::VALUE ] = self::resolve_text_value( $date, $args[ Markup_Field::VALUE ] );
 		}
 
 		return $args;
@@ -44,19 +47,5 @@ final class Comment_Date_Variable implements Field_Variable_Provider {
 		return array(
 			Markup_Field::VALUE => '2000-01-01',
 		);
-	}
-
-	/**
-	 * @param mixed $default_value
-	 *
-	 * @return mixed
-	 */
-	protected static function get_date_value( WP_Comment $comment, $default_value ) {
-		$date      = get_comment_date( '', $comment );
-		$is_filled = strlen( $date ) > 0;
-
-		return $is_filled ?
-			$date :
-			$default_value;
 	}
 }

@@ -33,7 +33,7 @@ final class Post_Comments_Context implements Field_Context_Provider {
 				->description( 'Approved comments of the post.' )
 				->nested( $comment_variables ),
 			Markup_Field::VIEW_ID   => Variable_Description::string()
-				->description( 'ID of the Layout displaying the items.' ),
+				->description( 'Deprecated alias of layout_id.' ),
 			Markup_Field::LAYOUT_ID => Variable_Description::string()
 				->description( 'ID of the Layout displaying the items.' ),
 		);

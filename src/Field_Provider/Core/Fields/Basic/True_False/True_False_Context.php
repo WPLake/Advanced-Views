@@ -20,7 +20,7 @@ final class True_False_Context implements Field_Context_Provider {
 			Markup_Field::VALUE => Variable_Description::bool()
 				->description( 'Whether the field is checked.' ),
 			True_False_Field::STATE => Variable_Description::string()
-				->description( 'checked or unchecked.' ),
+				->description( 'Either checked or unchecked.' ),
 		);
 	}
 }

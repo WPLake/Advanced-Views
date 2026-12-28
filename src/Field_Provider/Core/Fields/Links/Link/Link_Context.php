@@ -20,11 +20,11 @@ final class Link_Context implements Field_Context_Provider {
 			Markup_Field::VALUE => Variable_Description::string()
 				->description( 'URL of the link. Empty when there is no link.' ),
 			Link_Field::TARGET => Variable_Description::string()
-				->description( 'Value of the target attribute: _self or _blank.' ),
+				->description( 'Target attribute: _self or _blank.' ),
 			Link_Field::TITLE => Variable_Description::string()
-				->description( 'Title of the link.' ),
+				->description( 'Link title, shown as the text when linkLabel is empty.' ),
 			Link_Field::LINK_LABEL => Variable_Description::string()
-				->description( 'Custom link label from the field settings.' ),
+				->description( 'Link text from the field settings, replaces the title when set.' ),
 		);
 	}
 }

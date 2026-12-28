@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Acf\Fields\Page_Lin
 
 defined( 'ABSPATH' ) || exit;
 
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 use WP_Post;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
@@ -23,7 +24,7 @@ final class Page_Link_Variable extends List_Variable {
 	 */
 	protected function get_item_template_args( Raw_Field_Value $field_value ): array {
 		$value     = $field_value->get_value();
-		$id_or_url = self::get_id_or_url( $value );
+		$id_or_url = string( $value );
 		$post_info = self::get_post_info( $id_or_url );
 
 		$field_value->set_value( $post_info );
@@ -40,17 +41,6 @@ final class Page_Link_Variable extends List_Variable {
 		return $this->link_field
 			->get_variable_provider()
 			->get_validation_template_variables( $field_value );
-	}
-
-	/**
-	 * @param mixed $value
-	 */
-	protected static function get_id_or_url( $value ): string {
-		$is_scalar = is_string( $value ) || is_numeric( $value );
-
-		return $is_scalar ?
-			(string) $value :
-			'';
 	}
 
 	/**

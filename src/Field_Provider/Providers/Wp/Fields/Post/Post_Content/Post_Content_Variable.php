@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Text_Value_Resolver;
 use WP_Post;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Wp_Object\Wp_Object_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
@@ -14,6 +15,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 
 final class Post_Content_Variable implements Field_Variable_Provider {
 	use Wp_Object_Loader;
+	use Text_Value_Resolver;
 
 	/**
 	 * @return array<string, mixed>
@@ -55,11 +57,8 @@ final class Post_Content_Variable implements Field_Variable_Provider {
 		// to avoid double escaping.
 		$content = html_entity_decode( $post->post_content, ENT_QUOTES );
 		// renders shortcodes and ACF Gutenberg blocks.
-		$content   = apply_filters( 'the_content', $content );
-		$is_filled = strlen( $content ) > 0;
+		$content = apply_filters( 'the_content', $content );
 
-		return $is_filled ?
-			$content :
-			$default_value;
+		return self::resolve_text_value( $content, $default_value );
 	}
 }

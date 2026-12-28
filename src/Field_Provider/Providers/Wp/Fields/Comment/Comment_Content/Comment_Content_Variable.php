@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\C
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Text_Value_Resolver;
 use WP_Comment;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Wp_Object\Wp_Object_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
@@ -14,6 +15,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 
 final class Comment_Content_Variable implements Field_Variable_Provider {
 	use Wp_Object_Loader;
+	use Text_Value_Resolver;
 
 	/**
 	 * @return array<string, mixed>
@@ -52,14 +54,9 @@ final class Comment_Content_Variable implements Field_Variable_Provider {
 	 * @return mixed
 	 */
 	protected static function get_content_value( WP_Comment $comment, $default_value ) {
-		$content   = $comment->comment_content;
-		$is_filled = strlen( $content ) > 0;
-
 		// 1. avoid double encoding
 		// 2. do not use get_comment_text() because it adds 'In reply to' text
-		$value = $is_filled ?
-			html_entity_decode( $content, ENT_QUOTES ) :
-			$default_value;
+		$value = self::resolve_decoded_value( $comment->comment_content, $default_value );
 
 		// replace new lines with <br>.
 		return str_replace(

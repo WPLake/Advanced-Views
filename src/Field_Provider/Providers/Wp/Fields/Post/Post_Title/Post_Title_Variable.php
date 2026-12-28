@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post
 
 defined( 'ABSPATH' ) || exit;
 
-use WP_Post;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Text_Value_Resolver;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Wp_Object\Wp_Object_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
@@ -14,6 +14,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 
 final class Post_Title_Variable implements Field_Variable_Provider {
 	use Wp_Object_Loader;
+	use Text_Value_Resolver;
 
 	/**
 	 * @return array<string, mixed>
@@ -31,7 +32,9 @@ final class Post_Title_Variable implements Field_Variable_Provider {
 		$post  = self::get_post( $value );
 
 		if ( is_object( $post ) ) {
-			$args[ Markup_Field::VALUE ] = self::get_title_value( $post, $args[ Markup_Field::VALUE ] );
+			$title = get_the_title( $post );
+
+			$args[ Markup_Field::VALUE ] = self::resolve_decoded_value( $title, $args[ Markup_Field::VALUE ] );
 		}
 
 		return $args;
@@ -44,20 +47,5 @@ final class Post_Title_Variable implements Field_Variable_Provider {
 		return array(
 			Markup_Field::VALUE => 'title',
 		);
-	}
-
-	/**
-	 * @param mixed $default_value
-	 *
-	 * @return mixed
-	 */
-	protected static function get_title_value( WP_Post $post, $default_value ) {
-		$title     = get_the_title( $post );
-		$is_filled = strlen( $title ) > 0;
-
-		// decode to avoid double encoding in Twig.
-		return $is_filled ?
-			html_entity_decode( $title, ENT_QUOTES ) :
-			$default_value;
 	}
 }

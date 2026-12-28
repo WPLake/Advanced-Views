@@ -44,7 +44,7 @@ final class System_Variable_Describer {
 
 		if ( $is_single ) {
 			$system_keys['object_id'] = Variable_Description::string()
-				->description( 'ID of the object.' );
+				->description( 'ID of the displayed post, term, user, etc.' );
 		}
 
 		return $system_keys;

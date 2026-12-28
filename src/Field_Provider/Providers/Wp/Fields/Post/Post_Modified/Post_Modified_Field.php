@@ -28,7 +28,7 @@ final class Post_Modified_Field implements Markup_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		return new Value_Context(
 			Variable_Description::string()
-				->description( 'Formatted modification date of the post.' )
+				->description( "Last modification date in the site's date format." )
 		);
 	}
 }

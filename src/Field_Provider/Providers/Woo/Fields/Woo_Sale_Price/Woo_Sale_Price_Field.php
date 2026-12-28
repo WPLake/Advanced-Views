@@ -28,7 +28,7 @@ final class Woo_Sale_Price_Field implements Markup_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		return new Value_Context(
 			Variable_Description::string()
-				->description( 'Sale price of the product.' )
+				->description( 'Discounted price without currency symbol, empty when not set.' )
 		);
 	}
 }

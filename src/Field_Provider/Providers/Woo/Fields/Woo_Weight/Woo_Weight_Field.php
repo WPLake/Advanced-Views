@@ -28,7 +28,7 @@ final class Woo_Weight_Field implements Markup_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		return new Value_Context(
 			Variable_Description::string()
-				->description( 'Product weight.' )
+				->description( "Weight in the store's weight unit." )
 		);
 	}
 }

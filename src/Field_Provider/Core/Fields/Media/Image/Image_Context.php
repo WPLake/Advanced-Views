@@ -33,13 +33,13 @@ final class Image_Context implements Field_Context_Provider {
 			Image_Variable::DESCRIPTION => Variable_Description::string()
 				->description( 'Description.' ),
 			Image_Variable::SRCSET      => Variable_Description::string()
-				->description( 'Value of the srcset attribute.' ),
+				->description( 'Responsive image candidates, empty when only one size is available.' ),
 			Image_Variable::SIZES       => Variable_Description::string()
-				->description( 'Value of the sizes attribute.' ),
+				->description( 'Display widths matching srcset.' ),
 			Image_Variable::DECODING    => Variable_Description::string()
-				->description( 'Value of the decoding attribute.' ),
+				->description( 'Decoding attribute, async by default.' ),
 			Image_Variable::LOADING     => Variable_Description::string()
-				->description( 'Value of the loading attribute.' ),
+				->description( 'Loading attribute, lazy by default.' ),
 			Image_Field_Type::FULL_SIZE   => Variable_Description::string()
 				->description( 'URL of the full size image.' ),
 			Image_Variable::SVG_CONTENT => Variable_Description::string()

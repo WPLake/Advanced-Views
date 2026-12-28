@@ -28,7 +28,7 @@ final class Post_Date_Field implements Markup_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		return new Value_Context(
 			Variable_Description::string()
-				->description( 'Formatted publication date of the post.' )
+				->description( "Publication date in the site's date format." )
 		);
 	}
 }

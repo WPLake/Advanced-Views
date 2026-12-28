@@ -30,19 +30,19 @@ class Select_Field extends List_Field {
 		return new List_Context(
 			array(
 				self::TITLE => Variable_Description::string()
-					->description( 'Label of the choice.' ),
+					->description( 'Choice label.' ),
 				self::VALUE => Variable_Description::string()
-					->description( 'Value of the choice.' ),
+					->description( 'Stored choice key.' ),
 			),
 			array(
 				self::TITLE => Variable_Description::string()
-					->description( 'Label of the choice.' ),
+					->description( 'Choice label.' ),
 				self::VALUE => Variable_Description::string()
-					->description( 'Value of the choice.' ),
+					->description( 'Stored choice key.' ),
 			),
 			array(
 				self::CHOICES => Variable_Description::object()
-					->description( 'All the choices of the field: value => label.' ),
+					->description( 'All choices of the field: value => label.' ),
 			)
 		);
 	}

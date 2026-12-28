@@ -43,11 +43,11 @@ class Taxonomy_Field extends List_Field {
 				self::VALUE => Variable_Description::string()
 					->description( 'URL of the item.' ),
 				Link_Field::TARGET => Variable_Description::string()
-					->description( 'Value of the target attribute: _self or _blank.' ),
+					->description( 'Target attribute: _self or _blank.' ),
 				Link_Field::TITLE => Variable_Description::string()
 					->description( 'Title of the item.' ),
 				Link_Field::LINK_LABEL => Variable_Description::string()
-					->description( 'Custom link label from the field settings.' ),
+					->description( 'Link text from the field settings, replaces the title when set.' ),
 				self::PARENT_ID => Variable_Description::int()
 					->description( 'ID of the parent term.' ),
 			),
@@ -59,7 +59,7 @@ class Taxonomy_Field extends List_Field {
 			),
 			array(
 				self::VIEW_ID => Variable_Description::string()
-					->description( 'ID of the Layout displaying the items.' ),
+					->description( 'Deprecated alias of layout_id.' ),
 				self::LAYOUT_ID => Variable_Description::string()
 					->description( 'ID of the Layout displaying the items.' ),
 			)

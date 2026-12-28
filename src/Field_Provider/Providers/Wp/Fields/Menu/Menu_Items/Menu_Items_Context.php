@@ -50,7 +50,7 @@ final class Menu_Items_Context implements Field_Context_Provider {
 				->description( 'Top level menu items.' )
 				->nested( $item ),
 			Markup_Field::VIEW_ID   => Variable_Description::string()
-				->description( 'ID of the Layout displaying the items.' ),
+				->description( 'Deprecated alias of layout_id.' ),
 			Markup_Field::LAYOUT_ID => Variable_Description::string()
 				->description( 'ID of the Layout displaying the items.' ),
 		);

@@ -28,7 +28,7 @@ final class Comment_Date_Field implements Markup_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		return new Value_Context(
 			Variable_Description::string()
-				->description( 'Formatted date of the comment.' )
+				->description( "Comment date in the site's date format." )
 		);
 	}
 }

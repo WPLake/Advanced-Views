@@ -161,4 +161,24 @@ abstract class List_Variable implements Field_Variable_Provider {
 			$value :
 			'';
 	}
+
+	/**
+	 * @param array<string, mixed> $variables
+	 *
+	 * @return array<string, mixed>
+	 */
+	protected static function merge_layout_id( array $variables, Raw_Field_Value $field_value ): array {
+		$layout_id = $field_value
+			->get_context()
+			->get_field_settings()
+			->get_short_unique_acf_view_id();
+
+		return array_merge(
+			$variables,
+			array(
+				Markup_Field::VIEW_ID   => $layout_id,
+				Markup_Field::LAYOUT_ID => $layout_id,
+			)
+		);
+	}
 }

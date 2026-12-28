@@ -24,40 +24,18 @@ final class Post_Object_Variable extends List_Variable {
 	 * @return array<string, mixed>
 	 */
 	public function get_template_variables( Raw_Field_Value $field_value ): array {
-		$layout_id = $field_value
-			->get_context()
-			->get_field_settings()
-			->get_short_unique_acf_view_id();
-
 		$parent_variables = parent::get_template_variables( $field_value );
 
-		return array_merge(
-			$parent_variables,
-			array(
-				Markup_Field::VIEW_ID   => $layout_id,
-				Markup_Field::LAYOUT_ID => $layout_id,
-			)
-		);
+		return self::merge_layout_id( $parent_variables, $field_value );
 	}
 
 	/**
 	 * @return array<string, mixed>
 	 */
 	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$layout_id = $field_value
-			->get_context()
-			->get_field_settings()
-			->get_short_unique_acf_view_id();
-
 		$parent_variables = parent::get_validation_template_variables( $field_value );
 
-		return array_merge(
-			$parent_variables,
-			array(
-				Markup_Field::VIEW_ID   => $layout_id,
-				Markup_Field::LAYOUT_ID => $layout_id,
-			)
-		);
+		return self::merge_layout_id( $parent_variables, $field_value );
 	}
 
 	/**

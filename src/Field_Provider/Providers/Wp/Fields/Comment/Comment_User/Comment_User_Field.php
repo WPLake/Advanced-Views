@@ -28,7 +28,7 @@ final class Comment_User_Field implements Markup_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		return new Value_Context(
 			Variable_Description::int()
-				->description( 'ID of the user who left the comment.' )
+				->description( "ID of the user with the author's email, empty for guests." )
 		);
 	}
 }

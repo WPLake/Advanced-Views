@@ -28,7 +28,7 @@ final class Woo_Stock_Quantity_Field implements Markup_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		return new Value_Context(
 			Variable_Description::string()
-				->description( 'Stock quantity of the product.' )
+				->description( 'Units in stock, empty when stock is not managed.' )
 		);
 	}
 }

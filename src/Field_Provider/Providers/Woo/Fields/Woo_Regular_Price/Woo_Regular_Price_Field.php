@@ -28,7 +28,7 @@ final class Woo_Regular_Price_Field implements Markup_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		return new Value_Context(
 			Variable_Description::string()
-				->description( 'Regular price of the product.' )
+				->description( 'Price outside of sales, without currency symbol.' )
 		);
 	}
 }

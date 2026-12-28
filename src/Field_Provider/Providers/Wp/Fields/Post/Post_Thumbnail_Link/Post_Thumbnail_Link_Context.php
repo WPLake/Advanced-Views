@@ -24,7 +24,7 @@ final class Post_Thumbnail_Link_Context implements Field_Context_Provider {
 	public function describe_template_variables( Field_Context $field_context ): array {
 		$link_variables = array(
 			Link_Field::TARGET => Variable_Description::string()
-				->description( 'Value of the target attribute: _self or _blank.' ),
+				->description( 'Target attribute: _self or _blank.' ),
 			Post_Thumbnail_Link_Field::HREF => Variable_Description::string()
 				->description( 'Permalink of the post.' ),
 		);

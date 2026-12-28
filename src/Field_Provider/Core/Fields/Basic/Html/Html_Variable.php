@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Html;
 
 defined( 'ABSPATH' ) || exit;
 
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
@@ -58,17 +59,14 @@ final class Html_Variable implements Field_Variable_Provider {
 			$field_value->get_formatted_value() :
 			$field_value->get_value();
 
-		$is_text = is_string( $value ) || is_numeric( $value );
-		$value   = $is_text ?
-			(string) $value :
-			'';
+		$text = string( $value );
 
 		return $this->is_with_replace_new_line_to_br ?
 			str_replace(
 				"\n",
 				'<br/>',
-				$value
+				$text
 			) :
-			$value;
+			$text;
 	}
 }
