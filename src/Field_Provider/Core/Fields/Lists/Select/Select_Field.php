@@ -13,14 +13,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Field_Temp
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\List\List_Field;
 
-class Select_Field extends List_Field {
+final class Select_Field extends List_Field {
 	const LOOP_ITEM_NAME = 'choice_item';
 	const TITLE          = 'title';
 	const CHOICES        = 'choices';
-
-	public function get_field_description(): string {
-		return 'Choices selected from a predefined list.';
-	}
 
 	public function get_template_provider(): Field_Template_Provider {
 		return new Select_Template();
@@ -31,17 +27,21 @@ class Select_Field extends List_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
+		$item_variables   = array(
+			self::TITLE => Variable_Description::string()
+				->description( 'Choice label.' ),
+			self::VALUE => Variable_Description::string()
+				->description( 'Stored choice key.' ),
+		);
+		$common_variables = array(
+			self::CHOICES => Variable_Description::object()
+				->description( 'All choices of the field: value => label.' ),
+		);
+
 		return new List_Context(
-			array(
-				self::TITLE => Variable_Description::string()
-					->description( 'Choice label.' ),
-				self::VALUE => Variable_Description::string()
-					->description( 'Stored choice key.' ),
-			),
-			array(
-				self::CHOICES => Variable_Description::object()
-					->description( 'All choices of the field: value => label.' ),
-			)
+			'Choices selected from a predefined list.',
+			$item_variables,
+			$common_variables
 		);
 	}
 }

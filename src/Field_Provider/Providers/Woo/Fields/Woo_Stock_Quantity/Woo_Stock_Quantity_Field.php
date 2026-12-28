@@ -17,10 +17,6 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 final class Woo_Stock_Quantity_Field implements Markup_Field {
 	use Markup_Field_Base;
 
-	public function get_field_description(): string {
-		return 'WooCommerce product stock quantity.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Woo_Stock_Quantity_Template();
 	}
@@ -30,9 +26,9 @@ final class Woo_Stock_Quantity_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Value_Context(
-			Variable_Description::string()
-				->description( 'Units in stock, empty when stock is not managed.' )
-		);
+		$value_description = Variable_Description::string()
+			->description( 'Units in stock, empty when stock is not managed.' );
+
+		return new Value_Context( 'WooCommerce product stock quantity.', $value_description );
 	}
 }

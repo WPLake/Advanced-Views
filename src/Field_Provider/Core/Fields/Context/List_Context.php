@@ -13,6 +13,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Varia
 defined( 'ABSPATH' ) || exit;
 
 final class List_Context implements Field_Context_Provider {
+	private string $description;
 	/**
 	 * @var array<string,Variable_Description>
 	 */
@@ -32,37 +33,60 @@ final class List_Context implements Field_Context_Provider {
 	 * @param array<string,Variable_Description>|null $external_item_variables Used when an external Layout displays
 	 *                                                                          the item, for fields supporting it
 	 */
-	public function __construct( array $item_variables, array $common_variables = array(), ?array $external_item_variables = null ) {
+	public function __construct( string $description, array $item_variables, array $common_variables = array(), ?array $external_item_variables = null ) {
+		$this->description             = $description;
 		$this->item_variables          = $item_variables;
 		$this->common_variables        = $common_variables;
 		$this->external_item_variables = $external_item_variables ?? $item_variables;
 	}
 
-	/**
-	 * @return array<string,Variable_Description>
-	 */
-	public function describe_template_variables( Field_Context $field_context ): array {
+	public function describe_template_variable( Field_Context $field_context ): Variable_Description {
 		$item_variables = $field_context->get_field_settings()->has_external_layout() ?
 			$this->external_item_variables :
 			$this->item_variables;
+		$is_multiple    = $field_context->get_field_meta()->is_multiple();
 
-		if ( $field_context->get_field_meta()->is_multiple() ) {
-			$list_variables = array(
-				Markup_Field::VALUE           => Variable_Description::list()
-					->description( 'Selected items.' )
-					->nested( $item_variables ),
-				List_Field::OPTIONS_DELIMITER => Variable_Description::string()
-					->description( 'Delimiter to print between the items.' ),
-			);
+		$variables = $is_multiple ?
+			$this->get_multiple_variables( $item_variables ) :
+			$this->get_single_variables( $item_variables );
 
-			return array_merge( $list_variables, $this->common_variables );
-		}
+		return Variable_Description::object()
+			->description( $this->description )
+			->nested( $variables );
+	}
 
+	/**
+	 * @param array<string,Variable_Description> $item_variables
+	 *
+	 * @return array<string,Variable_Description>
+	 */
+	protected function get_multiple_variables( array $item_variables ): array {
+		$list_variables = array(
+			Markup_Field::VALUE           => Variable_Description::list()
+				->description( 'Selected items.' )
+				->nested( $item_variables ),
+			List_Field::OPTIONS_DELIMITER => Variable_Description::string()
+				->description( 'Delimiter to print between the items.' ),
+		);
+
+		return array_merge( $list_variables, $this->common_variables );
+	}
+
+	/**
+	 * @param array<string,Variable_Description> $item_variables
+	 *
+	 * @return array<string,Variable_Description>
+	 */
+	protected function get_single_variables( array $item_variables ): array {
 		$value_variables = array(
 			Markup_Field::VALUE => Variable_Description::list()
 				->description( 'Empty list when nothing is selected.' ),
 		);
 
-		return array_merge( $value_variables, $item_variables, $this->common_variables );
+		return array_merge(
+			$value_variables,
+			$item_variables,
+			$this->common_variables
+		);
 	}
 }

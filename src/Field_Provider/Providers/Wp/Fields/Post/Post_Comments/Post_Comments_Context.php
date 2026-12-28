@@ -12,21 +12,38 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Varia
 defined( 'ABSPATH' ) || exit;
 
 final class Post_Comments_Context implements Field_Context_Provider {
+	public function describe_template_variable( Field_Context $field_context ): Variable_Description {
+		$variables = self::get_nested_variables( $field_context );
+
+		return Variable_Description::object()
+			->description( 'Comments of the WordPress post.' )
+			->nested( $variables );
+	}
+
 	/**
 	 * @return array<string,Variable_Description>
 	 */
-	public function describe_template_variables( Field_Context $field_context ): array {
-		$comment_variables = $field_context->get_field_settings()->has_external_layout() ?
-			array(
+	protected static function get_comment_variables( Field_Context $field_context ): array {
+		if ( $field_context->get_field_settings()->has_external_layout() ) {
+			return array(
 				Post_Comments_Field::COMMENT_ID => Variable_Description::string()
 					->description( 'Comment ID.' ),
-			) :
-			array(
-				Post_Comments_Field::AUTHOR_NAME => Variable_Description::string()
-					->description( 'Name of the comment author.' ),
-				Post_Comments_Field::CONTENT => Variable_Description::string()
-					->description( 'Text of the comment.' ),
 			);
+		}
+
+		return array(
+			Post_Comments_Field::AUTHOR_NAME => Variable_Description::string()
+				->description( 'Name of the comment author.' ),
+			Post_Comments_Field::CONTENT => Variable_Description::string()
+				->description( 'Text of the comment.' ),
+		);
+	}
+
+	/**
+	 * @return array<string,Variable_Description>
+	 */
+	protected static function get_nested_variables( Field_Context $field_context ): array {
+		$comment_variables = self::get_comment_variables( $field_context );
 
 		return array(
 			Markup_Field::VALUE     => Variable_Description::list()

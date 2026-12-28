@@ -18,10 +18,6 @@ final class Post_Attachment_Video implements Markup_Field {
 
 	const MIME_TYPE = 'mime_type';
 
-	public function get_field_description(): string {
-		return 'Video of the WordPress attachment.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Post_Attachment_Video_Template();
 	}

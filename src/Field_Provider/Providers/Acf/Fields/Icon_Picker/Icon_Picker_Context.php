@@ -18,17 +18,28 @@ final class Icon_Picker_Context implements Field_Context_Provider {
 		$this->image_provider = $image_provider;
 	}
 
+	public function describe_template_variable( Field_Context $field_context ): Variable_Description {
+		$variables = $this->get_nested_variables( $field_context );
+
+		return Variable_Description::object()
+			->description( 'Icon chosen in an icon picker.' )
+			->nested( $variables );
+	}
+
 	/**
 	 * @return array<string,Variable_Description>
 	 */
-	public function describe_template_variables( Field_Context $field_context ): array {
-		$variables = array(
+	protected function get_nested_variables( Field_Context $field_context ): array {
+		$image           = $this->image_provider->describe_template_variable( $field_context );
+		$image_variables = $image->nested ?? array();
+
+		$icon_variables = array(
 			Icon_Picker_Field::TYPE => Variable_Description::string()
 				->description( 'Icon source: dashicons, url or media_library.' ),
 			Markup_Field::VALUE => Variable_Description::string()
 				->description( 'Dashicon name or image URL. The other image keys are set for media_library only.' ),
 		);
 
-		return array_merge( $this->image_provider->describe_template_variables( $field_context ), $variables );
+		return array_merge( $image_variables, $icon_variables );
 	}
 }

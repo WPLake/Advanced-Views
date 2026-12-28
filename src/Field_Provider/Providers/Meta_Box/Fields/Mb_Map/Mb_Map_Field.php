@@ -18,10 +18,6 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Field_Sett
 final class Mb_Map_Field implements Markup_Field {
 	use Markup_Field_Base;
 
-	public function get_field_description(): string {
-		return 'Map location.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Mb_Map_Template();
 	}
@@ -35,9 +31,9 @@ final class Mb_Map_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Value_Context(
-			Variable_Description::string()
-				->description( 'HTML of the map.' )
-		);
+		$value_description = Variable_Description::string()
+			->description( 'HTML of the map.' );
+
+		return new Value_Context( 'Map location.', $value_description );
 	}
 }

@@ -26,10 +26,6 @@ final class Pods_Upload_Field implements Markup_Field, Field_Context_Provider {
 		$this->instance_resolver = new Pods_Upload_Instance_Resolver( $image_field, $file_field, $gallery_field );
 	}
 
-	public function get_field_description(): string {
-		return 'Uploaded files.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Pods_Upload_Template( $this->instance_resolver );
 	}
@@ -46,14 +42,12 @@ final class Pods_Upload_Field implements Markup_Field, Field_Context_Provider {
 		return $this;
 	}
 
-	/**
-	 * @return array<string,Variable_Description>
-	 */
-	public function describe_template_variables( Field_Context $field_context ): array {
+	public function describe_template_variable( Field_Context $field_context ): Variable_Description {
 		$field_meta = $field_context->get_field_meta();
 
 		return $this->instance_resolver->get_field_instance( $field_meta )
 			->get_context_provider()
-			->describe_template_variables( $field_context );
+			->describe_template_variable( $field_context )
+			->description( 'Uploaded files.' );
 	}
 }

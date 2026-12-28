@@ -25,10 +25,6 @@ class Taxonomy_Field extends List_Field {
 		$this->link_field = $link_field;
 	}
 
-	public function get_field_description(): string {
-		return 'Taxonomy terms selected in the field.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Taxonomy_Template( $this->link_field );
 	}
@@ -42,31 +38,40 @@ class Taxonomy_Field extends List_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
+		return $this->create_context_provider( 'Taxonomy terms selected in the field.' );
+	}
+
+	protected function create_context_provider( string $description ): List_Context {
+		$item_variables          = array(
+			self::VALUE => Variable_Description::string()
+				->description( 'URL of the item.' ),
+			Link_Field::TARGET => Variable_Description::string()
+				->description( 'Target attribute: _self or _blank.' ),
+			Link_Field::TITLE => Variable_Description::string()
+				->description( 'Title of the item.' ),
+			Link_Field::LINK_LABEL => Variable_Description::string()
+				->description( 'Link text from the field settings, replaces the title when set.' ),
+			self::PARENT_ID => Variable_Description::int()
+				->description( 'ID of the parent term.' ),
+		);
+		$common_variables        = array(
+			self::VIEW_ID => Variable_Description::string()
+				->description( 'Deprecated alias of layout_id.' ),
+			self::LAYOUT_ID => Variable_Description::string()
+				->description( 'ID of the Layout displaying the items.' ),
+		);
+		$external_item_variables = array(
+			self::VALUE => Variable_Description::int()
+				->description( 'Term ID.' ),
+			self::PARENT_ID => Variable_Description::int()
+				->description( 'ID of the parent term.' ),
+		);
+
 		return new List_Context(
-			array(
-				self::VALUE => Variable_Description::string()
-					->description( 'URL of the item.' ),
-				Link_Field::TARGET => Variable_Description::string()
-					->description( 'Target attribute: _self or _blank.' ),
-				Link_Field::TITLE => Variable_Description::string()
-					->description( 'Title of the item.' ),
-				Link_Field::LINK_LABEL => Variable_Description::string()
-					->description( 'Link text from the field settings, replaces the title when set.' ),
-				self::PARENT_ID => Variable_Description::int()
-					->description( 'ID of the parent term.' ),
-			),
-			array(
-				self::VIEW_ID => Variable_Description::string()
-					->description( 'Deprecated alias of layout_id.' ),
-				self::LAYOUT_ID => Variable_Description::string()
-					->description( 'ID of the Layout displaying the items.' ),
-			),
-			array(
-				self::VALUE => Variable_Description::int()
-					->description( 'Term ID.' ),
-				self::PARENT_ID => Variable_Description::int()
-					->description( 'ID of the parent term.' ),
-			)
+			$description,
+			$item_variables,
+			$common_variables,
+			$external_item_variables
 		);
 	}
 }

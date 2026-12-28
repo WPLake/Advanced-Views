@@ -17,10 +17,6 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 final class Comment_User_Field implements Markup_Field {
 	use Markup_Field_Base;
 
-	public function get_field_description(): string {
-		return 'User who wrote the WordPress comment.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Comment_User_Template();
 	}
@@ -30,9 +26,9 @@ final class Comment_User_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Value_Context(
-			Variable_Description::int()
-				->description( "ID of the user with the author's email, empty for guests." )
-		);
+		$value_description = Variable_Description::int()
+			->description( "ID of the user with the author's email, empty for guests." );
+
+		return new Value_Context( 'User who wrote the WordPress comment.', $value_description );
 	}
 }

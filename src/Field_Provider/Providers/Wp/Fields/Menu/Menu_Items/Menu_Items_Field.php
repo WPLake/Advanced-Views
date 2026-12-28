@@ -28,10 +28,6 @@ final class Menu_Items_Field implements Markup_Field {
 		$this->link_field = $link_field;
 	}
 
-	public function get_field_description(): string {
-		return 'Items of a WordPress menu.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Menu_Items_Template( $this->link_field );
 	}
@@ -45,6 +41,8 @@ final class Menu_Items_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Menu_Items_Context( $this->link_field->get_context_provider() );
+		$link_provider = $this->link_field->get_context_provider();
+
+		return new Menu_Items_Context( $link_provider );
 	}
 }

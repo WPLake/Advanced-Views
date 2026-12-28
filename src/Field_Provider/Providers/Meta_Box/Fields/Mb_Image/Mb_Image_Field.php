@@ -20,14 +20,12 @@ final class Mb_Image_Field implements Markup_Field {
 	private Field_Settings_Provider $settings_provider;
 
 	public function __construct( Image_Field $image_field ) {
+		$image_variable_provider = $image_field->get_variable_provider();
+
 		$this->template_provider = $image_field->get_template_provider();
-		$this->variable_provider = new Mb_Image_Variable( $image_field->get_variable_provider() );
+		$this->variable_provider = new Mb_Image_Variable( $image_variable_provider );
 		$this->context_provider = $image_field->get_context_provider();
 		$this->settings_provider = $image_field->get_settings_provider();
-	}
-
-	public function get_field_description(): string {
-		return 'Single image.';
 	}
 
 	public function get_template_provider(): Field_Template_Provider {

@@ -17,10 +17,6 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 final class Woo_Featured_Field implements Markup_Field {
 	use Markup_Field_Base;
 
-	public function get_field_description(): string {
-		return 'Whether the WooCommerce product is featured.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Woo_Featured_Template();
 	}
@@ -30,9 +26,9 @@ final class Woo_Featured_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Value_Context(
-			Variable_Description::bool()
-				->description( 'Whether the product is featured.' )
-		);
+		$value_description = Variable_Description::bool()
+			->description( 'Whether the product is featured.' );
+
+		return new Value_Context( 'Whether the WooCommerce product is featured.', $value_description );
 	}
 }

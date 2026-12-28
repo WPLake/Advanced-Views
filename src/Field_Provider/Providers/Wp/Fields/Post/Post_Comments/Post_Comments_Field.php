@@ -21,10 +21,6 @@ final class Post_Comments_Field implements Markup_Field {
 	const CONTENT     = 'content';
 	const COMMENT_ID  = 'comment_id';
 
-	public function get_field_description(): string {
-		return 'Comments of the WordPress post.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Post_Comments_Template();
 	}

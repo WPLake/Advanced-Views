@@ -12,15 +12,11 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Field_Template_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 
-class True_False_Field implements Markup_Field {
+final class True_False_Field implements Markup_Field {
 	use Markup_Field_Base;
 
 
 	const STATE = 'state';
-
-	public function get_field_description(): string {
-		return 'Yes or no toggle.';
-	}
 
 	public function get_template_provider(): Field_Template_Provider {
 		return new True_False_Template();

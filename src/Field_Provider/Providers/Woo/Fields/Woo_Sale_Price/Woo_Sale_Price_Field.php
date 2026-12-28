@@ -17,10 +17,6 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 final class Woo_Sale_Price_Field implements Markup_Field {
 	use Markup_Field_Base;
 
-	public function get_field_description(): string {
-		return 'WooCommerce product sale price.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Woo_Sale_Price_Template();
 	}
@@ -30,9 +26,9 @@ final class Woo_Sale_Price_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Value_Context(
-			Variable_Description::string()
-				->description( 'Discounted price without currency symbol, empty when not set.' )
-		);
+		$value_description = Variable_Description::string()
+			->description( 'Discounted price without currency symbol, empty when not set.' );
+
+		return new Value_Context( 'WooCommerce product sale price.', $value_description );
 	}
 }

@@ -12,20 +12,33 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Varia
 defined( 'ABSPATH' ) || exit;
 
 final class Gallery_Context implements Field_Context_Provider {
+	private string $description;
 	private Field_Context_Provider $image_provider;
 
-	public function __construct( Field_Context_Provider $image_provider ) {
+	public function __construct( string $description, Field_Context_Provider $image_provider ) {
+		$this->description = $description;
 		$this->image_provider = $image_provider;
+	}
+
+	public function describe_template_variable( Field_Context $field_context ): Variable_Description {
+		$variables = $this->get_nested_variables( $field_context );
+
+		return Variable_Description::object()
+			->description( $this->description )
+			->nested( $variables );
 	}
 
 	/**
 	 * @return array<string,Variable_Description>
 	 */
-	public function describe_template_variables( Field_Context $field_context ): array {
+	protected function get_nested_variables( Field_Context $field_context ): array {
+		$image           = $this->image_provider->describe_template_variable( $field_context );
+		$image_variables = $image->nested ?? array();
+
 		return array(
 			Markup_Field::VALUE => Variable_Description::list()
 				->description( 'Images of the gallery.' )
-				->nested( $this->image_provider->describe_template_variables( $field_context ) ),
+				->nested( $image_variables ),
 		);
 	}
 }

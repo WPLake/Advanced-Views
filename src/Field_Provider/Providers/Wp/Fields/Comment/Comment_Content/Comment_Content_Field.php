@@ -17,10 +17,6 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 final class Comment_Content_Field implements Markup_Field {
 	use Markup_Field_Base;
 
-	public function get_field_description(): string {
-		return 'WordPress comment text.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Comment_Content_Template();
 	}
@@ -30,9 +26,9 @@ final class Comment_Content_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Value_Context(
-			Variable_Description::string()
-				->description( 'Text of the comment, with line breaks as HTML.' )
-		);
+		$value_description = Variable_Description::string()
+			->description( 'Text of the comment, with line breaks as HTML.' );
+
+		return new Value_Context( 'WordPress comment text.', $value_description );
 	}
 }

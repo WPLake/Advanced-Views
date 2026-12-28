@@ -12,7 +12,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Vari
 
 defined( 'ABSPATH' ) || exit;
 
-class Image_Field implements Markup_Field {
+final class Image_Field implements Markup_Field {
 	private Field_Template_Provider $template_provider;
 	private Field_Variable_Provider $variable_provider;
 	private Field_Context_Provider $context_provider;
@@ -21,12 +21,8 @@ class Image_Field implements Markup_Field {
 	public function __construct() {
 		$this->template_provider = new Image_Template();
 		$this->variable_provider = new Image_Variable();
-		$this->context_provider = new Image_Context();
+		$this->context_provider = new Image_Context( 'Single image.' );
 		$this->settings_provider = new Image_Settings();
-	}
-
-	public function get_field_description(): string {
-		return 'Single image.';
 	}
 
 	public function get_template_provider(): Field_Template_Provider {

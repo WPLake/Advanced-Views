@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context_Loader;
@@ -39,6 +40,13 @@ final class Field_Variable_Describer {
 	}
 
 	protected function describe_field_variable( Layout_Settings $layout_settings, Item_Settings $item ): Variable_Description {
+		$description = $this->describe_field_value( $layout_settings, $item );
+		$variables   = self::get_nested_variables( $description, $item->field );
+
+		return $description->nested( $variables );
+	}
+
+	protected function describe_field_value( Layout_Settings $layout_settings, Item_Settings $item ): Variable_Description {
 		$field_meta    = $item->field->get_field_meta();
 		$field_context = $this->field_context_loader->load(
 			$layout_settings,
@@ -46,25 +54,37 @@ final class Field_Variable_Describer {
 			$item->field,
 			$field_meta
 		);
-		$field_keys        = array();
-		$field_description = '';
 
 		if ( $field_context instanceof Field_Context ) {
-			$markup_field      = $field_context->get_markup_field();
-			$field_description = $markup_field->get_field_description();
-			$field_keys        = $markup_field->get_context_provider()
-				->describe_template_variables( $field_context );
+			return $field_context->get_markup_field()
+				->get_context_provider()
+				->describe_template_variable( $field_context );
 		}
 
-		$label_keys = $item->field->has_label() ?
-			array(
+		return Variable_Description::object();
+	}
+
+	/**
+	 * @return array<string,Variable_Description>
+	 */
+	protected static function get_label_variables( Field_Settings $field_settings ): array {
+		if ( $field_settings->has_label() ) {
+			return array(
 				Markup_Field::LABEL => Variable_Description::string()
 					->description( 'Field label.' ),
-			) :
-			array();
+			);
+		}
 
-		return Variable_Description::object()
-			->description( $field_description )
-			->nested( array_merge( $label_keys, $field_keys ) );
+		return array();
+	}
+
+	/**
+	 * @return array<string,Variable_Description>
+	 */
+	protected static function get_nested_variables( Variable_Description $description, Field_Settings $field_settings ): array {
+		$label_variables = self::get_label_variables( $field_settings );
+		$value_variables = $description->nested ?? array();
+
+		return array_merge( $label_variables, $value_variables );
 	}
 }

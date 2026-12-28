@@ -12,10 +12,18 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Varia
 defined( 'ABSPATH' ) || exit;
 
 final class Date_Picker_Context implements Field_Context_Provider {
+	public function describe_template_variable( Field_Context $field_context ): Variable_Description {
+		$variables = self::get_nested_variables();
+
+		return Variable_Description::object()
+			->description( 'Date chosen in a date picker.' )
+			->nested( $variables );
+	}
+
 	/**
 	 * @return array<string,Variable_Description>
 	 */
-	public function describe_template_variables( Field_Context $field_context ): array {
+	protected static function get_nested_variables(): array {
 		return array(
 			Markup_Field::VALUE => Variable_Description::string()
 				->description( 'Date in the display format of the field. Empty when there is no date.' ),

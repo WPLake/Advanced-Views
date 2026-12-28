@@ -25,10 +25,6 @@ final class Post_Thumbnail_Link_Field implements Markup_Field {
 		$this->image_field = $image_field;
 	}
 
-	public function get_field_description(): string {
-		return 'WordPress post featured image linking to the post.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Post_Thumbnail_Link_Template( $this->image_field );
 	}
@@ -42,6 +38,8 @@ final class Post_Thumbnail_Link_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Post_Thumbnail_Link_Context( $this->image_field->get_context_provider() );
+		$image_provider = $this->image_field->get_context_provider();
+
+		return new Post_Thumbnail_Link_Context( $image_provider );
 	}
 }

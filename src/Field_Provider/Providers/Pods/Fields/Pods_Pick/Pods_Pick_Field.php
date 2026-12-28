@@ -32,11 +32,13 @@ final class Pods_Pick_Field implements Markup_Field, Field_Context_Provider {
 		Taxonomy_Field $taxonomy_field,
 		File_Field $file_field
 	) {
-		$this->instance_resolver = new Pods_Pick_Instance_Resolver( $select_field, $user_field, $post_object_field, $taxonomy_field, $file_field );
-	}
-
-	public function get_field_description(): string {
-		return 'Related items selected in the field.';
+		$this->instance_resolver = new Pods_Pick_Instance_Resolver(
+			$select_field,
+			$user_field,
+			$post_object_field,
+			$taxonomy_field,
+			$file_field
+		);
 	}
 
 	public function get_template_provider(): Field_Template_Provider {
@@ -55,14 +57,12 @@ final class Pods_Pick_Field implements Markup_Field, Field_Context_Provider {
 		return $this;
 	}
 
-	/**
-	 * @return array<string,Variable_Description>
-	 */
-	public function describe_template_variables( Field_Context $field_context ): array {
+	public function describe_template_variable( Field_Context $field_context ): Variable_Description {
 		$field_meta = $field_context->get_field_meta();
 
 		return $this->instance_resolver->get_field_instance( $field_meta )
 			->get_context_provider()
-			->describe_template_variables( $field_context );
+			->describe_template_variable( $field_context )
+			->description( 'Related items selected in the field.' );
 	}
 }

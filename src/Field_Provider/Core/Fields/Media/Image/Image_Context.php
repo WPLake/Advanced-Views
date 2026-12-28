@@ -13,10 +13,24 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Varia
 defined( 'ABSPATH' ) || exit;
 
 final class Image_Context implements Field_Context_Provider {
+	private string $description;
+
+	public function __construct( string $description ) {
+		$this->description = $description;
+	}
+
+	public function describe_template_variable( Field_Context $field_context ): Variable_Description {
+		$variables = self::get_nested_variables();
+
+		return Variable_Description::object()
+			->description( $this->description )
+			->nested( $variables );
+	}
+
 	/**
 	 * @return array<string,Variable_Description>
 	 */
-	public function describe_template_variables( Field_Context $field_context ): array {
+	protected static function get_nested_variables(): array {
 		return array(
 			Markup_Field::VALUE       => Variable_Description::string()
 				->description( 'URL of the image in the selected size. Empty when there is no image.' ),

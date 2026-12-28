@@ -18,10 +18,21 @@ final class Post_Thumbnail_Link_Context implements Field_Context_Provider {
 		$this->image_provider = $image_provider;
 	}
 
+	public function describe_template_variable( Field_Context $field_context ): Variable_Description {
+		$variables = $this->get_nested_variables( $field_context );
+
+		return Variable_Description::object()
+			->description( 'WordPress post featured image linking to the post.' )
+			->nested( $variables );
+	}
+
 	/**
 	 * @return array<string,Variable_Description>
 	 */
-	public function describe_template_variables( Field_Context $field_context ): array {
+	protected function get_nested_variables( Field_Context $field_context ): array {
+		$image           = $this->image_provider->describe_template_variable( $field_context );
+		$image_variables = $image->nested ?? array();
+
 		$link_variables = array(
 			Link_Field::TARGET => Variable_Description::string()
 				->description( 'Target attribute: _self or _blank.' ),
@@ -29,6 +40,6 @@ final class Post_Thumbnail_Link_Context implements Field_Context_Provider {
 				->description( 'Permalink of the post.' ),
 		);
 
-		return array_merge( $this->image_provider->describe_template_variables( $field_context ), $link_variables );
+		return array_merge( $image_variables, $link_variables );
 	}
 }

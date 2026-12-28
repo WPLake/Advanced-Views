@@ -22,10 +22,6 @@ class Gallery_Field implements Markup_Field {
 		$this->image_field = $image_field;
 	}
 
-	public function get_field_description(): string {
-		return 'Gallery of images.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new Gallery_Template( $this->image_field );
 	}
@@ -39,6 +35,8 @@ class Gallery_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Gallery_Context( $this->image_field->get_context_provider() );
+		$image_provider = $this->image_field->get_context_provider();
+
+		return new Gallery_Context( 'Gallery of images.', $image_provider );
 	}
 }

@@ -22,10 +22,6 @@ class File_Field extends List_Field {
 		$this->link_field = $link_field;
 	}
 
-	public function get_field_description(): string {
-		return 'Attached files.';
-	}
-
 	public function get_template_provider(): Field_Template_Provider {
 		return new File_Template( $this->link_field );
 	}
@@ -39,27 +35,32 @@ class File_Field extends List_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
+		$item_variables          = array(
+			self::VALUE => Variable_Description::string()
+				->description( 'URL of the item.' ),
+			Link_Field::TARGET => Variable_Description::string()
+				->description( 'Target attribute: _self or _blank.' ),
+			Link_Field::TITLE => Variable_Description::string()
+				->description( 'Title of the item.' ),
+			Link_Field::LINK_LABEL => Variable_Description::string()
+				->description( 'Link text from the field settings, replaces the title when set.' ),
+		);
+		$common_variables        = array(
+			self::VIEW_ID => Variable_Description::string()
+				->description( 'Deprecated alias of layout_id.' ),
+			self::LAYOUT_ID => Variable_Description::string()
+				->description( 'ID of the Layout displaying the items.' ),
+		);
+		$external_item_variables = array(
+			self::VALUE => Variable_Description::int()
+				->description( 'Attachment ID.' ),
+		);
+
 		return new List_Context(
-			array(
-				self::VALUE => Variable_Description::string()
-					->description( 'URL of the item.' ),
-				Link_Field::TARGET => Variable_Description::string()
-					->description( 'Target attribute: _self or _blank.' ),
-				Link_Field::TITLE => Variable_Description::string()
-					->description( 'Title of the item.' ),
-				Link_Field::LINK_LABEL => Variable_Description::string()
-					->description( 'Link text from the field settings, replaces the title when set.' ),
-			),
-			array(
-				self::VIEW_ID => Variable_Description::string()
-					->description( 'Deprecated alias of layout_id.' ),
-				self::LAYOUT_ID => Variable_Description::string()
-					->description( 'ID of the Layout displaying the items.' ),
-			),
-			array(
-				self::VALUE => Variable_Description::int()
-					->description( 'Attachment ID.' ),
-			)
+			'Attached files.',
+			$item_variables,
+			$common_variables,
+			$external_item_variables
 		);
 	}
 }
