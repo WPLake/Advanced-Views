@@ -9,25 +9,23 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Cpt;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Multi\Multi_Variable_Describer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\System\System_Variable_Describer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\Field_Context_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\UI_Context_Provider;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 
-final class Template_Context_Provider implements Field_Context_Provider {
+final class Template_UI_Context implements UI_Context_Provider {
 	private Engines_Storage $engines_storage;
-	private Variable_Describer $variable_describer;
+	private Template_File_Context $file_context_provider;
 
-	public function __construct( Engines_Storage $engines_storage, Variable_Describer $variable_describer ) {
-		$this->engines_storage    = $engines_storage;
-		$this->variable_describer = $variable_describer;
+	public function __construct( Engines_Storage $engines_storage, Template_File_Context $file_context_provider ) {
+		$this->engines_storage       = $engines_storage;
+		$this->file_context_provider = $file_context_provider;
 	}
 
 	public function get_ui_context( Layout_Settings $layout_settings ): array {
-		$engine_meta   = $this->get_engine_meta( $layout_settings );
-		$engines_meta  = $this->get_available_engines_meta();
-		$variable_meta = $this->get_variable_meta( $layout_settings );
-		$meta          = array_merge( $engine_meta, $engines_meta, $variable_meta );
+		$file_context = $this->file_context_provider->get_file_context( $layout_settings );
+		$engines_meta = $this->get_available_engines_meta();
+		$meta         = array_merge( arr( $file_context, 'meta' ), $engines_meta );
 
 		// translators: %s: plugin name.
 		$context_template  = __( 'WordPress. %s plugin. Layout: Template field.', 'acf-views' );
@@ -46,25 +44,6 @@ final class Template_Context_Provider implements Field_Context_Provider {
 		);
 	}
 
-	public function get_file_context( Layout_Settings $layout_settings ): array {
-		$engine_meta   = $this->get_engine_meta( $layout_settings );
-		$variable_meta = $this->get_variable_meta( $layout_settings );
-
-		return array(
-			'meta' => array_merge( $engine_meta, $variable_meta ),
-		);
-	}
-
-	/**
-	 * @return array<string,mixed>
-	 */
-	protected function get_engine_meta( Layout_Settings $layout_settings ): array {
-		return array(
-			'template_type'   => $layout_settings->get_type_label(),
-			'template_engine' => $this->engines_storage->get_versioned_label( $layout_settings->template_engine ),
-		);
-	}
-
 	/**
 	 * @return array<string,mixed>
 	 */
@@ -73,19 +52,6 @@ final class Template_Context_Provider implements Field_Context_Provider {
 
 		return array(
 			'available_engines' => $this->engines_storage->get_versioned_labels( $available_engines ),
-		);
-	}
-
-	/**
-	 * @return array<string,mixed>
-	 */
-	protected function get_variable_meta( Layout_Settings $layout_settings ): array {
-		$variables = $layout_settings->is_multiple() ?
-			Multi_Variable_Describer::describe_variables( $layout_settings ) :
-			System_Variable_Describer::describe_system_variables( $layout_settings );
-
-		return array(
-			'template_variables' => $this->variable_describer->compose_definitions( $variables ),
 		);
 	}
 

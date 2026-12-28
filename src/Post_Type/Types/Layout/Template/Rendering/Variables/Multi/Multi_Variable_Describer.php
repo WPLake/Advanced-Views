@@ -19,21 +19,8 @@ final class Multi_Variable_Describer {
 	 */
 	public static function describe_variables( Layout_Settings $layout_settings ): array {
 		$items_descriptions = self::describe_items_variables( $layout_settings );
-		$item_description   = sprintf(
-			'Field data of a single %s, according to the Layout settings.',
-			$layout_settings->item_type
-		);
 
-		$system_descriptions = System_Variable_Describer::describe_system_variables(
-			$layout_settings,
-			$items_descriptions
-		);
-		$item_descriptions   = array(
-			$layout_settings->item_type => Variable_Description::object()
-				->description( $item_description ),
-		);
-
-		return array_merge( $system_descriptions, $item_descriptions );
+		return System_Variable_Describer::describe_system_variables( $layout_settings, $items_descriptions );
 	}
 
 	/**

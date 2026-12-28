@@ -44,7 +44,7 @@ final class System_Variable_Describer {
 
 		if ( $is_single ) {
 			$system_keys['object_id'] = Variable_Description::string()
-				->description( 'ID of the source object, with hyphens in place of underscores (e.g. term-6).' );
+				->description( 'ID of the object.' );
 		}
 
 		return $system_keys;
