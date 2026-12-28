@@ -6,6 +6,8 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Variable_Description;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Layout_Class_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Template_Field_Meta;
@@ -31,6 +33,14 @@ trait Markup_Field_Base {
 	 */
 	// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- overridden in child classes.
 	public function get_conditional_fields( Field_Meta $field_meta ): array {
+		return array();
+	}
+
+	/**
+	 * @return array<string,Variable_Description>
+	 */
+	// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- overridden in child classes.
+	public function describe_template_variables( Field_Context $field_context ): array {
 		return array();
 	}
 

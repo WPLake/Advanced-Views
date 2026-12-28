@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Context\Field\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 
 final class Field_Value_Resolver {

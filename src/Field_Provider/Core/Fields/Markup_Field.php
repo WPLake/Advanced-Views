@@ -7,6 +7,8 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Variable_Description;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Template_Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
@@ -36,6 +38,11 @@ interface Markup_Field {
 	 * @return array<string, mixed>
 	 */
 	public function get_validation_template_variables( Raw_Field_Value $field_value ): array;
+
+	/**
+	 * @return array<string,Variable_Description> Descriptions of the template variables
+	 */
+	public function describe_template_variables( Field_Context $field_context ): array;
 
 	/**
 	 * @return string[]

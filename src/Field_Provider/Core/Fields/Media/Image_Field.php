@@ -10,6 +10,8 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Markup_Field_Base;
 use Org\Wplake\Advanced_Views\Field_Provider\Field_Types\Image_Field_Type;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Variable_Description;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Template_Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Light_Gallery\Light_Gallery_Library;
@@ -142,6 +144,40 @@ class Image_Field implements Image_Field_Type, Markup_Field {
 				self::FULL_SIZE   => 'https://wordpress.org/',
 				self::SVG_CONTENT => '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"></svg>',
 			)
+		);
+	}
+
+	/**
+	 * @return array<string,Variable_Description>
+	 */
+	public function describe_template_variables( Field_Context $field_context ): array {
+		return array(
+			self::VALUE       => Variable_Description::string()
+				->description( 'URL of the image in the selected size. Empty when there is no image.' ),
+			self::ID          => Variable_Description::int()
+				->description( 'Attachment ID.' ),
+			self::WIDTH       => Variable_Description::int()
+				->description( 'Width in pixels.' ),
+			self::HEIGHT      => Variable_Description::int()
+				->description( 'Height in pixels.' ),
+			self::ALT         => Variable_Description::string()
+				->description( 'Alternative text.' ),
+			self::CAPTION     => Variable_Description::string()
+				->description( 'Caption.' ),
+			self::DESCRIPTION => Variable_Description::string()
+				->description( 'Description.' ),
+			self::SRCSET      => Variable_Description::string()
+				->description( 'Value of the srcset attribute.' ),
+			self::SIZES       => Variable_Description::string()
+				->description( 'Value of the sizes attribute.' ),
+			self::DECODING    => Variable_Description::string()
+				->description( 'Value of the decoding attribute.' ),
+			self::LOADING     => Variable_Description::string()
+				->description( 'Value of the loading attribute.' ),
+			self::FULL_SIZE   => Variable_Description::string()
+				->description( 'URL of the full size image.' ),
+			self::SVG_CONTENT => Variable_Description::string()
+				->description( 'Markup of an SVG image, empty for other formats.' ),
 		);
 	}
 

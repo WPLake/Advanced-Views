@@ -2,11 +2,9 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\Template;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable;
 
 defined( 'ABSPATH' ) || exit;
-
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Context\Variable_Description;
 
 final class Variable_Describer {
 	/**

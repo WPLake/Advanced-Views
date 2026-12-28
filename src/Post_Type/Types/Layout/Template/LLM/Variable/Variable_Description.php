@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Context;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,6 +22,10 @@ final class Variable_Description {
 
 	public static function string(): self {
 		return new self( 'string' );
+	}
+
+	public static function int(): self {
+		return new self( 'int' );
 	}
 
 	public static function list(): self {

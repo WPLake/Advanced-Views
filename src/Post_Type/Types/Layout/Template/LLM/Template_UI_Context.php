@@ -2,18 +2,18 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\Template;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM;
 
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Cpt;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\UI_Context_Provider;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 
-final class Template_UI_Context implements UI_Context_Provider {
+final class Template_UI_Context implements Field_Context_Provider {
 	private Engines_Storage $engines_storage;
 	private Template_File_Context $file_context_provider;
 
@@ -22,8 +22,8 @@ final class Template_UI_Context implements UI_Context_Provider {
 		$this->file_context_provider = $file_context_provider;
 	}
 
-	public function get_ui_context( Layout_Settings $layout_settings ): array {
-		$file_context = $this->file_context_provider->get_file_context( $layout_settings );
+	public function get_field_context( Layout_Settings $layout_settings ): array {
+		$file_context = $this->file_context_provider->get_field_context( $layout_settings );
 		$engines_meta = $this->get_available_engines_meta();
 		$meta         = array_merge( arr( $file_context, 'meta' ), $engines_meta );
 
