@@ -189,14 +189,16 @@ final class Menu_Items_Variable implements Field_Variable_Provider {
 	/**
 	 * @param WP_Post[] $menu_items
 	 *
-	 * @return array<int|string, WP_Post[]>
+	 * @return array<int, WP_Post[]>
 	 */
 	protected static function group_child_items( array $menu_items ): array {
 		$children = array();
 
 		foreach ( $menu_items as $menu_item ) {
-			if ( $menu_item->menu_item_parent ) {
-				$children[ $menu_item->menu_item_parent ][] = $menu_item;
+			$parent_id = int( $menu_item, 'menu_item_parent' );
+
+			if ( 0 !== $parent_id ) {
+				$children[ $parent_id ][] = $menu_item;
 			}
 		}
 

@@ -49,11 +49,9 @@ final class Comment_Content_Variable implements Field_Variable_Provider {
 	}
 
 	/**
-	 * @param mixed $default_value
-	 *
-	 * @return mixed
+	 * @param string $default_value
 	 */
-	protected static function get_content_value( WP_Comment $comment, $default_value ) {
+	protected static function get_content_value( WP_Comment $comment, $default_value ): string {
 		// 1. avoid double encoding
 		// 2. do not use get_comment_text() because it adds 'In reply to' text
 		$value = self::resolve_decoded_value( $comment->comment_content, $default_value );

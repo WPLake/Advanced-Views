@@ -37,7 +37,7 @@ final class PHP_Template_Engine implements Template_Engine {
 		return __( 'PHP', 'acf-views' );
 	}
 
-	public function get_version(): ?string {
+	public function get_version(): string {
 		return PHP_VERSION;
 	}
 

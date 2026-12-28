@@ -49,14 +49,14 @@ class User_Field extends List_Field {
 					->description( 'Link text from the field settings, replaces the title when set.' ),
 			),
 			array(
-				self::VALUE => Variable_Description::int()
-					->description( 'User ID.' ),
-			),
-			array(
 				self::VIEW_ID => Variable_Description::string()
 					->description( 'Deprecated alias of layout_id.' ),
 				self::LAYOUT_ID => Variable_Description::string()
 					->description( 'ID of the Layout displaying the items.' ),
+			),
+			array(
+				self::VALUE => Variable_Description::int()
+					->description( 'User ID.' ),
 			)
 		);
 	}

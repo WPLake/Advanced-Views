@@ -52,16 +52,16 @@ class Taxonomy_Field extends List_Field {
 					->description( 'ID of the parent term.' ),
 			),
 			array(
-				self::VALUE => Variable_Description::int()
-					->description( 'Term ID.' ),
-				self::PARENT_ID => Variable_Description::int()
-					->description( 'ID of the parent term.' ),
-			),
-			array(
 				self::VIEW_ID => Variable_Description::string()
 					->description( 'Deprecated alias of layout_id.' ),
 				self::LAYOUT_ID => Variable_Description::string()
 					->description( 'ID of the Layout displaying the items.' ),
+			),
+			array(
+				self::VALUE => Variable_Description::int()
+					->description( 'Term ID.' ),
+				self::PARENT_ID => Variable_Description::int()
+					->description( 'ID of the parent term.' ),
 			)
 		);
 	}

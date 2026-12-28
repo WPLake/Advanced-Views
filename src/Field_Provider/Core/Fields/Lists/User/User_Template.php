@@ -19,6 +19,8 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\List\List_Templat
  * @phpstan-import-type Html_Node from Html_Tag
  */
 class User_Template extends List_Template {
+	const LOOP_ITEM_NAME = User_Field::LOOP_ITEM_NAME;
+
 	protected Link_Field $link_field;
 
 	public function __construct( Link_Field $link_field ) {

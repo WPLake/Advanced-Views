@@ -18,6 +18,8 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\List\List_Templat
  * @phpstan-import-type Html_Node from Html_Tag
  */
 final class Post_Object_Template extends List_Template {
+	const LOOP_ITEM_NAME = Post_Object_Field::LOOP_ITEM_NAME;
+
 	protected Link_Field $link_field;
 
 	public function __construct( Link_Field $link_field ) {

@@ -197,7 +197,7 @@ final class Image_Variable implements Image_Field_Type, Field_Variable_Provider 
 	}
 
 	/**
-	 * @param int[] $sizes_array
+	 * @param array{int, int} $sizes_array
 	 * @param mixed[] $image_meta
 	 *
 	 * @return array<string, string>

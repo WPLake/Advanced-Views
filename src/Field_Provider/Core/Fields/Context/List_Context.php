@@ -20,21 +20,22 @@ final class List_Context implements Field_Context_Provider {
 	/**
 	 * @var array<string,Variable_Description>
 	 */
-	private array $external_item_variables;
+	private array $common_variables;
 	/**
 	 * @var array<string,Variable_Description>
 	 */
-	private array $common_variables;
+	private array $external_item_variables;
 
 	/**
 	 * @param array<string,Variable_Description> $item_variables
-	 * @param array<string,Variable_Description> $external_item_variables Used when an external Layout displays the item
 	 * @param array<string,Variable_Description> $common_variables
+	 * @param array<string,Variable_Description>|null $external_item_variables Used when an external Layout displays
+	 *                                                                          the item, for fields supporting it
 	 */
-	public function __construct( array $item_variables, array $external_item_variables, array $common_variables = array() ) {
+	public function __construct( array $item_variables, array $common_variables = array(), ?array $external_item_variables = null ) {
 		$this->item_variables          = $item_variables;
-		$this->external_item_variables = $external_item_variables;
 		$this->common_variables        = $common_variables;
+		$this->external_item_variables = $external_item_variables ?? $item_variables;
 	}
 
 	/**

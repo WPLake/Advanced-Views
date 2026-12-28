@@ -35,12 +35,6 @@ class Select_Field extends List_Field {
 					->description( 'Stored choice key.' ),
 			),
 			array(
-				self::TITLE => Variable_Description::string()
-					->description( 'Choice label.' ),
-				self::VALUE => Variable_Description::string()
-					->description( 'Stored choice key.' ),
-			),
-			array(
 				self::CHOICES => Variable_Description::object()
 					->description( 'All choices of the field: value => label.' ),
 			)

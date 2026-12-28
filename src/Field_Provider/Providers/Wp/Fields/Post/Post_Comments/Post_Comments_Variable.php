@@ -92,7 +92,7 @@ final class Post_Comments_Variable implements Field_Variable_Provider {
 	protected static function get_item_twig_args( WP_Comment $wp_comment, Field_Settings $field_settings ): array {
 		if ( $field_settings->has_external_layout() ) {
 			return array(
-				Post_Comments_Field::COMMENT_ID => (string) $wp_comment->comment_ID,
+				Post_Comments_Field::COMMENT_ID => $wp_comment->comment_ID,
 			);
 		}
 

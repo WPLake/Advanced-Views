@@ -20,7 +20,7 @@ final class Page_Link_Variable extends List_Variable {
 	}
 
 	/**
-	 * @return array<string, string>
+	 * @return array<string, mixed>
 	 */
 	protected function get_item_template_args( Raw_Field_Value $field_value ): array {
 		$value     = $field_value->get_value();

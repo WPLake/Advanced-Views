@@ -47,16 +47,6 @@ final class Page_Link_Field extends List_Field {
 					->description( 'Title of the item.' ),
 				Link_Field::LINK_LABEL => Variable_Description::string()
 					->description( 'Link text from the field settings, replaces the title when set.' ),
-			),
-			array(
-				self::VALUE => Variable_Description::string()
-					->description( 'URL of the item.' ),
-				Link_Field::TARGET => Variable_Description::string()
-					->description( 'Target attribute: _self or _blank.' ),
-				Link_Field::TITLE => Variable_Description::string()
-					->description( 'Title of the item.' ),
-				Link_Field::LINK_LABEL => Variable_Description::string()
-					->description( 'Link text from the field settings, replaces the title when set.' ),
 			)
 		);
 	}
