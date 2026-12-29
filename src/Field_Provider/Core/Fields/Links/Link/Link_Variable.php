@@ -16,7 +16,7 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 class Link_Variable implements Field_Variable_Provider {
 	/**
-	 * @return array<string, mixed>
+	 * @return array<string, string>
 	 */
 	public static function get_default_variables( Field_Context $field_context ): array {
 		return array(

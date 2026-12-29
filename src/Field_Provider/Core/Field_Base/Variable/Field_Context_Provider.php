@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 interface Field_Context_Provider {
 	/**
-	 * @return array<string,Variable_Description> Descriptions of the template variables
+	 * @return Variable_Description Description of the template variable
 	 */
 	public function describe_template_variable( Field_Context $field_context ): Variable_Description;
 }

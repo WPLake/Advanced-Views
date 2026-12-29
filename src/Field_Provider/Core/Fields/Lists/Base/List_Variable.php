@@ -66,11 +66,15 @@ abstract class List_Variable implements Field_Variable_Provider, Item_Variable_P
 		$value     = self::get_value( $field_meta, $raw_value );
 		$items     = arr( $value );
 
+		$item_variables = array();
+
 		foreach ( $items as $item ) {
 			$field_value->set_value( $item );
 
-			$args[ Markup_Field::VALUE ][] = $this->compose_item_variables( $field_value );
+			$item_variables[] = $this->compose_item_variables( $field_value );
 		}
+
+		$args[ Markup_Field::VALUE ] = $item_variables;
 
 		return $args;
 	}

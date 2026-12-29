@@ -80,29 +80,6 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 	}
 
 	/**
-	 * @return string[]
-	 */
-	public static function get_all_conditional_fields(): array {
-		return array(
-			Field_Settings::FIELD_LINK_LABEL,
-			Field_Settings::FIELD_IS_LINK_TARGET_BLANK,
-			Field_Settings::FIELD_ACF_VIEW_ID,
-			Field_Settings::FIELD_SLIDER_TYPE,
-			Field_Settings::FIELD_MAP_MARKER_ICON,
-			Field_Settings::FIELD_MAP_MARKER_ICON_TITLE,
-			Field_Settings::FIELD_MAP_ADDRESS_FORMAT,
-			Field_Settings::FIELD_IS_MAP_WITH_ADDRESS,
-			Field_Settings::FIELD_IS_MAP_WITHOUT_GOOGLE_MAP,
-			Field_Settings::FIELD_IMAGE_SIZE,
-			Field_Settings::FIELD_LIGHTBOX_TYPE,
-			Field_Settings::FIELD_GALLERY_WITH_LIGHT_BOX,
-			Field_Settings::FIELD_GALLERY_TYPE,
-			Field_Settings::FIELD_OPTIONS_DELIMITER,
-			Field_Settings::FIELD_TAXONOMY,
-		);
-	}
-
-	/**
 	 * @return  array<string, Field_Provider> name => instance
 	 */
 	public function get_provider_cluster(): array {
