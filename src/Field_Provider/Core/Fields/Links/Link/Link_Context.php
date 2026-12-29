@@ -34,6 +34,7 @@ final class Link_Context implements Field_Context_Provider {
 			Markup_Field::VALUE => Variable_Description::string()->example( Variable_Description::EXAMPLE_URL )
 				->description( __( 'URL of the link. Empty when there is no link.', 'acf-views' ) ),
 			Link_Field::TARGET => Variable_Description::string()
+				->example( Variable_Description::EXAMPLE_TARGET )
 				->description( __( 'Target attribute: _self or _blank.', 'acf-views' ) ),
 			Link_Field::TITLE => Variable_Description::string()
 				->description( __( 'Link title, shown as the text when linkLabel is empty.', 'acf-views' ) ),

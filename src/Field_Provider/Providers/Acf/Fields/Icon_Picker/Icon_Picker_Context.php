@@ -35,6 +35,7 @@ final class Icon_Picker_Context implements Field_Context_Provider {
 
 		$icon_variables = array(
 			Icon_Picker_Field::TYPE => Variable_Description::string()
+				->example( 'dashicons' )
 				->description( __( 'Icon source: dashicons, url or media_library.', 'acf-views' ) ),
 			Markup_Field::VALUE => Variable_Description::string()
 				->description( __( 'Dashicon name or image URL. The other image keys are set for media_library only.', 'acf-views' ) ),

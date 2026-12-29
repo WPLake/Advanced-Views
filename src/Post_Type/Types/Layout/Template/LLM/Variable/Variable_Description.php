@@ -7,7 +7,9 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable
 defined( 'ABSPATH' ) || exit;
 
 final class Variable_Description {
-	const EXAMPLE_URL = 'https://wordpress.org/';
+	const EXAMPLE_URL    = 'https://wordpress.org/';
+	const EXAMPLE_TARGET = '_self';
+	const EXAMPLE_EMAIL  = 'user@example.com';
 
 	public string $type;
 	public string $description = '';

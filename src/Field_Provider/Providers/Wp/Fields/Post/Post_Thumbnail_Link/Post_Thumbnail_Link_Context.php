@@ -35,6 +35,7 @@ final class Post_Thumbnail_Link_Context implements Field_Context_Provider {
 
 		$link_variables = array(
 			Link_Field::TARGET => Variable_Description::string()
+				->example( Variable_Description::EXAMPLE_TARGET )
 				->description( __( 'Target attribute: _self or _blank.', 'acf-views' ) ),
 			Post_Thumbnail_Link_Field::HREF => Variable_Description::string()->example( Variable_Description::EXAMPLE_URL )
 				->description( __( 'Permalink of the post.', 'acf-views' ) ),

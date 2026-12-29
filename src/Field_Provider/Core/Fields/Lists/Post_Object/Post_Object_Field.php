@@ -41,6 +41,7 @@ final class Post_Object_Field extends List_Field {
 			self::VALUE => Variable_Description::string()->example( Variable_Description::EXAMPLE_URL )
 				->description( __( 'URL of the item.', 'acf-views' ) ),
 			Link_Field::TARGET => Variable_Description::string()
+				->example( Variable_Description::EXAMPLE_TARGET )
 				->description( __( 'Target attribute: _self or _blank.', 'acf-views' ) ),
 			Link_Field::TITLE => Variable_Description::string()
 				->description( __( 'Title of the item.', 'acf-views' ) ),

@@ -27,6 +27,7 @@ final class Comment_Status_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
+			->example( 'approved' )
 			->description( __( 'Moderation status: approved, unapproved, spam or trash.', 'acf-views' ) );
 
 		return new Value_Context( __( 'WordPress comment status.', 'acf-views' ), $value_description );

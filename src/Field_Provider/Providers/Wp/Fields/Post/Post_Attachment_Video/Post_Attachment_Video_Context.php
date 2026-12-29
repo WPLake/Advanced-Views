@@ -25,9 +25,10 @@ final class Post_Attachment_Video_Context implements Field_Context_Provider {
 	 */
 	protected static function get_nested_variables(): array {
 		return array(
-			Markup_Field::VALUE => Variable_Description::string()->example( Variable_Description::EXAMPLE_URL )
+			Markup_Field::VALUE => Variable_Description::string()->example( 'https://site.com/video.mp4' )
 				->description( __( 'URL of the video. Empty when the attachment is not a video.', 'acf-views' ) ),
 			Post_Attachment_Video::MIME_TYPE => Variable_Description::string()
+				->example( 'video/mp4' )
 				->description( __( 'MIME type of the video.', 'acf-views' ) ),
 		);
 	}
