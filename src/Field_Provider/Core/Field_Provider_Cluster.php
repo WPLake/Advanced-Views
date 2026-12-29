@@ -395,7 +395,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 
 			// integration instance is optional (e.g. Woo and WP don't have).
 			if ( $integration_instance instanceof Field_Provider_Integration ) {
-				self::load_integration_instance(
+				$this->load_integration_instance(
 					$route_detector,
 					$integration_instance,
 					$layouts_settings_storage
@@ -434,7 +434,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 		return $group_id_parts[1] ?? $group_id;
 	}
 
-	protected static function load_integration_instance(
+	protected function load_integration_instance(
 		Route_Detector $route_detector,
 		Field_Provider_Integration $data_vendor_integration,
 		Layout_Settings_Storage $layouts_settings_storage
