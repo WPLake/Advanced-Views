@@ -14,6 +14,8 @@ interface Frontend_Library {
 
 	public function get_auto_discover_name(): string;
 
+	public static function get_meta(): Frontend_Library_Meta;
+
 	public function get_js_library(): ?Script_Provider;
 
 	public function get_css_library(): ?Style_Provider;

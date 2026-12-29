@@ -6,17 +6,29 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Integration\Library\Library_Code_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\JavaScript\Library_Meta_Composer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Cpt_Registrar;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\Template\Template_UI_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
 
 final class CSS_UI_Context implements Field_Context_Provider {
+	private Library_Code_Builder $code_builder;
+	private Library_Meta_Composer $library_meta_composer;
+
+	public function __construct( Library_Code_Builder $code_builder, Library_Meta_Composer $library_meta_composer ) {
+		$this->code_builder          = $code_builder;
+		$this->library_meta_composer = $library_meta_composer;
+	}
+
 	public function get_field_context( Layout_Settings $layout_settings ): array {
 		$field_label       = __( 'CSS Snippet field.', 'acf-views' );
 		$assistant_context = Template_UI_Context::compose_assistant_context( $field_label );
 
 		$field_description = self::get_field_description();
 		$template          = $layout_settings->get_markup();
+		$libraries_pieces  = $this->code_builder->build_css( $layout_settings );
+		$libraries         = $this->library_meta_composer->compose_libraries_meta( $libraries_pieces );
 
 		return array(
 			'assistant_context'        => $assistant_context,
@@ -25,6 +37,7 @@ final class CSS_UI_Context implements Field_Context_Provider {
 			'field_docs'               => 'https://wplake.gitbook.io/advanced-views/layouts/code-fields/css-code',
 			'css_snippet'              => $layout_settings->css_code,
 			'current_template'         => $template,
+			'meta'                     => array( 'libraries' => $libraries ),
 		);
 	}
 

@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Avf\Pagination;
 
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Frontend_Library_Meta;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Avf\Pagination\Asset_Providers\Script_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Provider\Style_Provider;
@@ -32,6 +33,12 @@ final class Pagination_Library implements Frontend_Library, Selection_Library {
 
 	public function get_auto_discover_name(): string {
 		return '';
+	}
+
+	public static function get_meta(): Frontend_Library_Meta {
+		return ( new Frontend_Library_Meta() )
+			->set_version( '1.0.0' )
+			->set_short_description( __( 'plugin-provided', 'acf-views' ) );
 	}
 
 	public function get_js_library(): Script_Provider {

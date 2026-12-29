@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout;
 
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Frontend_Library_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\Markup\Layout_Selector_Builder;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
@@ -39,6 +40,12 @@ abstract class Layout_Library_Base implements Layout_Library {
 
 	public function get_auto_discover_name(): string {
 		return $this->auto_discover_name;
+	}
+
+	public static function get_meta(): Frontend_Library_Meta {
+		return ( new Frontend_Library_Meta() )
+			->set_version( '1.0.0' )
+			->set_short_description( __( 'plugin-provided', 'acf-views' ) );
 	}
 
 	public function get_js_library(): ?Script_Provider {

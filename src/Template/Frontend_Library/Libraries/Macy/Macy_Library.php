@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Macy;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Frontend_Library_Meta;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
@@ -26,6 +27,13 @@ final class Macy_Library extends Layout_Library_Base {
 		$this->set_auto_discover_name( 'macy' );
 
 		$this->script_provider = new Script_Provider();
+	}
+
+	public static function get_meta(): Frontend_Library_Meta {
+		return ( new Frontend_Library_Meta() )
+			->set_version( '2.5.1' )
+			->set_short_description( __( 'Masonry grid layout', 'acf-views' ) )
+			->set_url( 'https://github.com/bigbite/macy.js' );
 	}
 
 	public function get_js_library(): Script_Provider {

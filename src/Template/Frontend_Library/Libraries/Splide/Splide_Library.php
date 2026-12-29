@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Splide;
 
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Frontend_Library_Meta;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
@@ -38,6 +39,13 @@ final class Splide_Library extends Layout_Library_Base implements Selection_Libr
 		$this->card_field_id   = 'items';
 		$this->script_provider = new Script_Provider();
 		$this->style_provider  = new Style_Provider();
+	}
+
+	public static function get_meta(): Frontend_Library_Meta {
+		return ( new Frontend_Library_Meta() )
+			->set_version( '4.1.4' )
+			->set_short_description( __( 'Lightweight slider and carousel', 'acf-views' ) )
+			->set_url( 'https://splidejs.com/guides/options/' );
 	}
 
 	public function get_js_library(): Script_Provider {

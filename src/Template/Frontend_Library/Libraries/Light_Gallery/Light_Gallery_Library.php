@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Light_Ga
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Frontend_Library_Meta;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Light_Gallery\Asset_Providers\Style_Provider;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Light_Gallery\Asset_Providers\Script_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
@@ -34,6 +35,13 @@ final class Light_Gallery_Library extends Layout_Library_Base {
 
 		$this->script_provider = new Script_Provider();
 		$this->style_provider  = new Style_Provider();
+	}
+
+	public static function get_meta(): Frontend_Library_Meta {
+		return ( new Frontend_Library_Meta() )
+			->set_version( '2.7.2' )
+			->set_short_description( __( 'Lightbox and gallery for images and videos', 'acf-views' ) )
+			->set_url( 'https://www.lightgalleryjs.com/docs/settings/' );
 	}
 
 	public function get_js_library(): Script_Provider {
