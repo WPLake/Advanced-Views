@@ -32,8 +32,8 @@ final class Controller_UI_Context implements Field_Context_Provider {
 			'default_assistant_format' => __( 'Provide the complete updated snippet first, followed by a brief description of the changes.', 'acf-views' ),
 			'field_description'        => $field_description,
 			'field_docs'               => 'https://wplake.gitbook.io/advanced-views/layouts/code-fields/layout-controller',
-			'custom_snippet'           => $layout_settings->php_variables,
-			'template'                 => $template,
+			'php_snippet'              => $layout_settings->php_variables,
+			'current_template'         => $template,
 			'meta'                     => $meta,
 		);
 	}
