@@ -13,9 +13,4 @@ interface Field_Variable_Provider {
 	 * @return array<string, mixed>
 	 */
 	public function get_template_variables( Raw_Field_Value $field_value ): array;
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array;
 }

@@ -32,15 +32,6 @@ class Taxonomy_Variable extends List_Variable {
 	/**
 	 * @return array<string, mixed>
 	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$parent_variables = parent::get_validation_template_variables( $field_value );
-
-		return self::merge_layout_id( $parent_variables, $field_value );
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
 	protected function get_item_template_args( Raw_Field_Value $field_value ): array {
 		$term_id        = $field_value->get_value();
 		$parent_id      = self::get_parent_term_id( $term_id );
@@ -68,33 +59,6 @@ class Taxonomy_Variable extends List_Variable {
 			$link_variables,
 			array(
 				Taxonomy_Field::PARENT_ID => $parent_id,
-			)
-		);
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	protected function get_validation_item_template_args( Raw_Field_Value $field_value ): array {
-		$field_settings = $field_value
-			->get_context()
-			->get_field_settings();
-
-		if ( $field_settings->has_external_layout() ) {
-			return array(
-				Markup_Field::VALUE     => 0,
-				Taxonomy_Field::PARENT_ID => 0,
-			);
-		}
-
-		$link_variables = $this->link_field
-			->get_variable_provider()
-			->get_validation_template_variables( $field_value );
-
-		return array_merge(
-			$link_variables,
-			array(
-				Taxonomy_Field::PARENT_ID => 0,
 			)
 		);
 	}

@@ -69,43 +69,6 @@ final class Image_Variable implements Image_Field_Type, Field_Variable_Provider 
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$args = array(
-			Image_Field_Type::WIDTH       => 0,
-			Image_Field_Type::HEIGHT      => 0,
-			Markup_Field::VALUE       => '',
-			self::ALT         => '',
-			Image_Field_Type::CAPTION     => '',
-			self::DESCRIPTION => '',
-			self::SRCSET      => '',
-			self::SIZES       => '',
-			self::DECODING    => 'async',
-			self::LOADING     => 'lazy',
-			Image_Field_Type::FULL_SIZE   => '',
-			self::ID          => 0,
-			self::SVG_CONTENT => '',
-		);
-
-		return array_merge(
-			$args,
-			array(
-				Image_Field_Type::WIDTH       => 1,
-				Image_Field_Type::HEIGHT      => 1,
-				Markup_Field::VALUE       => 'https://wordpress.org/',
-				self::ALT         => 'wordpress.org',
-				Image_Field_Type::CAPTION     => 'wp.org screenshot',
-				self::DESCRIPTION => 'wp.org screenshot',
-				self::SRCSET      => 'https://wordpress.org/ 1w',
-				self::SIZES       => '(max-width: 1px) 1vw',
-				Image_Field_Type::FULL_SIZE   => 'https://wordpress.org/',
-				self::SVG_CONTENT => '<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"></svg>',
-			)
-		);
-	}
-
-	/**
 	 * @return array{0?: string, 1?: int, 2?: int, 3?: bool}
 	 */
 	protected static function get_image_data( int $attachment_id, string $image_size ): array {

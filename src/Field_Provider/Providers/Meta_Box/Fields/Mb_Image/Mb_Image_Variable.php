@@ -30,10 +30,6 @@ final class Mb_Image_Variable implements Field_Variable_Provider {
 		return $this->image_provider->get_template_variables( $field_value );
 	}
 
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return $this->image_provider->get_validation_template_variables( $field_value );
-	}
-
 	/**
 	 * @param array<string|int, mixed> $image_data
 	 *

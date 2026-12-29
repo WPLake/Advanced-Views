@@ -33,24 +33,4 @@ final class Woo_Gallery_Variable extends Gallery_Variable {
 
 		return $args;
 	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$args = array(
-			Markup_Field::VALUE => array(),
-		);
-
-		$value   = array();
-		$value[] = $this->image_field
-			->get_variable_provider()
-			->get_validation_template_variables( $field_value );
-
-		$value_args = array(
-			Markup_Field::VALUE => $value,
-		);
-
-		return array_merge( $args, $value_args );
-	}
 }

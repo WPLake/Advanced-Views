@@ -38,15 +38,6 @@ final class Post_Modified_Variable implements Field_Variable_Provider {
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return array(
-			Markup_Field::VALUE => '2000-01-01',
-		);
-	}
-
-	/**
 	 * @param mixed $default_value
 	 *
 	 * @return mixed

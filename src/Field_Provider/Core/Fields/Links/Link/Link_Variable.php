@@ -41,22 +41,6 @@ class Link_Variable implements Field_Variable_Provider {
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$field_settings = $field_value
-			->get_context()
-			->get_field_settings();
-
-		return array(
-			Markup_Field::VALUE      => 'https://wordpress.org/',
-			Link_Field::TARGET     => '_self',
-			Link_Field::TITLE      => 'wordpress.org',
-			Link_Field::LINK_LABEL => $field_settings->get_link_label_translation(),
-		);
-	}
-
-	/**
 	 * @param array<string, string> $args
 	 * @param array<string|int, mixed> $value
 	 *

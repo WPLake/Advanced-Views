@@ -30,28 +30,7 @@ abstract class List_Variable implements Field_Variable_Provider {
 	/**
 	 * @return array<string, mixed>
 	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$is_multiple = $field_value
-			->get_context()
-			->get_field_meta()
-			->is_multiple();
-
-		return $is_multiple ?
-			$this->get_multiple_validation_variables( $field_value ) :
-			$this->get_single_validation_variables( $field_value );
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
 	abstract protected function get_item_template_args( Raw_Field_Value $field_value ): array;
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	abstract protected function get_validation_item_template_args( Raw_Field_Value $field_value ): array;
-
-
 
 	/**
 	 * @return array<string, mixed>
@@ -98,34 +77,6 @@ abstract class List_Variable implements Field_Variable_Provider {
 			$value;
 
 		return $this->merge_item_template_args( $args, $field_value, $item );
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	protected function get_multiple_validation_variables( Raw_Field_Value $field_value ): array {
-		$field_settings = $field_value
-			->get_context()
-			->get_field_settings();
-		$item_args      = $this->get_validation_item_template_args( $field_value );
-
-		return array(
-			Markup_Field::VALUE           => array( $item_args ),
-			List_Field::OPTIONS_DELIMITER => $field_settings->options_delimiter,
-		);
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	protected function get_single_validation_variables( Raw_Field_Value $field_value ): array {
-		$args = array(
-			Markup_Field::VALUE => array(),
-		);
-
-		$item_args = $this->get_validation_item_template_args( $field_value );
-
-		return array_merge( $args, $item_args );
 	}
 
 	/**

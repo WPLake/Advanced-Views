@@ -31,14 +31,4 @@ final class Pods_Upload_Variable implements Field_Variable_Provider {
 			->get_variable_provider()
 			->get_template_variables( $field_value );
 	}
-
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$field_context  = $field_value->get_context();
-		$field_meta     = $field_context->get_field_meta();
-		$field_instance = $this->instance_resolver->get_field_instance( $field_meta );
-
-		return $field_instance
-			->get_variable_provider()
-			->get_validation_template_variables( $field_value );
-	}
 }

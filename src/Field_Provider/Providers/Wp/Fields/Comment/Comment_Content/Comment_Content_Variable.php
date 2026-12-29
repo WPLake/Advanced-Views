@@ -40,15 +40,6 @@ final class Comment_Content_Variable implements Field_Variable_Provider {
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return array(
-			Markup_Field::VALUE => 'content',
-		);
-	}
-
-	/**
 	 * @param string $default_value
 	 */
 	protected static function get_content_value( WP_Comment $comment, $default_value ): string {

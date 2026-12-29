@@ -35,15 +35,6 @@ final class Page_Link_Variable extends List_Variable {
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	protected function get_validation_item_template_args( Raw_Field_Value $field_value ): array {
-		return $this->link_field
-			->get_variable_provider()
-			->get_validation_template_variables( $field_value );
-	}
-
-	/**
 	 * @return array{url: string, title: string}
 	 */
 	protected static function get_post_info( string $id_or_url ): array {

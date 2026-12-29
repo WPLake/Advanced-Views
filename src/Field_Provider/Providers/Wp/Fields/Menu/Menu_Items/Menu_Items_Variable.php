@@ -50,19 +50,6 @@ final class Menu_Items_Variable implements Field_Variable_Provider {
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$item_args = $this->get_validation_item_twig_args( $field_value );
-
-		return array(
-			Markup_Field::VALUE => array(
-				$item_args,
-			),
-		);
-	}
-
-	/**
 	 * @return array<int, array<string,mixed>>
 	 */
 	protected function get_menu_items_args( WP_Term $menu, Raw_Field_Value $field_value ): array {
@@ -104,26 +91,6 @@ final class Menu_Items_Variable implements Field_Variable_Provider {
 	}
 
 	/**
-	 * @return array<string,mixed>
-	 */
-	protected function get_validation_item_twig_args( Raw_Field_Value $field_value ): array {
-		$field_settings = $field_value
-			->get_context()
-			->get_field_settings();
-
-		if ( $field_settings->has_external_layout() ) {
-			return array(
-				Markup_Field::VALUE               => 0,
-				Menu_Items_Field::IS_ACTIVE       => false,
-				Menu_Items_Field::IS_CHILD_ACTIVE => false,
-				Menu_Items_Field::CHILDREN        => array(),
-			);
-		}
-
-		return $this->get_validation_link_item_args( $field_value );
-	}
-
-	/**
 	 * @param WP_Post[] $children
 	 *
 	 * @return array<string,mixed>
@@ -142,33 +109,6 @@ final class Menu_Items_Variable implements Field_Variable_Provider {
 		}
 
 		$item_args = self::compose_activity_args( $wp_post, $child_items );
-
-		return array_merge( $args, $item_args );
-	}
-
-	/**
-	 * @return array<string,mixed>
-	 */
-	protected function get_validation_link_item_args( Raw_Field_Value $field_value ): array {
-		$field_value->set_value( array() );
-
-		$link_provider = $this->link_field->get_variable_provider();
-		$args          = $link_provider->get_validation_template_variables( $field_value );
-		$child_args    = $link_provider->get_validation_template_variables( $field_value );
-
-		$child_items = array(
-			array_merge(
-				$child_args,
-				array(
-					Menu_Items_Field::IS_ACTIVE => false,
-				)
-			),
-		);
-		$item_args   = array(
-			Menu_Items_Field::IS_ACTIVE       => false,
-			Menu_Items_Field::IS_CHILD_ACTIVE => false,
-			Menu_Items_Field::CHILDREN        => $child_items,
-		);
 
 		return array_merge( $args, $item_args );
 	}

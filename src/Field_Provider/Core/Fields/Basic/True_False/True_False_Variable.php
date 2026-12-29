@@ -21,13 +21,6 @@ final class True_False_Variable implements Field_Variable_Provider {
 	/**
 	 * @return array<string, mixed>
 	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return self::compose_state_variables( $field_value );
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
 	protected static function compose_state_variables( Raw_Field_Value $field_value ): array {
 		$value      = $field_value->get_value();
 		$is_checked = in_array(

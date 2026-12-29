@@ -10,9 +10,16 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Variable_Definition_Composer;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 
 final class Field_Value_Resolver {
+	private Variable_Definition_Composer $definition_composer;
+
+	public function __construct( Variable_Definition_Composer $definition_composer ) {
+		$this->definition_composer = $definition_composer;
+	}
+
 	/**
 	 * @param mixed $value
 	 * @param mixed $formatted_value In repeater, formatted value must be passed directly
@@ -27,23 +34,26 @@ final class Field_Value_Resolver {
 		bool $is_for_validation = false,
 		$formatted_value = null
 	): array {
-		$field_value = new Raw_Field_Value(
-			$field_context,
-			$field_reader,
-			$source,
-			$this
-		);
+		if ( $is_for_validation ) {
+			$field_data = $this->compose_validation_variables( $field_context );
+		} else {
+			$field_value = new Raw_Field_Value(
+				$field_context,
+				$field_reader,
+				$source,
+				$this
+			);
 
-		$field_value->set_value( $value );
+			$field_value->set_value( $value );
 
-		if ( null !== $formatted_value ) {
-			$field_value->set_formatted_value( $formatted_value );
+			if ( null !== $formatted_value ) {
+				$field_value->set_formatted_value( $formatted_value );
+			}
+
+			$field_data = $field_context->get_markup_field()
+				->get_variable_provider()
+				->get_template_variables( $field_value );
 		}
-
-		$variable_provider = $field_context->get_markup_field()->get_variable_provider();
-		$field_data        = $is_for_validation ?
-			$variable_provider->get_validation_template_variables( $field_value ) :
-			$variable_provider->get_template_variables( $field_value );
 
 		$layout_settings = $field_context->get_layout_settings();
 		$short_unique_id = $layout_settings->get_unique_id( true );
@@ -54,6 +64,17 @@ final class Field_Value_Resolver {
 			$field_meta,
 			$short_unique_id
 		);
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	protected function compose_validation_variables( Field_Context $field_context ): array {
+		$description = $field_context->get_markup_field()
+			->get_context_provider()
+			->describe_template_variable( $field_context );
+
+		return $this->definition_composer->compose_variables( $description );
 	}
 
 	/**

@@ -43,16 +43,6 @@ final class Html_Variable implements Field_Variable_Provider {
 		);
 	}
 
-	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return array(
-			Markup_Field::VALUE     => '1',
-			Html_Field::RAW_VALUE => '1',
-		);
-	}
-
 	protected function get_text_value( Raw_Field_Value $field_value ): string {
 		// by default use the formatted value, as we need html (e.g. for oembed) instead of the pure value.
 		$value = $this->is_formatted_value_in_use ?

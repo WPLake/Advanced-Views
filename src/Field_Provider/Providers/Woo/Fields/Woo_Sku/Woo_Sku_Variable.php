@@ -35,13 +35,4 @@ final class Woo_Sku_Variable implements Field_Variable_Provider {
 
 		return $args;
 	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return array(
-			Markup_Field::VALUE => '10',
-		);
-	}
 }

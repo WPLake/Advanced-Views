@@ -55,26 +55,4 @@ final class Post_Thumbnail_Link_Variable implements Field_Variable_Provider {
 
 		return array_merge( $args, $image_args );
 	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$field_settings = $field_value
-			->get_context()
-			->get_field_settings();
-
-		$args = array(
-			Link_Field::TARGET              => $field_settings->is_link_target_blank ?
-				'_blank' :
-				'_self',
-			Post_Thumbnail_Link_Field::HREF         => '',
-		);
-
-		$link_args = $this->image_field
-			->get_variable_provider()
-			->get_validation_template_variables( $field_value );
-
-		return array_merge( $args, $link_args );
-	}
 }

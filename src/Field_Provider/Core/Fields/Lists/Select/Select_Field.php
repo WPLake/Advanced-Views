@@ -30,11 +30,11 @@ final class Select_Field extends List_Field {
 		$item_variables   = array(
 			self::TITLE => Variable_Description::string()
 				->description( __( 'Choice label.', 'acf-views' ) ),
-			self::VALUE => Variable_Description::string()
+			self::VALUE => Variable_Description::string()->example( 'option' )
 				->description( __( 'Stored choice key.', 'acf-views' ) ),
 		);
 		$common_variables = array(
-			self::CHOICES => Variable_Description::object()
+			self::CHOICES => Variable_Description::object()->example( array( 'option' => 'Option' ) )
 				->description( __( 'All choices of the field: value => label.', 'acf-views' ) ),
 		);
 

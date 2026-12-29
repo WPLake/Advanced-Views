@@ -36,13 +36,6 @@ final class Icon_Picker_Variable implements Field_Variable_Provider {
 		return $args;
 	}
 
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return array(
-			Icon_Picker_Field::TYPE  => 'dashicons',
-			Markup_Field::VALUE => 'dashicons-admin-generic',
-		);
-	}
-
 	/**
 	 * @param array<string, mixed> $args
 	 * @param array<string|int, mixed> $value

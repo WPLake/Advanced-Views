@@ -39,23 +39,6 @@ final class Post_Author_Variable extends User_Variable {
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	protected function get_validation_item_template_args( Raw_Field_Value $field_value ): array {
-		$field_settings = $field_value
-			->get_context()
-			->get_field_settings();
-
-		if ( $field_settings->has_external_layout() ) {
-			return array(
-				Markup_Field::VALUE => $field_value->get_value(),
-			);
-		}
-
-		return parent::get_validation_item_template_args( $field_value );
-	}
-
-	/**
 	 * @param mixed $post_id
 	 */
 	protected static function get_post_author_id( $post_id ): ?int {

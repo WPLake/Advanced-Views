@@ -31,13 +31,6 @@ class Map_Variable implements Field_Variable_Provider {
 	/**
 	 * @return array<string, mixed>
 	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return self::get_validation_args( $field_value );
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
 	protected static function get_template_args_for_google( Raw_Field_Value $field_value ): array {
 		$field_meta = $field_value
 			->get_context()
@@ -92,64 +85,6 @@ class Map_Variable implements Field_Variable_Provider {
 		}
 
 		return $args;
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	protected static function get_validation_args( Raw_Field_Value $field_value ): array {
-		$field_meta = $field_value
-			->get_context()
-			->get_field_meta();
-		$type       = $field_meta->get_type();
-
-		return 'open_street_map' === $type ?
-			self::get_os_validation_args( $field_value ) :
-			self::get_google_validation_args( $field_meta );
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	protected static function get_google_validation_args( Field_Meta $field_meta ): array {
-		$args        = self::get_google_default_args( $field_meta );
-		$marker_args = array(
-			Map_Field::LAT => '1',
-			Map_Field::LNG => '1',
-		);
-
-		if ( $field_meta->is_multiple() ) {
-			$multiple_args = array(
-				Markup_Field::VALUE => array( $marker_args ),
-			);
-
-			return array_merge( $args, $multiple_args );
-		}
-
-		$single_args = array(
-			Markup_Field::VALUE => '1',
-			Map_Field::ZOOM     => '1',
-		);
-
-		return array_merge(
-			$args,
-			$marker_args,
-			$single_args
-		);
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	protected static function get_os_validation_args( Raw_Field_Value $field_value ): array {
-		$field_settings = $field_value->get_context()->get_field_settings();
-
-		return array(
-			Markup_Field::VALUE => $field_settings->is_map_with_address ?
-				array() :
-				true,
-			Map_Field::MAP   => '<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=5.390371665521,50.7343356,14.857431134479,56.3593356&amp;marker=53.5500279,10.0136948" height="400" width="425" frameborder="0" scrolling="no" marginheight="0" marginwidth="0"></iframe>',
-		);
 	}
 
 	/**

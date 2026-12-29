@@ -38,7 +38,7 @@ final class Post_Object_Field extends List_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$item_variables          = array(
-			self::VALUE => Variable_Description::string()
+			self::VALUE => Variable_Description::string()->example( Variable_Description::EXAMPLE_URL )
 				->description( __( 'URL of the item.', 'acf-views' ) ),
 			Link_Field::TARGET => Variable_Description::string()
 				->description( __( 'Target attribute: _self or _blank.', 'acf-views' ) ),

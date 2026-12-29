@@ -42,7 +42,7 @@ class User_Field extends List_Field {
 
 	protected function create_context_provider( string $description ): List_Context {
 		$item_variables          = array(
-			self::VALUE => Variable_Description::string()
+			self::VALUE => Variable_Description::string()->example( Variable_Description::EXAMPLE_URL )
 				->description( __( 'URL of the item.', 'acf-views' ) ),
 			Link_Field::TARGET => Variable_Description::string()
 				->description( __( 'Target attribute: _self or _blank.', 'acf-views' ) ),

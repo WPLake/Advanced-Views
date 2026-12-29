@@ -32,7 +32,7 @@ final class Image_Context implements Field_Context_Provider {
 	 */
 	protected static function get_nested_variables(): array {
 		return array(
-			Markup_Field::VALUE       => Variable_Description::string()
+			Markup_Field::VALUE       => Variable_Description::string()->example( Variable_Description::EXAMPLE_URL )
 				->description( __( 'URL of the image in the selected size. Empty when there is no image.', 'acf-views' ) ),
 			Image_Variable::ID          => Variable_Description::int()
 				->description( __( 'Attachment ID.', 'acf-views' ) ),
@@ -46,7 +46,7 @@ final class Image_Context implements Field_Context_Provider {
 				->description( __( 'Caption.', 'acf-views' ) ),
 			Image_Variable::DESCRIPTION => Variable_Description::string()
 				->description( __( 'Description.', 'acf-views' ) ),
-			Image_Variable::SRCSET      => Variable_Description::string()
+			Image_Variable::SRCSET      => Variable_Description::string()->example( Variable_Description::EXAMPLE_URL . ' 1w' )
 				->description( __( 'Responsive image candidates, empty when only one size is available.', 'acf-views' ) ),
 			Image_Variable::SIZES       => Variable_Description::string()
 				->description( __( 'Display widths matching srcset.', 'acf-views' ) ),
@@ -54,7 +54,7 @@ final class Image_Context implements Field_Context_Provider {
 				->description( __( 'Decoding attribute, async by default.', 'acf-views' ) ),
 			Image_Variable::LOADING     => Variable_Description::string()
 				->description( __( 'Loading attribute, lazy by default.', 'acf-views' ) ),
-			Image_Field_Type::FULL_SIZE   => Variable_Description::string()
+			Image_Field_Type::FULL_SIZE   => Variable_Description::string()->example( Variable_Description::EXAMPLE_URL )
 				->description( __( 'URL of the full size image.', 'acf-views' ) ),
 			Image_Variable::SVG_CONTENT => Variable_Description::string()
 				->description( __( 'Markup of an SVG image, empty for other formats.', 'acf-views' ) ),

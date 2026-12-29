@@ -44,26 +44,6 @@ final class Post_Comments_Variable implements Field_Variable_Provider {
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$field_settings = $field_value
-			->get_context()
-			->get_field_settings();
-
-		$layout_id = $field_settings->get_short_unique_acf_view_id();
-		$item_args = self::get_validation_item_twig_args( $field_settings );
-
-		return array(
-			Markup_Field::VALUE     => array(
-				$item_args,
-			),
-			Markup_Field::VIEW_ID   => $layout_id,
-			Markup_Field::LAYOUT_ID => $layout_id,
-		);
-	}
-
-	/**
 	 * @return array<int, array<string,string>>
 	 */
 	protected static function get_comment_items( WP_Post $post, Field_Settings $field_settings ): array {
@@ -100,22 +80,6 @@ final class Post_Comments_Variable implements Field_Variable_Provider {
 			// avoid double encoding in Twig.
 			Post_Comments_Field::AUTHOR_NAME => html_entity_decode( $wp_comment->comment_author, ENT_QUOTES ),
 			Post_Comments_Field::CONTENT     => html_entity_decode( $wp_comment->comment_content, ENT_QUOTES ),
-		);
-	}
-
-	/**
-	 * @return array<string,string>
-	 */
-	protected static function get_validation_item_twig_args( Field_Settings $field_settings ): array {
-		if ( $field_settings->has_external_layout() ) {
-			return array(
-				Post_Comments_Field::COMMENT_ID => '1',
-			);
-		}
-
-		return array(
-			Post_Comments_Field::AUTHOR_NAME => 'Name',
-			Post_Comments_Field::CONTENT     => 'Comment content',
 		);
 	}
 

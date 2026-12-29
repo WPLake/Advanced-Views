@@ -28,19 +28,6 @@ final class Select_Variable extends List_Variable {
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$parent_variables = parent::get_validation_template_variables( $field_value );
-
-		$choice_args      = array(
-			Select_Field::CHOICES => array( 'option' => 'Option' ),
-		);
-
-		return array_merge( $parent_variables, $choice_args );
-	}
-
-	/**
 	 * @return array<string, string>
 	 */
 	protected function get_item_template_args( Raw_Field_Value $field_value ): array {
@@ -56,16 +43,6 @@ final class Select_Variable extends List_Variable {
 		return array(
 			Select_Field::TITLE => $choices[ $value ] ?? '',
 			Markup_Field::VALUE => $value,
-		);
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	protected function get_validation_item_template_args( Raw_Field_Value $field_value ): array {
-		return array(
-			Select_Field::TITLE => 'Option',
-			Markup_Field::VALUE => 'option',
 		);
 	}
 }

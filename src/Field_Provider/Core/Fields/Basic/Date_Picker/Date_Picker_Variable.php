@@ -35,22 +35,6 @@ final class Date_Picker_Variable implements Field_Variable_Provider {
 	/**
 	 * @return array<string, mixed>
 	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$display_format = $field_value
-			->get_context()
-			->get_field_meta()
-			->get_display_format();
-		$now            = new DateTime();
-
-		return array(
-			Markup_Field::VALUE     => $now->format( $display_format ),
-			Date_Picker_Field::TIMESTAMP => $now->getTimestamp(),
-		);
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
 	protected static function compose_date_variables( Raw_Field_Value $field_value, DateTime $date_time ): array {
 		$timestamp = $date_time->getTimestamp();
 		$display_format = $field_value

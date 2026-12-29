@@ -44,16 +44,6 @@ final class Color_Picker_Variable implements Field_Variable_Provider {
 		return $args;
 	}
 
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return array(
-			Markup_Field::VALUE => true,
-			Color_Picker_Field::RED   => '1',
-			Color_Picker_Field::GREEN => '1',
-			Color_Picker_Field::BLUE  => '1',
-			Color_Picker_Field::ALPHA => '1',
-		);
-	}
-
 	/**
 	 * @param array<string, mixed> $args
 	 * @param mixed $value

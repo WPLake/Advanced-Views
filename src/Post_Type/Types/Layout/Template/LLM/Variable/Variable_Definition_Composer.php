@@ -6,7 +6,17 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Composes what is derived from the variable descriptions: their definitions and fake values.
+ */
 final class Variable_Definition_Composer {
+	// non-empty and numeric, so conditions pass and math doesn't fail.
+	const DEFAULT_VALUES = array(
+		'string' => '1',
+		'int'    => 1,
+		'bool'   => true,
+	);
+
 	/**
 	 * @param array<string,Variable_Description> $descriptions
 	 *
@@ -16,6 +26,16 @@ final class Variable_Definition_Composer {
 		return array_map(
 			fn( Variable_Description $description ) => $this->compose_definition( $description ),
 			$descriptions
+		);
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	public function compose_variables( Variable_Description $description ): array {
+		return array_map(
+			fn( Variable_Description $nested ) => $this->compose_value( $nested ),
+			$description->nested ?? array()
 		);
 	}
 
@@ -33,5 +53,25 @@ final class Variable_Definition_Composer {
 		}
 
 		return $definition;
+	}
+
+	/**
+	 * @return mixed
+	 */
+	protected function compose_value( Variable_Description $description ) {
+		if ( null !== $description->example ) {
+			return $description->example;
+		}
+
+		if ( key_exists( $description->type, self::DEFAULT_VALUES ) ) {
+			return self::DEFAULT_VALUES[ $description->type ];
+		}
+
+		$variables = $this->compose_variables( $description );
+
+		// a list has a single item, to get its loop body validated.
+		return 'list' === $description->type && count( $variables ) > 0 ?
+			array( $variables ) :
+			$variables;
 	}
 }

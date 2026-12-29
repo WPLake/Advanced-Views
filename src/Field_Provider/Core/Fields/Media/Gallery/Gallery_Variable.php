@@ -32,19 +32,6 @@ class Gallery_Variable implements Field_Variable_Provider {
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$image_variables = $this->image_field
-			->get_variable_provider()
-			->get_validation_template_variables( $field_value );
-
-		return array(
-			Markup_Field::VALUE => array( $image_variables ),
-		);
-	}
-
-	/**
 	 * @param mixed[] $images
 	 *
 	 * @return array<int, array<string, mixed>>

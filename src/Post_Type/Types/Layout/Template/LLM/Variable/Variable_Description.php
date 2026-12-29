@@ -7,7 +7,15 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable
 defined( 'ABSPATH' ) || exit;
 
 final class Variable_Description {
+	const EXAMPLE_URL = 'https://wordpress.org/';
+
 	public string $type;
+	/**
+	 * Sample value for the validation render, only for values with a specific format.
+	 *
+	 * @var mixed
+	 */
+	public $example = null;
 	public string $description = '';
 	/**
 	 * Keys of an object, of each list element, or of a function result.
@@ -46,6 +54,15 @@ final class Variable_Description {
 
 	public function description( string $description ): self {
 		$this->description = $description;
+
+		return $this;
+	}
+
+	/**
+	 * @param mixed $example
+	 */
+	public function example( $example ): self {
+		$this->example = $example;
 
 		return $this;
 	}

@@ -44,15 +44,6 @@ final class Post_Excerpt_Variable implements Field_Variable_Provider {
 		return $args;
 	}
 
-	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return array(
-			Markup_Field::VALUE => 'excerpt',
-		);
-	}
-
 	// custom modification to avoid issues: no content tags filtering and no 'the_content' for the generated excerpt.
 	protected static function get_excerpt( string $text, WP_Post $wp_post ): string {
 		$raw_excerpt  = $text;

@@ -39,11 +39,4 @@ final class Post_Attachment_Video_Variable implements Field_Variable_Provider {
 			Post_Attachment_Video::MIME_TYPE => '',
 		);
 	}
-
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return array(
-			Markup_Field::VALUE     => 'https://site.com/video.mp4',
-			Post_Attachment_Video::MIME_TYPE => 'video/mp4',
-		);
-	}
 }

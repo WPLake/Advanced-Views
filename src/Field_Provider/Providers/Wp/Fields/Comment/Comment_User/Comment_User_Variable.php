@@ -35,15 +35,6 @@ final class Comment_User_Variable implements Field_Variable_Provider {
 	}
 
 	/**
-	 * @return array<string, mixed>
-	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		return array(
-			Markup_Field::VALUE => '1',
-		);
-	}
-
-	/**
 	 * @return int|string
 	 */
 	protected static function get_user_id( WP_Comment $comment ) {

@@ -32,15 +32,6 @@ class User_Variable extends List_Variable {
 	/**
 	 * @return array<string, mixed>
 	 */
-	public function get_validation_template_variables( Raw_Field_Value $field_value ): array {
-		$parent_variables = parent::get_validation_template_variables( $field_value );
-
-		return self::merge_layout_id( $parent_variables, $field_value );
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
 	protected function get_item_template_args( Raw_Field_Value $field_value ): array {
 		$field_settings = $field_value
 			->get_context()
@@ -61,25 +52,6 @@ class User_Variable extends List_Variable {
 		return $this->link_field
 			->get_variable_provider()
 			->get_template_variables( $field_value );
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	protected function get_validation_item_template_args( Raw_Field_Value $field_value ): array {
-		$field_settings = $field_value
-			->get_context()
-			->get_field_settings();
-
-		if ( $field_settings->has_external_layout() ) {
-			return array(
-				Markup_Field::VALUE => '',
-			);
-		}
-
-		return $this->link_field
-			->get_variable_provider()
-			->get_validation_template_variables( $field_value );
 	}
 
 	/**
