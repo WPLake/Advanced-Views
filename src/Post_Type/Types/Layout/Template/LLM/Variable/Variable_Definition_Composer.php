@@ -46,13 +46,30 @@ final class Variable_Definition_Composer {
 		$definition = sprintf( '(%s) %s', $description->type, $description->description );
 
 		if ( is_array( $description->nested ) ) {
-			return array(
-				'definition' => $definition,
-				'keys'       => $this->compose_definitions( $description->nested ),
+			return $this->compose_object_definition(
+				$definition,
+				$description->nested,
+				$description->provider
 			);
 		}
 
 		return $definition;
+	}
+
+	/**
+	 * @param array<string,Variable_Description> $nested
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected function compose_object_definition( string $definition, array $nested, string $provider ): array {
+		$provider_entry = self::get_provider_entry( $provider );
+		$keys           = $this->compose_definitions( $nested );
+
+		return array_merge(
+			array( 'definition' => $definition ),
+			$provider_entry,
+			array( 'keys' => $keys )
+		);
 	}
 
 	/**
@@ -67,11 +84,32 @@ final class Variable_Definition_Composer {
 			return self::DEFAULT_VALUES[ $description->type ];
 		}
 
+		return $this->compose_nested_value( $description );
+	}
+
+	/**
+	 * @return array<int|string,mixed>
+	 */
+	protected function compose_nested_value( Variable_Description $description ): array {
 		$variables = $this->compose_variables( $description );
+		$count     = count( $variables );
+
+		$is_filled_list = 'list' === $description->type && $count > 0;
 
 		// a list has a single item, to get its loop body validated.
-		return 'list' === $description->type && count( $variables ) > 0 ?
+		return $is_filled_list ?
 			array( $variables ) :
 			$variables;
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	protected static function get_provider_entry( string $provider ): array {
+		$is_filled = strlen( $provider ) > 0;
+
+		return $is_filled ?
+			array( 'provider' => $provider ) :
+			array();
 	}
 }

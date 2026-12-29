@@ -42,8 +42,13 @@ final class Field_Variable_Describer {
 	protected function describe_field_variable( Layout_Settings $layout_settings, Item_Settings $item ): Variable_Description {
 		$description = $this->describe_field_value( $layout_settings, $item );
 		$variables   = self::get_nested_variables( $description, $item->field );
+		$vendor_name = $item->field
+			->get_field_meta()
+			->get_vendor_name();
 
-		return $description->nested( $variables );
+		return $description
+			->provider( $vendor_name )
+			->nested( $variables );
 	}
 
 	protected function describe_field_value( Layout_Settings $layout_settings, Item_Settings $item ): Variable_Description {
@@ -56,7 +61,8 @@ final class Field_Variable_Describer {
 		);
 
 		if ( $field_context instanceof Field_Context ) {
-			return $field_context->get_markup_field()
+			return $field_context
+				->get_markup_field()
 				->get_context_provider()
 				->describe_template_variable( $field_context );
 		}

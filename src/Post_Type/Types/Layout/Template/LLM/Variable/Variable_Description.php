@@ -10,13 +10,18 @@ final class Variable_Description {
 	const EXAMPLE_URL = 'https://wordpress.org/';
 
 	public string $type;
+	public string $description = '';
+	/**
+	 * Field vendor name, set for the field variables only.
+	 */
+	public string $provider = '';
 	/**
 	 * Sample value for the validation render, only for values with a specific format.
 	 *
 	 * @var mixed
 	 */
 	public $example = null;
-	public string $description = '';
+
 	/**
 	 * Keys of an object, of each list element, or of a function result.
 	 *
@@ -54,6 +59,12 @@ final class Variable_Description {
 
 	public function description( string $description ): self {
 		$this->description = $description;
+
+		return $this;
+	}
+
+	public function provider( string $provider ): self {
+		$this->provider = $provider;
 
 		return $this;
 	}
