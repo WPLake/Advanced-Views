@@ -52,6 +52,11 @@ final class Route_Detector {
 		return $this->cache['isAdmin'];
 	}
 
+	/**
+	 * Note: the auto-update's loopback check (the "wp_scrape_key" argument) passes too, despite the maintenance mode.
+	 * It runs the new code while WP can still restore the old plugin files (but not the DB),
+	 * on a fatal error or the request timeout.
+	 */
 	public function is_complete_cycle_request(): bool {
 		return ! wp_doing_ajax() &&
 				! wp_doing_cron() &&
