@@ -53,15 +53,15 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_First
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Last_Name\User_Last_Name_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\User\User_Website\User_Website_Field;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source_Base;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Block\Block_Item;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Comment\Comment_Item;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Options\Options_Item;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Term\Term_Item;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\User\User_Item;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Item_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Item_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Common\Item_Source_Base;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Block\Block_Item;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Comment\Comment_Item;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Options\Options_Item;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Term\Term_Item;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\User\User_Item;
 
 final class Wp_Data_Vendor extends Field_Provider_Base {
 	// for back compatibility only.

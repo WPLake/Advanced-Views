@@ -25,10 +25,10 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo\Fields\Woo_Stock_Stat
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo\Fields\Woo_Weight\Woo_Weight_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo\Fields\Woo_Width\Woo_Width_Field;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Options\Options_Item;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Item_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Item_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Options\Options_Item;
 
 defined( 'ABSPATH' ) || exit;
 

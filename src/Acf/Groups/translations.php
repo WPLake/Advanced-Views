@@ -121,72 +121,6 @@ __("Select the Post Selection items related to your issue to include them in the
 __("Contains PHP warnings and errors related to the plugin. The error logs are deleted upon plugin upgrade or deactivation.", "acf-views");
 __("Contains the plugin's info, warning and debug messages. <br> Debug messages are recorded only when the development mode is enabled in <a target='_blank' href='/wp-admin/edit.php?post_type=acf_views&page=acf-views-settings'>the settings</a>. <br> Deleted upon plugin deactivation.", "acf-views");
 
-// Field_Settings.php : labels
-
-__("Field", "acf-views");
-__("Taxonomy", "acf-views");
-__("Options", "acf-views");
-__("Label", "acf-views");
-__("Link Label", "acf-views");
-__("Open Link in a New Tab", "acf-views");
-__("Hide Map", "acf-views");
-__("Image Size", "acf-views");
-__("Gallery Layout", "acf-views");
-__("Enable Lightbox", "acf-views");
-__("Enable Slider", "acf-views");
-__("Map Marker Icon", "acf-views");
-__("Map Marker Icon Title", "acf-views");
-__("With Lightbox", "acf-views");
-__("Masonry: Row Min Height", "acf-views");
-__("Masonry: Gutter", "acf-views");
-__("Masonry: Mobile Gutter", "acf-views");
-__("Template", "acf-views");
-__("Identifier", "acf-views");
-__("Default Value", "acf-views");
-__("Show Even When Empty", "acf-views");
-__("Separator Between Values", "acf-views");
-__("Show Address from the Map", "acf-views");
-__("Map Address Format", "acf-views");
-__("Object Layout", "acf-views");
-
-// Field_Settings.php : descriptions
-
-__("Field to display", "acf-views");
-__("Taxonomy whose terms are displayed", "acf-views");
-__("Caption shown before the value. Leave empty for none.", "acf-views");
-__("Text of the link. Leave empty to use the default.", "acf-views");
-__("By default, this setting is inherited from the field value, if available. Turn it on to always open in a new tab.", "acf-views");
-__("The Map is shown by default. Turn this on to hide the map", "acf-views");
-__("The image size to use. It determines the image src.", "acf-views");
-__("Select the gallery layout type. Customize the layout after saving, by editing the JavaScript Snippet in the Frontend tab", "acf-views");
-__("Select the lightbox library to enable. Customize the lightbox after saving, by editing the JavaScript Snippet in the Frontend tab", "acf-views");
-__("Select the slider library to enable. <br> Customize the slider after saving, by editing the JavaScript Snippet in the Frontend tab", "acf-views");
-__("Customize the Map Marker by using your own icon or uploading an image from <a target='_blank' href='https://www.flaticon.com/free-icons/google-maps'>Flaticon</a> (.png, .jpg allowed). <br> Dimensions of 32x32px is recommended", "acf-views");
-__("Shown when mouse hovers on Map Marker", "acf-views");
-__("If enabled, image(s) will include a zoom icon on hover, and when clicked, a popup with a larger image will appear", "acf-views");
-__("Minimum height of a row in px", "acf-views");
-__("Margin between items in px", "acf-views");
-__("Margin between items on mobile in px", "acf-views");
-__("Unique within this Layout. Used in CSS classes and template variables. <br> Allowed symbols: letters, numbers, underscore and dash.", "acf-views");
-__("Value shown when the field is empty.", "acf-views");
-__("By default, empty fields are hidden. <br> Turn on to show the field even when it has no value.", "acf-views");
-__("Used when several values are selected. HTML is supported.", "acf-views");
-__("The address is hidden by default. Turn this on to show the address from the map", "acf-views");
-__("Use these variables to format your map address: <br> &#36;street_number&#36;, &#36;street_name&#36;, &#36;city&#36;, &#36;state&#36;, &#36;post_code&#36;, &#36;country&#36; <br> HTML is also supported. If left empty the address is not shown.", "acf-views");
-__("By default, an Object field is rendered in the Layout template as an HTML link to the selected object. <br><br> To display fields from within the selected object, assign a separate Layout with the target object fields. <br><br> Example: To display an excerpt from a Post Object, create a separate Layout with the Post Excerpt field and assign it here. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/relational/relationship-field'>Read more</a>", "acf-views");
-
-// Field_Settings.php : choices
-
-__("None", "acf-views");
-__("Classic Masonry (macy v2", "acf-views");
-__("Flat Masonry (acf-views", "acf-views");
-__("Inline-Gallery (lightgallery v2", "acf-views");
-__("None", "acf-views");
-__("LightGallery v2 (47.1KB js", "acf-views");
-__("Simple (no settings", "acf-views");
-__("None", "acf-views");
-__("Splide v4 (29.8KB js", "acf-views");
-
 // Item_Settings.php : labels
 
 __("Field", "acf-views");
@@ -320,6 +254,72 @@ __("BEM style", "acf-views");
 __("None", "acf-views");
 __("Context-driven", "acf-views");
 __("Defined", "acf-views");
+
+// Field_Settings.php : labels
+
+__("Field", "acf-views");
+__("Taxonomy", "acf-views");
+__("Options", "acf-views");
+__("Label", "acf-views");
+__("Link Label", "acf-views");
+__("Open Link in a New Tab", "acf-views");
+__("Hide Map", "acf-views");
+__("Image Size", "acf-views");
+__("Gallery Layout", "acf-views");
+__("Enable Lightbox", "acf-views");
+__("Enable Slider", "acf-views");
+__("Map Marker Icon", "acf-views");
+__("Map Marker Icon Title", "acf-views");
+__("With Lightbox", "acf-views");
+__("Masonry: Row Min Height", "acf-views");
+__("Masonry: Gutter", "acf-views");
+__("Masonry: Mobile Gutter", "acf-views");
+__("Template", "acf-views");
+__("Identifier", "acf-views");
+__("Default Value", "acf-views");
+__("Show Even When Empty", "acf-views");
+__("Separator Between Values", "acf-views");
+__("Show Address from the Map", "acf-views");
+__("Map Address Format", "acf-views");
+__("Object Layout", "acf-views");
+
+// Field_Settings.php : descriptions
+
+__("Field to display", "acf-views");
+__("Taxonomy whose terms are displayed", "acf-views");
+__("Caption shown before the value. Leave empty for none.", "acf-views");
+__("Text of the link. Leave empty to use the default.", "acf-views");
+__("By default, this setting is inherited from the field value, if available. Turn it on to always open in a new tab.", "acf-views");
+__("The Map is shown by default. Turn this on to hide the map", "acf-views");
+__("The image size to use. It determines the image src.", "acf-views");
+__("Select the gallery layout type. Customize the layout after saving, by editing the JavaScript Snippet in the Frontend tab", "acf-views");
+__("Select the lightbox library to enable. Customize the lightbox after saving, by editing the JavaScript Snippet in the Frontend tab", "acf-views");
+__("Select the slider library to enable. <br> Customize the slider after saving, by editing the JavaScript Snippet in the Frontend tab", "acf-views");
+__("Customize the Map Marker by using your own icon or uploading an image from <a target='_blank' href='https://www.flaticon.com/free-icons/google-maps'>Flaticon</a> (.png, .jpg allowed). <br> Dimensions of 32x32px is recommended", "acf-views");
+__("Shown when mouse hovers on Map Marker", "acf-views");
+__("If enabled, image(s) will include a zoom icon on hover, and when clicked, a popup with a larger image will appear", "acf-views");
+__("Minimum height of a row in px", "acf-views");
+__("Margin between items in px", "acf-views");
+__("Margin between items on mobile in px", "acf-views");
+__("Unique within this Layout. Used in CSS classes and template variables. <br> Allowed symbols: letters, numbers, underscore and dash.", "acf-views");
+__("Value shown when the field is empty.", "acf-views");
+__("By default, empty fields are hidden. <br> Turn on to show the field even when it has no value.", "acf-views");
+__("Used when several values are selected. HTML is supported.", "acf-views");
+__("The address is hidden by default. Turn this on to show the address from the map", "acf-views");
+__("Use these variables to format your map address: <br> &#36;street_number&#36;, &#36;street_name&#36;, &#36;city&#36;, &#36;state&#36;, &#36;post_code&#36;, &#36;country&#36; <br> HTML is also supported. If left empty the address is not shown.", "acf-views");
+__("By default, an Object field is rendered in the Layout template as an HTML link to the selected object. <br><br> To display fields from within the selected object, assign a separate Layout with the target object fields. <br><br> Example: To display an excerpt from a Post Object, create a separate Layout with the Post Excerpt field and assign it here. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/field-types/relational/relationship-field'>Read more</a>", "acf-views");
+
+// Field_Settings.php : choices
+
+__("None", "acf-views");
+__("Classic Masonry (macy v2", "acf-views");
+__("Flat Masonry (acf-views", "acf-views");
+__("Inline-Gallery (lightgallery v2", "acf-views");
+__("None", "acf-views");
+__("LightGallery v2 (47.1KB js", "acf-views");
+__("Simple (no settings", "acf-views");
+__("None", "acf-views");
+__("Splide v4 (29.8KB js", "acf-views");
 
 // Repeater_Field_Settings.php : labels
 

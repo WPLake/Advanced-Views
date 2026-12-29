@@ -6,10 +6,10 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core;
 
 use DateTime;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Item\Item_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Item_Source;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 
 defined( 'ABSPATH' ) || exit;

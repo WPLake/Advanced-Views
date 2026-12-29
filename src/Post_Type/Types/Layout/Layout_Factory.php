@@ -6,17 +6,18 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Item_Field_Reader;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Layout\Layout_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Layout_Instance;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Field_Value\Item_Field_Reader;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Layout_Source;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Theme_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Storage\Layout_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Source\Types\Post\Post_Source;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Template_Renderer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Multi\Multi_Variable_Builder;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Variables\Single\Single_Variable_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Layout_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Post\Post_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Template_Renderer;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Variables\Multi\Multi_Variable_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Variables\Single\Single_Variable_Builder;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_REST_Request;
 

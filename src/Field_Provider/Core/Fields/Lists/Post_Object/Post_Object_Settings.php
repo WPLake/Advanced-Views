@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Post_Object
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Base\List_Settings;
 
 class Post_Object_Settings extends List_Settings {

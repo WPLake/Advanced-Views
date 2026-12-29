@@ -7,8 +7,8 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Context\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Field_Types\Image_Field_Type;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\LLM\Variable\Variable_Description;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Field_Context\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\Variable\Variable_Description;
 
 defined( 'ABSPATH' ) || exit;
 

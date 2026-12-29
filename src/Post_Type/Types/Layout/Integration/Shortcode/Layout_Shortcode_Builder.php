@@ -7,13 +7,13 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Item_Type;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Comment\Comment_Source_Parser;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Menu\Menu_Source_Parser;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Options\Options_Source_Parser;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Post\Post_Source_Parser;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Term\Term_Source_Parser;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\User\User_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Parsing\Comment\Comment_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Parsing\Menu\Menu_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Parsing\Options_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Parsing\Post\Post_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Parsing\Term\Term_Source_Parser;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Parsing\User\User_Source_Parser;
 
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
