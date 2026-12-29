@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Html;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
@@ -23,24 +24,26 @@ final class Html_Variable implements Field_Variable_Provider {
 	/**
 	 * @return array<string, mixed>
 	 */
-	public function get_template_variables( Raw_Field_Value $field_value ): array {
-		$twig_args = array(
+	public static function get_default_variables( Field_Context $field_context ): array {
+		return array(
 			Markup_Field::VALUE   => '',
 			Html_Field::RAW_VALUE => '',
 		);
+	}
 
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function get_template_variables( Raw_Field_Value $field_value ): array {
+		$args      = static::get_default_variables( $field_value->get_context() );
 		$raw_value = $field_value->get_value();
-		$value     = $this->get_text_value( $field_value );
 
-		return array_merge(
-			$twig_args,
-			array(
-				Markup_Field::VALUE   => $value,
-				// always provide the raw value alongside with the current,
-				// e.g. in oEmbed case, it allows to get the url instead of the iframe's html.
-				Html_Field::RAW_VALUE => $raw_value,
-			)
-		);
+		$args[ Markup_Field::VALUE ] = $this->get_text_value( $field_value );
+		// always provide the raw value alongside with the current,
+		// e.g. in oEmbed case, it allows to get the url instead of the iframe's html.
+		$args[ Html_Field::RAW_VALUE ] = $raw_value;
+
+		return $args;
 	}
 
 	protected function get_text_value( Raw_Field_Value $field_value ): string {

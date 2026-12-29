@@ -4,6 +4,8 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Meta_Box\Fields\Mb_Image;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Variable;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 
@@ -14,6 +16,13 @@ final class Mb_Image_Variable implements Field_Variable_Provider {
 
 	public function __construct( Field_Variable_Provider $image_provider ) {
 		$this->image_provider = $image_provider;
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_variables( Field_Context $field_context ): array {
+		return Image_Variable::get_default_variables( $field_context );
 	}
 
 	public function get_template_variables( Raw_Field_Value $field_value ): array {

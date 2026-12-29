@@ -6,6 +6,9 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Menu\Menu
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Variable;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Item_Variable_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Wp_Object\Wp_Object_Loader;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
@@ -15,7 +18,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 
-final class Menu_Items_Variable implements Field_Variable_Provider {
+final class Menu_Items_Variable implements Field_Variable_Provider, Item_Variable_Provider {
 	use Wp_Object_Loader;
 
 	protected Link_Field $link_field;
@@ -27,17 +30,43 @@ final class Menu_Items_Variable implements Field_Variable_Provider {
 	/**
 	 * @return array<string, mixed>
 	 */
+	public static function get_default_variables( Field_Context $field_context ): array {
+		return array(
+			Markup_Field::VALUE     => array(),
+			Markup_Field::VIEW_ID   => '',
+			Markup_Field::LAYOUT_ID => '',
+		);
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_item_variables( Field_Context $field_context ): array {
+		$link_variables = $field_context->get_field_settings()->has_external_layout() ?
+			array( Markup_Field::VALUE => 0 ) :
+			Link_Variable::get_default_variables( $field_context );
+		$tree_variables = array(
+			Menu_Items_Field::IS_ACTIVE       => false,
+			Menu_Items_Field::IS_CHILD_ACTIVE => false,
+			Menu_Items_Field::CHILDREN        => array(),
+		);
+
+		return array_merge( $link_variables, $tree_variables );
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
 	public function get_template_variables( Raw_Field_Value $field_value ): array {
 		$layout_id = $field_value
 			->get_context()
 			->get_field_settings()
 			->get_short_unique_acf_view_id();
 
-		$args = array(
-			Markup_Field::VALUE     => array(),
-			Markup_Field::VIEW_ID   => $layout_id,
-			Markup_Field::LAYOUT_ID => $layout_id,
-		);
+		$args = static::get_default_variables( $field_value->get_context() );
+
+		$args[ Markup_Field::VIEW_ID ]   = $layout_id;
+		$args[ Markup_Field::LAYOUT_ID ] = $layout_id;
 
 		$value = $field_value->get_value();
 		$menu  = self::get_term( $value, 'nav_menu' );

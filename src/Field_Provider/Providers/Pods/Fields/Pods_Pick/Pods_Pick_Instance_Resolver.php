@@ -8,11 +8,17 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File\File_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File\File_Variable;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Base\List_Variable;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Post_Object\Post_Object_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Post_Object\Post_Object_Variable;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Select\Select_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Select\Select_Variable;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Taxonomy\Taxonomy_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Taxonomy\Taxonomy_Variable;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\User\User_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\User\User_Variable;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 
 /**
@@ -59,6 +65,22 @@ class Pods_Pick_Instance_Resolver {
 		}
 
 		return $this->select_field;
+	}
+
+	/**
+	 * Static counterpart of get_field_instance(), keep them in sync.
+	 *
+	 * @return class-string<List_Variable>
+	 */
+	public static function get_variable_class( Field_Meta $field_meta ): string {
+		$classes = array(
+			'post_type' => Post_Object_Variable::class,
+			'taxonomy'  => Taxonomy_Variable::class,
+			'user'      => User_Variable::class,
+			'media'     => File_Variable::class,
+		);
+
+		return $classes[ $field_meta->get_return_format() ] ?? Select_Variable::class;
 	}
 
 	/**

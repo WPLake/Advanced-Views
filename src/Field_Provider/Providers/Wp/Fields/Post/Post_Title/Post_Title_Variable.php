@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Text_Value_Resolver;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Wp_Object\Wp_Object_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
@@ -19,14 +20,23 @@ final class Post_Title_Variable implements Field_Variable_Provider {
 	/**
 	 * @return array<string, mixed>
 	 */
+	public static function get_default_variables( Field_Context $field_context ): array {
+		return array(
+			Markup_Field::VALUE => '',
+		);
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
 	public function get_template_variables( Raw_Field_Value $field_value ): array {
 		$field_settings = $field_value
 			->get_context()
 			->get_field_settings();
 
-		$args = array(
-			Markup_Field::VALUE => $field_settings->default_value,
-		);
+		$args = static::get_default_variables( $field_value->get_context() );
+
+		$args[ Markup_Field::VALUE ] = $field_settings->default_value;
 
 		$value = $field_value->get_value();
 		$post  = self::get_post( $value );

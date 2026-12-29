@@ -6,9 +6,10 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Select;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\List\List_Variable;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Base\List_Variable;
 
 final class Select_Variable extends List_Variable {
 	/**
@@ -24,6 +25,26 @@ final class Select_Variable extends List_Variable {
 		return array_merge(
 			$parent_variables,
 			array( Select_Field::CHOICES => $choices )
+		);
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_variables( Field_Context $field_context ): array {
+		return array_merge(
+			parent::get_default_variables( $field_context ),
+			array( Select_Field::CHOICES => array() )
+		);
+	}
+
+	/**
+	 * @return array<string, string>
+	 */
+	public static function get_default_item_variables( Field_Context $field_context ): array {
+		return array(
+			Select_Field::TITLE => '',
+			Markup_Field::VALUE => '',
 		);
 	}
 

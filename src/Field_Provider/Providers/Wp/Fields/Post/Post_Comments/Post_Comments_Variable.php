@@ -6,6 +6,8 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Item_Variable_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use WP_Post;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Wp_Object\Wp_Object_Loader;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
@@ -14,8 +16,35 @@ use WP_Comment;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 
-final class Post_Comments_Variable implements Field_Variable_Provider {
+final class Post_Comments_Variable implements Field_Variable_Provider, Item_Variable_Provider {
 	use Wp_Object_Loader;
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_variables( Field_Context $field_context ): array {
+		return array(
+			Markup_Field::VALUE     => array(),
+			Markup_Field::VIEW_ID   => '',
+			Markup_Field::LAYOUT_ID => '',
+		);
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_item_variables( Field_Context $field_context ): array {
+		if ( $field_context->get_field_settings()->has_external_layout() ) {
+			return array(
+				Post_Comments_Field::COMMENT_ID => '',
+			);
+		}
+
+		return array(
+			Post_Comments_Field::AUTHOR_NAME => '',
+			Post_Comments_Field::CONTENT     => '',
+		);
+	}
 
 	/**
 	 * @return array<string, mixed>
@@ -27,11 +56,10 @@ final class Post_Comments_Variable implements Field_Variable_Provider {
 
 		$layout_id = $field_settings->get_short_unique_acf_view_id();
 
-		$args = array(
-			Markup_Field::VALUE     => array(),
-			Markup_Field::VIEW_ID   => $layout_id,
-			Markup_Field::LAYOUT_ID => $layout_id,
-		);
+		$args = static::get_default_variables( $field_value->get_context() );
+
+		$args[ Markup_Field::VIEW_ID ]   = $layout_id;
+		$args[ Markup_Field::LAYOUT_ID ] = $layout_id;
 
 		$value = $field_value->get_value();
 		$post  = self::get_post( $value );

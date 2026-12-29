@@ -6,6 +6,8 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Acf\Fields\Icon_Pic
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Variable;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
@@ -21,11 +23,21 @@ final class Icon_Picker_Variable implements Field_Variable_Provider {
 	/**
 	 * @return array<string, mixed>
 	 */
-	public function get_template_variables( Raw_Field_Value $field_value ): array {
-		$args = array(
+	public static function get_default_variables( Field_Context $field_context ): array {
+		$icon_variables = array(
 			Icon_Picker_Field::TYPE => '',
 			Markup_Field::VALUE     => '',
 		);
+
+		// the image keys are filled for the media library only.
+		return array_merge( Image_Variable::get_default_variables( $field_context ), $icon_variables );
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function get_template_variables( Raw_Field_Value $field_value ): array {
+		$args = static::get_default_variables( $field_value->get_context() );
 
 		$value = $field_value->get_value();
 

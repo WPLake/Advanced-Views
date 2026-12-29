@@ -6,14 +6,34 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Pods\Fields\Pods_Pi
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Item_Variable_Provider;
 
-final class Pods_Pick_Variable implements Field_Variable_Provider {
+final class Pods_Pick_Variable implements Field_Variable_Provider, Item_Variable_Provider {
 	private Pods_Pick_Instance_Resolver $instance_resolver;
 
 	public function __construct( Pods_Pick_Instance_Resolver $instance_resolver ) {
 		$this->instance_resolver = $instance_resolver;
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_variables( Field_Context $field_context ): array {
+		$variable_class = Pods_Pick_Instance_Resolver::get_variable_class( $field_context->get_field_meta() );
+
+		return $variable_class::get_default_variables( $field_context );
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_item_variables( Field_Context $field_context ): array {
+		$variable_class = Pods_Pick_Instance_Resolver::get_variable_class( $field_context->get_field_meta() );
+
+		return $variable_class::get_default_item_variables( $field_context );
 	}
 
 	public function get_template_variables( Raw_Field_Value $field_value ): array {

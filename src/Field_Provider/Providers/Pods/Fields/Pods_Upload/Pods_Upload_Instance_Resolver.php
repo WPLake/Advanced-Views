@@ -6,6 +6,10 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Pods\Fields\Pods_Up
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File\File_Variable;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Gallery\Gallery_Variable;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Variable;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File\File_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Gallery\Gallery_Field;
@@ -46,6 +50,23 @@ class Pods_Upload_Instance_Resolver {
 		}
 
 		return $this->file_field;
+	}
+
+	/**
+	 * Static counterpart of get_field_instance(), keep them in sync.
+	 *
+	 * @return class-string<Field_Variable_Provider>
+	 */
+	public static function get_variable_class( Field_Meta $field_meta ): string {
+		$is_images = in_array( $field_meta->get_return_format(), array( 'images', 'images-any' ), true );
+
+		if ( $is_images ) {
+			return $field_meta->is_multiple() ?
+				Gallery_Variable::class :
+				Image_Variable::class;
+		}
+
+		return File_Variable::class;
 	}
 
 	/**

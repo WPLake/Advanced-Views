@@ -2,17 +2,19 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\List;
+namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Base;
 
 defined( 'ABSPATH' ) || exit;
 
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Item_Variable_Provider;
 
-abstract class List_Variable implements Field_Variable_Provider {
+abstract class List_Variable implements Field_Variable_Provider, Item_Variable_Provider {
 	/**
 	 * @return array<string, mixed>
 	 */
@@ -30,20 +32,35 @@ abstract class List_Variable implements Field_Variable_Provider {
 	/**
 	 * @return array<string, mixed>
 	 */
+	public static function get_default_variables( Field_Context $field_context ): array {
+		$args = array(
+			Markup_Field::VALUE => array(),
+		);
+
+		if ( $field_context->get_field_meta()->is_multiple() ) {
+			$args[ List_Field::OPTIONS_DELIMITER ] = '';
+
+			return $args;
+		}
+
+		// a single item is merged into the top level.
+		return array_merge( $args, static::get_default_item_variables( $field_context ) );
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
 	abstract protected function get_item_template_args( Raw_Field_Value $field_value ): array;
 
 	/**
 	 * @return array<string, mixed>
 	 */
 	protected function get_multiple_variables( Raw_Field_Value $field_value ): array {
-		$field_context  = $field_value->get_context();
-		$field_meta     = $field_context->get_field_meta();
-		$field_settings = $field_context->get_field_settings();
+		$field_context = $field_value->get_context();
+		$field_meta    = $field_context->get_field_meta();
+		$args          = static::get_default_variables( $field_context );
 
-		$args = array(
-			Markup_Field::VALUE           => array(),
-			List_Field::OPTIONS_DELIMITER => $field_settings->options_delimiter,
-		);
+		$args[ List_Field::OPTIONS_DELIMITER ] = $field_context->get_field_settings()->options_delimiter;
 
 		$raw_value = $field_value->get_value();
 		$value     = self::get_value( $field_meta, $raw_value );
@@ -52,7 +69,7 @@ abstract class List_Variable implements Field_Variable_Provider {
 		foreach ( $items as $item ) {
 			$field_value->set_value( $item );
 
-			$args[ Markup_Field::VALUE ][] = $this->get_item_template_args( $field_value );
+			$args[ Markup_Field::VALUE ][] = $this->compose_item_variables( $field_value );
 		}
 
 		return $args;
@@ -69,9 +86,7 @@ abstract class List_Variable implements Field_Variable_Provider {
 		$value      = self::get_value( $field_meta, $raw_value );
 		$is_empty   = array() === $value || '' === $value;
 
-		$args = array(
-			Markup_Field::VALUE => array(),
-		);
+		$args = static::get_default_variables( $field_value->get_context() );
 		$item = $is_empty ?
 			null :
 			$value;
@@ -89,9 +104,19 @@ abstract class List_Variable implements Field_Variable_Provider {
 		// it's a single item, so merge, not assign to the 'value' key.
 		$field_value->set_value( $value );
 
-		$item_args = $this->get_item_template_args( $field_value );
+		$item_args = $this->compose_item_variables( $field_value );
 
 		return array_merge( $args, $item_args );
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	protected function compose_item_variables( Raw_Field_Value $field_value ): array {
+		return array_replace(
+			static::get_default_item_variables( $field_value->get_context() ),
+			$this->get_item_template_args( $field_value )
+		);
 	}
 
 	/**
@@ -111,6 +136,21 @@ abstract class List_Variable implements Field_Variable_Provider {
 		return $is_scalar ?
 			$value :
 			'';
+	}
+
+	/**
+	 * @param array<string, mixed> $variables
+	 *
+	 * @return array<string, mixed>
+	 */
+	protected static function merge_default_layout_id( array $variables ): array {
+		return array_merge(
+			$variables,
+			array(
+				Markup_Field::VIEW_ID   => '',
+				Markup_Field::LAYOUT_ID => '',
+			)
+		);
 	}
 
 	/**

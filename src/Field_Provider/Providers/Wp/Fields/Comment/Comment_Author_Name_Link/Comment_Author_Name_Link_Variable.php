@@ -6,6 +6,8 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\C
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Variable;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Wp_Object\Wp_Object_Loader;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
@@ -18,6 +20,13 @@ final class Comment_Author_Name_Link_Variable implements Field_Variable_Provider
 
 	public function __construct( Link_Field $link_field ) {
 		$this->link_field = $link_field;
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_variables( Field_Context $field_context ): array {
+		return Link_Variable::get_default_variables( $field_context );
 	}
 
 	/**

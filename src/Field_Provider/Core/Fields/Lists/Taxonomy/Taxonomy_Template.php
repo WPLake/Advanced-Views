@@ -13,7 +13,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Generation\Context\Template_Field_Meta;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\List\List_Template;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Base\List_Template;
 
 /**
  * @phpstan-import-type Html_Node from Html_Tag

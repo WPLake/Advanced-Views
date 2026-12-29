@@ -6,14 +6,63 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Acf\Fields\Map;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Item_Variable_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
-class Map_Variable implements Field_Variable_Provider {
+class Map_Variable implements Field_Variable_Provider, Item_Variable_Provider {
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_variables( Field_Context $field_context ): array {
+		$field_meta = $field_context->get_field_meta();
+
+		if ( 'open_street_map' === $field_meta->get_type() ) {
+			return array(
+				Markup_Field::VALUE => $field_context->get_field_settings()->is_map_with_address ?
+					array() :
+					false,
+				Map_Field::MAP      => '',
+			);
+		}
+
+		$value_variables = $field_meta->is_multiple() ?
+			array(
+				Markup_Field::VALUE => array(),
+			) :
+			array(
+				Markup_Field::VALUE => '',
+				Map_Field::LAT      => 0,
+				Map_Field::LNG      => 0,
+			);
+		$map_variables   = array(
+			Map_Field::ZOOM       => 0,
+			Map_Field::CENTER_LAT => '',
+			Map_Field::CENTER_LNG => '',
+		);
+
+		return array_merge( $value_variables, $map_variables );
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_item_variables( Field_Context $field_context ): array {
+		$field_meta      = $field_context->get_field_meta();
+		$is_marker_list = 'open_street_map' !== $field_meta->get_type() && $field_meta->is_multiple();
+
+		return $is_marker_list ?
+			array(
+				Map_Field::LAT => '',
+				Map_Field::LNG => '',
+			) :
+			array();
+	}
+
 	/**
 	 * @return array<string, mixed>
 	 */
@@ -35,7 +84,14 @@ class Map_Variable implements Field_Variable_Provider {
 		$field_meta = $field_value
 			->get_context()
 			->get_field_meta();
-		$args      = self::get_google_default_args( $field_meta );
+		$args      = static::get_default_variables( $field_value->get_context() );
+
+		// set the map position, so if the field has no markers, and showWhenEmpty flag,
+		// then it can show the map in right position.
+		$args[ Map_Field::ZOOM ]       = $field_meta->get_zoom();
+		$args[ Map_Field::CENTER_LAT ] = $field_meta->get_center_lat();
+		$args[ Map_Field::CENTER_LNG ] = $field_meta->get_center_lng();
+
 		$raw_value = $field_value->get_value();
 		$value     = arr( $raw_value );
 		$is_filled = count( $value ) > 0;
@@ -61,12 +117,7 @@ class Map_Variable implements Field_Variable_Provider {
 		$return_format  = $field_meta->get_return_format();
 		$raw_value      = $field_value->get_value();
 
-		$args = array(
-			Markup_Field::VALUE => $field_settings->is_map_with_address ?
-				array() :
-				false,
-			Map_Field::MAP   => '',
-		);
+		$args = static::get_default_variables( $field_value->get_context() );
 
 		$leaflet_formats = array(
 			'leaflet',
@@ -85,31 +136,6 @@ class Map_Variable implements Field_Variable_Provider {
 		}
 
 		return $args;
-	}
-
-	/**
-	 * @return array<string, mixed>
-	 */
-	protected static function get_google_default_args( Field_Meta $field_meta ): array {
-		$value_args = $field_meta->is_multiple() ?
-			array(
-				Markup_Field::VALUE => array(),
-			) :
-			array(
-				Markup_Field::VALUE => '',
-				Map_Field::LAT   => 0,
-				Map_Field::LNG   => 0,
-			);
-
-		// set default values, so if the field has no markers, and showWhenEmpty flag,
-		// then it can show the map in right position.
-		$map_args = array(
-			Map_Field::ZOOM       => $field_meta->get_zoom(),
-			Map_Field::CENTER_LAT => $field_meta->get_center_lat(),
-			Map_Field::CENTER_LNG => $field_meta->get_center_lng(),
-		);
-
-		return array_merge( $value_args, $map_args );
 	}
 
 	/**

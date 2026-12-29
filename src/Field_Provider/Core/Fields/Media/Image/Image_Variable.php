@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Field_Types\Image_Field_Type;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Field_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
 
 defined( 'ABSPATH' ) || exit;
@@ -24,10 +25,8 @@ final class Image_Variable implements Image_Field_Type, Field_Variable_Provider 
 	/**
 	 * @return array<string, mixed>
 	 */
-	public function get_template_variables( Raw_Field_Value $field_value ): array {
-		$field_settings = $field_value->get_context()->get_field_settings();
-
-		$args = array(
+	public static function get_default_variables( Field_Context $field_context ): array {
+		return array(
 			Image_Field_Type::WIDTH       => 0,
 			Image_Field_Type::HEIGHT      => 0,
 			Markup_Field::VALUE       => '',
@@ -44,6 +43,15 @@ final class Image_Variable implements Image_Field_Type, Field_Variable_Provider 
 			// it allows to get image meta fields (using another View shortcode).
 			self::ID          => 0,
 		);
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function get_template_variables( Raw_Field_Value $field_value ): array {
+		$field_settings = $field_value->get_context()->get_field_settings();
+
+		$args = static::get_default_variables( $field_value->get_context() );
 
 		$is_size_set = strlen( $field_settings->image_size ) > 0;
 		$image_size  = $is_size_set ?

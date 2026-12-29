@@ -18,9 +18,7 @@ final class Woo_Gallery_Variable extends Gallery_Variable {
 	 * @return array<string, mixed>
 	 */
 	public function get_template_variables( Raw_Field_Value $field_value ): array {
-		$args = array(
-			Markup_Field::VALUE => array(),
-		);
+		$args = static::get_default_variables( $field_value->get_context() );
 
 		$value   = $field_value->get_value();
 		$product = self::get_product( $value );
