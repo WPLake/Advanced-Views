@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Integrations;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Integrations;
 
 defined( 'ABSPATH' ) || exit;
 

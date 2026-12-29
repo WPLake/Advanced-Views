@@ -10,10 +10,10 @@ use Org\Wplake\Advanced_Views\Acf\Bootstrap\Acf_Groups_Loader;
 use Org\Wplake\Advanced_Views\Acf\Integration\Groups\Mount_Point_Settings_Integration;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Plugin\Core\Module\Bootstrap_Base;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Integrations\Field_Settings_Integration;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Integrations\Field_Settings_Integration;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Field_Settings_Provider_Setup;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Integrations\Item_Settings_Integration;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Integrations\Layout_Settings_Integration;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Integrations\Item_Settings_Integration;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Integrations\Layout_Settings_Integration;
 
 class Layout_Acf_Bootstrap extends Bootstrap_Base {
 	public static function get_actor_classes(): array {
