@@ -330,7 +330,7 @@ abstract class Shortcode_Base extends Actor_Base implements Shortcode_Renderer, 
 
 		$error_label = __( 'Advanced Views shortcode', 'acf-views' );
 
-		return sprintf( '%s: %s >> %s.', $error_label, $error, $shortcode_debug );
+		return sprintf( '%s: %s >> /%s/.', $error_label, $error, $shortcode_debug );
 	}
 
 	/**
