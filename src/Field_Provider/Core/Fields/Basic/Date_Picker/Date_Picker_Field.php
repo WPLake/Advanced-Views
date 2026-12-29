@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Date_Picker
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Context_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Context\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Field_Template_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;

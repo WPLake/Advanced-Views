@@ -8,11 +8,11 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTime;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Base;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Vendor\Field_Provider_Base;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Item_Type;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Item_Type;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Date\{Comment_Date_Field};
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Email\Comment_Author_Email_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Name\Comment_Author_Name_Field;

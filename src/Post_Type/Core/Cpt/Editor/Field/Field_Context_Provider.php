@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Field;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Page_Context_Provider;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Choice_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Field_Choice_Provider;
 use WP_Post;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 

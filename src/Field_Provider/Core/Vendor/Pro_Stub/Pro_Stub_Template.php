@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Pro_Stub;
+namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Vendor\Pro_Stub;
 
 defined( 'ABSPATH' ) || exit;
 

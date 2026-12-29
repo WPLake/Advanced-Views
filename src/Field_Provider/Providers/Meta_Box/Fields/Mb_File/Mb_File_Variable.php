@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Template\Rendering\Field_Value\Raw_Field_Value;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File\File_Variable;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\File\File_Variable;
 
 final class Mb_File_Variable extends File_Variable {
 	public function get_template_variables( Raw_Field_Value $field_value ): array {

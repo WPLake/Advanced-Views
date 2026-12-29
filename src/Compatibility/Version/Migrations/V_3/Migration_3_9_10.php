@@ -10,7 +10,7 @@ use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_Base;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Field_Values;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Item_Values;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Item_Type;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Item_Type;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Fields;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;

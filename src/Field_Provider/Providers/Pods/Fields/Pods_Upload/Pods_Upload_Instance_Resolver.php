@@ -6,12 +6,12 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Pods\Fields\Pods_Up
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File\File_Variable;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\File\File_Variable;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Gallery\Gallery_Variable;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Variable;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File\File_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\File\File_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Gallery\Gallery_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;

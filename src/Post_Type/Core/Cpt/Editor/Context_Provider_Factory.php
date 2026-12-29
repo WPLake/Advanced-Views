@@ -12,7 +12,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Code\Engine\Autocomplete
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Code\Engine\Editor_Mode_Resolver;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Field\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Field\Field_Select_Config;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Choice_Provider;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Field_Choice_Provider;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance_Factory;

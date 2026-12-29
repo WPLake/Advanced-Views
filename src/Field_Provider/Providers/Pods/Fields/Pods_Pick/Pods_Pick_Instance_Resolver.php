@@ -7,8 +7,8 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Pods\Fields\Pods_Pi
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File\File_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File\File_Variable;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\File\File_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\File\File_Variable;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Base\List_Variable;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Post_Object\Post_Object_Field;

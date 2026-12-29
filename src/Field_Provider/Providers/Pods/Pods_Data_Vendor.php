@@ -8,11 +8,11 @@ defined( 'ABSPATH' ) || exit;
 
 use DateTime;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Base;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Vendor\Field_Provider_Base;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Date_Picker\Date_Picker_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\File\File_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\File\File_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Gallery\Gallery_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Basic\Html\Html_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Field;

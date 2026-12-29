@@ -6,11 +6,11 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo;
 
 use DateTime;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Base;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Vendor\Field_Provider_Base;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Item_Type;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Item_Type;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo\Fields\Woo_Featured\Woo_Featured_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo\Fields\Woo_Fields;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo\Fields\Woo_Gallery\Woo_Gallery_Field;
