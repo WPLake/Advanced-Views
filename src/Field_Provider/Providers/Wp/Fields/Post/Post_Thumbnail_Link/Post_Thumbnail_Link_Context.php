@@ -22,7 +22,7 @@ final class Post_Thumbnail_Link_Context implements Field_Context_Provider {
 		$variables = $this->get_nested_variables( $field_context );
 
 		return Variable_Description::object()
-			->description( 'WordPress post featured image linking to the post.' )
+			->description( __( 'WordPress post featured image linking to the post.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -35,9 +35,9 @@ final class Post_Thumbnail_Link_Context implements Field_Context_Provider {
 
 		$link_variables = array(
 			Link_Field::TARGET => Variable_Description::string()
-				->description( 'Target attribute: _self or _blank.' ),
+				->description( __( 'Target attribute: _self or _blank.', 'acf-views' ) ),
 			Post_Thumbnail_Link_Field::HREF => Variable_Description::string()
-				->description( 'Permalink of the post.' ),
+				->description( __( 'Permalink of the post.', 'acf-views' ) ),
 		);
 
 		return array_merge( $image_variables, $link_variables );

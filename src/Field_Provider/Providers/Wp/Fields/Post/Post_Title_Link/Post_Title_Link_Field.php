@@ -17,6 +17,6 @@ final class Post_Title_Link_Field extends Link_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Link_Context( 'WordPress post title linking to the post.' );
+		return new Link_Context( __( 'WordPress post title linking to the post.', 'acf-views' ) );
 	}
 }

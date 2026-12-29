@@ -17,6 +17,6 @@ final class Post_Menu_Link_Field extends Link_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Link_Context( 'Menu link to the WordPress post.' );
+		return new Link_Context( __( 'Menu link to the WordPress post.', 'acf-views' ) );
 	}
 }

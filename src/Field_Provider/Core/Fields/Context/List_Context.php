@@ -63,10 +63,10 @@ final class List_Context implements Field_Context_Provider {
 	protected function get_multiple_variables( array $item_variables ): array {
 		$list_variables = array(
 			Markup_Field::VALUE           => Variable_Description::list()
-				->description( 'Selected items.' )
+				->description( __( 'Selected items.', 'acf-views' ) )
 				->nested( $item_variables ),
 			List_Field::OPTIONS_DELIMITER => Variable_Description::string()
-				->description( 'Delimiter to print between the items.' ),
+				->description( __( 'Delimiter to print between the items.', 'acf-views' ) ),
 		);
 
 		return array_merge( $list_variables, $this->common_variables );
@@ -80,7 +80,7 @@ final class List_Context implements Field_Context_Provider {
 	protected function get_single_variables( array $item_variables ): array {
 		$value_variables = array(
 			Markup_Field::VALUE => Variable_Description::list()
-				->description( 'Empty list when nothing is selected.' ),
+				->description( __( 'Empty list when nothing is selected.', 'acf-views' ) ),
 		);
 
 		return array_merge(

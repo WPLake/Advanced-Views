@@ -16,7 +16,7 @@ final class Color_Picker_Context implements Field_Context_Provider {
 		$variables = self::get_nested_variables();
 
 		return Variable_Description::object()
-			->description( 'Color chosen in a color picker.' )
+			->description( __( 'Color chosen in a color picker.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -26,15 +26,15 @@ final class Color_Picker_Context implements Field_Context_Provider {
 	protected static function get_nested_variables(): array {
 		return array(
 			Markup_Field::VALUE => Variable_Description::string()
-				->description( 'CSS color. For the array return format, true when a color is set.' ),
+				->description( __( 'CSS color. For the array return format, true when a color is set.', 'acf-views' ) ),
 			Color_Picker_Field::RED => Variable_Description::string()
-				->description( 'Red channel 0-255, array return format only.' ),
+				->description( __( 'Red channel 0-255, array return format only.', 'acf-views' ) ),
 			Color_Picker_Field::GREEN => Variable_Description::string()
-				->description( 'Green channel 0-255, array return format only.' ),
+				->description( __( 'Green channel 0-255, array return format only.', 'acf-views' ) ),
 			Color_Picker_Field::BLUE => Variable_Description::string()
-				->description( 'Blue channel 0-255, array return format only.' ),
+				->description( __( 'Blue channel 0-255, array return format only.', 'acf-views' ) ),
 			Color_Picker_Field::ALPHA => Variable_Description::string()
-				->description( 'Opacity 0-1, array return format only.' ),
+				->description( __( 'Opacity 0-1, array return format only.', 'acf-views' ) ),
 		);
 	}
 }

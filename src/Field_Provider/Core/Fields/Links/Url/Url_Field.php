@@ -17,6 +17,6 @@ final class Url_Field extends Link_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Link_Context( 'Web address.' );
+		return new Link_Context( __( 'Web address.', 'acf-views' ) );
 	}
 }

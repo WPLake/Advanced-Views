@@ -15,13 +15,11 @@ defined( 'ABSPATH' ) || exit;
 final class Image_Field implements Markup_Field {
 	private Field_Template_Provider $template_provider;
 	private Field_Variable_Provider $variable_provider;
-	private Field_Context_Provider $context_provider;
 	private Field_Settings_Provider $settings_provider;
 
 	public function __construct() {
 		$this->template_provider = new Image_Template();
 		$this->variable_provider = new Image_Variable();
-		$this->context_provider = new Image_Context( 'Single image.' );
 		$this->settings_provider = new Image_Settings();
 	}
 
@@ -34,7 +32,7 @@ final class Image_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return $this->context_provider;
+		return new Image_Context( __( 'Single image.', 'acf-views' ) );
 	}
 
 	public function get_settings_provider(): Field_Settings_Provider {

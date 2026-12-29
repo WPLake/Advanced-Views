@@ -44,10 +44,10 @@ final class Multi_Variable_Describer {
 
 		return array(
 			$items_variable => Variable_Description::object()
-				->description( 'Items of the Layout.' )
+				->description( __( 'Items of the Layout.', 'acf-views' ) )
 				->nested( $items_keys ),
 			'load_item'     => Variable_Description::function()
-				->description( 'Takes an item ID and loads the fields of that item according to the Layout settings.' )
+				->description( __( 'Takes an item ID and loads the fields of that item according to the Layout settings.', 'acf-views' ) )
 				->nested( $fields_keys ),
 		);
 	}

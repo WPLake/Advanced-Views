@@ -37,7 +37,7 @@ final class Gallery_Context implements Field_Context_Provider {
 
 		return array(
 			Markup_Field::VALUE => Variable_Description::list()
-				->description( 'Images of the gallery.' )
+				->description( __( 'Images of the gallery.', 'acf-views' ) )
 				->nested( $image_variables ),
 		);
 	}

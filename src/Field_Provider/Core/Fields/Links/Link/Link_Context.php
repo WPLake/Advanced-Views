@@ -32,13 +32,13 @@ final class Link_Context implements Field_Context_Provider {
 	protected static function get_nested_variables(): array {
 		return array(
 			Markup_Field::VALUE => Variable_Description::string()
-				->description( 'URL of the link. Empty when there is no link.' ),
+				->description( __( 'URL of the link. Empty when there is no link.', 'acf-views' ) ),
 			Link_Field::TARGET => Variable_Description::string()
-				->description( 'Target attribute: _self or _blank.' ),
+				->description( __( 'Target attribute: _self or _blank.', 'acf-views' ) ),
 			Link_Field::TITLE => Variable_Description::string()
-				->description( 'Link title, shown as the text when linkLabel is empty.' ),
+				->description( __( 'Link title, shown as the text when linkLabel is empty.', 'acf-views' ) ),
 			Link_Field::LINK_LABEL => Variable_Description::string()
-				->description( 'Link text from the field settings, replaces the title when set.' ),
+				->description( __( 'Link text from the field settings, replaces the title when set.', 'acf-views' ) ),
 		);
 	}
 }

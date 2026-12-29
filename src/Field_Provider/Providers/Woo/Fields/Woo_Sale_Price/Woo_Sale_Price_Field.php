@@ -27,8 +27,8 @@ final class Woo_Sale_Price_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'Discounted price without currency symbol, empty when not set.' );
+			->description( __( 'Discounted price without currency symbol, empty when not set.', 'acf-views' ) );
 
-		return new Value_Context( 'WooCommerce product sale price.', $value_description );
+		return new Value_Context( __( 'WooCommerce product sale price.', 'acf-views' ), $value_description );
 	}
 }

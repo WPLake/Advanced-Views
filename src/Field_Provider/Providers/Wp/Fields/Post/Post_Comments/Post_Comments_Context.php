@@ -16,7 +16,7 @@ final class Post_Comments_Context implements Field_Context_Provider {
 		$variables = self::get_nested_variables( $field_context );
 
 		return Variable_Description::object()
-			->description( 'Comments of the WordPress post.' )
+			->description( __( 'Comments of the WordPress post.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -27,15 +27,15 @@ final class Post_Comments_Context implements Field_Context_Provider {
 		if ( $field_context->get_field_settings()->has_external_layout() ) {
 			return array(
 				Post_Comments_Field::COMMENT_ID => Variable_Description::string()
-					->description( 'Comment ID.' ),
+					->description( __( 'Comment ID.', 'acf-views' ) ),
 			);
 		}
 
 		return array(
 			Post_Comments_Field::AUTHOR_NAME => Variable_Description::string()
-				->description( 'Name of the comment author.' ),
+				->description( __( 'Name of the comment author.', 'acf-views' ) ),
 			Post_Comments_Field::CONTENT => Variable_Description::string()
-				->description( 'Text of the comment.' ),
+				->description( __( 'Text of the comment.', 'acf-views' ) ),
 		);
 	}
 
@@ -47,12 +47,12 @@ final class Post_Comments_Context implements Field_Context_Provider {
 
 		return array(
 			Markup_Field::VALUE     => Variable_Description::list()
-				->description( 'Approved comments of the post.' )
+				->description( __( 'Approved comments of the post.', 'acf-views' ) )
 				->nested( $comment_variables ),
 			Markup_Field::VIEW_ID   => Variable_Description::string()
-				->description( 'Deprecated alias of layout_id.' ),
+				->description( __( 'Deprecated alias of layout_id.', 'acf-views' ) ),
 			Markup_Field::LAYOUT_ID => Variable_Description::string()
-				->description( 'ID of the Layout displaying the items.' ),
+				->description( __( 'ID of the Layout displaying the items.', 'acf-views' ) ),
 		);
 	}
 }

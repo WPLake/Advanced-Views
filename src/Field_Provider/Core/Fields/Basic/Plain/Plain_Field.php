@@ -27,8 +27,8 @@ final class Plain_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'Plain text.' );
+			->description( __( 'Plain text.', 'acf-views' ) );
 
-		return new Value_Context( 'Plain value entered in the field.', $value_description );
+		return new Value_Context( __( 'Plain value entered in the field.', 'acf-views' ), $value_description );
 	}
 }

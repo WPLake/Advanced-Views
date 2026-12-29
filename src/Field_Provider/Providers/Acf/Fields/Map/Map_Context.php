@@ -27,7 +27,7 @@ final class Map_Context implements Field_Context_Provider {
 			self::get_single_marker_variables();
 
 		return Variable_Description::object()
-			->description( 'Map location.' )
+			->description( __( 'Map location.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -35,7 +35,7 @@ final class Map_Context implements Field_Context_Provider {
 		$variables = self::get_open_street_map_variables( $field_context );
 
 		return Variable_Description::object()
-			->description( 'Map location.' )
+			->description( __( 'Map location.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -48,7 +48,7 @@ final class Map_Context implements Field_Context_Provider {
 
 		$list_variables = array(
 			Markup_Field::VALUE => Variable_Description::list()
-				->description( 'Markers of the map.' )
+				->description( __( 'Markers of the map.', 'acf-views' ) )
 				->nested( $marker_variables ),
 		);
 
@@ -64,7 +64,7 @@ final class Map_Context implements Field_Context_Provider {
 
 		$value_variables = array(
 			Markup_Field::VALUE => Variable_Description::bool()
-				->description( 'Whether the map has a marker.' ),
+				->description( __( 'Whether the map has a marker.', 'acf-views' ) ),
 		);
 
 		return array_merge(
@@ -80,9 +80,9 @@ final class Map_Context implements Field_Context_Provider {
 	protected static function get_marker_variables(): array {
 		return array(
 			Map_Field_Base::LAT => Variable_Description::string()
-				->description( 'Latitude of the marker.' ),
+				->description( __( 'Latitude of the marker.', 'acf-views' ) ),
 			Map_Field_Base::LNG => Variable_Description::string()
-				->description( 'Longitude of the marker.' ),
+				->description( __( 'Longitude of the marker.', 'acf-views' ) ),
 		);
 	}
 
@@ -92,11 +92,11 @@ final class Map_Context implements Field_Context_Provider {
 	protected static function get_view_variables(): array {
 		return array(
 			Map_Field_Base::ZOOM => Variable_Description::int()
-				->description( 'Zoom level.' ),
+				->description( __( 'Zoom level.', 'acf-views' ) ),
 			Map_Field_Base::CENTER_LAT => Variable_Description::string()
-				->description( 'Latitude of the map center.' ),
+				->description( __( 'Latitude of the map center.', 'acf-views' ) ),
 			Map_Field_Base::CENTER_LNG => Variable_Description::string()
-				->description( 'Longitude of the map center.' ),
+				->description( __( 'Longitude of the map center.', 'acf-views' ) ),
 		);
 	}
 
@@ -106,14 +106,14 @@ final class Map_Context implements Field_Context_Provider {
 	protected static function get_open_street_map_variables( Field_Context $field_context ): array {
 		$value = $field_context->get_field_settings()->is_map_with_address ?
 			Variable_Description::list()
-				->description( 'Addresses of the markers.' ) :
+				->description( __( 'Addresses of the markers.', 'acf-views' ) ) :
 			Variable_Description::bool()
-				->description( 'Whether the map has markers.' );
+				->description( __( 'Whether the map has markers.', 'acf-views' ) );
 
 		return array(
 			Markup_Field::VALUE => $value,
 			Map_Field::MAP      => Variable_Description::string()
-				->description( 'HTML of the map.' ),
+				->description( __( 'HTML of the map.', 'acf-views' ) ),
 		);
 	}
 }

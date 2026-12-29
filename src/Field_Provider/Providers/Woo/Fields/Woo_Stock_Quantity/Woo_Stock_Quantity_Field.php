@@ -27,8 +27,8 @@ final class Woo_Stock_Quantity_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'Units in stock, empty when stock is not managed.' );
+			->description( __( 'Units in stock, empty when stock is not managed.', 'acf-views' ) );
 
-		return new Value_Context( 'WooCommerce product stock quantity.', $value_description );
+		return new Value_Context( __( 'WooCommerce product stock quantity.', 'acf-views' ), $value_description );
 	}
 }

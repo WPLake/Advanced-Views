@@ -36,6 +36,6 @@ class Link_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Link_Context( 'Link with its URL, text and target.' );
+		return new Link_Context( __( 'Link with its URL, text and target.', 'acf-views' ) );
 	}
 }

@@ -29,17 +29,17 @@ final class Select_Field extends List_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		$item_variables   = array(
 			self::TITLE => Variable_Description::string()
-				->description( 'Choice label.' ),
+				->description( __( 'Choice label.', 'acf-views' ) ),
 			self::VALUE => Variable_Description::string()
-				->description( 'Stored choice key.' ),
+				->description( __( 'Stored choice key.', 'acf-views' ) ),
 		);
 		$common_variables = array(
 			self::CHOICES => Variable_Description::object()
-				->description( 'All choices of the field: value => label.' ),
+				->description( __( 'All choices of the field: value => label.', 'acf-views' ) ),
 		);
 
 		return new List_Context(
-			'Choices selected from a predefined list.',
+			__( 'Choices selected from a predefined list.', 'acf-views' ),
 			$item_variables,
 			$common_variables
 		);

@@ -16,7 +16,7 @@ final class True_False_Context implements Field_Context_Provider {
 		$variables = self::get_nested_variables();
 
 		return Variable_Description::object()
-			->description( 'Yes or no toggle.' )
+			->description( __( 'Yes or no toggle.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -26,9 +26,9 @@ final class True_False_Context implements Field_Context_Provider {
 	protected static function get_nested_variables(): array {
 		return array(
 			Markup_Field::VALUE => Variable_Description::bool()
-				->description( 'Whether the field is checked.' ),
+				->description( __( 'Whether the field is checked.', 'acf-views' ) ),
 			True_False_Field::STATE => Variable_Description::string()
-				->description( 'Either checked or unchecked.' ),
+				->description( __( 'Either checked or unchecked.', 'acf-views' ) ),
 		);
 	}
 }

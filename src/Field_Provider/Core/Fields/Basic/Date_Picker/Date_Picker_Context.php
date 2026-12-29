@@ -16,7 +16,7 @@ final class Date_Picker_Context implements Field_Context_Provider {
 		$variables = self::get_nested_variables();
 
 		return Variable_Description::object()
-			->description( 'Date chosen in a date picker.' )
+			->description( __( 'Date chosen in a date picker.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -26,9 +26,9 @@ final class Date_Picker_Context implements Field_Context_Provider {
 	protected static function get_nested_variables(): array {
 		return array(
 			Markup_Field::VALUE => Variable_Description::string()
-				->description( 'Date in the display format of the field. Empty when there is no date.' ),
+				->description( __( 'Date in the display format of the field. Empty when there is no date.', 'acf-views' ) ),
 			Date_Picker_Field::TIMESTAMP => Variable_Description::int()
-				->description( 'Unix timestamp of the date, 0 when there is no date.' ),
+				->description( __( 'Unix timestamp of the date, 0 when there is no date.', 'acf-views' ) ),
 		);
 	}
 }

@@ -27,8 +27,8 @@ final class Post_Content_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'HTML content of the post.' );
+			->description( __( 'HTML content of the post.', 'acf-views' ) );
 
-		return new Value_Context( 'WordPress post content.', $value_description );
+		return new Value_Context( __( 'WordPress post content.', 'acf-views' ), $value_description );
 	}
 }

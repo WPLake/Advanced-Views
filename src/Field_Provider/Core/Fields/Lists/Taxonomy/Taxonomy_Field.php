@@ -38,33 +38,33 @@ class Taxonomy_Field extends List_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return $this->create_context_provider( 'Taxonomy terms selected in the field.' );
+		return $this->create_context_provider( __( 'Taxonomy terms selected in the field.', 'acf-views' ) );
 	}
 
 	protected function create_context_provider( string $description ): List_Context {
 		$item_variables          = array(
 			self::VALUE => Variable_Description::string()
-				->description( 'URL of the item.' ),
+				->description( __( 'URL of the item.', 'acf-views' ) ),
 			Link_Field::TARGET => Variable_Description::string()
-				->description( 'Target attribute: _self or _blank.' ),
+				->description( __( 'Target attribute: _self or _blank.', 'acf-views' ) ),
 			Link_Field::TITLE => Variable_Description::string()
-				->description( 'Title of the item.' ),
+				->description( __( 'Title of the item.', 'acf-views' ) ),
 			Link_Field::LINK_LABEL => Variable_Description::string()
-				->description( 'Link text from the field settings, replaces the title when set.' ),
+				->description( __( 'Link text from the field settings, replaces the title when set.', 'acf-views' ) ),
 			self::PARENT_ID => Variable_Description::int()
-				->description( 'ID of the parent term.' ),
+				->description( __( 'ID of the parent term.', 'acf-views' ) ),
 		);
 		$common_variables        = array(
 			self::VIEW_ID => Variable_Description::string()
-				->description( 'Deprecated alias of layout_id.' ),
+				->description( __( 'Deprecated alias of layout_id.', 'acf-views' ) ),
 			self::LAYOUT_ID => Variable_Description::string()
-				->description( 'ID of the Layout displaying the items.' ),
+				->description( __( 'ID of the Layout displaying the items.', 'acf-views' ) ),
 		);
 		$external_item_variables = array(
 			self::VALUE => Variable_Description::int()
-				->description( 'Term ID.' ),
+				->description( __( 'Term ID.', 'acf-views' ) ),
 			self::PARENT_ID => Variable_Description::int()
-				->description( 'ID of the parent term.' ),
+				->description( __( 'ID of the parent term.', 'acf-views' ) ),
 		);
 
 		return new List_Context(

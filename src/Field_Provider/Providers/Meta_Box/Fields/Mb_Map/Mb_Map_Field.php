@@ -32,8 +32,8 @@ final class Mb_Map_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'HTML of the map.' );
+			->description( __( 'HTML of the map.', 'acf-views' ) );
 
-		return new Value_Context( 'Map location.', $value_description );
+		return new Value_Context( __( 'Map location.', 'acf-views' ), $value_description );
 	}
 }

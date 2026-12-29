@@ -25,7 +25,7 @@ final class System_Variable_Describer {
 
 		return array(
 			Hard_Layout_Cpt::variable_name() => Variable_Description::object()
-				->description( 'Layout system data.' )
+				->description( __( 'Layout system data.', 'acf-views' ) )
 				->nested( $nested_keys ),
 		);
 	}
@@ -36,15 +36,15 @@ final class System_Variable_Describer {
 	protected static function get_system_keys( Layout_Settings $layout_settings ): array {
 		$system_keys = array(
 			'classes' => Variable_Description::string()
-				->description( 'Extra CSS classes of the Layout.' ),
+				->description( __( 'Extra CSS classes of the Layout.', 'acf-views' ) ),
 			'id'      => Variable_Description::string()
-				->description( 'Layout ID.' ),
+				->description( __( 'Layout ID.', 'acf-views' ) ),
 		);
 		$is_single   = ! $layout_settings->is_multiple();
 
 		if ( $is_single ) {
 			$system_keys['object_id'] = Variable_Description::string()
-				->description( 'ID of the displayed post, term, user, etc.' );
+				->description( __( 'ID of the displayed post, term, user, etc.', 'acf-views' ) );
 		}
 
 		return $system_keys;

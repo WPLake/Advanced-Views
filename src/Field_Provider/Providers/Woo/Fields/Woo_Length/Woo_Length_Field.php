@@ -27,8 +27,8 @@ final class Woo_Length_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( "Length in the store's dimension unit." );
+			->description( __( "Length in the store's dimension unit.", 'acf-views' ) );
 
-		return new Value_Context( 'WooCommerce product length.', $value_description );
+		return new Value_Context( __( 'WooCommerce product length.', 'acf-views' ), $value_description );
 	}
 }

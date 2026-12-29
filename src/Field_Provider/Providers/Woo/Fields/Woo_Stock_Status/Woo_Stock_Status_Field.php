@@ -27,8 +27,8 @@ final class Woo_Stock_Status_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'Stock status: instock, outofstock or onbackorder.' );
+			->description( __( 'Stock status: instock, outofstock or onbackorder.', 'acf-views' ) );
 
-		return new Value_Context( 'WooCommerce product stock status.', $value_description );
+		return new Value_Context( __( 'WooCommerce product stock status.', 'acf-views' ), $value_description );
 	}
 }

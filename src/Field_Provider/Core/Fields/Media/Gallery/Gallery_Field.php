@@ -37,6 +37,6 @@ class Gallery_Field implements Markup_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		$image_provider = $this->image_field->get_context_provider();
 
-		return new Gallery_Context( 'Gallery of images.', $image_provider );
+		return new Gallery_Context( __( 'Gallery of images.', 'acf-views' ), $image_provider );
 	}
 }

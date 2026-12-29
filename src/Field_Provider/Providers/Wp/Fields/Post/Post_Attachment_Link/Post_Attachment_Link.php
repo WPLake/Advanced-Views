@@ -17,6 +17,6 @@ final class Post_Attachment_Link extends Link_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Link_Context( 'Link to the WordPress attachment file.' );
+		return new Link_Context( __( 'Link to the WordPress attachment file.', 'acf-views' ) );
 	}
 }

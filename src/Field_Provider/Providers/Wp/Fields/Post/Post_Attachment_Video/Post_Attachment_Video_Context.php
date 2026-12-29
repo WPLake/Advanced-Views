@@ -16,7 +16,7 @@ final class Post_Attachment_Video_Context implements Field_Context_Provider {
 		$variables = self::get_nested_variables();
 
 		return Variable_Description::object()
-			->description( 'Video of the WordPress attachment.' )
+			->description( __( 'Video of the WordPress attachment.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -26,9 +26,9 @@ final class Post_Attachment_Video_Context implements Field_Context_Provider {
 	protected static function get_nested_variables(): array {
 		return array(
 			Markup_Field::VALUE => Variable_Description::string()
-				->description( 'URL of the video. Empty when the attachment is not a video.' ),
+				->description( __( 'URL of the video. Empty when the attachment is not a video.', 'acf-views' ) ),
 			Post_Attachment_Video::MIME_TYPE => Variable_Description::string()
-				->description( 'MIME type of the video.' ),
+				->description( __( 'MIME type of the video.', 'acf-views' ) ),
 		);
 	}
 }

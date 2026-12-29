@@ -22,7 +22,7 @@ final class Menu_Items_Context implements Field_Context_Provider {
 		$variables = $this->get_nested_variables( $field_context );
 
 		return Variable_Description::object()
-			->description( 'Items of a WordPress menu.' )
+			->description( __( 'Items of a WordPress menu.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -33,7 +33,7 @@ final class Menu_Items_Context implements Field_Context_Provider {
 		if ( $field_context->get_field_settings()->has_external_layout() ) {
 			return array(
 				Markup_Field::VALUE => Variable_Description::int()
-					->description( 'Menu item ID.' ),
+					->description( __( 'Menu item ID.', 'acf-views' ) ),
 			);
 		}
 
@@ -51,12 +51,12 @@ final class Menu_Items_Context implements Field_Context_Provider {
 
 		return array(
 			Markup_Field::VALUE     => Variable_Description::list()
-				->description( 'Top level menu items.' )
+				->description( __( 'Top level menu items.', 'acf-views' ) )
 				->nested( $item_variables ),
 			Markup_Field::VIEW_ID   => Variable_Description::string()
-				->description( 'Deprecated alias of layout_id.' ),
+				->description( __( 'Deprecated alias of layout_id.', 'acf-views' ) ),
 			Markup_Field::LAYOUT_ID => Variable_Description::string()
-				->description( 'ID of the Layout displaying the items.' ),
+				->description( __( 'ID of the Layout displaying the items.', 'acf-views' ) ),
 		);
 	}
 
@@ -68,14 +68,14 @@ final class Menu_Items_Context implements Field_Context_Provider {
 	protected static function get_item_variables( array $link_variables ): array {
 		$state_variables = array(
 			Menu_Items_Field::IS_ACTIVE => Variable_Description::bool()
-				->description( 'Whether the item is the current page.' ),
+				->description( __( 'Whether the item is the current page.', 'acf-views' ) ),
 		);
 		$child_variables = array_merge( $link_variables, $state_variables );
 		$tree_variables  = array(
 			Menu_Items_Field::IS_CHILD_ACTIVE => Variable_Description::bool()
-				->description( 'Whether any child item is the current page.' ),
+				->description( __( 'Whether any child item is the current page.', 'acf-views' ) ),
 			Menu_Items_Field::CHILDREN        => Variable_Description::list()
-				->description( 'Child menu items.' )
+				->description( __( 'Child menu items.', 'acf-views' ) )
 				->nested( $child_variables ),
 		);
 

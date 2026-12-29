@@ -27,8 +27,8 @@ final class Woo_Price_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'Current price (sale price while on sale), without currency symbol.' );
+			->description( __( 'Current price (sale price while on sale), without currency symbol.', 'acf-views' ) );
 
-		return new Value_Context( 'WooCommerce product current price.', $value_description );
+		return new Value_Context( __( 'WooCommerce product current price.', 'acf-views' ), $value_description );
 	}
 }

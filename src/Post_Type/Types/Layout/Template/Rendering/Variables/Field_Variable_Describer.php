@@ -71,7 +71,7 @@ final class Field_Variable_Describer {
 		if ( $field_settings->has_label() ) {
 			return array(
 				Markup_Field::LABEL => Variable_Description::string()
-					->description( 'Field label.' ),
+					->description( __( 'Field label.', 'acf-views' ) ),
 			);
 		}
 

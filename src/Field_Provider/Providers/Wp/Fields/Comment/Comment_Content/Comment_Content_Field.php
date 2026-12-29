@@ -27,8 +27,8 @@ final class Comment_Content_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'Text of the comment, with line breaks as HTML.' );
+			->description( __( 'Text of the comment, with line breaks as HTML.', 'acf-views' ) );
 
-		return new Value_Context( 'WordPress comment text.', $value_description );
+		return new Value_Context( __( 'WordPress comment text.', 'acf-views' ), $value_description );
 	}
 }

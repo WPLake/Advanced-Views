@@ -48,6 +48,6 @@ final class Pods_Upload_Field implements Markup_Field, Field_Context_Provider {
 		return $this->instance_resolver->get_field_instance( $field_meta )
 			->get_context_provider()
 			->describe_template_variable( $field_context )
-			->description( 'Uploaded files.' );
+			->description( __( 'Uploaded files.', 'acf-views' ) );
 	}
 }

@@ -27,8 +27,8 @@ final class Pro_Stub_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'Always empty: the field requires the Pro version.' );
+			->description( __( 'Always empty: the field requires the Pro version.', 'acf-views' ) );
 
-		return new Value_Context( 'Field type that is available in the Pro edition only.', $value_description );
+		return new Value_Context( __( 'Field type that is available in the Pro edition only.', 'acf-views' ), $value_description );
 	}
 }

@@ -27,8 +27,8 @@ final class Woo_Sku_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'SKU of the product.' );
+			->description( __( 'SKU of the product.', 'acf-views' ) );
 
-		return new Value_Context( 'WooCommerce product SKU.', $value_description );
+		return new Value_Context( __( 'WooCommerce product SKU.', 'acf-views' ), $value_description );
 	}
 }

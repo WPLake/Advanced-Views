@@ -33,31 +33,31 @@ final class Image_Context implements Field_Context_Provider {
 	protected static function get_nested_variables(): array {
 		return array(
 			Markup_Field::VALUE       => Variable_Description::string()
-				->description( 'URL of the image in the selected size. Empty when there is no image.' ),
+				->description( __( 'URL of the image in the selected size. Empty when there is no image.', 'acf-views' ) ),
 			Image_Variable::ID          => Variable_Description::int()
-				->description( 'Attachment ID.' ),
+				->description( __( 'Attachment ID.', 'acf-views' ) ),
 			Image_Field_Type::WIDTH       => Variable_Description::int()
-				->description( 'Width in pixels.' ),
+				->description( __( 'Width in pixels.', 'acf-views' ) ),
 			Image_Field_Type::HEIGHT      => Variable_Description::int()
-				->description( 'Height in pixels.' ),
+				->description( __( 'Height in pixels.', 'acf-views' ) ),
 			Image_Variable::ALT         => Variable_Description::string()
-				->description( 'Alternative text.' ),
+				->description( __( 'Alternative text.', 'acf-views' ) ),
 			Image_Field_Type::CAPTION     => Variable_Description::string()
-				->description( 'Caption.' ),
+				->description( __( 'Caption.', 'acf-views' ) ),
 			Image_Variable::DESCRIPTION => Variable_Description::string()
-				->description( 'Description.' ),
+				->description( __( 'Description.', 'acf-views' ) ),
 			Image_Variable::SRCSET      => Variable_Description::string()
-				->description( 'Responsive image candidates, empty when only one size is available.' ),
+				->description( __( 'Responsive image candidates, empty when only one size is available.', 'acf-views' ) ),
 			Image_Variable::SIZES       => Variable_Description::string()
-				->description( 'Display widths matching srcset.' ),
+				->description( __( 'Display widths matching srcset.', 'acf-views' ) ),
 			Image_Variable::DECODING    => Variable_Description::string()
-				->description( 'Decoding attribute, async by default.' ),
+				->description( __( 'Decoding attribute, async by default.', 'acf-views' ) ),
 			Image_Variable::LOADING     => Variable_Description::string()
-				->description( 'Loading attribute, lazy by default.' ),
+				->description( __( 'Loading attribute, lazy by default.', 'acf-views' ) ),
 			Image_Field_Type::FULL_SIZE   => Variable_Description::string()
-				->description( 'URL of the full size image.' ),
+				->description( __( 'URL of the full size image.', 'acf-views' ) ),
 			Image_Variable::SVG_CONTENT => Variable_Description::string()
-				->description( 'Markup of an SVG image, empty for other formats.' ),
+				->description( __( 'Markup of an SVG image, empty for other formats.', 'acf-views' ) ),
 		);
 	}
 }

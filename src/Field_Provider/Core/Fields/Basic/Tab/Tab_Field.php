@@ -27,8 +27,8 @@ final class Tab_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'Always empty: a tab has no value.' );
+			->description( __( 'Always empty: a tab has no value.', 'acf-views' ) );
 
-		return new Value_Context( 'Tab that groups the fields in the editor.', $value_description );
+		return new Value_Context( __( 'Tab that groups the fields in the editor.', 'acf-views' ), $value_description );
 	}
 }

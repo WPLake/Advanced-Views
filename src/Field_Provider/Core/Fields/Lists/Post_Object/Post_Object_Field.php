@@ -39,27 +39,27 @@ final class Post_Object_Field extends List_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		$item_variables          = array(
 			self::VALUE => Variable_Description::string()
-				->description( 'URL of the item.' ),
+				->description( __( 'URL of the item.', 'acf-views' ) ),
 			Link_Field::TARGET => Variable_Description::string()
-				->description( 'Target attribute: _self or _blank.' ),
+				->description( __( 'Target attribute: _self or _blank.', 'acf-views' ) ),
 			Link_Field::TITLE => Variable_Description::string()
-				->description( 'Title of the item.' ),
+				->description( __( 'Title of the item.', 'acf-views' ) ),
 			Link_Field::LINK_LABEL => Variable_Description::string()
-				->description( 'Link text from the field settings, replaces the title when set.' ),
+				->description( __( 'Link text from the field settings, replaces the title when set.', 'acf-views' ) ),
 		);
 		$common_variables        = array(
 			self::VIEW_ID => Variable_Description::string()
-				->description( 'Deprecated alias of layout_id.' ),
+				->description( __( 'Deprecated alias of layout_id.', 'acf-views' ) ),
 			self::LAYOUT_ID => Variable_Description::string()
-				->description( 'ID of the Layout displaying the items.' ),
+				->description( __( 'ID of the Layout displaying the items.', 'acf-views' ) ),
 		);
 		$external_item_variables = array(
 			self::VALUE => Variable_Description::int()
-				->description( 'Post ID.' ),
+				->description( __( 'Post ID.', 'acf-views' ) ),
 		);
 
 		return new List_Context(
-			'Posts selected in the field.',
+			__( 'Posts selected in the field.', 'acf-views' ),
 			$item_variables,
 			$common_variables,
 			$external_item_variables

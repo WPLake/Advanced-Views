@@ -19,6 +19,6 @@ final class Woo_Gallery_Field extends Gallery_Field {
 	public function get_context_provider(): Field_Context_Provider {
 		$image_provider = $this->image_field->get_context_provider();
 
-		return new Gallery_Context( 'WooCommerce product gallery.', $image_provider );
+		return new Gallery_Context( __( 'WooCommerce product gallery.', 'acf-views' ), $image_provider );
 	}
 }

@@ -27,8 +27,8 @@ final class Comment_Author_Email_Field implements Markup_Field {
 
 	public function get_context_provider(): Field_Context_Provider {
 		$value_description = Variable_Description::string()
-			->description( 'Email of the comment author.' );
+			->description( __( 'Email of the comment author.', 'acf-views' ) );
 
-		return new Value_Context( 'WordPress comment author email.', $value_description );
+		return new Value_Context( __( 'WordPress comment author email.', 'acf-views' ), $value_description );
 	}
 }

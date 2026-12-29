@@ -16,7 +16,7 @@ final class Html_Context implements Field_Context_Provider {
 		$variables = self::get_nested_variables();
 
 		return Variable_Description::object()
-			->description( 'Formatted HTML content.' )
+			->description( __( 'Formatted HTML content.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -26,9 +26,9 @@ final class Html_Context implements Field_Context_Provider {
 	protected static function get_nested_variables(): array {
 		return array(
 			Markup_Field::VALUE => Variable_Description::string()
-				->description( 'Formatted HTML of the field.' ),
+				->description( __( 'Formatted HTML of the field.', 'acf-views' ) ),
 			Html_Field::RAW_VALUE => Variable_Description::string()
-				->description( 'Unformatted value, e.g. the URL of an oEmbed field.' ),
+				->description( __( 'Unformatted value, e.g. the URL of an oEmbed field.', 'acf-views' ) ),
 		);
 	}
 }

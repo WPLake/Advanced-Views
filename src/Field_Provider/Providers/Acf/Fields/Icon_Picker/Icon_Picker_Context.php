@@ -22,7 +22,7 @@ final class Icon_Picker_Context implements Field_Context_Provider {
 		$variables = $this->get_nested_variables( $field_context );
 
 		return Variable_Description::object()
-			->description( 'Icon chosen in an icon picker.' )
+			->description( __( 'Icon chosen in an icon picker.', 'acf-views' ) )
 			->nested( $variables );
 	}
 
@@ -35,9 +35,9 @@ final class Icon_Picker_Context implements Field_Context_Provider {
 
 		$icon_variables = array(
 			Icon_Picker_Field::TYPE => Variable_Description::string()
-				->description( 'Icon source: dashicons, url or media_library.' ),
+				->description( __( 'Icon source: dashicons, url or media_library.', 'acf-views' ) ),
 			Markup_Field::VALUE => Variable_Description::string()
-				->description( 'Dashicon name or image URL. The other image keys are set for media_library only.' ),
+				->description( __( 'Dashicon name or image URL. The other image keys are set for media_library only.', 'acf-views' ) ),
 		);
 
 		return array_merge( $image_variables, $icon_variables );

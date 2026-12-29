@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 final class Mb_Image_Field implements Markup_Field {
 	private Field_Template_Provider $template_provider;
 	private Field_Variable_Provider $variable_provider;
-	private Field_Context_Provider $context_provider;
+	private Image_Field $image_field;
 	private Field_Settings_Provider $settings_provider;
 
 	public function __construct( Image_Field $image_field ) {
@@ -24,7 +24,7 @@ final class Mb_Image_Field implements Markup_Field {
 
 		$this->template_provider = $image_field->get_template_provider();
 		$this->variable_provider = new Mb_Image_Variable( $image_variable_provider );
-		$this->context_provider = $image_field->get_context_provider();
+		$this->image_field = $image_field;
 		$this->settings_provider = $image_field->get_settings_provider();
 	}
 
@@ -37,7 +37,7 @@ final class Mb_Image_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return $this->context_provider;
+		return $this->image_field->get_context_provider();
 	}
 
 	public function get_settings_provider(): Field_Settings_Provider {

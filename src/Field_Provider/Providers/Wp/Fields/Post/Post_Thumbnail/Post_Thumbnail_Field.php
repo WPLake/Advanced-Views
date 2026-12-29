@@ -17,7 +17,6 @@ defined( 'ABSPATH' ) || exit;
 final class Post_Thumbnail_Field implements Markup_Field {
 	private Field_Template_Provider $template_provider;
 	private Field_Variable_Provider $variable_provider;
-	private Field_Context_Provider $context_provider;
 	private Field_Settings_Provider $settings_provider;
 
 	public function __construct( Image_Field $image_field ) {
@@ -25,7 +24,6 @@ final class Post_Thumbnail_Field implements Markup_Field {
 
 		$this->template_provider = $image_field->get_template_provider();
 		$this->variable_provider = new Post_Thumbnail_Variable( $image_variable_provider );
-		$this->context_provider = new Image_Context( 'WordPress post featured image.' );
 		$this->settings_provider = $image_field->get_settings_provider();
 	}
 
@@ -38,7 +36,7 @@ final class Post_Thumbnail_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return $this->context_provider;
+		return new Image_Context( __( 'WordPress post featured image.', 'acf-views' ) );
 	}
 
 	public function get_settings_provider(): Field_Settings_Provider {
