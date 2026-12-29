@@ -9,11 +9,11 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Builder\Script_Pattern_Builder;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Builder\Style_Builder;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Pattern\Style_Pattern;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Builder\Script_Builder;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Style_Builder;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Style_Pattern;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Pattern\Script_Pattern;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Pattern\Template_Pattern;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Template_Pattern;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Layout_Library_Base;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Selection\Selection_Code_Builder;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Selection\Selection_Library;
@@ -31,8 +31,8 @@ final class Splide_Library extends Layout_Library_Base implements Selection_Libr
 	private Script_Provider $script_provider;
 	private Style_Provider $style_provider;
 
-	public function __construct( Field_Provider_Cluster $provider_cluster, Script_Pattern_Builder $script_pattern_builder, Style_Builder $style_builder ) {
-		parent::__construct( $provider_cluster, $script_pattern_builder, $style_builder );
+	public function __construct( Field_Provider_Cluster $provider_cluster, Script_Builder $script_builder, Style_Builder $style_builder ) {
+		parent::__construct( $provider_cluster, $script_builder, $style_builder );
 
 		$this->set_auto_discover_name( 'splide' );
 
@@ -101,7 +101,7 @@ final class Splide_Library extends Layout_Library_Base implements Selection_Libr
 	public function generate_selection_js( Post_Selection_Settings $post_selection_settings ): array {
 		$selector   = Selection_Code_Builder::get_selector( $post_selection_settings, $this->card_field_id );
 		$js_pattern = self::get_pattern();
-		$js_snippet = $this->script_pattern_builder->build_single_item(
+		$js_snippet = $this->script_builder->build_single_item(
 			$js_pattern,
 			$this->card_field_id,
 			$selector

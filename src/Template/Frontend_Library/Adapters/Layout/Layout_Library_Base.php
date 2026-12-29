@@ -10,9 +10,9 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Provider\Style_Provider;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Pattern\Style_Pattern;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Builder\Script_Pattern_Builder;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Builder\Style_Builder;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Style_Pattern;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Builder\Script_Builder;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Style_Builder;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Provider\Script_Provider;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Pattern\Script_Pattern;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
@@ -24,12 +24,12 @@ abstract class Layout_Library_Base implements Layout_Library {
 
 	private Field_Provider_Cluster $provider_cluster;
 	private string $auto_discover_name;
-	protected Script_Pattern_Builder $script_pattern_builder;
+	protected Script_Builder $script_builder;
 	protected Style_Builder $style_builder;
 
-	public function __construct( Field_Provider_Cluster $provider_cluster, Script_Pattern_Builder $script_pattern_builder, Style_Builder $style_builder ) {
+	public function __construct( Field_Provider_Cluster $provider_cluster, Script_Builder $script_builder, Style_Builder $style_builder ) {
 		$this->provider_cluster       = $provider_cluster;
-		$this->script_pattern_builder = $script_pattern_builder;
+		$this->script_builder = $script_builder;
 		$this->style_builder          = $style_builder;
 		$this->auto_discover_name     = '';
 	}
@@ -109,10 +109,10 @@ abstract class Layout_Library_Base implements Layout_Library {
 
 		if ( is_string( $js_pattern ) ) {
 			if ( $is_multiple ) {
-				return $this->script_pattern_builder->build_multiple_items( $js_pattern, $js_field_selector );
+				return $this->script_builder->build_multiple_items( $js_pattern, $js_field_selector );
 			}
 
-			return $this->script_pattern_builder->build_single_item( $js_pattern, $var_name, $js_field_selector );
+			return $this->script_builder->build_single_item( $js_pattern, $var_name, $js_field_selector );
 		}
 
 		return '';

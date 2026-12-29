@@ -2,11 +2,10 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Builder;
+namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Pattern\Template_Pattern;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Variable\Variable_Token;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
@@ -14,7 +13,7 @@ use function Org\Wplake\Advanced_Views\Template\Html\tag;
 /**
  * The only place that merges the Template_Pattern declarations of several patterns.
  */
-final class Template_Builder {
+final class Template_Pattern_Merger {
 	/**
 	 * @param class-string<Template_Pattern>[] $patterns
 	 */

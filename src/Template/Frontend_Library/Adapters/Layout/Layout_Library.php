@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Frontend_Library;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Pattern\Template_Pattern;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Template_Pattern;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -7,9 +7,9 @@ namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\Markup\Layout_Class_Generator;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Builder\Template_Builder;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Builder\Template_Class_Prefixer;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Pattern\Template_Pattern;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Template_Pattern_Merger;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Template_Class_Prefixer;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Template_Pattern;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Variable\Variable_Token;
@@ -64,12 +64,12 @@ final class Pattern_Container {
 	public function row_wrapper( string $row_type, Token_Factory $token_factory, string $field_id ): ?Html_Tag {
 		if ( self::ROW_TYPE_REPEATER_ITEM === $row_type ) {
 			$item   = $token_factory->variable( $field_id );
-			$inners = Template_Builder::merge_item_wrappers( $this->patterns, $item );
+			$inners = Template_Pattern_Merger::merge_item_wrappers( $this->patterns, $item );
 
 			return $inners[0] ?? null;
 		}
 
-		return Template_Builder::merge_row_wrapper( $this->patterns );
+		return Template_Pattern_Merger::merge_row_wrapper( $this->patterns );
 	}
 
 	public function field_wrapper( string $row_type, Token_Factory $token_factory, string $field_id ): ?Html_Tag {
@@ -83,7 +83,7 @@ final class Pattern_Container {
 	}
 
 	public function has_root_wrapper(): bool {
-		return Template_Builder::merge_row_wrapper( $this->patterns ) instanceof Html_Tag;
+		return Template_Pattern_Merger::merge_row_wrapper( $this->patterns ) instanceof Html_Tag;
 	}
 
 	/**
@@ -102,7 +102,7 @@ final class Pattern_Container {
 	 */
 	public function item_outers( Token_Factory $token_factory, string $item_id ): array {
 		$item_variable = $token_factory->variable( $item_id );
-		$inners        = Template_Builder::merge_item_wrappers( $this->patterns, $item_variable );
+		$inners        = Template_Pattern_Merger::merge_item_wrappers( $this->patterns, $item_variable );
 		$item_class    = Layout_Class_Generator::generate_item_class(
 			$this->layout_settings,
 			'item',
@@ -118,7 +118,7 @@ final class Pattern_Container {
 	public function item_attributes( Token_Factory $token_factory, string $item_id ): array {
 		$item_variable = $token_factory->variable( $item_id );
 
-		return Template_Builder::merge_item_attributes( $this->patterns, $item_variable );
+		return Template_Pattern_Merger::merge_item_attributes( $this->patterns, $item_variable );
 	}
 
 	/**
@@ -142,6 +142,6 @@ final class Pattern_Container {
 	protected function merge_field_wrappers( Token_Factory $token_factory, string $field_id ): array {
 		$field_variable = $token_factory->variable( $field_id );
 
-		return Template_Builder::merge_field_wrappers( $this->patterns, $field_variable );
+		return Template_Pattern_Merger::merge_field_wrappers( $this->patterns, $field_variable );
 	}
 }

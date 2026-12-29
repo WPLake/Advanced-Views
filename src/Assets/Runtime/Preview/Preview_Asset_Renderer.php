@@ -9,7 +9,7 @@ use Org\Wplake\Advanced_Views\Assets\Runtime\Script\Script_Tag_Provider;
 use Org\Wplake\Advanced_Views\Assets\Runtime\Style\Style_Tag_Provider;
 use Org\Wplake\Advanced_Views\Assets\Runtime\Style\Tailwind\Tailwind_Deduplicator;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Asset_Collector;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Library_Asset_Loader;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Loader\Library_Asset_Loader;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Library_Container;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Library_Style_Collector;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;

@@ -11,8 +11,8 @@ use Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Avf\Lightbox\A
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Avf\Lightbox\Patterns\Gallery_Pattern;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Avf\Lightbox\Patterns\Lightbox_Pattern;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Builder\Script_Pattern_Builder;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Builder\Style_Builder;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Builder\Script_Builder;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Style_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\Layout_Library_Base;
@@ -27,8 +27,8 @@ class Lightbox_Library extends Layout_Library_Base {
 	private Script_Provider $script_provider;
 	private Style_Provider $style_provider;
 
-	public function __construct( Field_Provider_Cluster $provider_cluster, Script_Pattern_Builder $script_pattern_builder, Style_Builder $style_builder ) {
-		parent::__construct( $provider_cluster, $script_pattern_builder, $style_builder );
+	public function __construct( Field_Provider_Cluster $provider_cluster, Script_Builder $script_builder, Style_Builder $style_builder ) {
+		parent::__construct( $provider_cluster, $script_builder, $style_builder );
 
 		$this->set_auto_discover_name( 'acf-views-lightbox' );
 

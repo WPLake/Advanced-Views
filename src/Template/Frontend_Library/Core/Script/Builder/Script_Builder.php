@@ -14,7 +14,7 @@ use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Pattern\Scri
  * The pattern's code is rendered one level deeper than the field lookup wrapping it.
  * It requires the same Text_Formatter instance in all the builders, as the depth is its state.
  */
-final class Script_Pattern_Builder {
+final class Script_Builder {
 	protected Html_Escaper $escaper;
 	protected Text_Formatter $formatter;
 	protected Setup_Builder $setup_builder;

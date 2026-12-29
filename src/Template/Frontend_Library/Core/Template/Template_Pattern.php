@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Pattern;
+namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -10,7 +10,7 @@ use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Variable\Variable_Token;
 
 /**
- * Static classes are declared as is, the generated (BEM) ones are added by the Template_Builder.
+ * Static classes are declared as is, the generated (BEM) ones are added by the Template_Class_Prefixer.
  * Dynamic values are Variable_Token clones, extended with the needed item path.
  */
 interface Template_Pattern {

@@ -6,9 +6,9 @@ namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Selection
 
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Library_Container;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Builder\Template_Builder;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Builder\Template_Class_Prefixer;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Pattern\Template_Pattern;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Template_Pattern_Merger;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Template_Class_Prefixer;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Template\Template_Pattern;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Factory\Token_Factory;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Statement\Variable\Variable_Token;
@@ -25,7 +25,7 @@ class Selection_Wrapper_Resolver {
 	public function resolve_items_wrapper( Post_Selection_Settings $post_selection_settings ): ?Html_Tag {
 		$patterns = $this->resolve_selection_template_patterns( $post_selection_settings );
 
-		return Template_Builder::merge_row_wrapper( $patterns );
+		return Template_Pattern_Merger::merge_row_wrapper( $patterns );
 	}
 
 	/**
@@ -34,7 +34,7 @@ class Selection_Wrapper_Resolver {
 	public function resolve_item_outers( Post_Selection_Settings $post_selection_settings, Token_Factory $token_factory ): array {
 		$patterns = $this->resolve_selection_template_patterns( $post_selection_settings );
 		$items    = $token_factory->variable( 'items' );
-		$outers   = Template_Builder::merge_field_wrappers( $patterns, $items );
+		$outers   = Template_Pattern_Merger::merge_field_wrappers( $patterns, $items );
 
 		if ( Post_Selection_Settings::CLASS_GENERATION_NONE === $post_selection_settings->classes_generation ) {
 			return $outers;
@@ -55,7 +55,7 @@ class Selection_Wrapper_Resolver {
 	public function resolve_item_attributes( Post_Selection_Settings $post_selection_settings, Variable_Token $item ): array {
 		$patterns = $this->resolve_selection_template_patterns( $post_selection_settings );
 
-		return Template_Builder::merge_item_attributes( $patterns, $item );
+		return Template_Pattern_Merger::merge_item_attributes( $patterns, $item );
 	}
 
 	/**

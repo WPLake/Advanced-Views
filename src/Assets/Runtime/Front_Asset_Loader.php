@@ -11,7 +11,7 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt_Asset_Collector;
-use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Library_Asset_Loader;
+use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Loader\Library_Asset_Loader;
 
 defined( 'ABSPATH' ) || exit;
 
