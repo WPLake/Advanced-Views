@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Item_Type;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Parsing\Source\Source_Type_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Comment\Comment_Source_Parser;
@@ -48,7 +49,7 @@ final class Source_Parser_Router {
 	 *                                          (the context default is up to the caller).
 	 */
 	public function get_parser_class( Layout_Settings $layout_settings, array $args ): ?string {
-		if ( Layout_Settings::ITEM_TYPE_CUSTOM === $layout_settings->item_type ) {
+		if ( Item_Type::CUSTOM === $layout_settings->item_type ) {
 			return self::get_legacy_parser_class( $args );
 		}
 
@@ -92,7 +93,9 @@ final class Source_Parser_Router {
 		$is_object_id_empty = 0 === strlen( $object_id );
 
 		// the slug is also the only option when just the 'options-page' argument is given.
-		return ! $is_object_id_empty || $has_options_page;
+		$has_slug = ! $is_object_id_empty || $has_options_page;
+
+		return $has_slug;
 	}
 
 	/**
@@ -100,12 +103,12 @@ final class Source_Parser_Router {
 	 */
 	protected static function type_classes(): array {
 		return array(
-			Layout_Settings::ITEM_TYPE_POST    => Post_Source_Parser::class,
-			Layout_Settings::ITEM_TYPE_USER    => User_Source_Parser::class,
-			Layout_Settings::ITEM_TYPE_TERM    => Term_Source_Parser::class,
-			Layout_Settings::ITEM_TYPE_COMMENT => Comment_Source_Parser::class,
-			Layout_Settings::ITEM_TYPE_MENU    => Menu_Source_Parser::class,
-			Layout_Settings::ITEM_TYPE_OPTIONS => Options_Source_Parser::class,
+			Item_Type::POST    => Post_Source_Parser::class,
+			Item_Type::USER    => User_Source_Parser::class,
+			Item_Type::TERM    => Term_Source_Parser::class,
+			Item_Type::COMMENT => Comment_Source_Parser::class,
+			Item_Type::MENU    => Menu_Source_Parser::class,
+			Item_Type::OPTIONS => Options_Source_Parser::class,
 		);
 	}
 

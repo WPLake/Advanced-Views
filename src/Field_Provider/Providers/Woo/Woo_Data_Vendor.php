@@ -10,6 +10,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Base;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Markup_Field;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Item_Type;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo\Fields\Woo_Featured\Woo_Featured_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo\Fields\Woo_Fields;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Woo\Fields\Woo_Gallery\Woo_Gallery_Field;
@@ -66,6 +67,14 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 		);
 	}
 
+	public function get_group_item_types(): array {
+		$group_key = $this->get_group_key( Woo_Fields::GROUP_NAME );
+
+		return array(
+			$group_key => array( Item_Type::POST ),
+		);
+	}
+
 	/**
 	 * @param string[] $include_only_types
 	 *
@@ -73,9 +82,10 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 	 */
 	public function get_field_choices( array $include_only_types = array() ): array {
 		$field_choices = array();
-		$vendor_name   = $this->get_name();
 		$fields        = self::get_fields_with_labels();
 		$field_ids     = array_keys( $fields );
+		$types_count   = count( $include_only_types );
+		$is_all_types  = 0 === $types_count;
 
 		foreach ( $field_ids as $field_id ) {
 			$is_listed   = in_array(
@@ -83,15 +93,12 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 				$include_only_types,
 				true
 			);
-			$is_included = array() === $include_only_types || $is_listed;
+			$is_included = $is_all_types || $is_listed;
 
 			if ( $is_included ) {
 				$field_key = $this->get_field_key( Woo_Fields::GROUP_NAME, $field_id );
 
-				$field_meta = new Field_Meta( $vendor_name, $field_id );
-				$this->fill_field_meta( $field_meta );
-
-				$field_choices[ $field_key ] = $field_meta;
+				$field_choices[ $field_key ] = $this->create_field_meta( $field_id );
 			}
 		}
 
@@ -194,6 +201,15 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 			Woo_Fields::FIELD_HEIGHT         => new Woo_Height_Field(),
 			Woo_Fields::FIELD_FEATURED       => new Woo_Featured_Field(),
 		);
+	}
+
+	protected function create_field_meta( string $field_id ): Field_Meta {
+		$vendor_name = $this->get_name();
+		$field_meta  = new Field_Meta( $vendor_name, $field_id );
+
+		$this->fill_field_meta( $field_meta );
+
+		return $field_meta;
 	}
 
 	/**

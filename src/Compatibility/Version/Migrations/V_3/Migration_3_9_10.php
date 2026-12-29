@@ -10,6 +10,7 @@ use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_Base;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Field_Values;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Item_Values;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Item_Type;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Post\Post_Fields;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
@@ -73,18 +74,6 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		);
 	}
 
-	public function migrate_previous_version(): void {
-		$this->save_installation_settings();
-	}
-
-	public function is_theme_storage_writable(): bool {
-		$is_available = $this->theme_store->is_available();
-		$is_active    = $this->theme_store->is_active();
-		$is_writable  = $is_available && $is_active;
-
-		return $is_writable;
-	}
-
 	public static function enable_template( Cpt_Settings $cpt_settings ): bool {
 		$is_template_missing = $cpt_settings instanceof Post_Selection_Settings &&
 			! $cpt_settings->has_template;
@@ -100,10 +89,10 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 
 	public static function set_custom_item_type( Cpt_Settings $cpt_settings ): bool {
 		$is_item_type_changeable = $cpt_settings instanceof Layout_Settings &&
-			Layout_Settings::ITEM_TYPE_CUSTOM !== $cpt_settings->item_type;
+			Item_Type::CUSTOM !== $cpt_settings->item_type;
 
 		if ( $is_item_type_changeable ) {
-			$cpt_settings->item_type = Layout_Settings::ITEM_TYPE_CUSTOM;
+			$cpt_settings->item_type = Item_Type::CUSTOM;
 
 			return true;
 		}
@@ -139,6 +128,18 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		}
 
 		return false;
+	}
+
+	public function migrate_previous_version(): void {
+		$this->save_installation_settings();
+	}
+
+	public function is_theme_storage_writable(): bool {
+		$is_available = $this->theme_store->is_available();
+		$is_active    = $this->theme_store->is_active();
+		$is_writable  = $is_available && $is_active;
+
+		return $is_writable;
 	}
 
 	protected function save_installation_settings(): void {

@@ -12,6 +12,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Base;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Links\Link\Link_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\Image\Image_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Field_Provider_Integration;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Item_Type;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Date\{Comment_Date_Field};
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Email\Comment_Author_Email_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\Fields\Comment\Comment_Author_Name\Comment_Author_Name_Field;
@@ -109,6 +110,16 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		return $group_choices;
 	}
 
+	public function get_group_item_types(): array {
+		return array(
+			$this->get_group_key( Post_Fields::GROUP_NAME )    => array( Item_Type::POST ),
+			$this->get_group_key( User_Fields::GROUP_NAME )    => array( Item_Type::USER ),
+			$this->get_group_key( Term_Fields::GROUP_NAME )    => array( Item_Type::TERM ),
+			$this->get_group_key( Comment_Fields::GROUP_NAME ) => array( Item_Type::COMMENT ),
+			$this->get_group_key( Menu_Fields::GROUP_NAME )    => array( Item_Type::MENU ),
+		);
+	}
+
 	/**
 	 * @param string[] $include_only_types
 	 *
@@ -155,23 +166,17 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 		}
 
 		if ( $is_user_group ) {
-			return $source instanceof Block_Item ?
-				$source->get_user_id() :
-				self::get_user_item_id( $source );
+			return self::get_user_group_value( $source );
 		}
 
 		$is_term_or_menu_group = $is_term_group || $is_menu_group;
 
 		if ( $is_term_or_menu_group ) {
-			return $source instanceof Term_Item ?
-				$source->get_id() :
-				0;
+			return self::get_term_item_id( $source );
 		}
 
 		if ( $is_comment_group ) {
-			return $source instanceof Comment_Item ?
-				$source->get_id() :
-				0;
+			return self::get_comment_item_id( $source );
 		}
 
 		return null;
@@ -505,6 +510,24 @@ final class Wp_Data_Vendor extends Field_Provider_Base {
 				),
 			),
 		);
+	}
+
+	protected static function get_user_group_value( Item_Source $source ): int {
+		return $source instanceof Block_Item ?
+			$source->get_user_id() :
+			self::get_user_item_id( $source );
+	}
+
+	protected static function get_term_item_id( Item_Source $source ): int {
+		return $source instanceof Term_Item ?
+			$source->get_id() :
+			0;
+	}
+
+	protected static function get_comment_item_id( Item_Source $source ): int {
+		return $source instanceof Comment_Item ?
+			$source->get_id() :
+			0;
 	}
 
 	protected static function get_user_item_id( Item_Source $source ): int {

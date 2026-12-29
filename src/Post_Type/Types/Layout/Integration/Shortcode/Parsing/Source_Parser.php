@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Item_Type;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Gutenberg\Shortcode_Gutenberg_Block;
@@ -65,19 +66,40 @@ final class Source_Parser {
 		$parser_class = $this->get_parser_class( $layout_settings, $args );
 
 		if ( is_string( $parser_class ) ) {
-			$source = $this->parse_source_with(
+			return $this->parse_typed_source(
 				$parser_class,
 				$layout_settings,
 				$args,
 				$common_arguments
 			);
-
-			return $this->is_legacy( $layout_settings ) && $source instanceof Layout_Source ?
-				new Legacy_Source( $source, self::get_legacy_user_id( $args ) ) :
-				$source;
 		}
 
 		return null;
+	}
+
+	/**
+	 * @param class-string<Source_Type_Parser> $parser_class
+	 * @param array<string,mixed>         $args
+	 */
+	protected function parse_typed_source(
+		string $parser_class,
+		Layout_Settings $layout_settings,
+		array $args,
+		Common_Arguments $common_arguments
+	): ?Layout_Source {
+		$source = $this->parse_source_with(
+			$parser_class,
+			$layout_settings,
+			$args,
+			$common_arguments
+		);
+
+		$is_legacy  = self::is_legacy( $layout_settings );
+		$is_wrapped = $is_legacy && $source instanceof Layout_Source;
+
+		return $is_wrapped ?
+			self::create_legacy_source( $source, $args ) :
+			$source;
 	}
 
 	/**
@@ -103,29 +125,33 @@ final class Source_Parser {
 	 * @return class-string<Source_Type_Parser>|null
 	 */
 	protected function get_parser_class( Layout_Settings $layout_settings, array $args ): ?string {
-		$is_legacy          = $this->is_legacy( $layout_settings );
-		$is_legacy_multiple = $is_legacy && $layout_settings->is_multiple();
+		$is_legacy          = self::is_legacy( $layout_settings );
+		$is_multiple        = $layout_settings->is_multiple();
+		$is_legacy_multiple = $is_legacy && $is_multiple;
 
 		// the legacy type supports only single sources.
-		if ( $is_legacy_multiple ) {
-			return null;
+		if ( ! $is_legacy_multiple ) {
+			return $this->get_single_parser_class( $layout_settings, $args );
 		}
 
+		return null;
+	}
+
+	/**
+	 * @param array<string,mixed> $args
+	 *
+	 * @return class-string<Source_Type_Parser>|null
+	 */
+	protected function get_single_parser_class( Layout_Settings $layout_settings, array $args ): ?string {
 		$routed_class = $this->parser_router->get_parser_class( $layout_settings, $args );
 
 		if ( is_string( $routed_class ) ) {
 			return $routed_class;
 		}
 
-		if ( $is_legacy ) {
-			return $this->get_legacy_default_parser_class();
-		}
-
-		return null;
-	}
-
-	protected function is_legacy( Layout_Settings $layout_settings ): bool {
-		return Layout_Settings::ITEM_TYPE_CUSTOM === $layout_settings->item_type;
+		return self::is_legacy( $layout_settings ) ?
+			$this->get_legacy_default_parser_class() :
+			null;
 	}
 
 	/**
@@ -150,10 +176,25 @@ final class Source_Parser {
 	 * @return class-string<Source_Type_Parser>
 	 */
 	protected function get_legacy_default_parser_class(): string {
-		$is_term_mode = is_tax() && ! $this->shortcode_block->is_context_post_set();
+		$is_taxonomy_page    = is_tax();
+		$is_context_post_set = $this->shortcode_block->is_context_post_set();
+		$is_term_mode        = $is_taxonomy_page && ! $is_context_post_set;
 
 		return $is_term_mode ?
 			Term_Source_Parser::class :
 			Post_Source_Parser::class;
+	}
+
+	protected static function is_legacy( Layout_Settings $layout_settings ): bool {
+		return Item_Type::CUSTOM === $layout_settings->item_type;
+	}
+
+	/**
+	 * @param array<string,mixed> $args
+	 */
+	protected static function create_legacy_source( Layout_Source $source, array $args ): Legacy_Source {
+		$user_id = self::get_legacy_user_id( $args );
+
+		return new Legacy_Source( $source, $user_id );
 	}
 }

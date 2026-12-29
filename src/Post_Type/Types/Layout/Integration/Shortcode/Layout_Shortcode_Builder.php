@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Item_Type;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Comment\Comment_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Types\Menu\Menu_Source_Parser;
@@ -50,24 +51,24 @@ final class Layout_Shortcode_Builder {
 	 */
 	protected static function get_type_arguments( Layout_Settings $layout_settings ): array {
 		return array(
-			Layout_Settings::ITEM_TYPE_POST    => array(
+			Item_Type::POST    => array(
 				Post_Source_Parser::POST_SELECTIONS_ARG => self::shorten_unique_ids( $layout_settings->source_post_selections ),
 				Post_Source_Parser::POSTS_ARG           => $layout_settings->source_posts,
 			),
-			Layout_Settings::ITEM_TYPE_USER    => array(
+			Item_Type::USER    => array(
 				User_Source_Parser::USERS_ARG => $layout_settings->source_users,
 			),
-			Layout_Settings::ITEM_TYPE_TERM    => array(
+			Item_Type::TERM    => array(
 				Term_Source_Parser::TAXONOMIES_ARG => $layout_settings->source_taxonomies,
 				Term_Source_Parser::TERMS_ARG      => $layout_settings->source_terms,
 			),
-			Layout_Settings::ITEM_TYPE_COMMENT => array(
+			Item_Type::COMMENT => array(
 				Comment_Source_Parser::COMMENTS_ARG => $layout_settings->source_comments,
 			),
-			Layout_Settings::ITEM_TYPE_MENU    => array(
+			Item_Type::MENU    => array(
 				Menu_Source_Parser::MENUS_ARG => $layout_settings->source_menus,
 			),
-			Layout_Settings::ITEM_TYPE_OPTIONS => array(
+			Item_Type::OPTIONS => array(
 				Options_Source_Parser::OPTIONS_PAGE_ARG => $layout_settings->source_options_page,
 			),
 		);

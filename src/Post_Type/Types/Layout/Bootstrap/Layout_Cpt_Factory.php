@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Bootstrap;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Field\Layout_Group_Filter_Provider;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
@@ -142,11 +143,13 @@ final class Layout_Cpt_Factory extends Factory_Base {
 		$value_provider   = $this->resolve( Layout_Value_Provider::class );
 		$preview_provider = $this->resolve( Layout_Preview_Provider::class );
 		$hint_provider    = $this->resolve( Hint_Provider::class );
+		$group_filter     = $this->resolve( Layout_Group_Filter_Provider::class );
 
 		$own_providers = array(
 			$value_provider,
 			$preview_provider,
 			$hint_provider,
+			$group_filter,
 		);
 
 		return array_merge( $shared_providers, $own_providers );

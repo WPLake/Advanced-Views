@@ -119,22 +119,35 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 			'' => __( 'Select', 'acf-views' ),
 		);
 
-		foreach ( $this->provider_cluster as $data_vendor ) {
-			$is_skipped = $is_only_meta_vendors && ! $data_vendor->is_meta_vendor();
+		$vendors = $this->get_vendors( $is_only_meta_vendors );
 
-			if ( $is_skipped ) {
-				continue;
-			}
-
+		foreach ( $vendors as $data_vendor ) {
 			$vendor_choices = $data_vendor->get_group_choices();
+			$choices_count  = count( $vendor_choices );
 
 			// an empty optgroup would show a lonely label.
-			if ( array() !== $vendor_choices ) {
-				$choices[ $data_vendor->get_label() ] = $vendor_choices;
+			if ( $choices_count > 0 ) {
+				$vendor_label = $data_vendor->get_label();
+
+				$choices[ $vendor_label ] = $vendor_choices;
 			}
 		}
 
 		return $choices;
+	}
+
+	/**
+	 * @return array<string, string[]> group key => item types
+	 */
+	public function get_group_item_types(): array {
+		$group_item_types = array();
+
+		foreach ( $this->provider_cluster as $data_vendor ) {
+			$vendor_item_types = $data_vendor->get_group_item_types();
+			$group_item_types  = array_merge( $group_item_types, $vendor_item_types );
+		}
+
+		return $group_item_types;
 	}
 
 	/**
@@ -145,35 +158,9 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 		bool $is_only_types_with_sub_fields = false,
 		bool $is_field_name_as_label = false
 	): array {
-		$choices = false === $is_only_types_with_sub_fields ?
-			array(
-				'' => __( 'Select', 'acf-views' ),
-			) :
-			array();
-
-		foreach ( $this->provider_cluster as $data_vendor ) {
-			$is_skipped = $is_only_meta_vendors && false === $data_vendor->is_meta_vendor();
-
-			if ( $is_skipped ) {
-				continue;
-			}
-
-			$only_field_types = $is_only_types_with_sub_fields ?
-				$data_vendor->get_field_types_with_sub_fields() :
-				array();
-
-			// skip if types with subFields were requested, but vendor doesn't have such types.
-			if ( $is_only_types_with_sub_fields &&
-				array() === $only_field_types ) {
-				continue;
-			}
-
-			$vendor_choices = $data_vendor->get_field_choices( $only_field_types );
-			$label_choices  = self::get_label_choices( $vendor_choices, $is_field_name_as_label );
-			$choices        = array_merge( $choices, $label_choices );
-		}
-
-		return $choices;
+		return $is_only_types_with_sub_fields ?
+			$this->get_parent_field_choices( $is_only_meta_vendors, $is_field_name_as_label ) :
+			$this->get_every_field_choices( $is_only_meta_vendors, $is_field_name_as_label );
 	}
 
 	/**
@@ -184,13 +171,9 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 			'' => __( 'Select', 'acf-views' ),
 		);
 
-		foreach ( $this->provider_cluster as $data_vendor ) {
-			$is_skipped = $is_only_meta_vendors && ! $data_vendor->is_meta_vendor();
+		$vendors = $this->get_vendors( $is_only_meta_vendors );
 
-			if ( $is_skipped ) {
-				continue;
-			}
-
+		foreach ( $vendors as $data_vendor ) {
 			$vendor_choices = $data_vendor->get_sub_field_choices();
 			$label_choices  = self::get_label_choices( $vendor_choices, $is_field_name_as_label );
 			$choices        = array_merge( $choices, $label_choices );
@@ -225,13 +208,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 		string $field_type
 	): ?Markup_Field {
 		if ( key_exists( $vendor_name, $this->provider_cluster ) ) {
-			$vendor_cache = $this->markup_field_cache[ $vendor_name ] ?? array();
-
-			if ( ! key_exists( $field_type, $vendor_cache ) ) {
-				$this->markup_field_cache[ $vendor_name ][ $field_type ] = $this->provider_cluster[ $vendor_name ]->get_markup_field_instance( $field_type );
-			}
-
-			return $this->markup_field_cache[ $vendor_name ][ $field_type ];
+			return $this->get_cached_markup_field( $vendor_name, $field_type );
 		}
 
 		return null;
@@ -402,17 +379,17 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 	 * @return null|array{title:string,url:string}
 	 */
 	public function get_group_link_by_group_id( string $group_id, string $vendor_name = '' ): ?array {
-		if ( '' === $vendor_name ) {
-			$fake_key                       = sprintf( '%s|fake-field-id', $group_id );
-			$vendor_name                    = $this->get_vendor_name_by_key( $fake_key );
-			$group_id_parts                 = explode( ':', $group_id );
-			$group_id_without_vendor_prefix = $group_id_parts[1] ?? $group_id;
-		} else {
-			$group_id_without_vendor_prefix = $group_id;
-		}
+		$is_vendor_given = strlen( $vendor_name ) > 0;
+
+		$vendor_name = $is_vendor_given ?
+			$vendor_name :
+			$this->get_vendor_name_by_group_id( $group_id );
+		$plain_group_id = $is_vendor_given ?
+			$group_id :
+			self::get_unprefixed_group_id( $group_id );
 
 		if ( key_exists( $vendor_name, $this->provider_cluster ) ) {
-			return $this->provider_cluster[ $vendor_name ]->get_group_link_by_group_id( $group_id_without_vendor_prefix );
+			return $this->provider_cluster[ $vendor_name ]->get_group_link_by_group_id( $plain_group_id );
 		}
 
 		return null;
@@ -503,25 +480,79 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 	}
 
 	/**
+	 * @return array<string, Field_Provider>
+	 */
+	protected function get_vendors( bool $is_only_meta_vendors ): array {
+		return $is_only_meta_vendors ?
+			array_filter(
+				$this->provider_cluster,
+				fn( Field_Provider $vendor ): bool => $vendor->is_meta_vendor()
+			) :
+			$this->provider_cluster;
+	}
+
+	/**
+	 * @return array<string,string>
+	 */
+	protected function get_every_field_choices( bool $is_only_meta_vendors, bool $is_field_name_as_label ): array {
+		$choices = array(
+			'' => __( 'Select', 'acf-views' ),
+		);
+		$vendors = $this->get_vendors( $is_only_meta_vendors );
+
+		foreach ( $vendors as $data_vendor ) {
+			$vendor_choices = $data_vendor->get_field_choices();
+			$label_choices  = self::get_label_choices( $vendor_choices, $is_field_name_as_label );
+			$choices        = array_merge( $choices, $label_choices );
+		}
+
+		return $choices;
+	}
+
+	/**
+	 * @return array<string,string> only the fields that have sub-fields
+	 */
+	protected function get_parent_field_choices( bool $is_only_meta_vendors, bool $is_field_name_as_label ): array {
+		$choices = array();
+		$vendors = $this->get_vendors( $is_only_meta_vendors );
+
+		foreach ( $vendors as $data_vendor ) {
+			$field_types = $data_vendor->get_field_types_with_sub_fields();
+			$types_count = count( $field_types );
+
+			// no types means no filter, so the vendor without such types is skipped.
+			if ( $types_count > 0 ) {
+				$vendor_choices = $data_vendor->get_field_choices( $field_types );
+				$label_choices  = self::get_label_choices( $vendor_choices, $is_field_name_as_label );
+				$choices        = array_merge( $choices, $label_choices );
+			}
+		}
+
+		return $choices;
+	}
+
+	protected function get_cached_markup_field( string $vendor_name, string $field_type ): ?Markup_Field {
+		$vendor_cache = $this->markup_field_cache[ $vendor_name ] ?? array();
+
+		if ( ! key_exists( $field_type, $vendor_cache ) ) {
+			$vendor = $this->provider_cluster[ $vendor_name ];
+
+			$this->markup_field_cache[ $vendor_name ][ $field_type ] = $vendor->get_markup_field_instance( $field_type );
+		}
+
+		return $this->markup_field_cache[ $vendor_name ][ $field_type ];
+	}
+
+	protected function get_vendor_name_by_group_id( string $group_id ): string {
+		$fake_key = sprintf( '%s|fake-field-id', $group_id );
+
+		return $this->get_vendor_name_by_key( $fake_key );
+	}
+
+	/**
 	 * Back compatibility: keys without the vendor prefix.
 	 */
 	abstract protected function resolve_legacy_vendor_name( string $field_id ): string;
-
-	protected function load_integration_instance(
-		Route_Detector $route_detector,
-		Field_Provider_Integration $data_vendor_integration,
-		Layout_Settings_Storage $layouts_settings_storage
-	): void {
-		// functions below only for the admin part.
-		if ( false === $route_detector->is_admin_route() ) {
-			return;
-		}
-
-		$data_vendor_integration->add_tab_to_meta_group();
-		$data_vendor_integration->add_column_to_list_table();
-		$data_vendor_integration->validate_related_views_on_group_change();
-		$data_vendor_integration->maybe_create_view_for_group();
-	}
 
 	protected function is_field_with_active_view_link(
 		Field_Settings $field_settings,
@@ -531,11 +562,13 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 		$has_external_layout = $field_settings->has_external_layout();
 		$markup_instance     = $this->get_markup_field_instance( $vendor_name, $field_type );
 
+		$is_linkable = $has_external_layout && $markup_instance instanceof Markup_Field;
+
 		/**
 		 * The field must have the acfViewId in the conditional fields
 		 * (as can leave from the previous field type, e.g. after clone).
 		 */
-		if ( $has_external_layout && $markup_instance instanceof Markup_Field ) {
+		if ( $is_linkable ) {
 			$field_meta         = $field_settings->get_field_meta();
 			$conditional_fields = $markup_instance->get_settings_provider()->get_conditional_fields( $field_meta );
 
@@ -566,7 +599,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 
 			// integration instance is optional (e.g. Woo and WP don't have).
 			if ( $integration_instance instanceof Field_Provider_Integration ) {
-				$this->load_integration_instance(
+				self::load_integration_instance(
 					$route_detector,
 					$integration_instance,
 					$layouts_settings_storage
@@ -601,7 +634,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 
 		// it's okay if vendor isn't loaded (e.g. it's ACF field and ACF plugin is not present on the site)
 		// so it'll have fieldMeta with isFieldExists() false.
-		if ( null !== $vendor ) {
+		if ( $vendor instanceof Field_Provider ) {
 			$vendor->fill_field_meta( $field_meta );
 		}
 
@@ -646,13 +679,7 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 		}
 
 		if ( $field_meta->is_pro_only() ) {
-			$pro_only_label = __( '[PRO only]', 'acf-views' );
-			$parts          = array(
-				$label,
-				$pro_only_label,
-			);
-
-			return join( ' ', $parts );
+			return self::compose_pro_only_label( $label );
 		}
 
 		return $label;
@@ -670,16 +697,56 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 			'';
 		$is_filled            = strlen( $type ) > 0;
 
-		if ( $is_filled && null !== $self_repeatable_meta ) {
-			$repeatable_label = __( 'repeatable', 'acf-views' );
-			$labeled_parts    = array(
-				$repeatable_label,
-				$type,
-			);
+		$is_repeatable = $is_filled && $self_repeatable_meta instanceof Field_Meta;
 
-			return join( ' ', $labeled_parts );
+		if ( $is_repeatable ) {
+			return self::compose_repeatable_label( $type );
 		}
 
 		return $type;
+	}
+
+	protected static function get_unprefixed_group_id( string $group_id ): string {
+		$group_id_parts = explode( ':', $group_id );
+
+		return $group_id_parts[1] ?? $group_id;
+	}
+
+	protected static function load_integration_instance(
+		Route_Detector $route_detector,
+		Field_Provider_Integration $data_vendor_integration,
+		Layout_Settings_Storage $layouts_settings_storage
+	): void {
+		// functions below only for the admin part.
+		if ( $route_detector->is_admin_route() ) {
+			self::add_admin_integration( $data_vendor_integration );
+		}
+	}
+
+	protected static function add_admin_integration( Field_Provider_Integration $data_vendor_integration ): void {
+		$data_vendor_integration->add_tab_to_meta_group();
+		$data_vendor_integration->add_column_to_list_table();
+		$data_vendor_integration->validate_related_views_on_group_change();
+		$data_vendor_integration->maybe_create_view_for_group();
+	}
+
+	protected static function compose_pro_only_label( string $label ): string {
+		$pro_only_label = __( '[PRO only]', 'acf-views' );
+		$parts          = array(
+			$label,
+			$pro_only_label,
+		);
+
+		return join( ' ', $parts );
+	}
+
+	protected static function compose_repeatable_label( string $type ): string {
+		$repeatable_label = __( 'repeatable', 'acf-views' );
+		$labeled_parts    = array(
+			$repeatable_label,
+			$type,
+		);
+
+		return join( ' ', $labeled_parts );
 	}
 }

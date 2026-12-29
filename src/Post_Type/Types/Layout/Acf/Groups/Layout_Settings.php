@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Exception;
 use Org\Wplake\Advanced_Views\Acf\Groups\Mount_Point_Settings;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Item_Type;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Interfaces\FieldInfoInterface;
@@ -35,24 +36,17 @@ class Layout_Settings extends Cpt_Settings {
 	const FIELD_SOURCE_MENUS         = 'source_menus';
 	const FIELD_SOURCE_ROLES_WITH    = 'source_roles_with';
 	const FIELD_SOURCE_ROLES_WITHOUT = 'source_roles_without';
-	const ITEM_TYPE_POST             = 'post';
-	const ITEM_TYPE_USER             = 'user';
-	const ITEM_TYPE_TERM             = 'term';
-	const ITEM_TYPE_COMMENT          = 'comment';
-	const ITEM_TYPE_MENU             = 'menu';
-	const ITEM_TYPE_OPTIONS          = 'options';
-	const ITEM_TYPE_CUSTOM           = 'custom';
 	const ITEM_FORMAT_SINGLE         = 'single';
 	const ITEM_FORMAT_MULTIPLE       = 'multiple';
 	/**
 	 * Item type => the template variable holding the items of a multiple-items Layout.
 	 */
 	const ITEMS_VARIABLES             = array(
-		self::ITEM_TYPE_POST    => 'posts',
-		self::ITEM_TYPE_USER    => 'users',
-		self::ITEM_TYPE_TERM    => 'terms',
-		self::ITEM_TYPE_COMMENT => 'comments',
-		self::ITEM_TYPE_MENU    => 'menus',
+		Item_Type::POST    => 'posts',
+		Item_Type::USER    => 'users',
+		Item_Type::TERM    => 'terms',
+		Item_Type::COMMENT => 'comments',
+		Item_Type::MENU    => 'menus',
 	);
 	const SOURCE_TYPE_CONTEXT         = 'context';
 	const SOURCE_TYPE_DEFINED         = 'defined';
@@ -503,7 +497,11 @@ class Layout_Settings extends Cpt_Settings {
 			'acf-view',
 			Hard_Layout_Cpt::cpt_name(),
 		);
-		$is_default    = in_array( $bem_name, $default_names, true );
+		$is_default    = in_array(
+			$bem_name,
+			$default_names,
+			true
+		);
 		$is_unique     = $is_filled && ! $is_default;
 
 		return $is_unique;
@@ -566,7 +564,9 @@ class Layout_Settings extends Cpt_Settings {
 	}
 
 	public function get_view_selector(): string {
-		if ( '' !== $this->bem_name ) {
+		$is_bem_name_set = strlen( $this->bem_name ) > 0;
+
+		if ( $is_bem_name_set ) {
 			return sprintf( '.%s', esc_html( $this->bem_name ) );
 		}
 
@@ -592,11 +592,13 @@ class Layout_Settings extends Cpt_Settings {
 			esc_html( $field->id )
 		);
 
+		$is_unlabeled = 0 === strlen( $field->label );
 		$is_unwrapped = ! $this->is_with_unnecessary_wrappers &&
-			'' === $field->label &&
+			$is_unlabeled &&
 			! $is_inner_target;
 		// target can be empty, in case we need the field itself.
-		$is_field_itself = $is_unwrapped || '' === $target;
+		$is_target_empty = 0 === strlen( $target );
+		$is_field_itself = $is_unwrapped || $is_target_empty;
 
 		return $is_field_itself ?
 			$selector :
@@ -618,7 +620,7 @@ class Layout_Settings extends Cpt_Settings {
 	}
 
 	public function is_for_internal_usage_only(): bool {
-		return '' !== $this->parent_field;
+		return strlen( $this->parent_field ) > 0;
 	}
 
 	public function get_type_label(): string {
@@ -741,8 +743,8 @@ class Layout_Settings extends Cpt_Settings {
 
 	protected function is_typed_item(): bool {
 		$typeless_types = array(
-			self::ITEM_TYPE_CUSTOM,
-			self::ITEM_TYPE_OPTIONS,
+			Item_Type::CUSTOM,
+			Item_Type::OPTIONS,
 		);
 
 		return ! in_array( $this->item_type, $typeless_types, true );
@@ -835,13 +837,15 @@ return new class extends Layout_Controller_Base {
 	 * @return Field_Settings[]
 	 */
 	protected static function get_item_fields_with_view_link( Item_Settings $item ): array {
-		if ( '' !== $item->field->acf_view_id ) {
+		$has_view_link = strlen( $item->field->acf_view_id ) > 0;
+
+		if ( $has_view_link ) {
 			return array( $item->field );
 		}
 
 		return array_filter(
 			$item->repeater_fields,
-			fn( Field_Settings $repeater_field ): bool => '' !== $repeater_field->acf_view_id
+			fn( Field_Settings $repeater_field ): bool => strlen( $repeater_field->acf_view_id ) > 0
 		);
 	}
 
@@ -857,7 +861,7 @@ return new class extends Layout_Controller_Base {
 
 		return array_filter(
 			$labels,
-			fn( string $label ): bool => '' !== $label
+			fn( string $label ): bool => strlen( $label ) > 0
 		);
 	}
 }

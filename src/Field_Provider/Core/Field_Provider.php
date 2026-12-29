@@ -33,6 +33,13 @@ interface Field_Provider {
 	public function get_group_choices(): array;
 
 	/**
+	 * Only for the groups limited to specific item types.
+	 *
+	 * @return array<string, string[]> group key => item types
+	 */
+	public function get_group_item_types(): array;
+
+	/**
 	 * @param string[] $include_only_types
 	 *
 	 * @return array<string, Field_Meta>
