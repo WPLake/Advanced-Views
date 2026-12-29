@@ -8,8 +8,8 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\LLM\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 
@@ -68,7 +68,8 @@ final class Template_UI_Context implements Field_Context_Provider {
 	 */
 	protected static function get_ui_description_sentences(): array {
 		return array(
-			__( 'Users can create Layouts of different types, nest one Layout inside another, customize layout templates, and switch between template engines on a per-Layout basis.', 'acf-views' ),
+			__( 'Users can create layouts of different types, nest one layout inside another, customize layout templates, and switch between template engines on a per-layout basis.', 'acf-views' ),
+			__( 'The layout type determines which data sources are available. For example, "current" user name cannot be displayed directly within a post layout.', 'acf-views' ),
 			__( "Adding template fields through the plugin's field list is the recommended approach.", 'acf-views' ),
 			__( 'Selected fields are automatically added to the default template, while their values are loaded and formatted by the plugin, which handles the necessary database-to-template value conversions.', 'acf-views' ),
 			__( "If a user reports that a required field is missing from the plugin's field list, consider the following alternatives:", 'acf-views' ),
