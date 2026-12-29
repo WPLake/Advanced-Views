@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Integrations;
 
 use Org\Wplake\Advanced_Views\Acf\Acf_Utils;
 use Org\Wplake\Advanced_Views\Acf\Integration\Groups\Acf_Integration_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Choice_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
@@ -14,17 +14,17 @@ use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
 defined( 'ABSPATH' ) || exit;
 
 final class Layout_Settings_Integration extends Acf_Integration_Base {
-	private Field_Provider_Cluster $provider_cluster;
+	private Field_Choice_Provider $choice_provider;
 	private Engines_Storage $engines_storage;
 
 	public function __construct(
 		Layout_Cpt $layout_cpt,
-		Field_Provider_Cluster $provider_cluster,
+		Field_Choice_Provider $choice_provider,
 		Engines_Storage $engines_storage
 	) {
 		parent::__construct( $layout_cpt->cpt_name() );
 
-		$this->provider_cluster = $provider_cluster;
+		$this->choice_provider = $choice_provider;
 		$this->engines_storage  = $engines_storage;
 	}
 
@@ -32,7 +32,7 @@ final class Layout_Settings_Integration extends Acf_Integration_Base {
 	 * @return array<string,string>
 	 */
 	protected function get_parent_field_choices(): array {
-		return $this->provider_cluster->get_field_choices( true, true );
+		return $this->choice_provider->get_field_choices( true, true );
 	}
 
 	/**
@@ -40,7 +40,7 @@ final class Layout_Settings_Integration extends Acf_Integration_Base {
 	 */
 	protected function get_choices_callbacks(): array {
 		return array(
-			Layout_Settings::FIELD_GROUP                => fn() => $this->provider_cluster->get_group_choices(),
+			Layout_Settings::FIELD_GROUP                => fn() => $this->choice_provider->get_group_choices(),
 			Layout_Settings::FIELD_PARENT_FIELD         => fn() => $this->get_parent_field_choices(),
 			Layout_Settings::FIELD_TEMPLATE_ENGINE      => fn() => $this->engines_storage->get_choices(),
 			Layout_Settings::FIELD_SOURCE_TAXONOMIES    => fn() => self::get_taxonomy_choices(),

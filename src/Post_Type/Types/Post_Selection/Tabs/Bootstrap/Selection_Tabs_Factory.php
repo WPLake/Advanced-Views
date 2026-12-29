@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Tabs\Bootstra
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Related_Groups\Related_Group_Porter;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
@@ -46,6 +47,7 @@ final class Selection_Tabs_Factory extends Factory_Base {
 		$logger                     = $this->resolve( Logger::class );
 		$html_renderer              = $this->resolve( Html_Renderer::class );
 		$provider_cluster           = $this->resolve( Field_Provider_Cluster::class );
+		$group_porter               = $this->resolve( Related_Group_Porter::class );
 		$pre_built_settings_storage = $this->pre_built_settings_storage();
 
 		$cpt_table             = $this->resolve( Selection_Cpt_Table::class );
@@ -59,6 +61,7 @@ final class Selection_Tabs_Factory extends Factory_Base {
 			$settings_storage,
 			$pre_built_settings_storage,
 			$provider_cluster,
+			$group_porter,
 			$migrator,
 			$logger,
 			$layouts_pre_built_tab,

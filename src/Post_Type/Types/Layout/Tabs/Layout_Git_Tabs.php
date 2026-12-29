@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Related_Groups\Related_Group_Porter;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
@@ -32,6 +33,7 @@ class Layout_Git_Tabs extends Git_Tabs {
 		Layout_Settings_Storage $layouts_settings_storage,
 		Cpt_Settings_Migrator $cpt_settings_migrator,
 		Field_Provider_Cluster $provider_cluster,
+		Related_Group_Porter $group_porter,
 		Logger $logger,
 		Html_Renderer $html_renderer,
 		Row_Title_Composer $row_title_composer
@@ -44,6 +46,7 @@ class Layout_Git_Tabs extends Git_Tabs {
 			$layouts_settings_storage,
 			$cpt_settings_migrator,
 			$provider_cluster,
+			$group_porter,
 			$logger,
 			$html_renderer,
 			$row_title_composer

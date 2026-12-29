@@ -6,19 +6,19 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Integrations;
 
 use Org\Wplake\Advanced_Views\Acf\Acf_Utils;
 use Org\Wplake\Advanced_Views\Acf\Integration\Groups\Acf_Integration_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Choice_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 
 defined( 'ABSPATH' ) || exit;
 
 class Item_Settings_Integration extends Acf_Integration_Base {
-	private Field_Provider_Cluster $provider_cluster;
+	private Field_Choice_Provider $choice_provider;
 
-	public function __construct( Layout_Cpt $layout_cpt, Field_Provider_Cluster $provider_cluster ) {
+	public function __construct( Layout_Cpt $layout_cpt, Field_Choice_Provider $choice_provider ) {
 		parent::__construct( $layout_cpt->cpt_name() );
 
-		$this->provider_cluster = $provider_cluster;
+		$this->choice_provider = $choice_provider;
 	}
 
 	/**
@@ -27,7 +27,7 @@ class Item_Settings_Integration extends Acf_Integration_Base {
 	protected function get_choices_callbacks(): array {
 		return array(
 			Item_Settings::FIELD_GROUP =>
-				fn() => $this->provider_cluster->get_group_choices(),
+				fn() => $this->choice_provider->get_group_choices(),
 		);
 	}
 

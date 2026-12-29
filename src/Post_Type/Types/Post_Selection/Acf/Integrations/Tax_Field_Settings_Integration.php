@@ -6,19 +6,19 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Integrati
 
 use Org\Wplake\Advanced_Views\Acf\Acf_Utils;
 use Org\Wplake\Advanced_Views\Acf\Integration\Groups\Acf_Integration_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Choice_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Tax_Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Cpt;
 
 defined( 'ABSPATH' ) || exit;
 
 class Tax_Field_Settings_Integration extends Acf_Integration_Base {
-	private Field_Provider_Cluster $provider_cluster;
+	private Field_Choice_Provider $choice_provider;
 
-	public function __construct( Selection_Cpt $selection_cpt, Field_Provider_Cluster $provider_cluster ) {
+	public function __construct( Selection_Cpt $selection_cpt, Field_Choice_Provider $choice_provider ) {
 		parent::__construct( $selection_cpt->cpt_name() );
 
-		$this->provider_cluster = $provider_cluster;
+		$this->choice_provider = $choice_provider;
 	}
 
 	/**
@@ -105,9 +105,9 @@ class Tax_Field_Settings_Integration extends Acf_Integration_Base {
 			Tax_Field_Settings::FIELD_DYNAMIC_TERM =>
 				fn() => self::get_dynamic_term_choices(),
 			Tax_Field_Settings::FIELD_META_GROUP   =>
-				fn() => $this->provider_cluster->get_group_choices( true ),
+				fn() => $this->choice_provider->get_group_choices( true ),
 			Tax_Field_Settings::FIELD_META_FIELD   =>
-				fn() => $this->provider_cluster->get_field_choices( true ),
+				fn() => $this->choice_provider->get_field_choices( true ),
 		);
 	}
 

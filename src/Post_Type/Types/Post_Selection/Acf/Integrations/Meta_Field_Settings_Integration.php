@@ -6,19 +6,19 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Integrati
 
 use Org\Wplake\Advanced_Views\Acf\Acf_Utils;
 use Org\Wplake\Advanced_Views\Acf\Integration\Groups\Acf_Integration_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Choice_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Meta_Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Selection_Cpt;
 
 defined( 'ABSPATH' ) || exit;
 
 class Meta_Field_Settings_Integration extends Acf_Integration_Base {
-	private Field_Provider_Cluster $provider_cluster;
+	private Field_Choice_Provider $choice_provider;
 
-	public function __construct( Selection_Cpt $selection_cpt, Field_Provider_Cluster $provider_cluster ) {
+	public function __construct( Selection_Cpt $selection_cpt, Field_Choice_Provider $choice_provider ) {
 		parent::__construct( $selection_cpt->cpt_name() );
 
-		$this->provider_cluster = $provider_cluster;
+		$this->choice_provider = $choice_provider;
 	}
 
 	/**
@@ -51,15 +51,15 @@ class Meta_Field_Settings_Integration extends Acf_Integration_Base {
 	protected function get_choices_callbacks(): array {
 		return array(
 			Meta_Field_Settings::FIELD_GROUP              =>
-				fn() => $this->provider_cluster->get_group_choices( true ),
+				fn() => $this->choice_provider->get_group_choices( true ),
 			Meta_Field_Settings::FIELD_FIELD_KEY          =>
-				fn() => $this->provider_cluster->get_field_choices( true ),
+				fn() => $this->choice_provider->get_field_choices( true ),
 			Meta_Field_Settings::FIELD_VALUE_TYPE         =>
 				fn() => $this->get_value_type_choices(),
 			Meta_Field_Settings::FIELD_DYNAMIC_POST_GROUP =>
-				fn() => $this->provider_cluster->get_group_choices( true ),
+				fn() => $this->choice_provider->get_group_choices( true ),
 			Meta_Field_Settings::FIELD_DYNAMIC_POST_FIELD =>
-				fn() => $this->provider_cluster->get_field_choices( true ),
+				fn() => $this->choice_provider->get_field_choices( true ),
 			Meta_Field_Settings::FIELD_DYNAMIC_SOURCE     =>
 				fn() => self::get_dynamic_source_choices(),
 		);

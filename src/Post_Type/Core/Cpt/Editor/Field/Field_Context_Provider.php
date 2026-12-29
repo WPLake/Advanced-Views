@@ -7,17 +7,17 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Field;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Page_Context_Provider;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Choice_Provider;
 use WP_Post;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 final class Field_Context_Provider implements Page_Context_Provider {
-	protected Field_Provider_Cluster $provider_cluster;
+	protected Field_Choice_Provider $choice_provider;
 
 	protected Field_Select_Config $config;
 
-	public function __construct( Field_Provider_Cluster $provider_cluster, Field_Select_Config $config ) {
-		$this->provider_cluster = $provider_cluster;
+	public function __construct( Field_Choice_Provider $choice_provider, Field_Select_Config $config ) {
+		$this->choice_provider = $choice_provider;
 		$this->config           = $config;
 	}
 
@@ -49,12 +49,12 @@ final class Field_Context_Provider implements Page_Context_Provider {
 	protected function get_field_choices(): array {
 		// with flag to use field names instead of labels, it's more logical,
 		// especially for ML websites, which may have non-English labels, while English names.
-		$fields     = $this->provider_cluster->get_field_choices(
+		$fields     = $this->choice_provider->get_field_choices(
 			false,
 			false,
 			true
 		);
-		$sub_fields = $this->provider_cluster->get_sub_field_choices( false, true );
+		$sub_fields = $this->choice_provider->get_sub_field_choices( false, true );
 
 		/**
 		 * @var array<string, string> $field_choices

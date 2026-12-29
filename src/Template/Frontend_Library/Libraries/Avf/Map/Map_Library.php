@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Avf\Map;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Selector_Builder;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Libraries\Avf\Map\Asset_Providers\Script_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Script\Builder\Script_Pattern_Builder;
@@ -49,8 +50,8 @@ class Map_Library extends Layout_Library_Base {
 				$is_with_google_map = true;
 				$is_inner_target    = $this->is_google_map_selector_inner( $map_field );
 				$selector_parts     = array(
-					$layout_settings->get_view_selector(),
-					$layout_settings->get_field_selector( $map_field, 'map', $is_inner_target ),
+					Layout_Selector_Builder::get_view_selector( $layout_settings ),
+					Layout_Selector_Builder::get_field_selector( $layout_settings, $map_field, 'map', $is_inner_target ),
 				);
 				$this->maps[]       = join( ' ', $selector_parts );
 			}

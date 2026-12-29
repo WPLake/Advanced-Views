@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Acf\Acf_Utils;
 use Org\Wplake\Advanced_Views\Acf\Integration\Groups\Acf_Integration_Base;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Choice_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Repeater_Field_Settings;
@@ -16,15 +16,15 @@ use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 
 final class Field_Settings_Integration extends Acf_Integration_Base {
-	private Field_Provider_Cluster $provider_cluster;
+	private Field_Choice_Provider $choice_provider;
 
 	public function __construct(
-		Field_Provider_Cluster $provider_cluster,
+		Field_Choice_Provider $choice_provider,
 		Layout_Cpt $plugin_cpt
 	) {
 		parent::__construct( $plugin_cpt->cpt_name() );
 
-		$this->provider_cluster = $provider_cluster;
+		$this->choice_provider = $choice_provider;
 	}
 
 	/**
@@ -108,7 +108,7 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 	protected function get_repeater_tab_rules( array $field ): array {
 		// using exactly the negative (excludeTypes) filter,
 		// otherwise if there are no such fields the field will be visible.
-		$sub_field_choices = $this->provider_cluster->get_field_choices( false, true );
+		$sub_field_choices = $this->choice_provider->get_field_choices( false, true );
 		$sub_field_choices = array_keys( $sub_field_choices );
 
 		// if there are no repeater fields, then we add a dummy option to hide the field.
@@ -130,8 +130,8 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 	}
 
 	protected function set_conditional_field_rules(): void {
-		$field_key_conditional_rules     = $this->provider_cluster->get_field_key_conditional_rules();
-		$sub_field_key_conditional_rules = $this->provider_cluster->get_field_key_conditional_rules( true );
+		$field_key_conditional_rules     = $this->choice_provider->get_field_key_conditional_rules();
+		$sub_field_key_conditional_rules = $this->choice_provider->get_field_key_conditional_rules( true );
 
 		foreach ( $field_key_conditional_rules as $field_name => $target_choices ) {
 			$this->add_conditional_filter( $field_name, $target_choices );
@@ -141,7 +141,7 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 			$this->add_conditional_filter( $field_name, $target_choices, true );
 		}
 
-		$all_conditional_fields = Field_Provider_Cluster::get_all_conditional_fields();
+		$all_conditional_fields = Field_Choice_Provider::get_all_conditional_fields();
 		$used_fields            = array_keys( $field_key_conditional_rules );
 		$used_sub_fields        = array_keys( $sub_field_key_conditional_rules );
 
@@ -169,7 +169,7 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 	protected function get_field_choices_callbacks(): array {
 		return array(
 			Field_Settings::FIELD_KEY        =>
-				fn() => $this->provider_cluster->get_field_choices(),
+				fn() => $this->choice_provider->get_field_choices(),
 			Field_Settings::FIELD_IMAGE_SIZE =>
 				fn() => self::get_image_sizes(),
 			Field_Settings::FIELD_TAXONOMY   =>
@@ -183,7 +183,7 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 	protected function get_repeater_choices_callbacks(): array {
 		return array(
 			Repeater_Field_Settings::FIELD_KEY        =>
-				fn() => $this->provider_cluster->get_sub_field_choices(),
+				fn() => $this->choice_provider->get_sub_field_choices(),
 			Repeater_Field_Settings::FIELD_IMAGE_SIZE =>
 				fn() => self::get_image_sizes(),
 		);

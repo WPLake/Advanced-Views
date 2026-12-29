@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Related_Groups\Related_Group_Porter;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Git\Git_Meta_Box;
@@ -19,6 +20,7 @@ use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 
 class Layout_Git_Box extends Git_Meta_Box {
 	private Field_Provider_Cluster $provider_cluster;
+	private Related_Group_Porter $group_porter;
 	private Layout_Settings_Storage $layouts_settings_storage;
 
 	public function __construct(
@@ -27,6 +29,7 @@ class Layout_Git_Box extends Git_Meta_Box {
 		Layout_Settings_Storage $layouts_settings_storage,
 		Git_Api_Interface $git_api,
 		Field_Provider_Cluster $provider_cluster,
+		Related_Group_Porter $group_porter,
 		Plugin_Meta $plugin_meta,
 		Html_Renderer $html_renderer
 	) {
@@ -34,6 +37,7 @@ class Layout_Git_Box extends Git_Meta_Box {
 
 		$this->layouts_settings_storage = $layouts_settings_storage;
 		$this->provider_cluster         = $provider_cluster;
+		$this->group_porter = $group_porter;
 	}
 
 	/**
@@ -49,7 +53,7 @@ class Layout_Git_Box extends Git_Meta_Box {
 		if ( $is_with_meta_groups ) {
 			$export_fs_field_values = array_merge(
 				$export_fs_field_values,
-				$this->provider_cluster->get_related_group_export_files( $cpt_settings )
+				$this->group_porter->get_related_group_export_files( $cpt_settings )
 			);
 		}
 

@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Selector_Builder;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Acf\Groups\Layout_Settings;
@@ -124,11 +125,11 @@ abstract class Layout_Library_Base implements Layout_Library {
 			$target = '';
 		}
 
-		$item_selector = $layout_settings->get_field_selector( $field_settings, $target );
+		$item_selector = Layout_Selector_Builder::get_field_selector( $layout_settings, $field_settings, $target );
 
 		if ( $is_full ) {
 			$selector_parts = array(
-				$layout_settings->get_view_selector(),
+				Layout_Selector_Builder::get_view_selector( $layout_settings ),
 				$item_selector,
 			);
 			$item_selector  = join( ' ', $selector_parts );

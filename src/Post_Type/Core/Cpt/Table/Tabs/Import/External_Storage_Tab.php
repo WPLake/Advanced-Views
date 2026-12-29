@@ -11,6 +11,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Cpt_Table_Tab;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Row_Title_Composer;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Related_Groups\Related_Group_Porter;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Utils\Query_Arguments;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
@@ -28,6 +29,7 @@ abstract class External_Storage_Tab extends Cpt_Table_Tab {
 
 	private Cpt_Settings_Storage $cpt_settings_storage;
 	private Field_Provider_Cluster $provider_cluster;
+	private Related_Group_Porter $group_porter;
 	private Cpt_Settings_Migrator $cpt_settings_migrator;
 	private Logger $logger;
 	protected Html_Renderer $html_renderer;
@@ -36,6 +38,7 @@ abstract class External_Storage_Tab extends Cpt_Table_Tab {
 		Cpt_Table $cpt_table,
 		Cpt_Settings_Storage $cpt_settings_storage,
 		Field_Provider_Cluster $provider_cluster,
+		Related_Group_Porter $group_porter,
 		Cpt_Settings_Migrator $cpt_settings_migrator,
 		Logger $logger,
 		Html_Renderer $html_renderer,
@@ -45,6 +48,7 @@ abstract class External_Storage_Tab extends Cpt_Table_Tab {
 
 		$this->cpt_settings_storage  = $cpt_settings_storage;
 		$this->provider_cluster      = $provider_cluster;
+		$this->group_porter          = $group_porter;
 		$this->cpt_settings_migrator = $cpt_settings_migrator;
 		$this->logger                = $logger;
 		$this->html_renderer         = $html_renderer;
@@ -123,7 +127,7 @@ abstract class External_Storage_Tab extends Cpt_Table_Tab {
 		$this->cpt_settings_storage->save( $cpt_data );
 
 		// 7. import related meta groups (if present)
-		$related_groups_import_result = $this->provider_cluster->import_related_group_files( $field_values );
+		$related_groups_import_result = $this->group_porter->import_related_group_files( $field_values );
 
 		$import_result = new Import_Result();
 		$import_result->add_unique_id( $unique_id );

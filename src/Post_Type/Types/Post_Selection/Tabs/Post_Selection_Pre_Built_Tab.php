@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Tabs;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Related_Groups\Related_Group_Porter;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Cpt_Table;
@@ -33,6 +34,7 @@ class Post_Selection_Pre_Built_Tab extends Pre_Built_Tab {
 		Selection_Settings_Storage $settings_storage,
 		Selection_Settings_Storage $external_settings_storage,
 		Field_Provider_Cluster $provider_cluster,
+		Related_Group_Porter $group_porter,
 		Cpt_Settings_Migrator $cpt_settings_migrator,
 		Logger $logger,
 		Layout_Pre_Built_Tab $layouts_pre_built_tab,
@@ -44,6 +46,7 @@ class Post_Selection_Pre_Built_Tab extends Pre_Built_Tab {
 			$settings_storage,
 			$external_settings_storage,
 			$provider_cluster,
+			$group_porter,
 			$cpt_settings_migrator,
 			$logger,
 			$html_renderer,

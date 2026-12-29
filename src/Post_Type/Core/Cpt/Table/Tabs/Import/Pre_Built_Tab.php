@@ -11,6 +11,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Tab_Data;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Row_Title_Composer;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Related_Groups\Related_Group_Porter;
 use Org\Wplake\Advanced_Views\Plugin\Core\Avf_User;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
@@ -46,6 +47,7 @@ abstract class Pre_Built_Tab extends External_Storage_Tab {
 		Cpt_Settings_Storage $cpt_data_storage,
 		Cpt_Settings_Storage $external_cpt_data_storage,
 		Field_Provider_Cluster $provider_cluster,
+		Related_Group_Porter $group_porter,
 		Cpt_Settings_Migrator $cpt_settings_migrator,
 		Logger $logger,
 		Html_Renderer $html_renderer,
@@ -55,6 +57,7 @@ abstract class Pre_Built_Tab extends External_Storage_Tab {
 			$cpt_table,
 			$cpt_data_storage,
 			$provider_cluster,
+			$group_porter,
 			$cpt_settings_migrator,
 			$logger,
 			$html_renderer,

@@ -9,6 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Integration\Related_Groups\Related_Group_Porter;
 use Org\Wplake\Advanced_Views\Plugin\Core\Avf_User;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
@@ -48,7 +49,7 @@ abstract class Git_Tabs extends External_Storage_Tab {
 	 * @var array<string, bool>
 	 */
 	private array $pulling_unique_ids;
-	private Field_Provider_Cluster $provider_cluster;
+	private Related_Group_Porter $group_porter;
 
 	public function __construct(
 		Cpt_Table $cpt_table,
@@ -58,6 +59,7 @@ abstract class Git_Tabs extends External_Storage_Tab {
 		Cpt_Settings_Storage $cpt_settings_storage,
 		Cpt_Settings_Migrator $cpt_settings_migrator,
 		Field_Provider_Cluster $provider_cluster,
+		Related_Group_Porter $group_porter,
 		Logger $logger,
 		Html_Renderer $html_renderer,
 		Row_Title_Composer $row_title_composer
@@ -66,6 +68,7 @@ abstract class Git_Tabs extends External_Storage_Tab {
 			$cpt_table,
 			$cpt_settings_storage,
 			$provider_cluster,
+			$group_porter,
 			$cpt_settings_migrator,
 			$logger,
 			$html_renderer,
@@ -76,7 +79,7 @@ abstract class Git_Tabs extends External_Storage_Tab {
 		$this->git_api            = $git_api;
 		$this->cpt_settings       = $cpt_settings->getDeepClone();
 		$this->pulling_unique_ids = array();
-		$this->provider_cluster   = $provider_cluster;
+		$this->group_porter   = $group_porter;
 	}
 
 	/**
@@ -534,7 +537,7 @@ abstract class Git_Tabs extends External_Storage_Tab {
 		// old-format files, used only if data.json misses the related field.
 		$fallback_file_names = $fs_fields->get_fallback_fs_field_file_names();
 		// include all vendor export files to the 'known' list of files.
-		$export_file_names = $this->provider_cluster->get_export_file_names();
+		$export_file_names = $this->group_porter->get_export_file_names();
 
 		return array_merge(
 			$data_file_names,

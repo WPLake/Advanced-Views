@@ -12,7 +12,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Code\Engine\Autocomplete
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Code\Engine\Editor_Mode_Resolver;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Field\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Field\Field_Select_Config;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Choice_Provider;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance_Factory;
@@ -26,16 +26,16 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\State_Context_Pr
 final class Context_Provider_Factory {
 	protected Template_Integration_Storage $template_integration_storage;
 	protected Settings_Storage $settings;
-	protected Field_Provider_Cluster $provider_cluster;
+	protected Field_Choice_Provider $choice_provider;
 
 	public function __construct(
 		Template_Integration_Storage $template_integration_storage,
 		Settings_Storage $settings,
-		Field_Provider_Cluster $provider_cluster
+		Field_Choice_Provider $choice_provider
 	) {
 		$this->template_integration_storage = $template_integration_storage;
 		$this->settings                     = $settings;
-		$this->provider_cluster             = $provider_cluster;
+		$this->choice_provider             = $choice_provider;
 	}
 
 	/**
@@ -56,7 +56,7 @@ final class Context_Provider_Factory {
 		return array(
 			$code_editor,
 			new Autocomplete_Context_Provider( $instance_factory, $this->template_integration_storage ),
-			new Field_Context_Provider( $this->provider_cluster, $select_config ),
+			new Field_Context_Provider( $this->choice_provider, $select_config ),
 		);
 	}
 

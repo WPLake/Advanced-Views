@@ -563,48 +563,6 @@ class Layout_Settings extends Cpt_Settings {
 		return parent::get_tag_name( $markup_name );
 	}
 
-	public function get_view_selector(): string {
-		$is_bem_name_set = strlen( $this->bem_name ) > 0;
-
-		if ( $is_bem_name_set ) {
-			return sprintf( '.%s', esc_html( $this->bem_name ) );
-		}
-
-		$bem_name  = $this->get_bem_name();
-		$markup_id = $this->get_markup_id();
-
-		return sprintf(
-			'.%s--id--%s',
-			esc_html( $bem_name ),
-			esc_html( $markup_id )
-		);
-	}
-
-	public function get_field_selector(
-		Field_Settings $field,
-		string $target,
-		bool $is_inner_target = false
-	): string {
-		$bem_name = $this->get_bem_name();
-		$selector = sprintf(
-			'.%s__%s',
-			esc_html( $bem_name ),
-			esc_html( $field->id )
-		);
-
-		$is_unlabeled = 0 === strlen( $field->label );
-		$is_unwrapped = ! $this->is_with_unnecessary_wrappers &&
-			$is_unlabeled &&
-			! $is_inner_target;
-		// target can be empty, in case we need the field itself.
-		$is_target_empty = 0 === strlen( $target );
-		$is_field_itself = $is_unwrapped || $is_target_empty;
-
-		return $is_field_itself ?
-			$selector :
-			$this->get_target_selector( $selector, $field, $target );
-	}
-
 	/**
 	 * @return Field_Settings[]
 	 */
@@ -748,25 +706,6 @@ class Layout_Settings extends Cpt_Settings {
 		);
 
 		return ! in_array( $this->item_type, $typeless_types, true );
-	}
-
-	protected function get_target_selector( string $selector, Field_Settings $field, string $target ): string {
-		$bem_name = $this->get_bem_name();
-
-		return $this->is_with_common_classes ?
-			sprintf(
-				'%s .%s__%s',
-				esc_html( $selector ),
-				esc_html( $bem_name ),
-				$target
-			) :
-			sprintf(
-				'%s .%s__%s-%s',
-				esc_html( $selector ),
-				esc_html( $bem_name ),
-				$field->id,
-				$target
-			);
 	}
 
 	// @phpcs:ignore
