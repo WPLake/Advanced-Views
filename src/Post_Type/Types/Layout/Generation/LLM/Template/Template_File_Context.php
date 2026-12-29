@@ -2,10 +2,11 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\Template;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Variables\Multi\Multi_Variable_Describer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Variables\Single\Single_Variable_Describer;
@@ -24,10 +25,10 @@ final class Template_File_Context implements Field_Context_Provider {
 		Multi_Variable_Describer $multi_variable_describer,
 		Single_Variable_Describer $single_variable_describer
 	) {
-		$this->engines_storage           = $engines_storage;
-		$this->variable_definition_composer        = $variable_definition_composer;
-		$this->multi_variable_describer  = $multi_variable_describer;
-		$this->single_variable_describer = $single_variable_describer;
+		$this->engines_storage              = $engines_storage;
+		$this->variable_definition_composer = $variable_definition_composer;
+		$this->multi_variable_describer     = $multi_variable_describer;
+		$this->single_variable_describer    = $single_variable_describer;
 	}
 
 	public function get_field_context( Layout_Settings $layout_settings ): array {

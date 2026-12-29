@@ -2,11 +2,12 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM;
+namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\Template;
 
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Cpt_Registrar;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Engines_Storage;
@@ -21,15 +22,28 @@ final class Template_UI_Context implements Field_Context_Provider {
 		$this->file_context_provider = $file_context_provider;
 	}
 
+	public static function compose_assistant_context( string $field_label ): string {
+		// translators: %s: plugin name.
+		$prefix_template = __( 'WordPress. %s plugin. Layout:', 'acf-views' );
+		$plugin_name     = Plugin::get_name();
+		$prefix          = sprintf( $prefix_template, $plugin_name );
+
+		$parts = array(
+			$prefix,
+			$field_label,
+		);
+
+		return join( ' ', $parts );
+	}
+
 	public function get_field_context( Layout_Settings $layout_settings ): array {
 		$file_context = $this->file_context_provider->get_field_context( $layout_settings );
+		$file_meta    = arr( $file_context, 'meta' );
 		$engines_meta = $this->get_available_engines_meta();
-		$meta         = array_merge( arr( $file_context, 'meta' ), $engines_meta );
+		$meta         = array_merge( $file_meta, $engines_meta );
 
-		// translators: %s: plugin name.
-		$context_template  = __( 'WordPress. %s plugin. Layout: Template field.', 'acf-views' );
-		$plugin_name       = Plugin::get_name();
-		$assistant_context = sprintf( $context_template, $plugin_name );
+		$field_label       = __( 'Template field.', 'acf-views' );
+		$assistant_context = self::compose_assistant_context( $field_label );
 
 		$field_description = self::get_field_description();
 
@@ -37,6 +51,7 @@ final class Template_UI_Context implements Field_Context_Provider {
 			'assistant_context'        => $assistant_context,
 			'default_assistant_format' => __( 'Provide the complete updated template first, followed by a brief description of the changes.', 'acf-views' ),
 			'field_description'        => $field_description,
+			'field_docs'               => 'https://wplake.gitbook.io/advanced-views/layouts/code-fields/custom-template',
 			'default_template'         => $layout_settings->markup,
 			'custom_template'          => $layout_settings->custom_markup,
 			'meta'                     => $meta,

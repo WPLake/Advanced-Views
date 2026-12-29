@@ -12,24 +12,30 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Element_Selector
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Layout_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\Template_UI_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\Template\Template_UI_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\Controller_UI_Context;
 use WP_Post;
 
 final class Hint_Provider implements Page_Context_Provider, State_Context_Provider {
-	const TEMPLATE_CONTEXT = 'template';
+	const TEMPLATE_CONTEXT   = 'template';
+	const CONTROLLER_CONTEXT = 'controller';
 
 	protected Layout_Settings_Storage $layout_settings_storage;
 	protected Template_UI_Context $context_provider;
+	protected Controller_UI_Context $controller_context_provider;
 	protected Html_Renderer $html_renderer;
 
 	public function __construct(
 		Layout_Settings_Storage $layout_settings_storage,
 		Template_UI_Context $context_provider,
+		Controller_UI_Context $controller_context_provider,
 		Html_Renderer $html_renderer
 	) {
 		$this->layout_settings_storage = $layout_settings_storage;
 		$this->context_provider        = $context_provider;
 		$this->html_renderer           = $html_renderer;
+
+		$this->controller_context_provider = $controller_context_provider;
 	}
 
 	public function get_page_js_context( WP_Post $post ): array {
@@ -53,7 +59,8 @@ final class Hint_Provider implements Page_Context_Provider, State_Context_Provid
 
 		if ( $layout_settings->isLoaded() ) {
 			return array(
-				self::TEMPLATE_CONTEXT => $this->context_provider->get_field_context( $layout_settings ),
+				self::TEMPLATE_CONTEXT   => $this->context_provider->get_field_context( $layout_settings ),
+				self::CONTROLLER_CONTEXT => $this->controller_context_provider->get_field_context( $layout_settings ),
 			);
 		}
 
@@ -66,16 +73,26 @@ final class Hint_Provider implements Page_Context_Provider, State_Context_Provid
 	protected function compose_field_hints(): array {
 		$custom_field  = Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_CUSTOM_MARKUP );
 		$default_field = Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_MARKUP );
-		$hint          = Prompt_Hint_Composer::compose_context_hint( self::TEMPLATE_CONTEXT );
-		$html          = $this->html_renderer->render_html( $hint );
 
 		// only one of the joined template editors is visible, so both need the hint.
 		$custom_selector  = Element_Selector::resolve_field_selector( $custom_field );
 		$default_selector = Element_Selector::resolve_field_selector( $default_field );
+		$template_hint    = $this->compose_hint_html( self::TEMPLATE_CONTEXT );
+
+		$controller_field    = Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_PHP_VARIABLES );
+		$controller_selector = Element_Selector::resolve_field_selector( $controller_field );
+		$controller_hint     = $this->compose_hint_html( self::CONTROLLER_CONTEXT );
 
 		return array(
-			$custom_selector  => $html,
-			$default_selector => $html,
+			$custom_selector     => $template_hint,
+			$default_selector    => $template_hint,
+			$controller_selector => $controller_hint,
 		);
+	}
+
+	protected function compose_hint_html( string $context_key ): string {
+		$hint = Prompt_Hint_Composer::compose_context_hint( $context_key );
+
+		return $this->html_renderer->render_html( $hint );
 	}
 }
