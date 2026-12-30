@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Plugin\Dashboard\Bootstrap;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Plugin_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Admin_Pages;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Html\Toolbar_Printer;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;

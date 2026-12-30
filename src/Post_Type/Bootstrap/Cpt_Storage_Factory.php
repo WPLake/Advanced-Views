@@ -11,7 +11,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Item_Folders;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Posts\Index\Item_Index;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Plugin_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;

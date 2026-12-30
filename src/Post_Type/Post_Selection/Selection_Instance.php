@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Bridge\Controllers\Layout\Template_Controller;
 use Org\Wplake\Advanced_Views\Bridge\Controllers\Request_Controller;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Post_Selection_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Post_Selection_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Core\Context\Query_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;

@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Integrations;
 
-use Org\Wplake\Advanced_Views\Plugin\Acf\Acf_Utils;
+use Org\Wplake\Advanced_Views\Plugin\Acf\Field_Settings_Overrider;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Integration\Groups\Acf_Integration_Base;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Field_Choice_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Meta_Field_Settings;
@@ -68,6 +68,6 @@ class Meta_Field_Settings_Integration extends Acf_Integration_Base {
 	protected function set_field_choices(): void {
 		$choices_callbacks = $this->get_choices_callbacks();
 
-		Acf_Utils::bind_field_choices( Meta_Field_Settings::class, $choices_callbacks );
+		Field_Settings_Overrider::bind_field_choices( Meta_Field_Settings::class, $choices_callbacks );
 	}
 }

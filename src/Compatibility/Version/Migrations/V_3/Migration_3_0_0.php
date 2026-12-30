@@ -10,7 +10,7 @@ use WP_Post;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Utils\WP_Filesystem_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Storage\Selection_Settings_Storage;

@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Layout\Generation;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Generation\Markup\Layout_Class_Generator;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Web_Component\Cpt_Component_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Generation\Row\Policy\Row_Planner;

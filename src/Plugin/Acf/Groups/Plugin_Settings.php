@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Plugin\Acf\Groups;
 
 use Exception;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Parents\Group;
-use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Page;
+use Org\Wplake\Advanced_Views\Plugin\Settings\Page\Settings_Page;
 
 defined( 'ABSPATH' ) || exit;
 

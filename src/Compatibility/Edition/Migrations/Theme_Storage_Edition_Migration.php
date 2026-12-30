@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Compatibility\Edition\Core\Edition_Migration;
 use Org\Wplake\Advanced_Views\Compatibility\Locker\Concurrent_Locker;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
+use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage\Theme_Storage_Switcher;
 
 /**
  * Turns off the theme storage when it isn't available (Lite, or Pro without an active license).

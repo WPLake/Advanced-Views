@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Layout\Cpt\Editor\Integrations;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Plugin\Acf\Acf_Utils;
+use Org\Wplake\Advanced_Views\Plugin\Acf\Field_Settings_Overrider;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Integration\Groups\Acf_Integration_Base;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Field_Choice_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Field\Field_Settings;
@@ -48,7 +48,7 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 			$target_choices
 		);
 
-		Acf_Utils::override_field_settings( $acf_field_name, $rules_getter );
+		Field_Settings_Overrider::override_field_settings( $acf_field_name, $rules_getter );
 	}
 
 	protected function set_masonry_field_rules(): void {
@@ -68,7 +68,7 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 		foreach ( $masonry_fields as $masonry_field ) {
 			$acf_field_name = Field_Settings::getAcfFieldName( $masonry_field );
 
-			Acf_Utils::override_field_settings( $acf_field_name, $rules_getter );
+			Field_Settings_Overrider::override_field_settings( $acf_field_name, $rules_getter );
 		}
 	}
 
@@ -89,7 +89,7 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 		foreach ( $masonry_repeater_fields as $masonry_repeater_field ) {
 			$acf_field_name = Repeater_Field_Settings::getAcfFieldName( $masonry_repeater_field );
 
-			Acf_Utils::override_field_settings( $acf_field_name, $rules_getter );
+			Field_Settings_Overrider::override_field_settings( $acf_field_name, $rules_getter );
 		}
 	}
 
@@ -97,7 +97,7 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 		$repeater_tab_name = Item_Settings::getAcfFieldName( Item_Settings::FIELD_REPEATER_FIELDS_TAB );
 		$rules_getter      = fn( array $field ) => $this->get_repeater_tab_rules( $field );
 
-		Acf_Utils::override_field_settings( $repeater_tab_name, $rules_getter );
+		Field_Settings_Overrider::override_field_settings( $repeater_tab_name, $rules_getter );
 	}
 
 	/**
@@ -192,11 +192,11 @@ final class Field_Settings_Integration extends Acf_Integration_Base {
 	protected function set_field_choices(): void {
 		$field_choices_callbacks = $this->get_field_choices_callbacks();
 
-		Acf_Utils::bind_field_choices( Field_Settings::class, $field_choices_callbacks );
+		Field_Settings_Overrider::bind_field_choices( Field_Settings::class, $field_choices_callbacks );
 
 		$repeater_choices_callbacks = $this->get_repeater_choices_callbacks();
 
-		Acf_Utils::bind_field_choices( Repeater_Field_Settings::class, $repeater_choices_callbacks );
+		Field_Settings_Overrider::bind_field_choices( Repeater_Field_Settings::class, $repeater_choices_callbacks );
 	}
 
 	/**

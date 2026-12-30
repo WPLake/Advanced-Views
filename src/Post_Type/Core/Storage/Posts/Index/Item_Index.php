@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Posts\Index;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Item_Folders;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Plugin_Cpt;
 use WP_Post;
 use WP_Query;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;

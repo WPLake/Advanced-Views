@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Plugin\Acf\Integration\Groups;
 
-use Org\Wplake\Advanced_Views\Plugin\Acf\Acf_Utils;
+use Org\Wplake\Advanced_Views\Plugin\Acf\Field_Settings_Overrider;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Mount_Point_Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -23,6 +23,6 @@ class Mount_Point_Settings_Integration extends Acf_Integration_Base {
 	protected function set_field_choices(): void {
 		$choices_callbacks = $this->get_choices_callbacks();
 
-		Acf_Utils::bind_field_choices( Mount_Point_Settings::class, $choices_callbacks );
+		Field_Settings_Overrider::bind_field_choices( Mount_Point_Settings::class, $choices_callbacks );
 	}
 }

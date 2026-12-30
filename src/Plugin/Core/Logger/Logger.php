@@ -5,7 +5,7 @@ declare( strict_types=1 );
 namespace Org\Wplake\Advanced_Views\Plugin\Core\Logger;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Avf_User;
-use Org\Wplake\Advanced_Views\Plugin\Environment\Plugin_Tester;
+use Org\Wplake\Advanced_Views\Plugin\Lifecycle\Installation\Plugin_Tester;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 

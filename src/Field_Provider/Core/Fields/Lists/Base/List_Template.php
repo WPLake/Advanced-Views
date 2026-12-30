@@ -11,7 +11,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Field\Field_Setti
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Integration\Parsing\Post\Post_Source_Parser;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Generation\Context\Template_Field_Meta;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\IF_Branch;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Token\Types\Nested\Tokens\IF_Token;

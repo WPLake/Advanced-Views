@@ -4,9 +4,9 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Post_Type\Post_Selection;
 
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Post_Selection_Cpt;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Labels\Cpt_Labels_Base;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Pub\Public_Cpt_Base;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Post_Selection_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Labels\Cpt_Labels_Base;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Pub\Public_Cpt_Base;
 
 defined( 'ABSPATH' ) || exit;
 

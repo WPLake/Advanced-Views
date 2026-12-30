@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Layout\Cpt\Meta_Box;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Html\Postbox_Printer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Edit_Screen\Cpt_Meta_Boxes;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Layout_Settings;

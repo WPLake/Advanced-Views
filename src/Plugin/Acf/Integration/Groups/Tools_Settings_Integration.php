@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Plugin\Acf\Integration\Groups;
 
-use Org\Wplake\Advanced_Views\Plugin\Acf\Acf_Utils;
+use Org\Wplake\Advanced_Views\Plugin\Acf\Field_Settings_Overrider;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Tools_Settings;
 use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Cpt_Backup;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Layout_Settings_Storage;
@@ -50,7 +50,7 @@ class Tools_Settings_Integration extends Acf_Integration_Base {
 	protected function set_field_choices(): void {
 		$choices_callbacks = $this->get_choices_callbacks();
 
-		Acf_Utils::bind_field_choices( Tools_Settings::class, $choices_callbacks );
+		Field_Settings_Overrider::bind_field_choices( Tools_Settings::class, $choices_callbacks );
 	}
 
 	/**

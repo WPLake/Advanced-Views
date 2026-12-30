@@ -16,7 +16,7 @@ namespace Org\Wplake\Advanced_Views;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Plugin\Loader\Plugin_Loader;
+use Org\Wplake\Advanced_Views\Plugin\Lifecycle\Plugin_Loader;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 
 ( function (): void {

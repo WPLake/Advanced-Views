@@ -8,8 +8,8 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
-use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Switcher;
-use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage_Syncer;
+use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage\Theme_Storage_Switcher;
+use Org\Wplake\Advanced_Views\Plugin\Settings\Theme_Storage\Theme_Storage_Syncer;
 use WP_CLI;
 
 /**

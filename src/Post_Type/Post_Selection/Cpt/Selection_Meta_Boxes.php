@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Post_Selection_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Post_Selection_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\Html\Postbox_Printer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Edit_Screen\Cpt_Meta_Boxes;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Layout_Settings_Storage;

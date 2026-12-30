@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Acf_Dependency;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Acf_Internal_Features;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Integration\Ajax_Select\Ajax_Select_Cluster;
-use Org\Wplake\Advanced_Views\Plugin\Acf\Integration\Groups\Custom_Acf_Field_Types;
+use Org\Wplake\Advanced_Views\Plugin\Acf\Integration\Ajax_Select\Ajax_Select_Registrar;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Integration\Groups\Tools_Settings_Integration;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Git_Repository;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Integration\Field\Field_Class_Decorator;
@@ -39,7 +39,7 @@ final class Acf_Bootstrap extends Bootstrap_Base {
 			Acf_Dependency::class,
 			Acf_Internal_Features::class,
 			Tools_Settings_Integration::class,
-			Custom_Acf_Field_Types::class,
+			Ajax_Select_Registrar::class,
 			Field_Pro_Marker::class,
 			Field_Class_Decorator::class,
 			Field_Default_Setter::class,

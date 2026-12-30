@@ -10,8 +10,8 @@ use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Fs_Field;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Post_Type;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt_Base;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Plugin_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Plugin_Cpt_Base;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Selection_Cpt;

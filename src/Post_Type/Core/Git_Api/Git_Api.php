@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use LogicException;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Loggable_Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Pub\Public_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Pub\Public_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Options_Storage;
 
 abstract class Git_Api extends Loggable_Actor implements Git_Api_Interface {

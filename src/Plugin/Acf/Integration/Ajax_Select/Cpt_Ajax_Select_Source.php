@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Plugin\Acf\Integration\Ajax_Select;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Plugin_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Plugin_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 
 final class Cpt_Ajax_Select_Source implements Ajax_Select_Source {

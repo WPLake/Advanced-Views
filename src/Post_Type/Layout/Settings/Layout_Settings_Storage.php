@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Layout\Settings;
 use Exception;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Posts\Index\Item_Index;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Field_File_Store;
