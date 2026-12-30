@@ -303,7 +303,7 @@ abstract class Item_Management extends Loggable_Actor {
 	 * @return string[]
 	 */
 	protected function get_fs_field_file_names_to_read(): array {
-		$file_names          = $this->fs_fields->get_file_names();
+		$file_names          = $this->fs_fields->get_data_file_names();
 		$fallback_file_names = $this->fs_fields->get_fallback_fs_field_file_names();
 
 		return array_merge( $file_names, $fallback_file_names );

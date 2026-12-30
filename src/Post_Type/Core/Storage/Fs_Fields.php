@@ -74,16 +74,6 @@ abstract class Fs_Fields {
 	}
 
 	/**
-	 * @return string[]
-	 */
-	public function get_file_names(): array {
-		$data_file_names    = $this->get_data_file_names();
-		$derived_file_names = $this->get_derived_file_names();
-
-		return array_merge( $data_file_names, $derived_file_names );
-	}
-
-	/**
 	 * Files the settings are stored in and loaded from.
 	 *
 	 * @return string[]
@@ -98,18 +88,6 @@ abstract class Fs_Fields {
 		$template_file_names = $this->get_integration_template_file_names();
 
 		return array_merge( $static_file_names, $template_file_names );
-	}
-
-	/**
-	 * Files computed from the settings, which are never loaded back.
-	 *
-	 * @return string[]
-	 */
-	public function get_derived_file_names(): array {
-		return array(
-			self::MULTILINGUAL_PHP,
-			self::LINKS_MD,
-		);
 	}
 
 	/**
