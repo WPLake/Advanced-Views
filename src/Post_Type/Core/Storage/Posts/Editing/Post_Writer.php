@@ -92,17 +92,6 @@ final class Post_Writer extends Loggable_Actor {
 			->debug( 'updated post', $log_context );
 	}
 
-	public static function write_post_content( int $post_id, string $content ): void {
-		global $wpdb;
-
-		// phpcs:ignore
-		$wpdb->update(
-			$wpdb->posts,
-			array( 'post_content' => $content ),
-			array( 'ID' => $post_id )
-		);
-	}
-
 	/**
 	 * @param int[] $post_ids
 	 */

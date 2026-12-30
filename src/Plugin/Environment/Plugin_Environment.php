@@ -178,7 +178,10 @@ final class Plugin_Environment implements Actor {
 		if ( $is_db_version_unset ) {
 			$code_plugin_version = $this->plugin_meta->get_version();
 
+			$site_url = get_site_url();
+
 			$this->settings->set_version( $code_plugin_version );
+			$this->settings->set_site_url( $site_url );
 			$this->settings->save();
 
 			return true;

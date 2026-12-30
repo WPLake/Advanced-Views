@@ -19,7 +19,9 @@ use Org\Wplake\Advanced_Views\Plugin\Environment\Plugin_Translations;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Options_Storage;
+use Org\Wplake\Advanced_Views\Plugin\Settings\Links_File_Refresher;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Sync\Item_Refresher;
 use Org\Wplake\Advanced_Views\Plugin\Utils\Cache_Flusher;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Storage\Selection_Settings_Storage;
@@ -88,6 +90,18 @@ final class Plugin_Factory extends Factory_Base {
 		$lang_relative_paths = array( 'acf-views' => 'lang' );
 
 		return new Plugin_Translations( $plugin_meta, $lang_relative_paths );
+	}
+
+	public function links_file_refresher(): Links_File_Refresher {
+		$settings_storage = $this->resolve( Settings_Storage::class );
+		$item_refresher   = $this->resolve( Item_Refresher::class );
+		$storages         = $this->settings_storages();
+
+		return new Links_File_Refresher(
+			$settings_storage,
+			$item_refresher,
+			$storages
+		);
 	}
 
 	public function plugin_environment(): Plugin_Environment {

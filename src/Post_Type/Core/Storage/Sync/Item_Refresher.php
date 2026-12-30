@@ -63,6 +63,8 @@ final class Item_Refresher extends Loggable_Actor {
 
 			if ( $is_db_only ) {
 				wp_delete_post( $post_id, true );
+				$storage->get_item_index()
+					->forget_post_id( $unique_id );
 
 				$removed_items[ $unique_id ] = $post_id;
 			}

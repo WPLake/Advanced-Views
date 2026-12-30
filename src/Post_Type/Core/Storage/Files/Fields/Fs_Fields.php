@@ -8,6 +8,8 @@ use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
 
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
+
 defined( 'ABSPATH' ) || exit;
 
 abstract class Fs_Fields {
@@ -95,38 +97,46 @@ abstract class Fs_Fields {
 	}
 
 	/**
+	 * The files to load besides data.json: of the item's engine only, plus the old format ones.
+	 *
+	 * @param array<string,mixed> $data_json
+	 *
+	 * @return string[]
+	 */
+	public function get_item_file_names( Cpt_Settings $cpt_settings, array $data_json ): array {
+		$json_key        = $cpt_settings::getAcfFieldName( 'template_engine' );
+		$template_engine = string( $data_json, $json_key, $cpt_settings->template_engine );
+		$file_extension  = $this->get_engine_file_extension( $template_engine );
+		$property_names  = $this->get_property_names( $file_extension );
+		$fallback_names  = $this->get_fallback_fs_field_file_names();
+
+		return array_merge( array_keys( $property_names ), $fallback_names );
+	}
+
+	/**
 	 * @param array<string,mixed> $fs_field_values
 	 */
 	public function set_fs_fields( Cpt_Settings $cpt_settings, array $fs_field_values ): void {
-		foreach ( $fs_field_values as $field_file => $field_value ) {
-			// ignore complex field types.
-			$is_simple = is_string( $field_value ) ||
-				is_numeric( $field_value );
+		$file_extension = $this->get_template_file_extension( $cpt_settings );
+		$property_names = $this->get_property_names( $file_extension );
 
-			if ( $is_simple ) {
-				$this->set_fs_field(
-					$cpt_settings,
-					$field_file,
-					(string) $field_value
-				);
+		foreach ( $fs_field_values as $field_file => $field_value ) {
+			$property_name = $property_names[ $field_file ] ?? '';
+			// ignore complex field types.
+			$is_simple   = is_string( $field_value ) ||
+				is_numeric( $field_value );
+			$is_settable = $is_simple &&
+				property_exists( $cpt_settings, $property_name );
+
+			if ( $is_settable ) {
+				// @phpstan-ignore-next-line
+				$cpt_settings->{$property_name} = (string) $field_value;
 			}
 		}
 	}
 
 	public function set_fs_field( Cpt_Settings $cpt_settings, string $field_file, string $field_value ): void {
-		$file_extension = $this->get_template_file_extension( $cpt_settings );
-		$field_files    = $this->get_field_files( $file_extension );
-
-		foreach ( $field_files as $known_file ) {
-			$property_name = $known_file->get_property_name();
-			$is_matching   = $known_file->get_file_name() === $field_file &&
-				property_exists( $cpt_settings, $property_name );
-
-			if ( $is_matching ) {
-				// @phpstan-ignore-next-line
-				$cpt_settings->{$property_name} = $field_value;
-			}
-		}
+		$this->set_fs_fields( $cpt_settings, array( $field_file => $field_value ) );
 	}
 
 	/**
@@ -216,6 +226,21 @@ abstract class Fs_Fields {
 	}
 
 	/**
+	 * @return array<string,string> file name => property name
+	 */
+	protected function get_property_names( string $template_file_extension ): array {
+		$field_files    = $this->get_field_files( $template_file_extension );
+		$property_names = array();
+
+		foreach ( $field_files as $field_file ) {
+			$file_name                    = $field_file->get_file_name();
+			$property_names[ $file_name ] = $field_file->get_property_name();
+		}
+
+		return $property_names;
+	}
+
+	/**
 	 * @return array<string,string>
 	 */
 	protected function get_template_fields( Cpt_Settings $cpt_settings, string $template_file_extension ): array {
@@ -267,7 +292,11 @@ abstract class Fs_Fields {
 	}
 
 	protected function get_template_file_extension( Cpt_Settings $cpt_settings ): string {
-		$integration = $this->template_integration_storage->resolve_integration( $cpt_settings->template_engine );
+		return $this->get_engine_file_extension( $cpt_settings->template_engine );
+	}
+
+	protected function get_engine_file_extension( string $template_engine ): string {
+		$integration = $this->template_integration_storage->resolve_integration( $template_engine );
 
 		return $integration instanceof Template_Integration ?
 			$integration->get_file_extension() :

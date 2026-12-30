@@ -250,7 +250,6 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 
 		if ( $theme_store->is_active() ) {
 			$this->item_refresher->delete_db_only_items( $this->cpt_settings_storage );
-			$this->item_refresher->rewrite_links_md_for_all_items( $this->cpt_settings_storage );
 		}
 	}
 

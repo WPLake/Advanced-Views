@@ -38,19 +38,12 @@ final class Item_Trasher extends Loggable_Actor {
 	// note: the post must already be trashed by WP.
 	public function trash( int $post_id ): void {
 		// fixes the __trashed slug and clears cache.
-		$this->post_editor->trash( $post_id );
-
-		$log_context = array(
-			'post_id' => $post_id,
-		);
-
-		$this->get_logger()
-			->debug( 'trashed post', $log_context );
+		$unique_id = $this->post_editor->trash( $post_id );
 
 		$theme_store = $this->item_folders->get_theme_store();
 
 		if ( $theme_store->is_active() ) {
-			$this->move_trashed_item_from_fs_to_db( $post_id );
+			$this->move_trashed_item_from_fs_to_db( $unique_id );
 		}
 	}
 
@@ -58,13 +51,6 @@ final class Item_Trasher extends Loggable_Actor {
 	public function un_trash( int $post_id ): void {
 		// 1. update cache in the dbManagement
 		$this->post_editor->un_trash( $post_id );
-
-		$log_context = array(
-			'post_id' => $post_id,
-		);
-
-		$this->get_logger()
-			->debug( 'Un_trashed post', $log_context );
 
 		// 2. save to FS (optionally)
 		$theme_store = $this->item_folders->get_theme_store();
@@ -87,9 +73,7 @@ final class Item_Trasher extends Loggable_Actor {
 		$this->post_editor->delete_and_bypass_trash( $cpt_settings );
 	}
 
-	protected function move_trashed_item_from_fs_to_db( int $post_id ): void {
-		$unique_id = self::get_untrashed_slug( $post_id );
-
+	protected function move_trashed_item_from_fs_to_db( string $unique_id ): void {
 		// force from FS, as atm in the DB the post_content is empty.
 		$cpt_data = $this->storage->get(
 			$unique_id,
@@ -110,31 +94,22 @@ final class Item_Trasher extends Loggable_Actor {
 		// force from DB, as trashed posts aren't present in FS.
 		$cpt_data = $this->storage->get( $unique_id, true );
 
-		$this->storage->save( $cpt_data );
+		$is_saved = $this->storage->save( $cpt_data );
 
-		// make the post content empty.
-		$this->post_editor->update_post(
-			array(
-				'ID'           => $post_id,
-				'post_content' => '',
-			)
-		);
+		// make the post content empty, unless it's still the only copy.
+		if ( $is_saved ) {
+			$this->post_editor->update_post(
+				array(
+					'ID'           => $post_id,
+					'post_content' => '',
+				)
+			);
+		}
 	}
 
 	protected static function get_post_slug( int $post_id ): string {
 		$post = get_post( $post_id );
 
 		return $post->post_name ?? '';
-	}
-
-	// the slug is restored by now, but the __trashed one can still be in the WP cache.
-	protected static function get_untrashed_slug( int $post_id ): string {
-		$post_slug = self::get_post_slug( $post_id );
-
-		return str_replace(
-			'__trashed',
-			'',
-			$post_slug
-		);
 	}
 }

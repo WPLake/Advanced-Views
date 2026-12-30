@@ -16,6 +16,7 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Module\Bootstrap_Base;
 use Org\Wplake\Advanced_Views\Plugin\Environment\Plugin_Environment;
 use Org\Wplake\Advanced_Views\Plugin\Environment\Plugin_Translations;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
+use Org\Wplake\Advanced_Views\Plugin\Settings\Links_File_Refresher;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Page;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Utils\Cache_Flusher;
@@ -59,6 +60,7 @@ final class Plugin_Bootstrap extends Bootstrap_Base {
 			Error_Recorder::class      => fn() => $container->resolve( Error_Recorder::class ),
 			Plugin_Environment::class  => fn() => $container->resolve( Plugin_Environment::class ),
 			Plugin_Translations::class => fn() => $factory->plugin_translations(),
+			Links_File_Refresher::class => fn() => $factory->links_file_refresher(),
 		);
 	}
 }

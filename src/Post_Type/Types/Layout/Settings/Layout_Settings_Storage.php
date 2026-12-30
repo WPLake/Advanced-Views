@@ -214,14 +214,8 @@ final class Layout_Settings_Storage extends Cpt_Settings_Storage {
 	 * @return Layout_Settings[]
 	 */
 	protected function get_postless_views(): array {
-		$post_ids = $this->get_item_index()
-			->get_post_ids();
-
-		$postless_ids = array_filter(
-			$post_ids,
-			fn( $post_id ) => 0 === $post_id
-		);
-		$unique_ids   = array_keys( $postless_ids );
+		$unique_ids = $this->get_item_index()
+			->get_fs_only_unique_ids();
 
 		return array_map(
 			fn( string $unique_id ): Layout_Settings => $this->get( $unique_id ),

@@ -37,13 +37,15 @@ final class Item_Post_Editor extends Loggable_Actor {
 		string $unique_id,
 		string $post_status,
 		string $title,
-		?int $author_id = null
+		?int $author_id = null,
+		string $post_content = ''
 	): int {
 		$args    = $this->get_new_post_fields(
 			$unique_id,
 			$post_status,
 			$title,
-			$author_id
+			$author_id,
+			$post_content
 		);
 		$post_id = $this->post_writer->insert_post( $args );
 
@@ -76,8 +78,12 @@ final class Item_Post_Editor extends Loggable_Actor {
 		}
 	}
 
-	// note: the post must already be trashed by WP.
-	public function trash( int $post_id ): void {
+	/**
+	 * Note: the post must already be trashed by WP.
+	 *
+	 * @return string the unique id of the trashed item
+	 */
+	public function trash( int $post_id ): string {
 		// 1. first of all restore the origin slug
 		$unique_id = self::get_untrashed_slug( $post_id );
 
@@ -99,6 +105,8 @@ final class Item_Post_Editor extends Loggable_Actor {
 					'unique_id' => $unique_id,
 				)
 			);
+
+		return $unique_id;
 	}
 
 	// note: the post must be already unTrashed by WP.
@@ -108,7 +116,7 @@ final class Item_Post_Editor extends Loggable_Actor {
 		// 1. update cache (if present)
 		// (it may be outdated, if the post was asked via ->get() before the wp untrash action)
 		// Note: it's important to do it before the FS restore, so ->get() call there will work properly
-		$post_id = $this->item_index->cache_untrashed_post_id( $unique_id ) ?? $post_id;
+		$this->item_index->cache_untrashed_post_id( $unique_id );
 
 		$this->get_logger()
 			->debug(
@@ -142,7 +150,7 @@ final class Item_Post_Editor extends Loggable_Actor {
 	 *
 	 * @return array<string,string|int>
 	 */
-	protected function get_new_post_fields( string $unique_id, string $post_status, string $title, ?int $author_id ): array {
+	protected function get_new_post_fields( string $unique_id, string $post_status, string $title, ?int $author_id, string $post_content ): array {
 		$date     = current_time( 'mysql' );
 		$date_gmt = current_time( 'mysql', true );
 
@@ -156,7 +164,7 @@ final class Item_Post_Editor extends Loggable_Actor {
 			'post_date_gmt'         => $date_gmt,
 			'post_modified'         => $date,
 			'post_modified_gmt'     => $date_gmt,
-			'post_content'          => '',
+			'post_content'          => $post_content,
 			'post_content_filtered' => '',
 			'post_excerpt'          => '',
 			'comment_status'        => 'closed',
@@ -169,10 +177,6 @@ final class Item_Post_Editor extends Loggable_Actor {
 	protected function attach_fs_only_item( Cpt_Settings $cpt_settings, int $post_id ): void {
 		// now the cptData has the postId.
 		$cpt_settings->setSource( $post_id );
-
-		$unique_id = $cpt_settings->get_unique_id();
-
-		$this->item_index->cache_post_id( $unique_id, $post_id );
 
 		// update the post fields.
 		$exposed_fields = $cpt_settings->get_exposed_post_fields();

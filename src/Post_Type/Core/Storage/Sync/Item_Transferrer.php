@@ -65,10 +65,12 @@ final class Item_Transferrer extends Loggable_Actor {
 			// force loading from the DB (as FS option is enabled already).
 			$cpt_data = $storage->get( $unique_id, true );
 			// save to the FS.
-			$storage->save( $cpt_data );
+			$is_saved = $storage->save( $cpt_data );
 
-			// keep the post id for the batch update.
-			$saved_post_ids[] = $cpt_data->get_post_id();
+			// keep the post id for the batch update, which must not clear the only copy.
+			if ( $is_saved ) {
+				$saved_post_ids[] = $cpt_data->get_post_id();
+			}
 		}
 
 		return $saved_post_ids;

@@ -26,6 +26,10 @@ class Settings_Storage implements Cpt_Theme_Settings {
 	 */
 	protected array $settings;
 	private string $version;
+	/**
+	 * The site URL the theme storage links are written with.
+	 */
+	private string $site_url;
 	private bool $is_dev_mode;
 	private ?bool $is_page_dev_mode;
 	/**
@@ -90,6 +94,14 @@ class Settings_Storage implements Cpt_Theme_Settings {
 
 	public function get_version(): string {
 		return $this->version;
+	}
+
+	public function set_site_url( string $site_url ): void {
+		$this->site_url = $site_url;
+	}
+
+	public function get_site_url(): string {
+		return $this->site_url;
 	}
 
 	public function set_template_engine( string $template_engine ): void {
@@ -232,6 +244,7 @@ class Settings_Storage implements Cpt_Theme_Settings {
 	protected function get_settings_values(): array {
 		return array(
 			'version'                        => $this->version,
+			'siteUrl'                        => $this->site_url,
 			'isDevMode'                      => $this->is_dev_mode,
 			'gitRepositories'                => $this->git_repositories,
 			'isWithoutAutomaticReports'      => $this->is_automatic_reports_disabled,
@@ -252,6 +265,7 @@ class Settings_Storage implements Cpt_Theme_Settings {
 		$this->settings  = arr( $option_settings );
 
 		$this->version                            = string( $this->settings, 'version' );
+		$this->site_url                           = string( $this->settings, 'siteUrl' );
 		$this->is_dev_mode                        = bool( $this->settings, 'isDevMode' );
 		$this->is_automatic_reports_disabled      = bool( $this->settings, 'isWithoutAutomaticReports' );
 		$this->is_automatic_reports_confirmed     = bool( $this->settings, 'isAutomaticReportsConfirmed' );

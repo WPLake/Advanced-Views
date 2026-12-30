@@ -39,7 +39,10 @@ final class Item_Writer extends Loggable_Actor {
 		$this->post_editor           = $post_editor;
 	}
 
-	public function save( Cpt_Settings $cpt_settings, bool $is_force_to_db = false ): void {
+	/**
+	 * @return bool false when the item isn't saved, so its other copy must be kept
+	 */
+	public function save( Cpt_Settings $cpt_settings, bool $is_force_to_db = false ): bool {
 		// trashed posts are saved to DB only.
 		$post_id    = $cpt_settings->get_post_id();
 		$is_trashed = $this->is_trashed_post( $post_id );
@@ -50,12 +53,10 @@ final class Item_Writer extends Loggable_Actor {
 		$is_db_only = $is_force_to_db || $is_trashed || ! $is_fs_active;
 
 		if ( $is_db_only ) {
-			$this->save_to_db( $cpt_settings );
-
-			return;
+			return $this->save_to_db( $cpt_settings );
 		}
 
-		$this->save_to_fs( $cpt_settings );
+		return $this->save_to_fs( $cpt_settings );
 	}
 
 	protected function is_fs_active(): bool {
@@ -76,8 +77,8 @@ final class Item_Writer extends Loggable_Actor {
 		return 0 !== $post_id && $is_in_trash_list;
 	}
 
-	protected function save_to_db( Cpt_Settings $cpt_settings ): void {
-		$cpt_settings->saveToPostContent();
+	protected function save_to_db( Cpt_Settings $cpt_settings ): bool {
+		$is_saved = $cpt_settings->saveToPostContent();
 
 		$log_context = array(
 			'post_id'   => $cpt_settings->get_post_id(),
@@ -86,13 +87,15 @@ final class Item_Writer extends Loggable_Actor {
 
 		$this->get_logger()
 			->debug( 'saved Cpt_Date item to the DB', $log_context );
+
+		return $is_saved;
 	}
 
-	protected function save_to_fs( Cpt_Settings $cpt_settings ): void {
+	protected function save_to_fs( Cpt_Settings $cpt_settings ): bool {
 		$unique_id = $cpt_settings->get_unique_id( true );
 		$post_id   = $cpt_settings->get_post_id();
 
-		$this->write_fs_fields( $cpt_settings, $unique_id );
+		$is_written = $this->write_fs_fields( $cpt_settings, $unique_id );
 
 		$log_context = array(
 			'post_id'   => $post_id,
@@ -106,9 +109,17 @@ final class Item_Writer extends Loggable_Actor {
 		if ( 0 !== $post_id ) {
 			$this->update_exposed_post_fields( $cpt_settings, $post_id );
 		}
+
+		return $is_written;
 	}
 
-	protected function write_fs_fields( Cpt_Settings $cpt_settings, string $unique_id ): void {
+	/**
+	 * The empty and the old-format files are removed only once all the files are written,
+	 * otherwise a failed write could leave the only copy of a value deleted.
+	 *
+	 * @return bool whether all the files are written
+	 */
+	protected function write_fs_fields( Cpt_Settings $cpt_settings, string $unique_id ): bool {
 		$fs_field_values = $this->get_fs_field_values( $cpt_settings );
 
 		$written_file_names = $this->file_store->write_fields_to_fs(
@@ -117,13 +128,17 @@ final class Item_Writer extends Loggable_Actor {
 			$fs_field_values
 		);
 
-		$obsolete_file_names = $this->get_obsolete_file_names(
-			$cpt_settings,
-			$fs_field_values,
-			$written_file_names
-		);
+		$field_file_names     = array_keys( $fs_field_values );
+		$unwritten_file_names = array_diff( $field_file_names, $written_file_names );
+		$is_all_written       = 0 === count( $unwritten_file_names );
 
-		$this->file_store->delete_fields_from_fs( $unique_id, $obsolete_file_names );
+		if ( $is_all_written ) {
+			$removable_file_names = $this->get_removable_file_names( $cpt_settings );
+
+			$this->file_store->delete_fields_from_fs( $unique_id, $removable_file_names );
+		}
+
+		return $is_all_written;
 	}
 
 	/**
@@ -141,27 +156,6 @@ final class Item_Writer extends Loggable_Actor {
 		$post_data      = array_merge( $exposed_fields, array( 'ID' => $post_id ) );
 
 		$this->post_editor->update_post( $post_data );
-	}
-
-	/**
-	 * The empty and the old-format files are removed only once all the files are written,
-	 * otherwise a failed write could leave the only copy of a value deleted.
-	 *
-	 * @param array<string,string> $fs_field_values
-	 * @param string[]             $written_file_names
-	 *
-	 * @return string[]
-	 */
-	protected function get_obsolete_file_names( Cpt_Settings $cpt_settings, array $fs_field_values, array $written_file_names ): array {
-		$field_file_names     = array_keys( $fs_field_values );
-		$unwritten_file_names = array_diff( $field_file_names, $written_file_names );
-		$is_all_written       = 0 === count( $unwritten_file_names );
-
-		if ( $is_all_written ) {
-			return $this->get_removable_file_names( $cpt_settings );
-		}
-
-		return array();
 	}
 
 	/**

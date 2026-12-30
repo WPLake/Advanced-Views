@@ -105,6 +105,19 @@ final class Item_Index {
 	}
 
 	/**
+	 * @return string[]
+	 */
+	public function get_fs_only_unique_ids(): array {
+		$post_ids         = $this->get_post_ids();
+		$fs_only_post_ids = array_filter(
+			$post_ids,
+			fn( int $post_id ): bool => 0 === $post_id
+		);
+
+		return array_keys( $fs_only_post_ids );
+	}
+
+	/**
 	 * @return WP_Post[]
 	 */
 	public function get_all_posts(): array {
@@ -128,7 +141,7 @@ final class Item_Index {
 		/**
 		 * @var WP_Post[] $posts
 		 */
-		$posts = $wp_query->get_posts();
+		$posts = $wp_query->posts;
 
 		return $posts;
 	}
@@ -148,7 +161,7 @@ final class Item_Index {
 	 * would miss the id (as the item is missing in FS).
 	 */
 	public function index_assigned_post_id( string $unique_id, int $post_id ): void {
-		if ( $this->is_read_post_ids ) {
+		if ( ! $this->is_read_post_ids ) {
 			$this->read_post_ids();
 		}
 
@@ -163,10 +176,7 @@ final class Item_Index {
 		}
 	}
 
-	/**
-	 * @return int|null the post id, when the item was cached as trashed
-	 */
-	public function cache_untrashed_post_id( string $unique_id ): ?int {
+	public function cache_untrashed_post_id( string $unique_id ): void {
 		$is_cached_as_trashed = $this->is_read_post_ids &&
 			key_exists( $unique_id, $this->trashed_post_ids );
 
@@ -176,11 +186,7 @@ final class Item_Index {
 			unset( $this->trashed_post_ids[ $unique_id ] );
 
 			$this->post_ids[ $unique_id ] = $post_id;
-
-			return $post_id;
 		}
-
-		return null;
 	}
 
 	/**
@@ -284,7 +290,7 @@ final class Item_Index {
 		/**
 		 * @var WP_Post[] $posts
 		 */
-		$posts = $wp_query->get_posts();
+		$posts = $wp_query->posts;
 
 		return $posts;
 	}

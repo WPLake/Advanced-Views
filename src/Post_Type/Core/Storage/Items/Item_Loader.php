@@ -130,7 +130,7 @@ final class Item_Loader {
 	}
 
 	protected function load_from_fs( Cpt_Settings $cpt_settings, string $unique_id, int $post_id ): void {
-		$fs_field_values = $this->read_item_fields( $unique_id );
+		$fs_field_values = $this->read_item_fields( $cpt_settings, $unique_id );
 		$items_count     = count( $fs_field_values );
 
 		// do not mark loaded, if the item is missing in the FS.
@@ -144,13 +144,18 @@ final class Item_Loader {
 	}
 
 	/**
+	 * data.json is read first, as it tells which template engine files are needed.
+	 *
 	 * @return array<string,mixed>
 	 */
-	protected function read_item_fields( string $unique_id ): array {
-		$item_id             = $this->item_index->get_short_unique_id( $unique_id );
-		$fs_field_file_names = $this->get_fs_field_file_names_to_read();
+	protected function read_item_fields( Cpt_Settings $cpt_settings, string $unique_id ): array {
+		$item_id     = $this->item_index->get_short_unique_id( $unique_id );
+		$data_values = $this->file_store->read_fields_from_fs( $item_id, array( Fs_Fields::DATA_JSON ) );
+		$data_json   = self::get_fs_data_json( $data_values );
+		$file_names  = $this->fs_fields->get_item_file_names( $cpt_settings, $data_json );
+		$file_values = $this->file_store->read_fields_from_fs( $item_id, $file_names );
 
-		return $this->file_store->read_fields_from_fs( $item_id, $fs_field_file_names );
+		return array_merge( $data_values, $file_values );
 	}
 
 	/**
@@ -174,16 +179,6 @@ final class Item_Loader {
 			$fs_field_values,
 			$json
 		);
-	}
-
-	/**
-	 * @return string[]
-	 */
-	protected function get_fs_field_file_names_to_read(): array {
-		$file_names          = $this->fs_fields->get_data_file_names();
-		$fallback_file_names = $this->fs_fields->get_fallback_fs_field_file_names();
-
-		return array_merge( $file_names, $fallback_file_names );
 	}
 
 	/**

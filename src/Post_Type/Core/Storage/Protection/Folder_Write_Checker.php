@@ -20,8 +20,6 @@ defined( 'ABSPATH' ) || exit;
  * Checks that the theme storage folder is writable, and warns in the admin when it isn't.
  */
 final class Folder_Write_Checker extends Actor_Base {
-	private static bool $is_notice_shown = false;
-
 	private Html_Renderer $html_renderer;
 
 	public function __construct( Html_Renderer $html_renderer ) {
@@ -41,19 +39,13 @@ final class Folder_Write_Checker extends Actor_Base {
 	}
 
 	public function show_warning( string $folder ): void {
-		$print_notice = function () use ( $folder ): void {
-			// it's going to be checked in both CPTs, but we need only one notice.
-			if ( false === self::$is_notice_shown ) {
-				$this->print_notice( $folder );
-			}
-		};
-
-		self::add_action( 'admin_notices', $print_notice );
+		self::add_action(
+			'admin_notices',
+			fn() => $this->print_notice( $folder )
+		);
 	}
 
 	protected function print_notice( string $folder ): void {
-		self::$is_notice_shown = true;
-
 		$notice = self::compose_notice( $folder );
 
 		$this->html_renderer->print_html( $notice );

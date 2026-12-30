@@ -135,8 +135,8 @@ abstract class Cpt_Settings_Storage extends Loggable_Actor {
 		return $this->shortcode_id_resolver->resolve_unique_id( $id, $post_type );
 	}
 
-	public function save( Cpt_Settings $cpt_settings, bool $is_force_to_db = false ): void {
-		$this->item_writer->save( $cpt_settings, $is_force_to_db );
+	public function save( Cpt_Settings $cpt_settings, bool $is_force_to_db = false ): bool {
+		return $this->item_writer->save( $cpt_settings, $is_force_to_db );
 	}
 
 	public function rename( Cpt_Settings $cpt_settings, string $new_title ): void {

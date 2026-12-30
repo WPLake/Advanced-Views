@@ -7,7 +7,6 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Items\Lifecycle;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Field_File_Store;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Fields\Fs_Fields;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Posts\Editing\Item_Post_Editor;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Posts\Editing\Post_Writer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Posts\Index\Item_Index;
 
 defined( 'ABSPATH' ) || exit;
@@ -39,50 +38,40 @@ final class Item_Creator {
 
 		$unique_id ??= uniqid( $unique_id_prefix );
 
+		// the minimum data, otherwise the next get() call won't load the unique id.
+		$json         = self::encode_minimal_json(
+			array(
+				$unique_id_field_name => $unique_id,
+				$title_field_name     => $title,
+			)
+		);
+		$is_fs_active = $this->is_fs_active();
+		// the insert is a direct DB write, so the JSON escaping is kept (https://core.trac.wordpress.org/ticket/38715).
+		$post_content = $is_fs_active ?
+			'' :
+			$json;
+
 		$post_id = $this->post_editor->make_new_post(
 			$unique_id,
 			$post_status,
 			$title,
-			$author_id
+			$author_id,
+			$post_content
 		);
 
 		if ( 0 !== $post_id ) {
-			$data = array(
-				$unique_id_field_name => $unique_id,
-				$title_field_name     => $title,
-			);
-
-			$this->save_minimal_data(
-				$unique_id,
-				$title,
-				$post_id,
-				$data
-			);
+			if ( $is_fs_active ) {
+				$this->write_minimal_data_to_fs(
+					$unique_id,
+					$title,
+					$json
+				);
+			}
 
 			return $unique_id;
 		}
 
 		return '';
-	}
-
-	/**
-	 * Saves the minimum data, otherwise the next get() call won't load the unique id.
-	 *
-	 * @param array<string,string> $data
-	 */
-	protected function save_minimal_data( string $unique_id, string $title, int $post_id, array $data ): void {
-		$json = self::encode_minimal_json( $data );
-
-		if ( $this->is_fs_active() ) {
-			$this->write_minimal_data_to_fs(
-				$unique_id,
-				$title,
-				$json
-			);
-		} else {
-			// don't use 'wp_update_post' to avoid the kses issue https://core.trac.wordpress.org/ticket/38715.
-			Post_Writer::write_post_content( $post_id, $json );
-		}
 	}
 
 	protected function is_fs_active(): bool {

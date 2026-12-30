@@ -53,13 +53,8 @@ final class Fs_Only_Item_Finder {
 	 * @return string[]
 	 */
 	protected function get_fs_only_unique_ids( Cpt_Settings_Storage $storage, string $search_value ): array {
-		$post_ids         = $storage->get_item_index()
-			->get_post_ids();
-		$fs_only_post_ids = array_filter(
-			$post_ids,
-			fn( int $post_id ): bool => 0 === $post_id
-		);
-		$unique_ids       = array_keys( $fs_only_post_ids );
+		$unique_ids = $storage->get_item_index()
+			->get_fs_only_unique_ids();
 
 		return array_filter(
 			$unique_ids,

@@ -87,22 +87,13 @@ final class Field_File_Store {
 	}
 
 	protected function get_existing_item_folder_path( string $item_id ): string {
-		$type_folder = $this->item_folders->get_existing_type_folder();
 		$item_folder = $this->item_folders->get_item_folder_by_short_unique_id( $item_id );
+		$is_known    = strlen( $item_folder ) > 0;
 
-		$is_known = strlen( $type_folder ) > 0 &&
-			strlen( $item_folder ) > 0;
-
-		if ( $is_known ) {
-			$parts = array(
-				$type_folder,
-				$item_folder,
-			);
-
-			return join( '/', $parts );
-		}
-
-		return '';
+		// a known folder was listed from the type folder, so the latter isn't checked again.
+		return $is_known ?
+			$this->item_folders->get_item_folder_path( $item_folder ) :
+			'';
 	}
 
 	/**
