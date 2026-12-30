@@ -804,4 +804,8 @@ return new class extends Layout_Controller_Base {
 			fn( string $label ): bool => strlen( $label ) > 0
 		);
 	}
+
+	protected function get_cpt_name(): string {
+		return Hard_Layout_Cpt::cpt_name();
+	}
 }

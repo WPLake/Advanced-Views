@@ -369,4 +369,8 @@ abstract class Templated_Selection_Settings extends Cpt_Settings {
 			) :
 			array();
 	}
+
+	protected function get_cpt_name(): string {
+		return Hard_Post_Selection_Cpt::cpt_name();
+	}
 }

@@ -94,6 +94,8 @@ abstract class Cpt_Settings extends Group implements Cpt_Theme_Settings {
 
 	abstract public function get_bem_name(): string;
 
+	abstract protected function get_cpt_name(): string;
+
 	protected function resolved_css_code( string $css_code, string $mode, string $alias ): string {
 		if ( self::CODE_MODE_DISPLAY === $mode ) {
 			$markup_id = $this->get_markup_id();
@@ -211,15 +213,17 @@ abstract class Cpt_Settings extends Group implements Cpt_Theme_Settings {
 	public function get_edit_post_link( string $context = 'display' ): string {
 		$post_id = $this->get_post_id();
 
-		return 0 !== $post_id ?
-			(string) get_edit_post_link( $post_id, $context ) :
-			admin_url(
-				sprintf(
-					'edit.php?post_type=acf_%ss&post_status=%s',
-					$this->get_type(),
-					Fs_Only_Tab::NAME
-				)
-			);
+		if ( 0 !== $post_id ) {
+			return (string) get_edit_post_link( $post_id, $context );
+		}
+
+		$fs_only_path = sprintf(
+			'edit.php?post_type=%s&post_status=%s',
+			$this->get_cpt_name(),
+			Fs_Only_Tab::NAME
+		);
+
+		return admin_url( $fs_only_path );
 	}
 
 	public function get_type(): string {

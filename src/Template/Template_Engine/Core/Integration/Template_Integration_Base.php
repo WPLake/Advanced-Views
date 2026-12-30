@@ -78,6 +78,6 @@ abstract class Template_Integration_Base implements Template_Integration {
 	public function extract_multilingual_strings( string $template ): array {
 		$default_domain = Plugin::get_theme_text_domain();
 
-		return self::parse_translation_calls( $template, $default_domain );
+		return static::parse_translation_calls( $template, $default_domain );
 	}
 }
