@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Template\Template_Engine\Engines\Blade;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Assets\ACE_Mods;
+use Org\Wplake\Advanced_Views\Template\Assets\ACE_Mods;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Base;
 
 final class Blade_Integration extends Template_Integration_Base {

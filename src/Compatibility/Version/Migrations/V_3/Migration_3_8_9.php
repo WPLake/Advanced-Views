@@ -6,12 +6,12 @@ namespace Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\V_3;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
+use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_Base;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Field_Values;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Layout_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Storage\Selection_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Layout_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Storage\Selection_Settings_Storage;
 
 final class Migration_3_8_9 extends Version_Migration_Base {
 	const INTRODUCED_VERSION = '3.8.9';

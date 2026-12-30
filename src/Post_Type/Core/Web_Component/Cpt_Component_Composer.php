@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Post_Type\Core\Web_Component;
 
-use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
+use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Template\Web_Component\JS_Component_Composer;
 
 defined( 'ABSPATH' ) || exit;

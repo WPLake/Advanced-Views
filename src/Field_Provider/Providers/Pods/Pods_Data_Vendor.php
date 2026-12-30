@@ -29,15 +29,15 @@ use Org\Wplake\Advanced_Views\Field_Provider\Providers\Pods\Fields\Pods_Upload\P
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Instance_Container;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Item_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Layout_Save_Actions;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Layout_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Shortcode\Layout_Shortcode_Renderer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Renderer;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Layout_Cpt;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Source\Item_Source;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Field\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Item_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Cpt\Layout_Save_Actions;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Layout_Settings_Storage;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Integration\Shortcode\Layout_Shortcode_Renderer;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Layout_Factory;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Layout_Renderer;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Layout_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Rendering\Source\Item_Source;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Pods_Migrate_Packages;
 

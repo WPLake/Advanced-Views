@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Core\Mount_Point;
 defined( 'ABSPATH' ) || exit;
 
 use Exception;
-use Org\Wplake\Advanced_Views\Acf\Groups\Mount_Point_Settings;
+use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Mount_Point_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Pub\Public_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 use WP_Post;

@@ -2,7 +2,7 @@
 
 namespace Org\Wplake\Advanced_Views\Template\Template_Engine\Engines\PHP;
 
-use Org\Wplake\Advanced_Views\Assets\assets_domain;
+use Org\Wplake\Advanced_Views\Template\Assets\assets_domain;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\template_engine_domain;
 
 class php_engine_domain extends template_engine_domain {

@@ -3,7 +3,7 @@
 namespace Org\Wplake\Advanced_Views\Post_Type\Integration\Editor;
 
 use Architecture\Policy\Domain_Policy;
-use Org\Wplake\Advanced_Views\Assets\assets_domain;
+use Org\Wplake\Advanced_Views\Template\Assets\assets_domain;
 use Org\Wplake\Advanced_Views\Plugin\Dashboard\dashboard_domain;
 use Org\Wplake\Advanced_Views\Post_Type\Core\post_type_domain;
 use Org\Wplake\Advanced_Views\Post_Type\Integration\Editor\Core\cpt_editor_integration_namespace;

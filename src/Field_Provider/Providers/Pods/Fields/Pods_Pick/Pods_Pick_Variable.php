@@ -6,8 +6,8 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Providers\Pods\Fields\Pods_Pi
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Field_Context\Field_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Field_Value\Raw_Field_Value;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Rendering\Field_Context\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Rendering\Field_Value\Raw_Field_Value;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Item_Variable_Provider;
 

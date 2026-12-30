@@ -14,8 +14,8 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Select\Select_Fie
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Taxonomy\Taxonomy_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\User\User_Field;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Context\Field_Context_Provider;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Rendering\Field_Context\Field_Context;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Generation\LLM\Variable\Variable_Description;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Rendering\Field_Context\Field_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Generation\LLM\Variable\Variable_Description;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Template\Field_Template_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Variable\Field_Variable_Provider;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Base\Settings\Field_Settings_Provider;

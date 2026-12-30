@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\Style\Provider;
 
-use Org\Wplake\Advanced_Views\Assets\Asset_Resolver;
+use Org\Wplake\Advanced_Views\Template\Assets\Asset_Resolver;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,7 +15,7 @@ interface Style_Provider {
 	public function has_active_styles(): bool;
 
 	/**
-	 * Where the CSS files live: the assets root, relative to the plugin root (e.g. 'src/Assets/').
+	 * Where the CSS files live: the assets root, relative to the plugin root (e.g. 'src/Template/Assets/').
 	 */
 	public function get_style_origin(): string;
 

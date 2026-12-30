@@ -6,8 +6,8 @@ namespace Org\Wplake\Advanced_Views\Plugin\Loader;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Acf\Bootstrap\Acf_Bootstrap;
-use Org\Wplake\Advanced_Views\Assets\Bootstrap\Assets_Bootstrap;
+use Org\Wplake\Advanced_Views\Plugin\Acf\Bootstrap\Acf_Bootstrap;
+use Org\Wplake\Advanced_Views\Template\Assets\Bootstrap\Assets_Bootstrap;
 use Org\Wplake\Advanced_Views\Bridge\Bootstrap\Bridge_Bootstrap;
 use Org\Wplake\Advanced_Views\Compatibility\Backup\Bootstrap\Backup_Bootstrap;
 use Org\Wplake\Advanced_Views\Compatibility\Edition\Migrations\Bootstrap\Edition_Migrations_Bootstrap;
@@ -23,14 +23,14 @@ use Org\Wplake\Advanced_Views\Plugin\Loader\Repository\Repository_Factory;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Utils\Profiler;
 use Org\Wplake\Advanced_Views\Post_Type\Bootstrap\Post_Type_Bootstrap;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Bootstrap\Layout_Acf_Bootstrap;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Bootstrap\Layout_Bootstrap;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Integration\Bootstrap\Layout_Integrations_Bootstrap;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Tabs\Bootstrap\Layout_Tabs_Bootstrap;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Bootstrap\Selection_Acf_Bootstrap;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Bootstrap\Post_Selection_Bootstrap;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Integration\Bootstrap\Selection_Integrations_Bootstrap;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Tabs\Bootstrap\Selection_Tabs_Bootstrap;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Bootstrap\Layout_Acf_Bootstrap;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Cpt\Bootstrap\Layout_Bootstrap;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Integration\Bootstrap\Layout_Integrations_Bootstrap;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Cpt\Tabs\Bootstrap\Layout_Tabs_Bootstrap;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Bootstrap\Selection_Acf_Bootstrap;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Bootstrap\Post_Selection_Bootstrap;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Integration\Bootstrap\Selection_Integrations_Bootstrap;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Tabs\Bootstrap\Selection_Tabs_Bootstrap;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Bootstrap\Frontend_Library_Bootstrap;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Bootstrap\Template_Engine_Bootstrap;
 

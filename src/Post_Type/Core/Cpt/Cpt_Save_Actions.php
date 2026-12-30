@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt;
 defined( 'ABSPATH' ) || exit;
 
 use Exception;
-use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
+use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Loggable_Actor;
@@ -419,7 +419,7 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 	}
 
 	/**
-	 * @return array<string|int,mixed>
+	 * @return array<string,mixed>
 	 */
 	protected function get_instance_field_values( string $unique_id ): array {
 		$instance_data = $this->cpt_settings_storage->get( $unique_id );

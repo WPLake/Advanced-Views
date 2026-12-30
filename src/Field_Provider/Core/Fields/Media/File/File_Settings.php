@@ -7,7 +7,7 @@ namespace Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Media\File;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Meta;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Field\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Field\Field_Settings;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Fields\Lists\Base\List_Settings;
 
 class File_Settings extends List_Settings {

@@ -7,8 +7,8 @@ use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\V_1\v1_namespace;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\V_2\v2_namespace;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\V_3\v3_namespace;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\wp_provider_domain;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\layout_cpt_domain;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\post_selection_cpt_domain;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\layout_cpt_domain;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\post_selection_cpt_domain;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\template_engine_domain;
 
 class version_migrations_domain extends version_domain {

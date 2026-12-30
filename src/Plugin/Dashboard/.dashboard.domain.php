@@ -3,13 +3,13 @@
 namespace Org\Wplake\Advanced_Views\Plugin\Dashboard;
 
 use Architecture\Policy\Domain_Policy;
-use Org\Wplake\Advanced_Views\Assets\assets_domain;
+use Org\Wplake\Advanced_Views\Template\Assets\assets_domain;
 use Org\Wplake\Advanced_Views\Compatibility\Backup\backup_domain;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\version_domain;
 use Org\Wplake\Advanced_Views\Field_Provider\Providers\Wp\wp_provider_domain;
 use Org\Wplake\Advanced_Views\Post_Type\Core\post_type_domain;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\layout_cpt_domain;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\post_selection_cpt_domain;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\layout_cpt_domain;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\post_selection_cpt_domain;
 
 class dashboard_domain extends Domain_Policy {
 	const WHITELIST_DOMAINS = [

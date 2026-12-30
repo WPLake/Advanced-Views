@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 interface Script_Provider {
 	/**
-	 * Where the JS files live: the assets root, relative to the plugin root (e.g. 'src/Assets/').
+	 * Where the JS files live: the assets root, relative to the plugin root (e.g. 'src/Template/Assets/').
 	 */
 	public function get_script_origin(): string;
 

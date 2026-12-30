@@ -3,8 +3,8 @@
 namespace Org\Wplake\Advanced_Views\Post_Type\Integration\Library;
 
 use Architecture\Policy\Domain_Policy;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\layout_cpt_domain;
-use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\post_selection_cpt_domain;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\layout_cpt_domain;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\post_selection_cpt_domain;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Layout\layout_library_adapter_domain;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Adapters\Selection\selection_library_adapter_domain;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Core\frontend_library_domain;
