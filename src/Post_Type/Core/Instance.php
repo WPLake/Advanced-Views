@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Post_Type\Core;
 
-use Org\Wplake\Advanced_Views\Bridge\Controllers\Container_Resolver;
+use Org\Wplake\Advanced_Views\Plugin\Utils\Container_Resolver;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
