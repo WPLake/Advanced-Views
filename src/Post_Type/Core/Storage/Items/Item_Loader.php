@@ -130,54 +130,37 @@ final class Item_Loader {
 	}
 
 	protected function load_from_fs( Cpt_Settings $cpt_settings, string $unique_id, int $post_id ): void {
-		$fs_field_values = $this->read_item_fields( $cpt_settings, $unique_id );
-		$items_count     = count( $fs_field_values );
+		$item_id     = $this->item_index->get_short_unique_id( $unique_id );
+		$data_values = $this->file_store->read_fields_from_fs( $item_id, array( Fs_Fields::DATA_JSON ) );
 
 		// do not mark loaded, if the item is missing in the FS.
-		if ( $items_count > 0 ) {
-			$this->load_fs_field_values(
-				$cpt_settings,
+		if ( count( $data_values ) > 0 ) {
+			$json = self::get_fs_data_json( $data_values );
+
+			// loaded before the other files, as the engine (incl. its default) tells which of them to read.
+			$cpt_settings->load(
 				$post_id,
-				$fs_field_values
+				'',
+				$json
 			);
+
+			$this->load_fs_files( $cpt_settings, $item_id, $json );
 		}
 	}
 
 	/**
-	 * data.json is read first, as it tells which template engine files are needed.
-	 *
-	 * @return array<string,mixed>
+	 * @param array<string,mixed> $data_json
 	 */
-	protected function read_item_fields( Cpt_Settings $cpt_settings, string $unique_id ): array {
-		$item_id     = $this->item_index->get_short_unique_id( $unique_id );
-		$data_values = $this->file_store->read_fields_from_fs( $item_id, array( Fs_Fields::DATA_JSON ) );
-		$data_json   = self::get_fs_data_json( $data_values );
-		$file_names  = $this->fs_fields->get_item_file_names( $cpt_settings, $data_json );
+	protected function load_fs_files( Cpt_Settings $cpt_settings, string $item_id, array $data_json ): void {
+		$file_names  = $this->fs_fields->get_item_file_names( $cpt_settings );
 		$file_values = $this->file_store->read_fields_from_fs( $item_id, $file_names );
 
-		return array_merge( $data_values, $file_values );
-	}
-
-	/**
-	 * @param array<string,mixed> $fs_field_values
-	 */
-	protected function load_fs_field_values( Cpt_Settings $cpt_settings, int $post_id, array $fs_field_values ): void {
-		$json = self::get_fs_data_json( $fs_field_values );
-
-		$cpt_settings->load(
-			$post_id,
-			'',
-			$json
-		);
-
-		unset( $fs_field_values[ Fs_Fields::DATA_JSON ] );
-
-		$this->fs_fields->set_fs_fields( $cpt_settings, $fs_field_values );
+		$this->fs_fields->set_fs_fields( $cpt_settings, $file_values );
 
 		$this->fs_fields->set_fallback_fs_fields(
 			$cpt_settings,
-			$fs_field_values,
-			$json
+			$file_values,
+			$data_json
 		);
 	}
 

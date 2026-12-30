@@ -8,8 +8,6 @@ use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
 
-use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
-
 defined( 'ABSPATH' ) || exit;
 
 abstract class Fs_Fields {
@@ -99,16 +97,12 @@ abstract class Fs_Fields {
 	/**
 	 * The files to load besides data.json: of the item's engine only, plus the old format ones.
 	 *
-	 * @param array<string,mixed> $data_json
-	 *
 	 * @return string[]
 	 */
-	public function get_item_file_names( Cpt_Settings $cpt_settings, array $data_json ): array {
-		$json_key        = $cpt_settings::getAcfFieldName( 'template_engine' );
-		$template_engine = string( $data_json, $json_key, $cpt_settings->template_engine );
-		$file_extension  = $this->get_engine_file_extension( $template_engine );
-		$property_names  = $this->get_property_names( $file_extension );
-		$fallback_names  = $this->get_fallback_fs_field_file_names();
+	public function get_item_file_names( Cpt_Settings $cpt_settings ): array {
+		$file_extension = $this->get_template_file_extension( $cpt_settings );
+		$property_names = $this->get_property_names( $file_extension );
+		$fallback_names = $this->get_fallback_fs_field_file_names();
 
 		return array_merge( array_keys( $property_names ), $fallback_names );
 	}
