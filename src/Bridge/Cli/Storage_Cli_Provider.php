@@ -67,7 +67,7 @@ final class Storage_Cli_Provider implements Actor {
 			return;
 		}
 
-		WP_CLI::error( 'Fail to disable the theme storage. Check your FS permissions.' );
+		WP_CLI::error( 'Fail to disable the theme storage. Check your FS permissions and the plugin logs.' );
 	}
 
 	/**
@@ -86,12 +86,17 @@ final class Storage_Cli_Provider implements Actor {
 	 * Prints "true" when the items are kept in the theme storage, "false" otherwise.
 	 */
 	public function is_theme_storage_used(): void {
-		$is_used = $this->theme_storage_switcher->is_active();
-		$output  = $is_used ?
-			'true' :
-			'false';
+		$output = $this->get_usage_output();
 
 		WP_CLI::line( $output );
+	}
+
+	protected function get_usage_output(): string {
+		$is_used = $this->theme_storage_switcher->is_active();
+
+		return $is_used ?
+			'true' :
+			'false';
 	}
 
 	/**

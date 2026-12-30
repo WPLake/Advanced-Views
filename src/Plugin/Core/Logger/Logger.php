@@ -54,6 +54,13 @@ class Logger {
 	/**
 	 * @param array<int|string,mixed> $debug_args
 	 */
+	public function error( string $message, array $debug_args = array() ): void {
+		$this->log( 'error', $message, $debug_args );
+	}
+
+	/**
+	 * @param array<int|string,mixed> $debug_args
+	 */
 	public function warning( string $message, array $debug_args = array() ): void {
 		$this->log( 'warning', $message, $debug_args );
 	}

@@ -52,9 +52,7 @@ final class Theme_Storage_Switcher {
 	 * @return bool false when the storage folder can't be created
 	 */
 	public function activate(): bool {
-		$target_base_folder = $this->theme_store->get_target_base_folder();
-		$wp_filesystem      = $this->theme_store->get_wp_filesystem();
-		$is_folder_created  = false !== $wp_filesystem->mkdir( $target_base_folder, 0755 );
+		$is_folder_created = $this->create_base_folder();
 
 		if ( $is_folder_created ) {
 			// set, as the folder was just created.
@@ -72,12 +70,19 @@ final class Theme_Storage_Switcher {
 	/**
 	 * Imports the items into the DB and removes the folder. For the manual disabling.
 	 *
-	 * @return bool false when the storage is off already, or the folder can't be removed
+	 * @return bool false when the storage is off already, an item can't be read, or the folder can't be removed
 	 */
 	public function hard_deactivate(): bool {
-		return $this->deactivate_storage(
-			fn() => $this->theme_store->remove_base_folder()
-		);
+		// removing the folder would lose the items which can't be imported.
+		$is_blocked = $this->theme_store->is_active() && $this->has_unreadable_items();
+
+		if ( ! $is_blocked ) {
+			return $this->deactivate_storage(
+				fn() => $this->theme_store->remove_base_folder()
+			);
+		}
+
+		return false;
 	}
 
 	/**
@@ -92,6 +97,37 @@ final class Theme_Storage_Switcher {
 		return $this->deactivate_storage(
 			fn() => $this->theme_store->archive_base_folder( $request_id )
 		);
+	}
+
+	protected function create_base_folder(): bool {
+		$target_base_folder = $this->theme_store->get_target_base_folder();
+		$wp_filesystem      = $this->theme_store->get_wp_filesystem();
+
+		return false !== $wp_filesystem->mkdir( $target_base_folder, 0755 );
+	}
+
+	/**
+	 * @return string[]
+	 */
+	protected function find_unreadable_unique_ids(): array {
+		$layout_ids    = $this->item_transferrer->find_unreadable_unique_ids( $this->layouts_settings_storage );
+		$selection_ids = $this->item_transferrer->find_unreadable_unique_ids( $this->post_selections_settings_storage );
+
+		return array_merge( $layout_ids, $selection_ids );
+	}
+
+	protected function has_unreadable_items(): bool {
+		$unique_ids = $this->find_unreadable_unique_ids();
+		$has_items  = count( $unique_ids ) > 0;
+
+		if ( $has_items ) {
+			$this->logger->error(
+				'Theme storage is kept active, as some items can\'t be read from the FS',
+				array( 'unique_ids' => $unique_ids )
+			);
+		}
+
+		return $has_items;
 	}
 
 	/**

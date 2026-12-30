@@ -37,6 +37,20 @@ final class Item_Transferrer extends Loggable_Actor {
 			->debug( 'deactivated theme storage' );
 	}
 
+	/**
+	 * @return string[] unique ids of the items the deactivation would skip
+	 */
+	public function find_unreadable_unique_ids( Cpt_Settings_Storage $storage ): array {
+		$unique_ids     = $storage->get_item_index()
+			->get_unique_ids();
+		$unreadable_ids = array_filter(
+			$unique_ids,
+			fn( string $unique_id ): bool => ! $storage->is_readable_fs_item( $unique_id )
+		);
+
+		return array_values( $unreadable_ids );
+	}
+
 	protected function save_item_to_database( Cpt_Settings_Storage $storage, string $unique_id, int $post_id ): void {
 		// never save the empty data over the DB item.
 		if ( $storage->is_readable_fs_item( $unique_id ) ) {
