@@ -2,16 +2,25 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Layout\Cpt\Editor\Hint;
+namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Hint;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 final class Prompt_Hint_Composer {
 	const CHAT_GPT_URL = 'https://chatgpt.com/';
+
+	public static function compose_context_prefix(): string {
+		// translators: %s: plugin name.
+		$prefix_template = __( 'WordPress. %s plugin.', 'acf-views' );
+		$plugin_name     = Plugin::get_name();
+
+		return sprintf( $prefix_template, $plugin_name );
+	}
 
 	public static function compose_context_hint( string $context_key ): Html_Tag {
 		$copy_link = self::compose_copy_link( $context_key );

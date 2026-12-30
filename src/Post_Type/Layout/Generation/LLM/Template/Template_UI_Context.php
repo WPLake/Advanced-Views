@@ -6,7 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Layout\Generation\LLM\Template;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Plugin\Plugin;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Hint\Prompt_Hint_Composer;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Generation\LLM\Field_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Layout_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Cpt\Layout_Cpt_Registrar;
@@ -23,13 +23,11 @@ final class Template_UI_Context implements Field_Context_Provider {
 	}
 
 	public static function compose_assistant_context( string $field_label ): string {
-		// translators: %s: plugin name.
-		$prefix_template = __( 'WordPress. %s plugin. Layout:', 'acf-views' );
-		$plugin_name     = Plugin::get_name();
-		$prefix          = sprintf( $prefix_template, $plugin_name );
+		$prefix = Prompt_Hint_Composer::compose_context_prefix();
 
 		$parts = array(
 			$prefix,
+			__( 'Layout:', 'acf-views' ),
 			$field_label,
 		);
 

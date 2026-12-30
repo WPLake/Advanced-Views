@@ -34,12 +34,22 @@ class Post_Selection_Cpt extends Cpt {
 		$this->post_selection_renderer          = $post_selection_renderer;
 	}
 
+	/**
+	 * @return string[]
+	 */
+	public static function get_description_sentences(): array {
+		return array(
+			__( 'Selection is a reusable query for any Post Type.', 'acf-views' ),
+			__( 'To display matching posts add one or more Selections to any "Post" Layout shortcode.', 'acf-views' ),
+		);
+	}
+
 	public function add_cpt(): void {
 		$labels      = $this->plugin_cpt->labels();
 		$plural_name = $labels->plural_name();
 
-		$query_summary  = __( 'Selection is a reusable query for any Post Type.', 'acf-views' );
-		$layout_summary = __( 'To display matching posts add one or more Selections to any "Post" Layout shortcode.', 'acf-views' );
+		list( $query_summary, $layout_summary ) = self::get_description_sentences();
+
 		$line_break     = tag( 'br' );
 		$description    = $this->html_renderer->render_html( $query_summary, $line_break, $layout_summary );
 		$description   .= $this->get_storage_label();

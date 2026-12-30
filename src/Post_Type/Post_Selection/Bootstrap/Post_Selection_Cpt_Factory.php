@@ -31,6 +31,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Code\Selection
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Field\Selection_Field_Select_Config;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Field\Selection_Value_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Selection_Git_Box;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Hint\Selection_Hint_Provider;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Creator;
 
 final class Post_Selection_Cpt_Factory extends Factory_Base {
@@ -126,10 +127,12 @@ final class Post_Selection_Cpt_Factory extends Factory_Base {
 
 		$value_provider   = $this->resolve( Selection_Value_Provider::class );
 		$preview_provider = $this->resolve( Selection_Preview_Provider::class );
+		$hint_provider    = $this->resolve( Selection_Hint_Provider::class );
 
 		$own_providers = array(
 			$value_provider,
 			$preview_provider,
+			$hint_provider,
 		);
 
 		return array_merge( $shared_providers, $own_providers );
@@ -154,12 +157,14 @@ final class Post_Selection_Cpt_Factory extends Factory_Base {
 		$preview_provider = $this->resolve( Selection_Preview_Provider::class );
 		$postbox_provider = $this->resolve( Selection_Postbox_Provider::class );
 		$git_box          = $this->resolve( Selection_Git_Box::class );
+		$hint_provider    = $this->resolve( Selection_Hint_Provider::class );
 
 		$own_providers = array(
 			$value_provider,
 			$preview_provider,
 			$postbox_provider,
 			$git_box,
+			$hint_provider,
 		);
 
 		return array_merge( $shared_providers, $own_providers );

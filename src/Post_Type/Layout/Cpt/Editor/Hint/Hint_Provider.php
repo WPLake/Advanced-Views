@@ -16,6 +16,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Layout\Generation\LLM\Template\Template_
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Generation\LLM\Controller_UI_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Generation\LLM\CSS_UI_Context;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Generation\LLM\JavaScript\JS_UI_Context;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Hint\Prompt_Hint_Composer;
 use WP_Post;
 
 final class Hint_Provider implements Page_Context_Provider, State_Context_Provider {
