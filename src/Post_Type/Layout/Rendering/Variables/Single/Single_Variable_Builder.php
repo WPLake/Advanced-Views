@@ -39,7 +39,7 @@ final class Single_Variable_Builder {
 		array $custom_arguments,
 		?ContainerInterface $container
 	): array {
-		$layout_settings = $layout->get_view_data();
+		$layout_settings = $layout->get_settings();
 		$item_source     = $this->resolve_item_source( $layout );
 		$object_id       = $item_source->get_meta_id();
 		$field_values    = array();
@@ -71,7 +71,7 @@ final class Single_Variable_Builder {
 		string $classes,
 		?ContainerInterface $container
 	): array {
-		$layout_settings = $layout->get_view_data();
+		$layout_settings = $layout->get_settings();
 		$item_source     = $this->resolve_item_source( $layout );
 		$field_values    = array();
 

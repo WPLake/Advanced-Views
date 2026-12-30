@@ -36,7 +36,7 @@ final class Field_Variable_Builder {
 	public function get_fields_variables( Layout_Instance $layout, Item_Source $item_source, array &$field_values ): array {
 		$fields_variables = array();
 
-		$items = $layout->get_view_data()->items;
+		$items = $layout->get_settings()->items;
 
 		foreach ( $items as $item ) {
 			$field_meta  = $item->field->get_field_meta();
@@ -75,7 +75,7 @@ final class Field_Variable_Builder {
 	public function get_validation_fields_variables( Layout_Instance $layout, Item_Source $item_source, array &$field_values ): array {
 		$fields_variables = array();
 
-		$items = $layout->get_view_data()->items;
+		$items = $layout->get_settings()->items;
 
 		foreach ( $items as $item ) {
 			$field_meta  = $item->field->get_field_meta();
@@ -130,7 +130,7 @@ final class Field_Variable_Builder {
 	}
 
 	protected function get_field_context( Layout_Instance $layout, Item_Settings $item, Field_Meta $field_meta ): ?Field_Context {
-		$layout_settings = $layout->get_view_data();
+		$layout_settings = $layout->get_settings();
 
 		return $this->field_context_loader->load(
 			$layout_settings,

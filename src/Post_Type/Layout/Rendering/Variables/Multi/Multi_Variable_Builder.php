@@ -39,7 +39,7 @@ final class Multi_Variable_Builder {
 		array $custom_arguments,
 		?ContainerInterface $container
 	): array {
-		$layout_settings = $layout->get_view_data();
+		$layout_settings = $layout->get_settings();
 		$load_item       = function ( $item_id ) use ( $layout ): array {
 			$id = int( $item_id );
 
@@ -77,7 +77,7 @@ final class Multi_Variable_Builder {
 		string $classes,
 		?ContainerInterface $container
 	): array {
-		$layout_settings = $layout->get_view_data();
+		$layout_settings = $layout->get_settings();
 		$load_item       = function ( $item_id ) use ( $layout ): array {
 			$id = int( $item_id );
 
@@ -144,7 +144,7 @@ final class Multi_Variable_Builder {
 	 * @return array<string,mixed>
 	 */
 	protected static function get_items_variables( Layout_Instance $layout, array $item_ids, callable $load_item ): array {
-		$layout_settings = $layout->get_view_data();
+		$layout_settings = $layout->get_settings();
 		$items_key       = $layout_settings->get_items_variable();
 
 		return array(

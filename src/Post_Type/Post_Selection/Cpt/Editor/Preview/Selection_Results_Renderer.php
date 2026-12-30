@@ -29,7 +29,9 @@ final class Selection_Results_Renderer {
 	}
 
 	public function render_results( Post_Selection_Settings $selection_settings ): string {
-		return $this->html_renderer->render_html( ...$this->compose_results( $selection_settings ) );
+		$results = $this->compose_results( $selection_settings );
+
+		return $this->html_renderer->render_html( ...$results );
 	}
 
 	/**
@@ -40,7 +42,9 @@ final class Selection_Results_Renderer {
 		$post_ids        = $selection_query->post_ids;
 		$total_count     = $selection_query->wp_query->found_posts;
 
-		if ( count( $post_ids ) > 0 ) {
+		$is_found = count( $post_ids ) > 0;
+
+		if ( $is_found ) {
 			$list  = self::compose_list( $post_ids );
 			$total = self::compose_total( $total_count );
 
@@ -79,6 +83,7 @@ final class Selection_Results_Renderer {
 			'max-height'   => '300px',
 			'overflow-y'   => 'auto',
 			'padding-left' => '2em',
+			'margin-left'  => '0',
 		);
 		$attributes = array( 'style' => $styles );
 
@@ -88,12 +93,11 @@ final class Selection_Results_Renderer {
 	}
 
 	protected static function compose_item( int $post_id ): Html_Tag {
-		$post_title = get_the_title( $post_id );
-		$is_filled  = strlen( $post_title ) > 0;
-		$title      = $is_filled ? $post_title : (string) $post_id;
+		$title     = self::get_item_title( $post_id );
+		$edit_link = (string) get_edit_post_link( $post_id, 'raw' );
 
 		$attributes = array(
-			'href'   => (string) get_edit_post_link( $post_id, 'raw' ),
+			'href'   => $edit_link,
 			'target' => '_blank',
 		);
 
@@ -102,6 +106,15 @@ final class Selection_Results_Renderer {
 			->content( $title );
 
 		return tag( 'li' )->content( $link );
+	}
+
+	protected static function get_item_title( int $post_id ): string {
+		$post_title = get_the_title( $post_id );
+		$is_filled  = strlen( $post_title ) > 0;
+
+		return $is_filled ?
+			$post_title :
+			(string) $post_id;
 	}
 
 	protected static function compose_total( int $total_count ): Html_Tag {

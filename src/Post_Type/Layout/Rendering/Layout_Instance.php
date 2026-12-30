@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Layout\Rendering;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Rendering\Source\Layout_Source;
 use Org\Wplake\Advanced_Views\Bridge\Controllers\Request_Controller;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
@@ -20,7 +21,7 @@ use WP_REST_Request;
 /**
  * A Layout prepared for a single render or response: it holds the render state and delegates the jobs.
  */
-class Layout_Instance extends Instance {
+final class Layout_Instance extends Instance {
 	private Layout_Settings $layout_settings;
 	private Item_Field_Reader $field_reader;
 	private Single_Variable_Builder $single_variable_builder;
@@ -36,11 +37,13 @@ class Layout_Instance extends Instance {
 		Layout_Settings $layout_settings,
 		Layout_Source $source,
 		Html_Renderer $html_renderer,
+		Logger $logger,
 		string $classes = ''
 	) {
 		parent::__construct(
 			$layout_settings,
 			$html_renderer,
+			$logger,
 			$classes
 		);
 
@@ -56,7 +59,7 @@ class Layout_Instance extends Instance {
 	 * @return array<string,mixed>
 	 */
 	public function get_ajax_response( string $php_code = '' ): array {
-		$php_variables = $this->get_view_data()->php_variables;
+		$php_variables = $this->get_settings()->php_variables;
 
 		return parent::get_ajax_response( $php_variables );
 	}
@@ -65,7 +68,7 @@ class Layout_Instance extends Instance {
 	 * @return array<string,mixed>
 	 */
 	public function get_rest_api_response( WP_REST_Request $wprest_request, string $php_code = '' ): array {
-		$php_variables = $this->get_view_data()->php_variables;
+		$php_variables = $this->get_settings()->php_variables;
 
 		return parent::get_rest_api_response( $wprest_request, $php_variables );
 	}
@@ -98,7 +101,7 @@ class Layout_Instance extends Instance {
 			null;
 	}
 
-	public function get_view_data(): Layout_Settings {
+	public function get_settings(): Layout_Settings {
 		return $this->layout_settings;
 	}
 
@@ -135,18 +138,18 @@ class Layout_Instance extends Instance {
 	 */
 	protected function is_render_empty( array $variables, bool $is_for_validation ): bool {
 		// the validation renders fake data, it must never be skipped.
-		if ( $is_for_validation ) {
-			return false;
+		if ( ! $is_for_validation ) {
+			$item_ids    = $this->get_item_ids();
+			$items_count = count( $item_ids );
+
+			return $this->template_renderer->is_empty_render(
+				$this->layout_settings,
+				$variables,
+				$items_count
+			);
 		}
 
-		$item_ids    = $this->get_item_ids();
-		$items_count = count( $item_ids );
-
-		return $this->template_renderer->is_empty_render(
-			$this->layout_settings,
-			$variables,
-			$items_count
-		);
+		return false;
 	}
 
 	/**
@@ -176,9 +179,7 @@ class Layout_Instance extends Instance {
 	): array {
 		$classes   = $this->get_classes();
 		$container = $this->get_container();
-		$builder   = $this->layout_settings->is_multiple() ?
-			$this->multi_variable_builder :
-			$this->single_variable_builder;
+		$builder   = $this->get_variable_builder();
 
 		if ( $is_for_validation ) {
 			return $builder->build_for_validation(
@@ -197,13 +198,27 @@ class Layout_Instance extends Instance {
 	}
 
 	/**
+	 * @return Multi_Variable_Builder|Single_Variable_Builder
+	 */
+	protected function get_variable_builder() {
+		return $this->layout_settings->is_multiple() ?
+			$this->multi_variable_builder :
+			$this->single_variable_builder;
+	}
+
+	protected function get_controller_label(): string {
+		return 'Layout';
+	}
+
+	/**
 	 * @param mixed $controller
 	 *
 	 * @return array<string,mixed>
 	 */
 	protected function get_ajax_response_args( $controller ): array {
 		if ( $controller instanceof Request_Controller ) {
-			$controller->set_container( $this->get_container() );
+			$container = $this->get_container();
+			$controller->set_container( $container );
 
 			return $controller->get_ajax_response();
 		}
@@ -218,7 +233,8 @@ class Layout_Instance extends Instance {
 	 */
 	protected function get_rest_api_response_args( WP_REST_Request $wprest_request, $controller ): array {
 		if ( $controller instanceof Request_Controller ) {
-			$controller->set_container( $this->get_container() );
+			$container = $this->get_container();
+			$controller->set_container( $container );
 
 			return $controller->get_rest_api_response( $wprest_request );
 		}

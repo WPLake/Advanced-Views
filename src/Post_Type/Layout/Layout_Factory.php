@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Layout;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Rendering\Layout_Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Rendering\Field_Value\Item_Field_Reader;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Rendering\Source\Layout_Source;
@@ -21,10 +22,11 @@ use Org\Wplake\Advanced_Views\Post_Type\Layout\Rendering\Variables\Single\Single
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_REST_Request;
 
-class Layout_Factory extends Instance_Factory {
+final class Layout_Factory extends Instance_Factory {
 	private Layout_Settings_Storage $layouts_settings_storage;
 	protected Field_Provider_Cluster $provider_cluster;
 	protected Html_Renderer $html_renderer;
+	protected Logger $logger;
 	protected Single_Variable_Builder $single_variable_builder;
 	protected Multi_Variable_Builder $multi_variable_builder;
 	protected Template_Renderer $template_renderer;
@@ -35,21 +37,25 @@ class Layout_Factory extends Instance_Factory {
 		Html_Renderer $html_renderer,
 		Single_Variable_Builder $single_variable_builder,
 		Multi_Variable_Builder $multi_variable_builder,
-		Template_Renderer $template_renderer
+		Template_Renderer $template_renderer,
+		Logger $logger
 	) {
 		$this->layouts_settings_storage = $layouts_settings_storage;
 		$this->provider_cluster         = $provider_cluster;
 		$this->html_renderer            = $html_renderer;
+		$this->logger                   = $logger;
 		$this->single_variable_builder   = $single_variable_builder;
 		$this->multi_variable_builder = $multi_variable_builder;
 		$this->template_renderer        = $template_renderer;
 	}
 
 	public function get_template_fields( Cpt_Theme_Settings $theme_settings ): array {
+		$template_engine = $theme_settings->get_template_engine();
+
 		return array(
 			Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_PHP_VARIABLES ) => $theme_settings->get_controller_template_engine(),
-			Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_MARKUP ) => $theme_settings->get_template_engine(),
-			Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_CUSTOM_MARKUP ) => $theme_settings->get_template_engine(),
+			Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_MARKUP ) => $template_engine,
+			Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_CUSTOM_MARKUP ) => $template_engine,
 		);
 	}
 
@@ -112,14 +118,17 @@ class Layout_Factory extends Instance_Factory {
 		string $classes,
 		?array $local_data = null
 	): Layout_Instance {
+		$field_reader = new Item_Field_Reader( $this->provider_cluster, $local_data );
+
 		return new Layout_Instance(
-			new Item_Field_Reader( $this->provider_cluster, $local_data ),
+			$field_reader,
 			$this->single_variable_builder,
 			$this->multi_variable_builder,
 			$this->template_renderer,
 			$settings,
 			$source,
 			$this->html_renderer,
+			$this->logger,
 			$classes
 		);
 	}

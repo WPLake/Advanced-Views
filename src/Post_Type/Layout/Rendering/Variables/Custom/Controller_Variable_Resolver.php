@@ -8,12 +8,23 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Bridge\Controllers\Layout\Layout_Template_Controller;
 
+use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
+use Closure;
+use Throwable;
 use function Org\Wplake\Advanced_Views\Utils\eval_snippet;
+use function Org\Wplake\Advanced_Views\Utils\invoke_with_catch;
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 
 /**
  * Gets the custom variables from the Layout's controller (the PHP code field). Pro extends it for the legacy controllers.
  */
 class Controller_Variable_Resolver {
+	private Logger $logger;
+
+	public function __construct( Logger $logger ) {
+		$this->logger = $logger;
+	}
+
 	/**
 	 * @param array<string,mixed> $default_variables
 	 * @param array<string,mixed> $field_values
@@ -38,7 +49,7 @@ class Controller_Variable_Resolver {
 			$field_values
 		);
 
-		return static::get_custom_controller_variables(
+		$use_controller = fn() => static::get_custom_controller_variables(
 			$template_controller,
 			$short_unique_view_id,
 			$object_id,
@@ -46,6 +57,12 @@ class Controller_Variable_Resolver {
 			$field_values,
 			$custom_arguments,
 			$container
+		);
+
+		return $this->resolve_controller_result(
+			$template_controller,
+			$short_unique_view_id,
+			$use_controller
 		);
 	}
 
@@ -71,7 +88,7 @@ class Controller_Variable_Resolver {
 			$field_values
 		);
 
-		return static::get_custom_controller_validation_variables(
+		$use_controller = fn() => static::get_custom_controller_validation_variables(
 			$template_controller,
 			$short_unique_view_id,
 			$object_id,
@@ -79,6 +96,43 @@ class Controller_Variable_Resolver {
 			$field_values,
 			$container
 		);
+
+		return $this->resolve_controller_result(
+			$template_controller,
+			$short_unique_view_id,
+			$use_controller
+		);
+	}
+
+	/**
+	 * @param mixed $controller the eval_snippet() result.
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected function resolve_controller_result( $controller, string $short_unique_view_id, Closure $use_controller ): array {
+		$result = $controller instanceof Throwable ?
+			$controller :
+			invoke_with_catch( $use_controller );
+
+		if ( ! $result instanceof Throwable ) {
+			return arr( $result );
+		}
+
+		$this->log_controller_error( $short_unique_view_id, $result );
+
+		return array();
+	}
+
+	protected function log_controller_error( string $short_unique_view_id, Throwable $error ): void {
+		$error_message = $error->getMessage();
+		$line          = $error->getLine();
+		$context       = array(
+			'unique_id' => $short_unique_view_id,
+			'error'     => $error_message,
+			'line'      => $line,
+		);
+
+		$this->logger->warning( "Layout controller couldn't be executed", $context );
 	}
 
 	/**
@@ -99,8 +153,7 @@ class Controller_Variable_Resolver {
 				'_viewId'   => $short_unique_view_id,
 				'_objectId' => $object_id,
 				'_fields'   => $field_values,
-			),
-			$error
+			)
 		);
 	}
 

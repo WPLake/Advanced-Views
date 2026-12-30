@@ -90,7 +90,7 @@ final class Layout_Renderer {
 
 		// mark as rendered, only if is not empty
 		if ( is_string( $html ) ) {
-			$layout_settings = $layout->get_view_data();
+			$layout_settings = $layout->get_settings();
 
 			$this->assets_collector->add_asset( $layout_settings );
 			$this->library_asset_collector->activate_libraries( $layout_settings );
