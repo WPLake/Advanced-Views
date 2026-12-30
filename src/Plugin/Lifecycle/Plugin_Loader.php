@@ -30,7 +30,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Layout\Cpt\Tabs\Bootstrap\Layout_Tabs_Bo
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Bootstrap\Selection_Acf_Bootstrap;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Bootstrap\Post_Selection_Bootstrap;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Integration\Bootstrap\Selection_Integrations_Bootstrap;
-use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Tabs\Bootstrap\Selection_Tabs_Bootstrap;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Tabs\Bootstrap\Selection_Tabs_Bootstrap;
 use Org\Wplake\Advanced_Views\Template\Frontend_Library\Bootstrap\Frontend_Library_Bootstrap;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Bootstrap\Template_Engine_Bootstrap;
 

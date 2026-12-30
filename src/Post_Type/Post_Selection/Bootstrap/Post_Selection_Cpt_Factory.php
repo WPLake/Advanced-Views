@@ -8,29 +8,29 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Post_Type\Bootstrap\Cpt_Storage_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Derived\Derived_File_Composer;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Storage\Derived\Selection_Derived_File_Composer;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Edit_Screen\Cpt_Assets_Reducer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Edit_Screen\Cpt_Editor_Enforcer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Post_Selection_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Storage\Post_Selection_Fs_Fields;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Storage\Selection_Fs_Fields;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Selection_Cpt;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Selection_Postbox_Provider;
-use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Selection_Preview_Provider;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Preview\Selection_Preview_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Selection_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Page_Context_Localizer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\State_Route_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Page_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\State_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context_Provider_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Code\Selection_Code_Editor_Config;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Selection_Code_Editor_Config;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Field\Selection_Field_Select_Config;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Field\Selection_Value_Provider;
-use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Selection_Git_Box;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Meta_Box\Selection_Git_Box;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Hint\Selection_Hint_Provider;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Creator;
 
@@ -95,8 +95,8 @@ final class Post_Selection_Cpt_Factory extends Factory_Base {
 		$theme_store           = $this->resolve( Theme_Store::class );
 		$file_store            = $storage_factory->field_file_store( $selections_cpt, $theme_store );
 		$item_index            = $storage_factory->item_index( $file_store, $selections_cpt );
-		$fs_fields             = $this->resolve( Post_Selection_Fs_Fields::class );
-		$derived_file_composer = $this->resolve( Derived_File_Composer::class );
+		$fs_fields             = $this->resolve( Selection_Fs_Fields::class );
+		$derived_file_composer = $this->resolve( Selection_Derived_File_Composer::class );
 
 		return new Selection_Settings_Storage(
 			$logger,

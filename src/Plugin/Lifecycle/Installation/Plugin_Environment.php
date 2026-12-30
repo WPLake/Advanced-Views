@@ -17,7 +17,7 @@ use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Options_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Tabs\Post_Selection_Pre_Built_Tab;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Tabs\Selection_Pre_Built_Tab;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Templates_Environment;
 
 final class Plugin_Environment implements Actor {
@@ -31,7 +31,7 @@ final class Plugin_Environment implements Actor {
 	private Usage_Report $usage_report;
 	private Settings_Storage $settings;
 	private Plugin_Meta $plugin_meta;
-	private Post_Selection_Pre_Built_Tab $selections_pre_built_tab;
+	private Selection_Pre_Built_Tab $selections_pre_built_tab;
 	private Cpt_Backup $cpt_backup;
 	private Theme_Store $theme_store;
 	/**
@@ -48,7 +48,7 @@ final class Plugin_Environment implements Actor {
 		Usage_Report $usage_report,
 		Settings_Storage $settings,
 		Plugin_Meta $plugin_meta,
-		Post_Selection_Pre_Built_Tab $selections_pre_built_tab,
+		Selection_Pre_Built_Tab $selections_pre_built_tab,
 		Cpt_Backup $cpt_backup,
 		Theme_Store $theme_store,
 		array $storages

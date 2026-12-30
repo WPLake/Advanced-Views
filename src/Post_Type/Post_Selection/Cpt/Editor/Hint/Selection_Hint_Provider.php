@@ -19,12 +19,12 @@ final class Selection_Hint_Provider implements Page_Context_Provider, State_Cont
 	const CONTROLLER_CONTEXT = 'controller';
 
 	protected Selection_Settings_Storage $selection_settings_storage;
-	protected Controller_UI_Context $controller_context_provider;
+	protected Controller_Context_Composer $controller_context_provider;
 	protected Html_Renderer $html_renderer;
 
 	public function __construct(
 		Selection_Settings_Storage $selection_settings_storage,
-		Controller_UI_Context $controller_context_provider,
+		Controller_Context_Composer $controller_context_provider,
 		Html_Renderer $html_renderer
 	) {
 		$this->selection_settings_storage  = $selection_settings_storage;

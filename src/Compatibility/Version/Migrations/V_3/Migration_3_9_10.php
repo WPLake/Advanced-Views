@@ -40,53 +40,10 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		$this->settings_storage = $settings_storage;
 		$this->theme_store      = $layouts_settings_storage->get_theme_store();
 
-		$old_derived_file_names = array(
-			'links.md',
-			'multilingual.php',
-			'context.json',
-		);
-
-		/**
-		 * New items are stricter, so the existing ones keep their templates and legacy Item args explicitly.
-		 * The theme storage items are re-saved, as script.js is its file again
-		 * and the derived files move into their sub folder.
-		 */
-		$this->migrations = array(
-			new Migration_Field_Values(
-				$logger,
-				$post_selections_settings_storage,
-				fn ( Cpt_Settings $cpt_settings ) => self::enable_template( $cpt_settings )
-			),
-			new Migration_Field_Values(
-				$logger,
-				$layouts_settings_storage,
-				fn ( Cpt_Settings $cpt_settings ) => self::set_custom_item_type( $cpt_settings )
-			),
-			new Migration_Item_Values(
-				$logger,
-				$layouts_settings_storage,
-				fn ( Item_Settings $item ) => self::move_item_to_post_group( $item )
-			),
-			new Migration_Field_Values(
-				$logger,
-				$post_selections_settings_storage,
-				fn () => $this->is_theme_storage_writable()
-			),
-			new Migration_Field_Values(
-				$logger,
-				$layouts_settings_storage,
-				fn () => $this->is_theme_storage_writable()
-			),
-			new Migration_Derived_File_Removal(
-				$logger,
-				$post_selections_settings_storage,
-				$old_derived_file_names
-			),
-			new Migration_Derived_File_Removal(
-				$logger,
-				$layouts_settings_storage,
-				$old_derived_file_names
-			),
+		$this->migrations = $this->create_migrations(
+			$logger,
+			$post_selections_settings_storage,
+			$layouts_settings_storage
 		);
 	}
 
@@ -157,6 +114,65 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		$is_writable  = $is_available && $is_active;
 
 		return $is_writable;
+	}
+
+	/**
+	 * @return Version_Migration_Base[]
+	 */
+	protected function create_migrations(
+		Logger $logger,
+		Selection_Settings_Storage $post_selections_settings_storage,
+		Layout_Settings_Storage $layouts_settings_storage
+	): array {
+		$old_derived_file_names = array(
+			'links.md',
+			'multilingual.php',
+			'context.json',
+			'query-preview.php',
+		);
+
+		/**
+		 * New items are stricter, so the existing ones keep their templates and legacy Item args explicitly.
+		 * The theme storage items are re-saved, as script.js is its file again
+		 * and the derived files move into their sub folder.
+		 */
+		return array(
+			new Migration_Field_Values(
+				$logger,
+				$post_selections_settings_storage,
+				fn ( Cpt_Settings $cpt_settings ) => self::enable_template( $cpt_settings )
+			),
+			new Migration_Field_Values(
+				$logger,
+				$layouts_settings_storage,
+				fn ( Cpt_Settings $cpt_settings ) => self::set_custom_item_type( $cpt_settings )
+			),
+			new Migration_Item_Values(
+				$logger,
+				$layouts_settings_storage,
+				fn ( Item_Settings $item ) => self::move_item_to_post_group( $item )
+			),
+			new Migration_Field_Values(
+				$logger,
+				$post_selections_settings_storage,
+				fn () => $this->is_theme_storage_writable()
+			),
+			new Migration_Field_Values(
+				$logger,
+				$layouts_settings_storage,
+				fn () => $this->is_theme_storage_writable()
+			),
+			new Migration_Derived_File_Removal(
+				$logger,
+				$post_selections_settings_storage,
+				$old_derived_file_names
+			),
+			new Migration_Derived_File_Removal(
+				$logger,
+				$layouts_settings_storage,
+				$old_derived_file_names
+			),
+		);
 	}
 
 	protected function save_installation_settings(): void {

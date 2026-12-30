@@ -261,66 +261,26 @@ class Post_Selection_Settings extends Templated_Selection_Settings implements Qu
 	 */
 	public string $preview_results;
 	/**
-	 * @a-type textarea
+	 * @a-type message
 	 * @label WP_Query Preview
 	 * @instructions The resulting WP_Query arguments (read-only). Update the Post Selection to refresh.
+	 * @message Click Save to preview the query.
 	 * @conditional_logic [[{"field": "local_acf_views_acf-card-data__items-source","operator": "!=","value": "context_posts"}]]
 	 * @a-order 184
 	 */
 	public string $query_preview;
-
-	// @phpcs:ignore
-	protected static function getFieldInfo( string $fieldName ): ?FieldInfoInterface {
-		// @phpcs:ignore
-		$field_info = parent::getFieldInfo( $fieldName );
-
-		if ( is_null( $field_info ) ) {
-			return null;
-		}
-
-		switch ( $field_info->getName() ) {
-			case self::FIELD_MARKUP:
-				// the joined editor switcher tabs are the labels
-				$field_info->setArgument( 'label', '' );
-				break;
-			case self::FIELD_EXTRA_QUERY_ARGUMENTS:
-				$field_info->setArgument(
-					'default_value',
-					'<?php
-
-declare(strict_types=1);
-defined( "ABSPATH" ) || exit;
-
-use Org\Wplake\Advanced_Views\Bridge\Controllers\Selection\Selection_Controller_Base;
-
-return new class extends Selection_Controller_Base {
-    public function get_query_arguments(): array
-    {
-        // https://developer.wordpress.org/reference/classes/wp_query/#parameters
-        return [
-            // "author" => get_current_user_id(),
-        ];
-    }
-};
-'
-				);
-				break;
-		}
-
-		return $field_info;
-	}
 
 	/**
 	 * @return array<string|int,mixed>
 	 * @throws Exception
 	 */
 	public static function getGroupInfo(): array {
-		return array_merge(
-			parent::getGroupInfo(),
-			array(
-				'title' => __( 'Card settings', 'acf-views' ),
-			)
+		$group_info = parent::getGroupInfo();
+		$own_info   = array(
+			'title' => __( 'Card settings', 'acf-views' ),
 		);
+
+		return array_merge( $group_info, $own_info );
 	}
 
 	/**
@@ -388,13 +348,62 @@ return new class extends Selection_Controller_Base {
 	}
 
 	public function get_tag_name( string $prefix = '' ): string {
-		return parent::get_tag_name( Hard_Post_Selection_Cpt::markup_name() );
+		$markup_name = Hard_Post_Selection_Cpt::markup_name();
+
+		return parent::get_tag_name( $markup_name );
 	}
 
 	/**
 	 * The Layout shortcode argument that uses the Selection as the source (a literal, as Layout is not an allowed dependency).
 	 */
 	public function get_layout_argument(): string {
-		return sprintf( 'post-selections="%s"', $this->get_unique_id( true ) );
+		$unique_id = $this->get_unique_id( true );
+
+		return sprintf( 'post-selections="%s"', $unique_id );
+	}
+
+	// @phpcs:ignore
+	protected static function getFieldInfo( string $fieldName ): ?FieldInfoInterface {
+		// @phpcs:ignore
+		$field_info = parent::getFieldInfo( $fieldName );
+
+		if ( $field_info instanceof FieldInfoInterface ) {
+			self::customize_field_info( $field_info );
+		}
+
+		return $field_info;
+	}
+
+	protected static function customize_field_info( FieldInfoInterface $field_info ): void {
+		switch ( $field_info->getName() ) {
+			case self::FIELD_MARKUP:
+				// the joined editor switcher tabs are the labels
+				$field_info->setArgument( 'label', '' );
+				break;
+			case self::FIELD_EXTRA_QUERY_ARGUMENTS:
+				$field_info->setArgument(
+					'default_value',
+					'<?php
+
+declare(strict_types=1);
+defined( "ABSPATH" ) || exit;
+
+use Org\Wplake\Advanced_Views\Bridge\Controllers\Selection\Selection_Controller_Base;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Meta\Meta_Filter_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Tax\Tax_Filter_Settings;
+
+return new class extends Selection_Controller_Base {
+    public function get_query_arguments(): array
+    {
+        // https://developer.wordpress.org/reference/classes/wp_query/#parameters
+        return [
+            // "author" => get_current_user_id(),
+        ];
+    }
+};
+'
+				);
+				break;
+		}
 	}
 }

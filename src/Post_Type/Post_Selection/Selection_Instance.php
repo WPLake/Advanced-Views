@@ -21,6 +21,8 @@ use function Org\Wplake\Advanced_Views\Utils\eval_snippet;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Query\Post_Query;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Template\Selection_Markup;
 
 class Selection_Instance extends Instance {
 	private Post_Selection_Settings $settings;

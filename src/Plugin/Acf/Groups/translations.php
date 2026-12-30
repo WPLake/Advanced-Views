@@ -330,84 +330,6 @@ __("Sub Field", "acf-views");
 
 __("Field inside the selected repeater or group. <a target='_blank' href='https://www.advancedcustomfields.com/resources/repeater/'>Learn more about Repeater Fields</a>", "acf-views");
 
-// Meta_Field_Settings.php : labels
-
-__("Field", "acf-views");
-__("Field Group", "acf-views");
-__("Field", "acf-views");
-__("Condition", "acf-views");
-__("Value", "acf-views");
-__("Value Source", "acf-views");
-__("Value", "acf-views");
-__("Dynamic Source", "acf-views");
-__("Source Field Group", "acf-views");
-__("Source Field", "acf-views");
-__("Date Modifier", "acf-views");
-__("URL Parameter Name", "acf-views");
-__("Shortcode Argument Name", "acf-views");
-
-// Meta_Field_Settings.php : descriptions
-
-__("The field whose value is compared.", "acf-views");
-__("Static: a fixed value. <br> Dynamic: resolved when the page is shown.", "acf-views");
-__("Can be empty, to compare with an empty string.", "acf-views");
-__("The group of the context post's field to use.", "acf-views");
-__("The field of the context post whose value is used.", "acf-views");
-__("Optionally enter a <a target='_blank' href='https://www.php.net/manual/en/function.strtotime.php'>relative date modifier</a> (e.g. <strong>+1 day</strong>, <strong>-1 week</strong>) to offset the current date/time. Leave empty to use the current date/time as-is.", "acf-views");
-__("Name of the URL parameter (from &#36;_GET) whose value is used.", "acf-views");
-__("Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> whose value is used.", "acf-views");
-
-// Meta_Field_Settings.php : choices
-
-__("Equal to (=)", "acf-views");
-__("Not equal to (!=)", "acf-views");
-__("Greater than (>)", "acf-views");
-__("At least (>=)", "acf-views");
-__("Less than (<)", "acf-views");
-__("At most (<=)", "acf-views");
-__("Contains", "acf-views");
-__("Does not contain", "acf-views");
-__("Exists", "acf-views");
-__("Does not exist", "acf-views");
-
-// Meta_Filter_Settings.php : labels
-
-__("Meta Filters", "acf-views");
-__("Filter Policy", "acf-views");
-
-// Meta_Filter_Settings.php : descriptions
-
-__("Filters define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
-__("All: a post must satisfy every filter. Any: at least one filter is enough.", "acf-views");
-
-// Meta_Filter_Settings.php : buttons
-
-__("Add Meta Filter", "acf-views");
-
-// Meta_Filter_Settings.php : choices
-
-__("Match All Filters", "acf-views");
-__("Match Any Filter", "acf-views");
-
-// Meta_Rule_Settings.php : labels
-
-__("Filter Conditions", "acf-views");
-__("Condition Policy", "acf-views");
-
-// Meta_Rule_Settings.php : descriptions
-
-__("Field conditions of this filter.", "acf-views");
-__("All: a post must meet every condition above. Any: at least one is enough. <br> Filters themselves are combined by the outer 'Filter Policy' option.", "acf-views");
-
-// Meta_Rule_Settings.php : buttons
-
-__("Add Filter Condition", "acf-views");
-
-// Meta_Rule_Settings.php : choices
-
-__("Match All Conditions", "acf-views");
-__("Match Any Condition", "acf-views");
-
 // Post_Selection_Layout_Settings.php : labels
 
 __("Screen Size", "acf-views");
@@ -502,72 +424,6 @@ __("Order of selected posts", "acf-views");
 __("Ascending", "acf-views");
 __("Descending", "acf-views");
 
-// Tax_Field_Settings.php : labels
-
-__("Taxonomy", "acf-views");
-__("Taxonomy", "acf-views");
-__("Condition", "acf-views");
-__("Term", "acf-views");
-__("Term Source", "acf-views");
-__("Term", "acf-views");
-__("Dynamic Source", "acf-views");
-__("Source Field Group", "acf-views");
-__("Source Field", "acf-views");
-__("Shortcode Argument Name", "acf-views");
-
-// Tax_Field_Settings.php : descriptions
-
-__("The posts must have, or must not have, the term.", "acf-views");
-__("Static: a fixed term. <br> Dynamic: resolved when the page is shown.", "acf-views");
-__("The group of the field that holds the term ID.", "acf-views");
-__("A field of the context post that stores term IDs (e.g. an ACF Taxonomy field).", "acf-views");
-__("Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> that passes the term ID.", "acf-views");
-
-// Tax_Field_Settings.php : choices
-
-__("Has any term", "acf-views");
-__("Has no terms", "acf-views");
-__("Has a specific term", "acf-views");
-__("Doesn't have a specific term", "acf-views");
-
-// Tax_Filter_Settings.php : labels
-
-__("Taxonomy Filters", "acf-views");
-__("Filter Policy", "acf-views");
-
-// Tax_Filter_Settings.php : descriptions
-
-__("Filters define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
-__("All: a post must satisfy every filter. Any: at least one filter is enough.", "acf-views");
-
-// Tax_Filter_Settings.php : buttons
-
-__("Add Taxonomy Filter", "acf-views");
-
-// Tax_Filter_Settings.php : choices
-
-__("Match All Filters", "acf-views");
-__("Match Any Filter", "acf-views");
-
-// Tax_Rule_Settings.php : labels
-
-__("Filter Conditions", "acf-views");
-__("Condition Policy", "acf-views");
-
-// Tax_Rule_Settings.php : descriptions
-
-__("Taxonomy conditions of this filter.", "acf-views");
-__("All: a post must meet every condition above. Any: at least one is enough. <br> Filters themselves are combined by the outer 'Filter Policy' option.", "acf-views");
-
-// Tax_Rule_Settings.php : buttons
-
-__("Add Filter Condition", "acf-views");
-
-// Tax_Rule_Settings.php : choices
-
-__("Match All Conditions", "acf-views");
-__("Match Any Condition", "acf-views");
-
 // Templated_Selection_Settings.php : labels
 
 __("Binding", "acf-views");
@@ -635,3 +491,147 @@ __("JS Shadow DOM (CSS isolated", "acf-views");
 __("None", "acf-views");
 __("BEM style", "acf-views");
 __("None", "acf-views");
+
+// Meta_Field_Settings.php : labels
+
+__("Field", "acf-views");
+__("Field Group", "acf-views");
+__("Field", "acf-views");
+__("Condition", "acf-views");
+__("Value", "acf-views");
+__("Value Source", "acf-views");
+__("Value", "acf-views");
+__("Dynamic Source", "acf-views");
+__("Source Field Group", "acf-views");
+__("Source Field", "acf-views");
+__("Date Modifier", "acf-views");
+__("URL Parameter Name", "acf-views");
+__("Shortcode Argument Name", "acf-views");
+
+// Meta_Field_Settings.php : descriptions
+
+__("The field whose value is compared.", "acf-views");
+__("Static: a fixed value. <br> Dynamic: resolved when the page is shown.", "acf-views");
+__("Can be empty, to compare with an empty string.", "acf-views");
+__("The group of the context post's field to use.", "acf-views");
+__("The field of the context post whose value is used.", "acf-views");
+__("Optionally enter a <a target='_blank' href='https://www.php.net/manual/en/function.strtotime.php'>relative date modifier</a> (e.g. <strong>+1 day</strong>, <strong>-1 week</strong>) to offset the current date/time. Leave empty to use the current date/time as-is.", "acf-views");
+__("Name of the URL parameter (from &#36;_GET) whose value is used.", "acf-views");
+__("Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> whose value is used.", "acf-views");
+
+// Meta_Field_Settings.php : choices
+
+__("Equal to (=)", "acf-views");
+__("Not equal to (!=)", "acf-views");
+__("Greater than (>)", "acf-views");
+__("At least (>=)", "acf-views");
+__("Less than (<)", "acf-views");
+__("At most (<=)", "acf-views");
+__("Contains", "acf-views");
+__("Does not contain", "acf-views");
+__("Exists", "acf-views");
+__("Does not exist", "acf-views");
+
+// Meta_Filter_Settings.php : labels
+
+__("Meta Filters", "acf-views");
+__("Filter Policy", "acf-views");
+
+// Meta_Filter_Settings.php : descriptions
+
+__("Filters define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/meta-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
+__("All: a post must satisfy every filter. Any: at least one filter is enough.", "acf-views");
+
+// Meta_Filter_Settings.php : buttons
+
+__("Add Meta Filter", "acf-views");
+
+// Meta_Filter_Settings.php : choices
+
+__("Match All Filters", "acf-views");
+__("Match Any Filter", "acf-views");
+
+// Meta_Rule_Settings.php : labels
+
+__("Filter Conditions", "acf-views");
+__("Condition Policy", "acf-views");
+
+// Meta_Rule_Settings.php : descriptions
+
+__("Field conditions of this filter.", "acf-views");
+__("All: a post must meet every condition above. Any: at least one is enough. <br> Filters themselves are combined by the outer 'Filter Policy' option.", "acf-views");
+
+// Meta_Rule_Settings.php : buttons
+
+__("Add Filter Condition", "acf-views");
+
+// Meta_Rule_Settings.php : choices
+
+__("Match All Conditions", "acf-views");
+__("Match Any Condition", "acf-views");
+
+// Tax_Field_Settings.php : labels
+
+__("Taxonomy", "acf-views");
+__("Taxonomy", "acf-views");
+__("Condition", "acf-views");
+__("Term", "acf-views");
+__("Term Source", "acf-views");
+__("Term", "acf-views");
+__("Dynamic Source", "acf-views");
+__("Source Field Group", "acf-views");
+__("Source Field", "acf-views");
+__("Shortcode Argument Name", "acf-views");
+
+// Tax_Field_Settings.php : descriptions
+
+__("The posts must have, or must not have, the term.", "acf-views");
+__("Static: a fixed term. <br> Dynamic: resolved when the page is shown.", "acf-views");
+__("The group of the field that holds the term ID.", "acf-views");
+__("A field of the context post that stores term IDs (e.g. an ACF Taxonomy field).", "acf-views");
+__("Name of the <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/embedding-shortcode'>shortcode argument</a> that passes the term ID.", "acf-views");
+
+// Tax_Field_Settings.php : choices
+
+__("Has any term", "acf-views");
+__("Has no terms", "acf-views");
+__("Has a specific term", "acf-views");
+__("Doesn't have a specific term", "acf-views");
+
+// Tax_Filter_Settings.php : labels
+
+__("Taxonomy Filters", "acf-views");
+__("Filter Policy", "acf-views");
+
+// Tax_Filter_Settings.php : descriptions
+
+__("Filters define which posts match. <a target='_blank' href='https://wplake.gitbook.io/advanced-views/post-selections/filters/taxonomy-filters'>Read more</a> <br> To see the resulting query, update the Post Selection and check 'Query arguments' in the 'Preview' tab.", "acf-views");
+__("All: a post must satisfy every filter. Any: at least one filter is enough.", "acf-views");
+
+// Tax_Filter_Settings.php : buttons
+
+__("Add Taxonomy Filter", "acf-views");
+
+// Tax_Filter_Settings.php : choices
+
+__("Match All Filters", "acf-views");
+__("Match Any Filter", "acf-views");
+
+// Tax_Rule_Settings.php : labels
+
+__("Filter Conditions", "acf-views");
+__("Condition Policy", "acf-views");
+
+// Tax_Rule_Settings.php : descriptions
+
+__("Taxonomy conditions of this filter.", "acf-views");
+__("All: a post must meet every condition above. Any: at least one is enough. <br> Filters themselves are combined by the outer 'Filter Policy' option.", "acf-views");
+
+// Tax_Rule_Settings.php : buttons
+
+__("Add Filter Condition", "acf-views");
+
+// Tax_Rule_Settings.php : choices
+
+__("Match All Conditions", "acf-views");
+__("Match Any Condition", "acf-views");

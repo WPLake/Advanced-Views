@@ -7,9 +7,9 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Cpt\Editor\Field;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Field\Field_Select_Config;
-use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Meta_Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Meta\Meta_Field_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Post_Selection_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Tax_Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Tax\Tax_Field_Settings;
 
 final class Selection_Field_Select_Config implements Field_Select_Config {
 	public function get_select_fields(): array {

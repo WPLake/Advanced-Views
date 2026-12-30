@@ -25,7 +25,7 @@ final class Selection_Settings_Storage extends Cpt_Settings_Storage {
 	public function __construct(
 		Logger $logger,
 		Field_File_Store $file_store,
-		Post_Selection_Fs_Fields $post_selection_fs_fields,
+		Selection_Fs_Fields $post_selection_fs_fields,
 		Item_Index $item_index,
 		Derived_File_Composer $derived_file_composer,
 		Post_Selection_Settings $post_selection_settings

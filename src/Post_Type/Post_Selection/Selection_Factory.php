@@ -13,6 +13,8 @@ use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Storage\Selection_Setting
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Rendering\Template_Renderer_Storage;
 use WP_REST_Request;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Query\Post_Query;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Template\Selection_Markup;
 
 class Selection_Factory extends Instance_Factory {
 	protected Post_Query $query_builder;
