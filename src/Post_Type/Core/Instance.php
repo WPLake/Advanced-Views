@@ -4,9 +4,9 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Post_Type\Core;
 
+use Org\Wplake\Advanced_Views\Bridge\Controllers\Container_Resolver;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Parents\Cpt_Settings;
-use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Rendering\Template_Renderer_Base;
@@ -168,22 +168,7 @@ abstract class Instance {
 	 * @return \Psr\Container\ContainerInterface|null
 	 */
 	protected function get_container() {
-		$container = Plugin::apply_filters(
-			array(
-				'advanced_views/container',
-				'acf_views/container',
-			),
-			null
-		);
-
-		$is_container = is_object( $container ) &&
-						is_a( $container, '\Psr\Container\ContainerInterface' );
-
-		if ( $is_container ) {
-			return $container;
-		}
-
-		return null;
+		return Container_Resolver::resolve_container();
 	}
 
 	protected function print_template_engine_is_not_loaded_message(): void {

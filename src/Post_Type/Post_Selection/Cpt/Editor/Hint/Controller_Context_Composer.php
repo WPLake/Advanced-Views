@@ -63,6 +63,8 @@ final class Controller_Context_Composer {
 		return array(
 			__( 'The PHP Controller is a snippet that returns an instance of a class extending Selection_Controller_Base, with the following methods:', 'acf-views' ),
 			__( 'get_query_arguments() returns extra WP_Query arguments, which are merged over the ones made from the filters, so a matching key replaces the filter one.', 'acf-views' ),
+			__( 'filter_results( array $post_ids ) returns the post IDs to use as the results. It is always called, even when nothing is found, so it can filter the found posts or add fallback ones. It does not affect the pagination.', 'acf-views' ),
+			__( 'get_container() returns the DI container defined by the theme, or null. It is available in every method.', 'acf-views' ),
 			__( 'get_default_query_arguments() returns the WP_Query arguments the plugin has already made from the filters.', 'acf-views' ),
 			__( 'get_page_number() returns the requested page number of the pagination.', 'acf-views' ),
 			__( "get_custom_arguments() returns the values passed through the shortcode's custom-arguments attribute. It is empty during saving.", 'acf-views' ),

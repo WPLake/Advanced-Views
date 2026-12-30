@@ -39,7 +39,7 @@ final class Selection_Results_Renderer {
 	 */
 	protected function compose_results( Post_Selection_Settings $selection_settings ): array {
 		$selection_query = $this->query_posts( $selection_settings );
-		$post_ids        = $selection_query->post_ids;
+		$post_ids        = $this->query_builder->filter_post_ids( $selection_settings, $selection_query->post_ids );
 		$total_count     = $selection_query->wp_query->found_posts;
 
 		$is_found = count( $post_ids ) > 0;

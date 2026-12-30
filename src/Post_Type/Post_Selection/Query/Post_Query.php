@@ -27,7 +27,7 @@ class Post_Query {
 	 */
 	public function query_posts( Post_Selection_Settings $selection, Query_Context $context ): array {
 		if ( Post_Selection_Settings::ITEMS_SOURCE_CONTEXT_POSTS === $selection->items_source ) {
-			return $this->fetch_global_posts();
+			return $this->fetch_global_posts( $selection, $context );
 		}
 
 		return $this->fetch_posts( $selection, $context );
@@ -84,16 +84,18 @@ class Post_Query {
 	): array {
 		$pages_count = $selection_query->calc_pages_count( $selection->limit );
 
+		$post_ids = $this->query_builder->filter_post_ids( $selection, $selection_query->post_ids );
+
 		return array(
 			'pagesAmount' => $pages_count,
-			'postIds'     => $selection_query->post_ids,
+			'postIds'     => $post_ids,
 		);
 	}
 
 	/**
 	 * @return array<string,mixed>
 	 */
-	protected function fetch_global_posts(): array {
+	protected function fetch_global_posts( Post_Selection_Settings $selection, Query_Context $context ): array {
 		global $wp_query;
 
 		$post_ids       = array();
@@ -110,6 +112,9 @@ class Post_Query {
 		$pages_amount = $total_posts > 0 && $posts_per_page > 0 ?
 			(int) ceil( $total_posts / $posts_per_page ) :
 			0;
+
+		$this->query_builder->set_query_context( $context );
+		$post_ids = $this->query_builder->filter_post_ids( $selection, $post_ids );
 
 		return array(
 			'pagesAmount' => $pages_amount,

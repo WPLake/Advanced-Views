@@ -46,6 +46,15 @@ abstract class Selection_Controller_Base extends Controller_Base implements Quer
 	}
 
 	/**
+	 * @param int[] $post_ids
+	 *
+	 * @return int[]
+	 */
+	public function filter_results( array $post_ids ): array {
+		return $post_ids;
+	}
+
+	/**
 	 * @return array<string,mixed>
 	 */
 	protected function get_default_query_arguments(): array {

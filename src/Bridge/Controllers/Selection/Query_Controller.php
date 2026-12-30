@@ -15,6 +15,13 @@ interface Query_Controller extends Controller {
 	public function get_query_arguments(): array;
 
 	/**
+	 * @param int[] $post_ids
+	 *
+	 * @return int[]
+	 */
+	public function filter_results( array $post_ids ): array;
+
+	/**
 	 * @param array<string,mixed> $default_query_arguments
 	 */
 	public function set_default_query_arguments( array $default_query_arguments ): void;

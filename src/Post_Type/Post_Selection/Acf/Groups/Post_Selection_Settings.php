@@ -8,8 +8,8 @@ defined( 'ABSPATH' ) || exit;
 
 use Exception;
 use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Post_Selection_Cpt;
-use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Core\Settings\Query_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Field\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Core\Settings\Query_Settings;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Interfaces\FieldInfoInterface;
 
 class Post_Selection_Settings extends Templated_Selection_Settings implements Query_Settings {
@@ -393,6 +393,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Meta\Meta_Filt
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Tax\Tax_Filter_Settings;
 
 return new class extends Selection_Controller_Base {
+
     public function get_query_arguments(): array
     {
         // https://developer.wordpress.org/reference/classes/wp_query/#parameters
@@ -400,6 +401,13 @@ return new class extends Selection_Controller_Base {
             // "author" => get_current_user_id(),
         ];
     }
+
+    public function filter_results(array $post_ids): array
+    {
+        // return $post_ids ?: [ 1 ]; // fallback posts
+        return $post_ids;
+    }
+
 };
 '
 				);

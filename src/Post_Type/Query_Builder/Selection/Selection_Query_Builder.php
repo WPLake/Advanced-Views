@@ -57,6 +57,17 @@ class Selection_Query_Builder implements Post_Query_Builder, Query_Context_Conta
 		);
 	}
 
+	/**
+	 * Pro passes the found posts through the Selection's controller.
+	 *
+	 * @param int[] $post_ids
+	 *
+	 * @return int[]
+	 */
+	public function filter_post_ids( Query_Settings $selection_settings, array $post_ids ): array {
+		return $post_ids;
+	}
+
 	public function set_query_context( Query_Context $context ): void {
 		$this->set_context( $context );
 

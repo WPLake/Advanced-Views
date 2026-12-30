@@ -6,13 +6,13 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups;
 
 defined( 'ABSPATH' ) || exit;
 
-use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Field\Field_Settings;
 use Exception;
+use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Item_Type;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Mount_Point_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Parents\Cpt_Settings;
-use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Item_Type;
-use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
+use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Layout_Cpt;
+use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Field\Field_Settings;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Interfaces\FieldInfoInterface;
 
 class Layout_Settings extends Cpt_Settings {
@@ -738,15 +738,14 @@ defined( "ABSPATH" ) || exit;
 use Org\Wplake\Advanced_Views\Bridge\Controllers\Layout\Layout_Controller_Base;
 
 return new class extends Layout_Controller_Base {
-    /**
-     * @return array<string,mixed>
-     */
+
     public function get_variables(): array
     {
         return [
             // "custom_variable" => get_post_meta($this->get_object_id(), "your_field", true),
         ];
     }
+
 };
 '
 				);
