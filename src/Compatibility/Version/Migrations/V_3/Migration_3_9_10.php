@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_Base;
+use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Derived_File_Removal;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Field_Values;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Item_Values;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Choice\Item_Type;
@@ -41,9 +42,16 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 			->get_file_system()
 			->get_theme_store();
 
+		$old_derived_file_names = array(
+			'links.md',
+			'multilingual.php',
+			'context.json',
+		);
+
 		/**
 		 * New items are stricter, so the existing ones keep their templates and legacy Item args explicitly.
-		 * The theme storage items are re-saved, as script.js is its file again.
+		 * The theme storage items are re-saved, as script.js is its file again
+		 * and the derived files move into their sub folder.
 		 */
 		$this->migrations = array(
 			new Migration_Field_Values(
@@ -71,6 +79,8 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 				$layouts_settings_storage,
 				fn () => $this->is_theme_storage_writable()
 			),
+			new Migration_Derived_File_Removal( $logger, $post_selections_settings_storage, $old_derived_file_names ),
+			new Migration_Derived_File_Removal( $logger, $layouts_settings_storage, $old_derived_file_names ),
 		);
 	}
 
@@ -112,8 +122,9 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 
 	public static function move_item_to_post_group( Item_Settings $item ): bool {
 		$moves        = self::get_post_group_moves();
-		$taxonomy     = self::get_old_taxonomy_name( $item->field->key );
 		$new_field_id = $moves[ $item->field->key ] ?? null;
+
+		$taxonomy = self::get_old_taxonomy_name( $item->field->key );
 
 		if ( is_string( $taxonomy ) ) {
 			$item->field->taxonomy = $taxonomy;

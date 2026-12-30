@@ -13,7 +13,7 @@ use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 defined( 'ABSPATH' ) || exit;
 
-class File_System extends Loggable_Actor {
+final class File_System extends Loggable_Actor {
 	/**
 	 * For cache purposes.
 	 *
@@ -379,7 +379,6 @@ class File_System extends Loggable_Actor {
 	 * @return string[]
 	 */
 	protected function write_files_to_folder( string $item_folder_path, array $field_files ): array {
-		$wp_filesystem        = $this->get_wp_filesystem();
 		$successfully_written = array();
 
 		foreach ( $field_files as $field_file => $field_value ) {
@@ -388,7 +387,7 @@ class File_System extends Loggable_Actor {
 				$field_file,
 			);
 			$file_path  = join( '/', $parts );
-			$is_written = false !== $wp_filesystem->put_contents( $file_path, $field_value );
+			$is_written = $this->write_file( $file_path, $field_value );
 
 			if ( $is_written ) {
 				$successfully_written[] = (string) $field_file;
@@ -396,6 +395,21 @@ class File_System extends Loggable_Actor {
 		}
 
 		return $successfully_written;
+	}
+
+	protected function write_file( string $file_path, string $content ): bool {
+		// the file name may include a sub folder.
+		$folder_path     = dirname( $file_path );
+		$is_folder_ready = $this->create_folder_if_missing( $folder_path );
+
+		if ( $is_folder_ready ) {
+			$is_written = $this->get_wp_filesystem()
+				->put_contents( $file_path, $content );
+
+			return false !== $is_written;
+		}
+
+		return false;
 	}
 
 	protected function move_item_folder( string $short_unique_id, string $item_folder, string $new_title ): void {

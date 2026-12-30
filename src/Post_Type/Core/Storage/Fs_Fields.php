@@ -15,8 +15,10 @@ abstract class Fs_Fields {
 	const STYLE_CSS        = 'style.css';
 	const STYLE_SCSS       = 'style.scss';
 	const SCRIPT_JS        = 'script.js';
-	const MULTILINGUAL_PHP = 'multilingual.php';
-	const LINKS_MD         = 'links.md';
+	// for the derived files, which are never loaded back.
+	const GENERATED_FOLDER = 'generated';
+	const MULTILINGUAL_PHP = self::GENERATED_FOLDER . '/multilingual.php';
+	const LINKS_MD         = self::GENERATED_FOLDER . '/links.md';
 
 	protected Template_Integration_Storage $template_integration_storage;
 
