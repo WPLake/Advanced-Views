@@ -8,51 +8,23 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Acf\Groups\Post_Selection_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Fs_Fields;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Fields\Field_File;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Fields\Fs_Fields;
 
 final class Post_Selection_Fs_Fields extends Fs_Fields {
-	public function set_fs_field( Cpt_Settings $cpt_settings, string $field_file, string $field_value ): void {
-		parent::set_fs_field( $cpt_settings, $field_file, $field_value );
-
-		if ( $cpt_settings instanceof Post_Selection_Settings ) {
-			self::set_selection_field( $cpt_settings, $field_file, $field_value );
-		}
-	}
-
 	/**
-	 * @return string[]
+	 * @return Field_File[]
 	 */
-	public function get_data_file_names(): array {
-		$parent_file_names = parent::get_data_file_names();
-
-		return array_merge(
-			$parent_file_names,
-			array(
-				'query-preview.php',
-				'controller.php',
-			)
+	protected function get_own_field_files(): array {
+		return array(
+			new Field_File( 'query-preview.php', 'query_preview' ),
+			new Field_File( 'controller.php', 'extra_query_arguments' ),
 		);
 	}
 
 	/**
-	 * @return array<string,string>
-	 */
-	public function get_data_file_values( Cpt_Settings $cpt_settings ): array {
-		$file_values = parent::get_data_file_values( $cpt_settings );
-
-		if ( $cpt_settings instanceof Post_Selection_Settings ) {
-			$file_values['query-preview.php'] = $cpt_settings->query_preview;
-			$file_values['controller.php']    = $cpt_settings->extra_query_arguments;
-		}
-
-		return $file_values;
-	}
-
-	/**
-	 * A templateless Post Selection writes only the filled template files and deletes the empty ones, so they don't stay.
-	 * It's necessary for the safe migration: before 3.9.10 the legacy Selections have no 'has_template' flag yet
-	 * (so they look templateless), and their template files must survive any save done by the older migrations.
-	 * A templated Selection always writes all the files.
+	 * A templateless Selection writes only the filled template files (a templated one writes all). Don't drop the filled:
+	 * legacy (< 3.9.10) Selections look templateless, and their templates must survive the older migrations' saves.
 	 *
 	 * @return array<string,string>
 	 */
@@ -87,36 +59,6 @@ final class Post_Selection_Fs_Fields extends Fs_Fields {
 		$empty_fields  = array_diff_key( $all_fields, $filled_fields );
 
 		return array_keys( $empty_fields );
-	}
-
-	/**
-	 * @return string[]
-	 */
-	protected function get_template_fs_field_names_without_json(): array {
-		$parent_field_names = parent::get_template_fs_field_names_without_json();
-
-		return array_merge(
-			$parent_field_names,
-			array(
-				'query_preview',
-				'extra_query_arguments',
-			)
-		);
-	}
-
-	protected static function set_selection_field(
-		Post_Selection_Settings $selection_settings,
-		string $field_file,
-		string $field_value
-	): void {
-		switch ( $field_file ) {
-			case 'query-preview.php':
-				$selection_settings->query_preview = $field_value;
-				break;
-			case 'controller.php':
-				$selection_settings->extra_query_arguments = $field_value;
-				break;
-		}
 	}
 
 	protected static function is_templateless( Cpt_Settings $cpt_settings ): bool {

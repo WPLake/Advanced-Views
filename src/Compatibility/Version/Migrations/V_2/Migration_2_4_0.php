@@ -6,6 +6,9 @@ namespace Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\V_2;
 
 defined( 'ABSPATH' ) || exit;
 
+use WP_Post;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Layout_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 use Exception;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
@@ -34,69 +37,86 @@ final class Migration_2_4_0 extends Version_Migration_Base {
 	public function migrate_previous_version(): void {
 		self::add_action(
 			'acf/init',
-			function (): void {
-				$this->disable_web_components_for_existing_views_and_cards();
-
-				// add acf-views-masonry CSS to the Views' CSS.
-				$this->layouts_cpt_save_actions->perform_save_actions_on_all_posts();
-
-				$this->setup_light_box_simple_from_old_checkbox();
-			}
+			fn() => $this->migrate_items()
 		);
+	}
+
+	protected function migrate_items(): void {
+		$this->disable_web_components_for_existing_views_and_cards();
+
+		// add acf-views-masonry CSS to the Views' CSS.
+		$this->layouts_cpt_save_actions->perform_save_actions_on_all_posts();
+
+		$this->setup_light_box_simple_from_old_checkbox();
 	}
 
 	/**
 	 * @throws Exception
 	 */
 	protected function disable_web_components_for_existing_views_and_cards(): void {
-		$cpt_data_items = array_merge(
-			$this->layouts_settings_storage->get_db_management()->get_all_posts(),
-			$this->post_selections_settings_storage->get_db_management()->get_all_posts()
-		);
+		$cpt_posts = $this->get_all_cpt_posts();
 
-		foreach ( $cpt_data_items as $cpt_data_item ) {
-			$cpt_date = Hard_Layout_Cpt::cpt_name() === $cpt_data_item->post_type ?
-				$this->layouts_settings_storage->get( $cpt_data_item->post_name ) :
-				$this->post_selections_settings_storage->get( $cpt_data_item->post_name );
+		foreach ( $cpt_posts as $cpt_post ) {
+			$storage  = $this->resolve_storage( $cpt_post );
+			$cpt_data = $storage->get( $cpt_post->post_name );
 
-			$cpt_date->is_without_web_component = true;
+			$cpt_data->is_without_web_component = true;
 
-			if ( Hard_Layout_Cpt::cpt_name() === $cpt_data_item->post_type ) {
-				$this->layouts_settings_storage->save( $cpt_date );
-			} else {
-				$this->post_selections_settings_storage->save( $cpt_date );
-			}
+			$storage->save( $cpt_data );
 		}
 	}
 
 	protected function setup_light_box_simple_from_old_checkbox(): void {
-		$views = $this->layouts_settings_storage->get_db_management()->get_all_posts();
+		$views = $this->layouts_settings_storage->get_item_index()
+			->get_all_posts();
 
 		foreach ( $views as $view ) {
 			$view_data      = $this->layouts_settings_storage->get( $view->post_name );
-			$is_with_change = false;
+			$is_with_change = self::set_simple_light_box_type( $view_data );
 
-			foreach ( $view_data->items as $item ) {
-				foreach ( $item->repeater_fields as $repeater_field ) {
-					if ( ! $repeater_field->gallery_with_light_box ) {
-						continue;
-					}
+			if ( $is_with_change ) {
+				$this->layouts_settings_storage->save( $view_data );
+			}
+		}
+	}
 
+	/**
+	 * @return WP_Post[] the posts of both Layouts and Post Selections
+	 */
+	protected function get_all_cpt_posts(): array {
+		$layout_posts    = $this->layouts_settings_storage->get_item_index()
+			->get_all_posts();
+		$selection_posts = $this->post_selections_settings_storage->get_item_index()
+			->get_all_posts();
+
+		return array_merge( $layout_posts, $selection_posts );
+	}
+
+	protected function resolve_storage( WP_Post $post ): Cpt_Settings_Storage {
+		$layout_cpt_name = Hard_Layout_Cpt::cpt_name();
+
+		return $layout_cpt_name === $post->post_type ?
+			$this->layouts_settings_storage :
+			$this->post_selections_settings_storage;
+	}
+
+	protected static function set_simple_light_box_type( Layout_Settings $layout_settings ): bool {
+		$is_with_change = false;
+
+		foreach ( $layout_settings->items as $item ) {
+			foreach ( $item->repeater_fields as $repeater_field ) {
+				if ( $repeater_field->gallery_with_light_box ) {
 					$repeater_field->lightbox_type = 'simple';
 					$is_with_change                = true;
 				}
-
-				if ( $item->field->gallery_with_light_box ) {
-					$item->field->lightbox_type = 'simple';
-					$is_with_change             = true;
-				}
 			}
 
-			if ( ! $is_with_change ) {
-				continue;
+			if ( $item->field->gallery_with_light_box ) {
+				$item->field->lightbox_type = 'simple';
+				$is_with_change = true;
 			}
-
-			$this->layouts_settings_storage->save( $view_data );
 		}
+
+		return $is_with_change;
 	}
 }

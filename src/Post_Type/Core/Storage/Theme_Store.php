@@ -8,6 +8,7 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Utils\WP_Filesystem_Factory;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Protection\Theme_Folder_Protector;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Filesystem_Base;
 
@@ -18,13 +19,13 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The base folder of the theme storage (or an external one): resolving, protecting and disposing it.
  */
-class Theme_Store implements Actor {
+final class Theme_Store implements Actor {
 	private string $base_folder;
 	private bool $is_external_base_folder;
 	private bool $is_base_folder_resolved;
 	private ?WP_Filesystem_Base $wp_filesystem_base;
 	private Plugin $plugin;
-	private Folder_Write_Checker $write_checker;
+	private Theme_Folder_Protector $folder_protector;
 
 	public function __construct( Html_Renderer $html_renderer, Plugin $plugin, string $external_base_folder = '' ) {
 		$this->base_folder             = $external_base_folder;
@@ -32,7 +33,7 @@ class Theme_Store implements Actor {
 		$this->is_base_folder_resolved = $this->is_external_base_folder;
 		$this->wp_filesystem_base      = null;
 		$this->plugin                  = $plugin;
-		$this->write_checker           = new Folder_Write_Checker( $html_renderer );
+		$this->folder_protector        = new Theme_Folder_Protector( $html_renderer );
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -76,7 +77,13 @@ class Theme_Store implements Actor {
 		$has_base_folder = strlen( $base_folder ) > 0;
 
 		if ( $has_base_folder ) {
-			$this->protect_base_folder( $base_folder, $route_detector );
+			$wp_filesystem = $this->get_wp_filesystem();
+
+			$this->folder_protector->protect_folder(
+				$base_folder,
+				$wp_filesystem,
+				$route_detector
+			);
 		}
 	}
 
@@ -136,27 +143,17 @@ class Theme_Store implements Actor {
 
 	protected function get_archive_folder( string $base_folder, string $collision_suffix ): string {
 		$timestamp      = time();
-		$archive_folder = sprintf( '%s-disabled_%d', $base_folder, $timestamp );
+		$archive_folder = sprintf(
+			'%s-disabled_%d',
+			$base_folder,
+			$timestamp
+		);
 		$is_taken       = $this->get_wp_filesystem()
 			->exists( $archive_folder );
 
 		return $is_taken ?
 			sprintf( '%s_%s', $archive_folder, $collision_suffix ) :
 			$archive_folder;
-	}
-
-	protected function protect_base_folder( string $base_folder, ?Route_Detector $route_detector ): void {
-		// null if called from the SettingsPage.
-		$is_check_failed = $route_detector instanceof Route_Detector &&
-			Folder_Write_Checker::is_write_check_failed( $base_folder, $route_detector );
-
-		if ( ! $is_check_failed ) {
-			$this->create_protection_files( $base_folder );
-
-			return;
-		}
-
-		$this->write_checker->show_warning( $base_folder );
 	}
 
 	protected function resolve_base_folder(): void {
@@ -174,34 +171,5 @@ class Theme_Store implements Actor {
 		$this->base_folder             = $is_dir ?
 			$target_base_folder :
 			'';
-	}
-
-	protected function create_protection_files( string $base_folder ): void {
-		$this->create_htaccess_file( $base_folder );
-		$this->create_gitignore_file( $base_folder );
-	}
-
-	protected function create_htaccess_file( string $base_folder ): void {
-		$htaccess_file = sprintf( '%s/.htaccess', $base_folder );
-		$has_htaccess  = is_file( $htaccess_file );
-
-		if ( ! $has_htaccess ) {
-			$htaccess_file_content = "Order Deny,Allow\nDeny from all\n";
-
-			$this->get_wp_filesystem()
-				->put_contents( $htaccess_file, $htaccess_file_content );
-		}
-	}
-
-	protected function create_gitignore_file( string $base_folder ): void {
-		$wp_filesystem  = $this->get_wp_filesystem();
-		$gitignore_file = sprintf( '%s/.gitignore', $base_folder );
-		$has_gitignore  = $wp_filesystem->is_file( $gitignore_file );
-
-		if ( ! $has_gitignore ) {
-			$gitignore_file_content = '**/links.md';
-
-			$wp_filesystem->put_contents( $gitignore_file, $gitignore_file_content );
-		}
 	}
 }

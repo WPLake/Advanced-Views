@@ -40,9 +40,7 @@ final class Migration_Post_Type extends Migration_Base {
 	}
 
 	public function replace_type_in_file_system(): void {
-		$file_system = $this->cpt_settings_storage->get_file_system();
-
-		$theme_store = $file_system->get_theme_store();
+		$theme_store = $this->cpt_settings_storage->get_theme_store();
 
 		if ( $theme_store->is_active() ) {
 			$base_folder = $theme_store->get_base_folder();
@@ -62,7 +60,11 @@ final class Migration_Post_Type extends Migration_Base {
 		$from_name = $this->from_cpt->cpt_name();
 
 		// @phpcs:ignore
-		$query = $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_type = %s WHERE post_type = %s", $to_name, $from_name );
+		$query = $wpdb->prepare(
+			"UPDATE {$wpdb->posts} SET post_type = %s WHERE post_type = %s",
+			$to_name,
+			$from_name
+		);
 		// @phpcs:ignore
 		$update_response = $wpdb->query( $query );
 
@@ -105,10 +107,13 @@ final class Migration_Post_Type extends Migration_Base {
 	 * @return array<string,mixed>
 	 */
 	protected function get_log_args( array $details = array() ): array {
+		$from_cpt_name = $this->from_cpt->cpt_name();
+		$to_cpt_name   = $this->to_cpt->cpt_name();
+
 		return array_merge(
 			array(
-				'from_cpt_name' => $this->from_cpt->cpt_name(),
-				'to_cpt_name'   => $this->to_cpt->cpt_name(),
+				'from_cpt_name' => $from_cpt_name,
+				'to_cpt_name'   => $to_cpt_name,
 			),
 			$details
 		);

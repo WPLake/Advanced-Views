@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Edit_Screen\Cpt_Meta_Boxes;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\State_Context_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Editor\Context\Element_Selector;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\File_System;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Item_Folders;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
@@ -104,10 +104,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor, State_Context_P
 	}
 
 	public function get_state_context( WP_Post $post ): array {
-		ob_start();
-		$this->print_git_box( $post );
-		$html = (string) ob_get_clean();
-
+		$html     = $this->get_git_box_html( $post );
 		$selector = Element_Selector::resolve_box_selector( self::BOX_ID );
 
 		return array(
@@ -118,6 +115,20 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor, State_Context_P
 	}
 
 	public function push_item_ajax(): void {
+		$message = $this->get_ajax_push_message();
+
+		echo esc_html( $message );
+		exit;
+	}
+
+	protected function get_git_box_html( WP_Post $post ): string {
+		ob_start();
+		$this->print_git_box( $post );
+
+		return (string) ob_get_clean();
+	}
+
+	protected function get_ajax_push_message(): string {
 		$post_id          = Query_Arguments::get_int_for_admin_action(
 			'_postId',
 			self::NONCE_PUSH,
@@ -135,17 +146,21 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor, State_Context_P
 		);
 
 		$is_with_meta_groups = '1' === $with_groups_flag;
-		$message             = $this->get_push_message(
+
+		return $this->get_push_message(
 			$post_id,
 			$repository_id,
 			$is_with_meta_groups
 		);
-
-		echo esc_html( $message );
-		exit;
 	}
 
 	protected function print_git_lab_repositories_meta_box(): void {
+		$tags = $this->compose_git_box();
+
+		$this->html_renderer->print_html( $tags );
+	}
+
+	protected function compose_git_box(): Html_Tag {
 		$intro        = self::compose_intro();
 		$nonce        = self::compose_nonce();
 		$repositories = $this->compose_repositories();
@@ -159,7 +174,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor, State_Context_P
 			'style' => array( 'transition' => 'all .3s ease' ),
 		);
 
-		$tags = tag( 'av-git-meta-box' )
+		return tag( 'av-git-meta-box' )
 			->attributes( $attributes )
 			->content(
 				$intro,
@@ -172,8 +187,6 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor, State_Context_P
 				$reminder,
 				$button
 			);
-
-		$this->html_renderer->print_html( $tags );
 	}
 
 	/**
@@ -208,7 +221,7 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor, State_Context_P
 		$cpt_settings->plugin_version = '';
 
 		$short_unique_id = $cpt_settings->get_unique_id( true );
-		$fs_title        = File_System::get_fs_title( $cpt_settings->title );
+		$fs_title        = Item_Folders::get_fs_title( $cpt_settings->title );
 
 		return $this->git_api->push(
 			$repository_id,
@@ -285,7 +298,11 @@ abstract class Git_Meta_Box extends Actor_Base implements Actor, State_Context_P
 			$can_manage;
 
 		if ( $is_permitted ) {
-			return $this->push_post( $post_id, $repository_id, $is_with_meta_groups );
+			return $this->push_post(
+				$post_id,
+				$repository_id,
+				$is_with_meta_groups
+			);
 		}
 
 		return __( 'Error!', 'acf-views' );

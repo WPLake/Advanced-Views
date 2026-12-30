@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Cpt\Table;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Sync\Item_Refresher;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Assets\Asset_Resolver;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
@@ -36,11 +37,32 @@ final class Selection_Cpt_Table extends Cpt_Table {
 		Selection_Cpt $public_cpt,
 		Postbox_Printer $postbox,
 		Html_Renderer $html_renderer,
-		Asset_Resolver $asset_resolver
+		Asset_Resolver $asset_resolver,
+		Item_Refresher $item_refresher
 	) {
-		parent::__construct( $post_selections_settings_storage, $public_cpt, $html_renderer, $asset_resolver );
+		parent::__construct(
+			$post_selections_settings_storage,
+			$public_cpt,
+			$html_renderer,
+			$asset_resolver,
+			$item_refresher
+		);
 
 		$this->postbox = $postbox;
+	}
+
+	/**
+	 * @param array<string,string> $columns
+	 *
+	 * @return array<string,string>
+	 */
+	public static function get_sortable_columns( array $columns ): array {
+		$sortable_columns = array(
+			self::COLUMN_LAST_MODIFIED => self::COLUMN_LAST_MODIFIED,
+			self::COLUMN_CREATED       => self::COLUMN_CREATED,
+		);
+
+		return array_merge( $columns, $sortable_columns );
 	}
 
 	public function add_sortable_columns_to_request( WP_Query $wp_query ): void {
@@ -50,9 +72,10 @@ final class Selection_Cpt_Table extends Cpt_Table {
 			self::COLUMN_CREATED       => 'post_date',
 		);
 
-		$is_sortable = is_admin() &&
-						is_string( $order_by ) &&
-						key_exists( $order_by, $orderby_fields );
+		$is_admin    = is_admin();
+		$is_sortable = $is_admin &&
+			is_string( $order_by ) &&
+			key_exists( $order_by, $orderby_fields );
 
 		if ( $is_sortable ) {
 			$wp_query->set( 'orderby', $orderby_fields[ $order_by ] );
@@ -76,20 +99,6 @@ final class Selection_Cpt_Table extends Cpt_Table {
 		);
 
 		return array_merge( $columns, $own_columns );
-	}
-
-	/**
-	 * @param array<string,string> $columns
-	 *
-	 * @return array<string,string>
-	 */
-	public function get_sortable_columns( array $columns ): array {
-		$sortable_columns = array(
-			self::COLUMN_LAST_MODIFIED => self::COLUMN_LAST_MODIFIED,
-			self::COLUMN_CREATED       => self::COLUMN_CREATED,
-		);
-
-		return array_merge( $columns, $sortable_columns );
 	}
 
 	public function set_route_hooks( Route_Detector $route_detector ): void {

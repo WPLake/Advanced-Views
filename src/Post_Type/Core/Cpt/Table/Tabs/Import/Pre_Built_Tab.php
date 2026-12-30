@@ -265,8 +265,8 @@ abstract class Pre_Built_Tab extends External_Storage_Tab {
 		$short_unique_id  = $cpt_data->get_unique_id( true );
 		$meta_group_files = $this->get_meta_group_file_names();
 
-		$file_system             = $this->external_cpt_settings_storage->get_file_system();
-		$vendor_meta_groups_data = $file_system->read_fields_from_fs( $short_unique_id, $meta_group_files );
+		$file_store              = $this->external_cpt_settings_storage->get_field_file_store();
+		$vendor_meta_groups_data = $file_store->read_fields_from_fs( $short_unique_id, $meta_group_files );
 
 		// read_fields_from_fs() returns mixed (array for data.json)
 		// so instead of the standard 'merge' we must use the custom one.

@@ -57,7 +57,13 @@ final class Usage_Report extends Report_Base implements Actor {
 		Html_Renderer $html_renderer,
 		Error_Recorder $error_recorder
 	) {
-		parent::__construct( $logger, $plugin, $plugin_meta, $settings, $html_renderer );
+		parent::__construct(
+			$logger,
+			$plugin,
+			$plugin_meta,
+			$settings,
+			$html_renderer
+		);
 
 		$this->plugin                = $plugin;
 		$this->settings              = $settings;
@@ -77,33 +83,26 @@ final class Usage_Report extends Report_Base implements Actor {
 	}
 
 	public function set_route_hooks( Route_Detector $route_detector ): void {
-		if ( $this->settings->is_automatic_reports_disabled() ) {
-			self::set_disabled_hooks();
+		if ( ! $this->settings->is_automatic_reports_disabled() ) {
+			$this->set_enabled_hooks( $route_detector );
 
 			return;
 		}
 
-		$this->set_enabled_hooks( $route_detector );
+		self::set_disabled_hooks();
 	}
 
 	// WP Cron is unreliable. Execute also within the dashboard (in case the time has come).
 	public function reschedule_outdated(): void {
 		$hook       = self::hook();
 		$check_time = wp_next_scheduled( $hook );
+		$now        = time();
 		$is_pending = is_int( $check_time ) &&
-			$check_time > time();
+			$check_time > $now;
 
-		if ( $is_pending ) {
-			return;
+		if ( ! $is_pending ) {
+			$this->replace_outdated_event( $hook, $check_time );
 		}
-
-		if ( is_int( $check_time ) ) {
-			// firstly, unschedule the outdated event.
-			wp_unschedule_event( $check_time, $hook );
-		}
-
-		// then send and schedule the next.
-		$this->send_and_schedule_next();
 	}
 
 	public function init(): void {
@@ -163,11 +162,23 @@ final class Usage_Report extends Report_Base implements Actor {
 		}
 	}
 
+	/**
+	 * @param int|false $check_time
+	 */
+	protected function replace_outdated_event( string $hook, $check_time ): void {
+		if ( is_int( $check_time ) ) {
+			// firstly, unschedule the outdated event.
+			wp_unschedule_event( $check_time, $hook );
+		}
+
+		// then send and schedule the next.
+		$this->send_and_schedule_next();
+	}
+
 	protected function make_usage_request(): void {
-		$fields = array_merge(
-			$this->state_report->get_primary_fields(),
-			$this->get_usage_data(),
-		);
+		$primary_fields = $this->state_report->get_primary_fields();
+		$usage_data     = $this->get_usage_data();
+		$fields         = array_merge( $primary_fields, $usage_data );
 
 		$this->send_json_request( self::USAGE_ENDPOINT_URL, $fields );
 	}
@@ -175,7 +186,8 @@ final class Usage_Report extends Report_Base implements Actor {
 	protected function schedule_next(): void {
 		// next_check_time in seconds. Randomly to avoid DDOS.
 		$delay           = wp_rand( self::DELAY_MIN_HR * 3600, self::DELAY_MAX_HRS * 3600 );
-		$next_check_time = time() + $delay;
+		$now             = time();
+		$next_check_time = $now + $delay;
 		$hook            = self::hook();
 
 		wp_schedule_single_event( $next_check_time, $hook );
@@ -215,7 +227,11 @@ final class Usage_Report extends Report_Base implements Actor {
 		$logs_length = strlen( $error_logs );
 
 		return $logs_length > 5000 ?
-			substr( $error_logs, 0, 5000 ) :
+			substr(
+				$error_logs,
+				0,
+				5000
+			) :
 			$error_logs;
 	}
 
@@ -224,8 +240,7 @@ final class Usage_Report extends Report_Base implements Actor {
 
 		// check only the first one, as both Layout & Selection use the same setting.
 		if ( $storage instanceof Cpt_Settings_Storage ) {
-			$file_system = $storage->get_file_system();
-			$theme_store = $file_system->get_theme_store();
+			$theme_store = $storage->get_theme_store();
 
 			return $theme_store->is_active();
 		}
@@ -240,7 +255,9 @@ final class Usage_Report extends Report_Base implements Actor {
 		$stat = array();
 
 		foreach ( $this->cpt_settings_storages as $cpt_settings_storage ) {
-			foreach ( $cpt_settings_storage->get_all() as $cpt_settings ) {
+			$all_settings = $cpt_settings_storage->get_all();
+
+			foreach ( $all_settings as $cpt_settings ) {
 				$engine    = $cpt_settings->get_template_engine();
 				$is_filled = strlen( $engine ) > 0;
 
@@ -259,11 +276,11 @@ final class Usage_Report extends Report_Base implements Actor {
 	 */
 	protected function count_cpt_entities( string $post_type, array $exclude_post_names = array() ): int {
 		foreach ( $this->cpt_settings_storages as $cpt_settings_storage ) {
-			$db_management     = $cpt_settings_storage->get_db_management();
-			$current_post_type = $db_management->get_post_type();
+			$item_index        = $cpt_settings_storage->get_item_index();
+			$current_post_type = $item_index->get_post_type();
 
 			if ( $post_type === $current_post_type ) {
-				$unique_ids   = $db_management->get_unique_ids();
+				$unique_ids   = $item_index->get_unique_ids();
 				$ids_to_count = array_diff( $unique_ids, $exclude_post_names );
 
 				return count( $ids_to_count );
@@ -282,8 +299,8 @@ final class Usage_Report extends Report_Base implements Actor {
 		self::add_action( $hook, array( $this, 'send_and_schedule_next' ) );
 
 		$is_cpt_list_screen = self::is_cpt_list_screen( $route_detector );
-		$is_notice_needed   = $is_cpt_list_screen &&
-			! $this->settings->is_automatic_reports_confirmed();
+		$is_confirmed       = $this->settings->is_automatic_reports_confirmed();
+		$is_notice_needed   = $is_cpt_list_screen && ! $is_confirmed;
 
 		if ( $is_notice_needed ) {
 			self::add_action( 'admin_notices', array( $this, 'show_automatic_reports_notice' ) );
@@ -304,8 +321,10 @@ final class Usage_Report extends Report_Base implements Actor {
 		$layout_cpt_name    = Hard_Layout_Cpt::cpt_name();
 		$selection_cpt_name = Hard_Post_Selection_Cpt::cpt_name();
 
-		$is_list_screen = $route_detector->is_cpt_admin_route( $layout_cpt_name, Route_Detector::CPT_LIST ) ||
-			$route_detector->is_cpt_admin_route( $selection_cpt_name, Route_Detector::CPT_LIST );
+		$is_layout_list    = $route_detector->is_cpt_admin_route( $layout_cpt_name, Route_Detector::CPT_LIST );
+		$is_selection_list = $route_detector->is_cpt_admin_route( $selection_cpt_name, Route_Detector::CPT_LIST );
+
+		$is_list_screen = $is_layout_list || $is_selection_list;
 
 		return $is_list_screen;
 	}
@@ -316,15 +335,18 @@ final class Usage_Report extends Report_Base implements Actor {
 	protected static function detect_vendor_plugins_usage(): array {
 		$is_acf_pro       = class_exists( 'acf_pro' );
 		$is_elementor_pro = class_exists( 'ElementorPro\Plugin' );
+		$has_acf          = class_exists( 'acf' );
+		$is_acf_inner     = defined( 'ACF_VIEWS_INNER_ACF' );
+		$has_elementor    = class_exists( 'Elementor\Plugin' );
 
 		// 'is_plugin_active()' is available only later.
 		return array(
 			'acfPro'       => $is_acf_pro,
-			'acf'          => ! $is_acf_pro && class_exists( 'acf' ) && ! defined( 'ACF_VIEWS_INNER_ACF' ),
+			'acf'          => ! $is_acf_pro && $has_acf && ! $is_acf_inner,
 			'woo'          => class_exists( 'WooCommerce' ),
 			'metaBox'      => class_exists( 'RW_Meta_Box' ),
 			'pods'         => class_exists( 'Pods' ),
-			'elementor'    => ! $is_elementor_pro && class_exists( 'Elementor\Plugin' ),
+			'elementor'    => ! $is_elementor_pro && $has_elementor,
 			'elementorPro' => $is_elementor_pro,
 		);
 	}
@@ -337,10 +359,11 @@ final class Usage_Report extends Report_Base implements Actor {
 		$reports_text = __( 'The Advanced Views plugin sends automatic error and usage reports to developers, enabling faster issue resolution and plugin improvement.', 'acf-views' );
 		$privacy_text = __( 'Automatic reports do not include any private or sensitive information and can be disabled in the plugin settings.', 'acf-views' );
 
-		$paragraph = tag( 'p' )
+		$line_break = tag( 'br' );
+		$paragraph  = tag( 'p' )
 			->content(
 				$reports_text,
-				tag( 'br' ),
+				$line_break,
 				$privacy_text,
 				...$hide_members
 			);

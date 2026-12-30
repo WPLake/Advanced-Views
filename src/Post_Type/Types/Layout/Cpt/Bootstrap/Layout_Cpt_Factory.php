@@ -6,14 +6,14 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Bootstrap;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
+use Org\Wplake\Advanced_Views\Post_Type\Bootstrap\Cpt_Storage_Factory;
+use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Layout_Derived_File_Composer;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Editor\Field\Layout_Group_Filter_Provider;
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
-use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Edit_Screen\Cpt_Assets_Reducer;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Edit_Screen\Cpt_Editor_Enforcer;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Db_Management;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\File_System;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Item_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
@@ -42,14 +42,22 @@ final class Layout_Cpt_Factory extends Factory_Base {
 		$public_cpt = $this->resolve( Layout_Cpt::class );
 		$providers  = $this->page_context_providers();
 
-		return new Page_Context_Localizer( $public_cpt, '/view-refresh', $providers );
+		return new Page_Context_Localizer(
+			$public_cpt,
+			'/view-refresh',
+			$providers
+		);
 	}
 
 	public function state_route_provider(): State_Route_Provider {
 		$public_cpt = $this->resolve( Layout_Cpt::class );
 		$providers  = $this->state_context_providers();
 
-		return new State_Route_Provider( $public_cpt, '/view-refresh', $providers );
+		return new State_Route_Provider(
+			$public_cpt,
+			'/view-refresh',
+			$providers
+		);
 	}
 
 	public function editor_settings(): Cpt_Editor_Enforcer {
@@ -96,29 +104,21 @@ final class Layout_Cpt_Factory extends Factory_Base {
 	public function settings_storage(): Layout_Settings_Storage {
 		$logger      = $this->resolve( Logger::class );
 		$layouts_cpt = $this->resolve( Layout_Cpt::class );
-		$folder_name = $layouts_cpt->folder_name();
-		$theme_store = $this->resolve( Theme_Store::class );
-		$file_system = new File_System(
-			$logger,
-			$folder_name,
-			$theme_store
-		);
+		$settings    = $this->resolve( Layout_Settings::class );
 
-		$fs_fields     = $this->resolve( Layout_Fs_Fields::class );
-
-		$db_management = new Db_Management(
-			$logger,
-			$file_system,
-			$layouts_cpt
-		);
-
-		$settings = $this->resolve( Layout_Settings::class );
+		$storage_factory       = $this->resolve( Cpt_Storage_Factory::class );
+		$theme_store           = $this->resolve( Theme_Store::class );
+		$file_store            = $storage_factory->field_file_store( $layouts_cpt, $theme_store );
+		$item_index            = $storage_factory->item_index( $file_store, $layouts_cpt );
+		$fs_fields             = $this->resolve( Layout_Fs_Fields::class );
+		$derived_file_composer = $this->resolve( Layout_Derived_File_Composer::class );
 
 		return new Layout_Settings_Storage(
 			$logger,
-			$file_system,
+			$file_store,
 			$fs_fields,
-			$db_management,
+			$item_index,
+			$derived_file_composer,
 			$settings
 		);
 	}

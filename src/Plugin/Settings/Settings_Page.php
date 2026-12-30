@@ -51,17 +51,16 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 	) {
 		parent::__construct( $logger );
 
-		$this->values                           = array();
-		$this->settings                         = $settings;
-		$this->settings_storage                 = $settings_storage;
-		$this->layouts_settings_storage         = $layouts_settings_storage;
-		$this->theme_storage_switcher           = $theme_storage_switcher;
-		$this->saved_message                    = '';
-		$this->form_mapper                      = $form_mapper;
-		$this->state_report                     = $state_report;
-		$this->engines_storage                  = $engines_storage;
+		$this->values                   = array();
+		$this->settings                 = $settings;
+		$this->settings_storage         = $settings_storage;
+		$this->layouts_settings_storage = $layouts_settings_storage;
+		$this->theme_storage_switcher   = $theme_storage_switcher;
+		$this->saved_message            = '';
+		$this->form_mapper              = $form_mapper;
+		$this->state_report             = $state_report;
+		$this->engines_storage          = $engines_storage;
 	}
-
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
 		return $route_detector->is_admin_route();
@@ -198,8 +197,9 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 		$load_value = function ( $value, $post_id, $field ) use ( $acf_field_values ) {
 			// extra check, as probably it's about another post.
 			$is_my_source = self::is_my_source( $post_id );
-			$field_name   = string( $field, 'name' );
-			$is_injected  = $is_my_source && key_exists( $field_name, $acf_field_values );
+			$field_name  = string( $field, 'name' );
+			$is_known    = key_exists( $field_name, $acf_field_values );
+			$is_injected = $is_my_source && $is_known;
 
 			return $is_injected ?
 				$acf_field_values[ $field_name ] :
@@ -267,8 +267,7 @@ final class Settings_Page extends Loggable_Actor implements Actor {
 
 	protected function switch_fs_storage(): void {
 		$is_requested = $this->settings->is_file_system_storage;
-		$file_system  = $this->layouts_settings_storage->get_file_system();
-		$theme_store  = $file_system->get_theme_store();
+		$theme_store  = $this->layouts_settings_storage->get_theme_store();
 		$is_active    = $theme_store->is_active();
 
 		$is_activation   = $is_requested && ! $is_active;

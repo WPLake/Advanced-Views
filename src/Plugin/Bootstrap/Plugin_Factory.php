@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Plugin\Bootstrap;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Cpt_Backup;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\State_Report;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\Usage_Report;
@@ -90,11 +91,7 @@ final class Plugin_Factory extends Factory_Base {
 	}
 
 	public function plugin_environment(): Plugin_Environment {
-		$storages     = $this->settings_storages();
-		$file_systems = array_map(
-			fn( $storage ) => $storage->get_file_system(),
-			$storages
-		);
+		$storages = $this->settings_storages();
 
 		$templates_environment    = $this->resolve( Templates_Environment::class );
 		$state_report             = $this->resolve( State_Report::class );
@@ -103,6 +100,7 @@ final class Plugin_Factory extends Factory_Base {
 		$plugin_meta              = $this->resolve( Plugin_Meta::class );
 		$selections_pre_built_tab = $this->resolve( Post_Selection_Pre_Built_Tab::class );
 		$cpt_backup               = $this->resolve( Cpt_Backup::class );
+		$theme_store              = $this->resolve( Theme_Store::class );
 
 		return new Plugin_Environment(
 			$templates_environment,
@@ -112,7 +110,7 @@ final class Plugin_Factory extends Factory_Base {
 			$plugin_meta,
 			$selections_pre_built_tab,
 			$cpt_backup,
-			$file_systems,
+			$theme_store,
 			$storages
 		);
 	}

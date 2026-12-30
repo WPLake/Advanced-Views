@@ -8,8 +8,6 @@ defined( 'ABSPATH' ) || exit;
 
 use Exception;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
-use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Group;
-use Org\Wplake\Advanced_Views\Acf\Integration\Field_Value_Guard;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Loggable_Actor;
@@ -21,30 +19,21 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Instance_Factory;
 use Org\Wplake\Advanced_Views\Post_Type\Integration\Library\Library_Cpt_Integrator;
-use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
+use WP_Post;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 	private Cpt_Settings_Storage $cpt_settings_storage;
-	private Plugin $plugin;
-	/**
-	 * @var array<string|int, mixed>
-	 */
-	private array $field_values;
 	private Cpt_Settings $cpt_settings;
 	/**
 	 * @var string[]
 	 */
 	private array $available_acf_fields;
-	/**
-	 * @var array<string,string>
-	 */
-	private array $validated_input_names;
 	private Library_Cpt_Integrator $cpt_integrator;
-	protected Template_Integration_Storage $template_integration_storage;
-	protected Instance_Factory $instance_factory;
+	private Acf_Value_Converter $value_converter;
+	private Submission_Validator $submission_validator;
 
 	public function __construct(
 		Logger $logger,
@@ -58,16 +47,22 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 		parent::__construct( $logger );
 
 		$this->cpt_settings_storage = $cpt_settings_storage;
-		$this->plugin               = $plugin;
 		// don't make a clone, as otherwise $viewValidationData in inheritors won't be actual anymore
 		// (there is a clone at the child class level).
-		$this->cpt_settings                 = $cpt_settings;
-		$this->cpt_integrator               = $cpt_integrator;
-		$this->available_acf_fields         = array_keys( $this->cpt_settings->getFieldValues() );
-		$this->field_values                 = array();
-		$this->validated_input_names        = array();
-		$this->template_integration_storage = $template_integration_storage;
-		$this->instance_factory             = $instance_factory;
+		$this->cpt_settings         = $cpt_settings;
+		$this->cpt_integrator       = $cpt_integrator;
+		$field_values               = $this->cpt_settings->getFieldValues();
+		$this->available_acf_fields = array_keys( $field_values );
+		$this->value_converter      = new Acf_Value_Converter( $instance_factory, $template_integration_storage );
+		$this->submission_validator = new Submission_Validator(
+			$logger,
+			$cpt_settings_storage,
+			$plugin,
+			$cpt_settings,
+			$this->value_converter,
+			fn() => $this->validate_submission(),
+			fn( int $post_id ) => $this->perform_save_actions( $post_id )
+		);
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -80,8 +75,17 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 		// for some reason, ACF ajax form validation doesn't work on the wordpress.com hosting.
 		if ( ! Plugin::is_wordpress_com_hosting() ) {
 			// priority is 20, to make sure it's run after the ACF's code.
-			self::add_manage_filter( 'acf/validate_value', array( $this, 'catch_field_value' ), 20, 4 );
-			self::add_manage_action( 'acf/validate_save_post', array( $this, 'custom_validation' ), 20 );
+			self::add_manage_filter(
+				'acf/validate_value',
+				array( $this, 'catch_field_value' ),
+				20,
+				4
+			);
+			self::add_manage_action(
+				'acf/validate_save_post',
+				array( $this, 'custom_validation' ),
+				20
+			);
 		}
 
 		$this->mock_acf_saving();
@@ -100,33 +104,32 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 	abstract protected function update_markup( Cpt_Settings $cpt_settings ): void;
 
 	protected function mock_acf_saving(): void {
-		self::add_manage_action(
-			'acf/save_post',
-			/**
-			 * @param int|string $post_id
-			 */
-			function ( $post_id ) {
-				if ( $this->is_my_post( $post_id ) ) {
-					$this->mock_saving_to_postmeta();
-				}
+		/**
+		 * @param int|string $post_id
+		 */
+		$mock_saving = function ( $post_id ) {
+			if ( $this->is_my_post( $post_id ) ) {
+				$this->mock_saving_to_postmeta();
 			}
-		);
+		};
+		/**
+		 * @param bool|mixed $skip_save
+		 *
+		 * return bool|mixed
+		 */
+		$skip_form_save = function ( $skip_save, int $post_id ) {
+			if ( $this->is_my_post( $post_id ) ) {
+				return true;
+			}
 
+			return $skip_save;
+		};
+
+		self::add_manage_action( 'acf/save_post', $mock_saving );
 		// this hook is introduced since ACF 6.8.1 as part of their custom post-revision.
 		self::add_manage_filter(
 			'acf/form-post/skip_save',
-			/**
-			 * @param bool|mixed $skip_save
-			 *
-			 * return bool|mixed
-			 */
-			function ( $skip_save, int $post_id ) {
-				if ( $this->is_my_post( $post_id ) ) {
-					return true;
-				}
-
-				return $skip_save;
-			},
+			$skip_form_save,
 			10,
 			2
 		);
@@ -138,27 +141,21 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 	 * @throws Exception
 	 */
 	public function perform_save_actions( $post_id, bool $is_skip_save = false ): ?Cpt_Settings {
-		if ( ! $this->is_my_post( $post_id ) ) {
-			return null;
+		if ( $this->is_my_post( $post_id ) ) {
+			$post_id = int( $post_id );
+
+			return $this->save_post_actions( $post_id, $is_skip_save );
 		}
 
-		$post_id    = int( $post_id );
-		$post       = get_post( $post_id );
-		$unique_id  = string( $post, 'post_name' );
-		$post_title = string( $post, 'post_title' );
-
-		$cpt_data = $this->cpt_settings_storage->get( $unique_id );
-
-		$this->integrate_template_code( $cpt_data );
-
-		return $this->rename_and_save( $cpt_data, $post_title, $is_skip_save );
+		return null;
 	}
 
 	/**
 	 * @throws Exception
 	 */
 	public function perform_save_actions_on_all_posts(): void {
-		$posts = $this->cpt_settings_storage->get_db_management()->get_all_posts();
+		$posts = $this->cpt_settings_storage->get_item_index()
+			->get_all_posts();
 
 		foreach ( $posts as $post ) {
 			$this->perform_save_actions( $post->ID );
@@ -170,59 +167,7 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 	 * @param array<string,mixed> $field
 	 */
 	public function save_meta_field( $value, array $field ): void {
-		$field_name          = key_exists( 'name', $field ) &&
-								( is_string( $field['name'] ) || is_numeric( $field['name'] ) ) ?
-			(string) $field['name'] :
-			'';
-		$validation_instance = $this->cpt_settings;
-
-		// convert repeater format. don't check simply 'is_array(value)' as not every array is a repeater
-		// also check to make sure it's array (can be empty string).
-		if ( in_array( $field_name, $validation_instance->getRepeaterFieldNames(), true ) &&
-			is_array( $value ) ) {
-			$value = Group::convertRepeaterFieldValues( $field_name, $value );
-		}
-
-		// the difference that this code is called in different hooks, which require different approach.
-		if ( Plugin::is_wordpress_com_hosting() ) {
-			// convert clone format
-			// also check to make sure it's array (can be empty string).
-			if ( in_array( $field_name, $validation_instance->getCloneFieldNames(), true ) &&
-				is_array( $value ) ) {
-				// @phpstan-ignore-next-line
-				$new_value          = Group::convertCloneField( $field_name, $value );
-				$this->field_values = array_merge( $this->field_values, $new_value );
-
-				return;
-			}
-		} else {
-			// convert the clone sub-fields
-			// note: in the 'acf/validate_value' filter which is in use,
-			// they presented as separate fields, unlike the grouped array presentation in case of the 'acf/pre_update_value' filter.
-			$clone_field_names = $validation_instance->getCloneFieldNames();
-			foreach ( $clone_field_names as $clone_field_name ) {
-				$clone_prefix = $clone_field_name . '_';
-
-				if ( 0 !== strpos( $field_name, $clone_prefix ) ) {
-					continue;
-				}
-
-				// Tax_Filter_Data.php and Meta_Filter_Data.php besides repeaters also have the 'relation' field,
-				// which shouldn't be converted.
-				if ( false === is_array( $value ) ) {
-					$this->field_values[ $clone_field_name ] = $value;
-					continue;
-				}
-
-				// pass as an array as the second argument, as we use the 'acf/validate_value' filter.
-				$new_value          = Group::convertCloneField( $clone_field_name, array( $field_name => $value ) );
-				$this->field_values = array_merge( $this->field_values, $new_value );
-
-				return;
-			}
-		}
-
-		$this->field_values[ $field_name ] = $value;
+		$this->submission_validator->catch_value( $value, $field );
 	}
 
 	/**
@@ -236,50 +181,10 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 		$field_name = string( $field, 'name' );
 
 		// skip fields with default values, sub-fields or fields from other groups.
-		if ( ! key_exists( $field_name, $values ) ) {
-			return $value;
-		}
+		if ( key_exists( $field_name, $values ) ) {
+			$instance_data = $this->cpt_settings_storage->get( $unique_id );
 
-		$value         = $values[ $field_name ];
-		$instance_data = $this->cpt_settings_storage->get( $unique_id );
-
-		// convert repeater format. don't check simply 'is_array(value)' as not every array is a repeater
-		// also check to make sure it's array (can be empty string).
-		$value = in_array( $field_name, $instance_data->getRepeaterFieldNames(), true ) &&
-				is_array( $value ) ?
-			Group::convertRepeaterFieldValues( $field_name, $value, false ) :
-			$value;
-
-		// convert clone format.
-		$clone_field_names = $instance_data->getCloneFieldNames();
-		foreach ( $clone_field_names as $clone_field_name ) {
-			$clone_prefix = $clone_field_name . '_';
-
-			if ( 0 !== strpos( $field_name, $clone_prefix ) ) {
-				continue;
-			}
-
-			// can be string field.
-			if ( ! is_array( $value ) ) {
-				break;
-			}
-
-			$field_name_without_clone_prefix = substr( $field_name, strlen( $clone_prefix ) );
-
-			// @phpstan-ignore-next-line
-			$value = Group::convertCloneField( $field_name_without_clone_prefix, $value, false );
-
-			break;
-		}
-
-		$template_engine      = $this->instance_factory->resolve_template_field_engine( $field_name, $instance_data );
-		$template_integration = $this->template_integration_storage->resolve_integration( $template_engine );
-
-		// to avoid issues with security plugins, like WordFence.
-		if ( $template_integration instanceof Template_Integration ) {
-			$value = string( $value );
-
-			$value = $template_integration->mock_provocative_symbols( $value );
+			return $this->value_converter->convert_stored_value( $instance_data, $field_name, $values[ $field_name ] );
 		}
 
 		return $value;
@@ -292,22 +197,14 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 	 */
 	public function is_my_post( $post_id ): bool {
 		// for 'site-settings' and similar.
-		if ( ! is_numeric( $post_id ) ||
-			0 === $post_id ) {
-			return false;
+		$is_post_id = is_numeric( $post_id ) &&
+			0 !== $post_id;
+
+		if ( $is_post_id ) {
+			return $this->is_own_post( (int) $post_id );
 		}
 
-		$post_id = (int) $post_id;
-
-		$post = get_post( $post_id );
-
-		if ( null === $post ||
-			$this->get_cpt_name() !== $post->post_type ||
-			false !== wp_is_post_revision( $post_id ) ) {
-			return false;
-		}
-
-		return true;
+		return false;
 	}
 
 	/**
@@ -315,120 +212,67 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 	 * @param mixed $value
 	 */
 	public function catch_field_value( bool $is_valid, $value, array $field, string $input_name ): bool {
-		$post_id = $this->get_acf_ajax_post_id();
+		$post_id    = $this->get_acf_ajax_post_id();
+		$is_known   = in_array( $field['key'], $this->available_acf_fields, true );
+		$is_my_post = $this->is_my_post( $post_id );
 
-		if ( ! $is_valid ||
-			! in_array( $field['key'], $this->available_acf_fields, true ) ||
-			! $this->is_my_post( $post_id ) ) {
-			return $is_valid;
+		$is_caught = $is_valid && $is_known && $is_my_post;
+
+		if ( $is_caught ) {
+			$this->submission_validator->catch_input_name( $field['key'], $input_name );
+
+			$this->save_meta_field( $value, $field );
+
+			return true;
 		}
 
-		$this->validated_input_names[ $field['key'] ] = $input_name;
-
-		$this->save_meta_field( $value, $field );
-
-		return true;
+		return $is_valid;
 	}
 
 	/**
 	 * @throws Exception
 	 */
 	public function custom_validation(): void {
-		if ( ! function_exists( 'acf_get_validation_errors' ) ) {
-			return;
+		$post_id       = $this->get_acf_ajax_post_id();
+		$is_my_post    = $this->is_my_post( $post_id );
+		$is_acf_loaded = function_exists( 'acf_get_validation_errors' );
+
+		$is_validated = $is_acf_loaded && $is_my_post;
+
+		if ( $is_validated ) {
+			$this->submission_validator->validate_post( $post_id );
 		}
-
-		$post_id = $this->get_acf_ajax_post_id();
-
-		if ( ! $this->is_my_post( $post_id ) ) {
-			return;
-		}
-
-		$acf_validation_errors = acf_get_validation_errors();
-
-		if ( false !== $acf_validation_errors &&
-			array() !== $acf_validation_errors ) {
-			$this->get_logger()->debug(
-				'skipping custom save validation, as there are already errors',
-				array(
-					'post_id' => $post_id,
-					'errors'  => $acf_validation_errors,
-				)
-			);
-
-			return;
-		}
-
-		$this->load_validation_instance( $post_id );
-
-		$this->validate_submission();
-
-		$acf_validation_errors = acf_get_validation_errors();
-
-		if ( false !== $acf_validation_errors &&
-			array() !== $acf_validation_errors ) {
-			$this->get_logger()->debug(
-				'custom save validation found errors',
-				array(
-					'post_id' => $post_id,
-					'errors'  => $acf_validation_errors,
-				)
-			);
-
-			return;
-		}
-
-		$this->get_logger()->debug(
-			'custom save validation went successfully',
-			array(
-				'post_id' => $post_id,
-			)
-		);
-
-		// save right within this hook, to avoid extra saving request.
-		$this->save_caught_fields( $post_id );
 	}
 
 	protected function mock_saving_to_postmeta(): void {
+		$catch_value = function ( $is_updated, $value, int $post_id, array $field ): bool {
+			// extra check, as probably it's about another post.
+			if ( $this->is_my_post( $post_id ) ) {
+				return $this->skip_postmeta_saving( $value, $field );
+			}
+
+			return $is_updated;
+		};
+
 		self::add_manage_filter(
 			'acf/pre_update_value',
-			function ( $is_updated, $value, int $post_id, array $field ): bool {
-				// extra check, as probably it's about another post.
-				if ( ! $this->is_my_post( $post_id ) ) {
-					return $is_updated;
-				}
-
-				if ( Plugin::is_wordpress_com_hosting() ) {
-					$this->save_meta_field( $value, $field );
-				}
-
-				// avoid saving to the postmeta.
-				return true;
-			},
+			$catch_value,
 			10,
 			4
 		);
 
 		if ( Plugin::is_wordpress_com_hosting() ) {
+			$save_fields = function ( $post_id ): void {
+				// check again, as probably it's about another post.
+				if ( $this->is_my_post( $post_id ) ) {
+					$this->submission_validator->save_without_validation( $post_id );
+				}
+			};
+
 			// priority is 20, as current is with 10.
 			self::add_manage_action(
 				'acf/save_post',
-				function ( $post_id ): void {
-					// check again, as probably it's about another post.
-					if ( ! $this->is_my_post( $post_id ) ) {
-						return;
-					}
-
-					$this->get_logger()->debug(
-						'skipping custom save validation on the wordpress.com hosting',
-						array(
-							'post_id' => $post_id,
-						)
-					);
-
-					$this->load_validation_instance( $post_id );
-					$this->save_caught_fields( $post_id );
-				},
+				$save_fields,
 				20
 			);
 		}
@@ -438,67 +282,25 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 		global $post;
 		$post_id = $post->ID ?? 0;
 
-		if ( ! $this->is_my_post( $post_id ) ) {
-			return;
+		if ( $this->is_my_post( $post_id ) ) {
+			$this->mock_loading_from_postmeta();
 		}
-
-		// values are cache here, to avoid call instanceData->getFieldValues() every time
-		// as it takes resources (to go through all inner objects).
-		$values = array();
-
-		self::add_filter(
-			'acf/pre_load_value',
-			function ( $value, $post_id, $field ) use ( &$values ) {
-				// extra check, as probably it's about another post.
-				if ( ! $this->is_my_post( $post_id ) ) {
-					return $value;
-				}
-
-				$unique_id = get_post( $post_id )->post_name ?? '';
-
-				if ( ! key_exists( $post_id, $values ) ) {
-					$instance_data = $this->cpt_settings_storage->get( $unique_id );
-
-					// not loaded if it's a new post.
-					$values[ $post_id ] = $instance_data->isLoaded() ?
-						$instance_data->getFieldValues() :
-						array();
-				}
-
-				return $this->get_acf_field_from_instance( $value, $unique_id, $field, $values[ $post_id ] );
-			},
-			10,
-			3
-		);
 	}
 
 	public function trash( int $post_id ): void {
-		if ( false === $this->is_my_post( $post_id ) ) {
-			return;
+		if ( $this->is_my_post( $post_id ) ) {
+			$this->cpt_settings_storage->trash( $post_id );
 		}
-
-		$this->cpt_settings_storage->trash( $post_id );
 	}
 
 	public function unTrash( int $post_id ): void {
-		if ( false === $this->is_my_post( $post_id ) ) {
-			return;
+		if ( $this->is_my_post( $post_id ) ) {
+			$this->cpt_settings_storage->un_trash( $post_id );
 		}
-
-		$this->cpt_settings_storage->un_trash( $post_id );
 	}
 
 	protected function get_acf_ajax_post_id(): int {
 		return Query_Arguments::get_int_for_non_action( 'post_id', 'post' );
-	}
-
-	protected function add_validation_error( string $field_key, string $message ): void {
-		if ( ! function_exists( 'acf_add_validation_error' ) ) {
-			return;
-		}
-
-		$input_name = $this->validated_input_names[ $field_key ] ?? '';
-		acf_add_validation_error( $input_name, $message );
 	}
 
 	protected function integrate_template_code( Cpt_Settings $cpt_data ): void {
@@ -506,15 +308,8 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 		$is_css_empty     = 0 === strlen( $cpt_data->css_code );
 		$is_web_component = Cpt_Settings::WEB_COMPONENT_NONE !== $cpt_data->web_component;
 
-		$layout_cpt_name = Hard_Layout_Cpt::cpt_name();
-		$is_layout       = $layout_cpt_name === $this->get_cpt_name();
-
 		if ( $is_css_empty && $is_web_component ) {
-			// by default, Web component is inline, which is wrong, we expect it to be block.
-			$id                 = $is_layout ?
-				'layout' :
-				'selection';
-			$cpt_data->css_code = sprintf( "#%s {\n\tdisplay: block;\n}\n", $id );
+			$cpt_data->css_code = $this->get_default_css();
 		}
 
 		$this->cpt_integrator->integrate_js_code( $cpt_data );
@@ -535,36 +330,17 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 	}
 
 	protected function validate_custom_markup(): void {
-		$is_with_custom_markup = strlen( trim( $this->cpt_settings->custom_markup ) ) > 0;
+		$custom_markup = trim( $this->cpt_settings->custom_markup );
 
-		if ( ! $is_with_custom_markup ) {
-			$this->logger->debug( 'Validation: no custom markup to check' );
+		$is_filled = strlen( $custom_markup ) > 0;
 
-			return;
-		}
-
-		// it's necessary to update the markupPreview before the validation
-		// as the validation uses the markupPreview as 'canonical' for the 'array' type validation.
-		$this->update_markup( $this->cpt_settings );
-		$markup_validation_error = $this->make_validation_instance()->get_markup_validation_error();
-
-		if ( 0 === strlen( $markup_validation_error ) ) {
-			$this->logger->debug( 'Validation: custom markup is valid' );
+		if ( $is_filled ) {
+			$this->validate_filled_markup();
 
 			return;
 		}
 
-		$this->logger->debug(
-			'Validation: custom markup is invalid',
-			array(
-				'error' => $markup_validation_error,
-			)
-		);
-
-		$this->add_validation_error(
-			$this->get_custom_markup_acf_field_name(),
-			$markup_validation_error
-		);
+		$this->logger->debug( 'Validation: no custom markup to check' );
 	}
 
 	protected function validate_submission(): void {
@@ -573,76 +349,117 @@ abstract class Cpt_Save_Actions extends Loggable_Actor implements Actor {
 		// $this->validate_web_component_setting();.
 	}
 
-	protected function load_validation_instance( int $post_id ): void {
-		// remove slashes added by WP, as it's wrong to have slashes so early
-		// (corrupts next data processing, like markup generation (will be \&quote; instead of &quote; due to this escaping)
-		// in the 'saveToPostContent()' method using $wpdb that also has 'addslashes()',
-		// it means otherwise \" will be replaced with \\\" and it'll create double slashing issue (every saving amount of slashes before " will be increasing).
-
-		/**
-		 * @var array<string,mixed> $field_values
-		 */
-		$field_values = array_map( 'stripslashes_deep', $this->field_values );
-
-		$this->load_validation_fields( $post_id, $field_values );
-
-		// restore overwritten fields.
-		$this->cpt_settings->unique_id = get_post( $post_id )->post_name ?? '';
-	}
-
-	/**
-	 * @param array<string,mixed> $field_values
-	 */
-	protected function load_validation_fields( int $post_id, array $field_values ): void {
-		// 1. load all the values, including mocked template fields.
-		$this->cpt_settings->load( $post_id, '', $field_values );
-
-		// 2. unmock template fields using the loaded instance settings (e.g. chosen template engine)
-		$template_fields = $this->instance_factory->get_template_fields( $this->cpt_settings );
-
-		foreach ( $template_fields as $field_name => $template_engine ) {
-			$template_integration = $this->template_integration_storage->resolve_integration( $template_engine );
-
-			// mocking avoids issues with security plugins, like Wordfence.
-			if ( $template_integration instanceof Template_Integration ) {
-				$value                       = string( $field_values, $field_name );
-				$value                       = $template_integration->unmock_provocative_symbols( $value );
-				$field_values[ $field_name ] = $value;
-			}
-		}
-
-		// 3. load the final values.
-		$this->cpt_settings->load( $post_id, '', $field_values );
-	}
-
-	protected function save_validation_instance_to_storage( string $unique_id, ?Group $group ): void {
-		// to avoid changing fields for Unlicensed users.
-		if ( ! $this->plugin->is_activated_pro() ) {
-			Field_Value_Guard::reset_pro_fields( $this->cpt_settings, $group );
-		}
-
-		$this->cpt_settings_storage->replace( $unique_id, $this->cpt_settings );
-	}
-
 	/**
 	 * @throws Exception
 	 */
-	protected function save_caught_fields( int $post_id ): void {
-		$post           = get_post( $post_id );
-		$post_unique_id = string( $post, 'post_name' );
+	protected function save_post_actions( int $post_id, bool $is_skip_save ): Cpt_Settings {
+		$post       = get_post( $post_id );
+		$unique_id  = string( $post, 'post_name' );
+		$post_title = string( $post, 'post_title' );
 
-		// here is the right place to assign the uniqueId for new items.
-		$this->cpt_settings_storage->get_db_management()->maybe_assign_unique_id( $post_id, $this->cpt_settings );
+		$cpt_data = $this->cpt_settings_storage->get( $unique_id );
 
-		$unique_id = $this->cpt_settings->get_unique_id();
-		$is_new    = $unique_id !== $post_unique_id;
+		$this->integrate_template_code( $cpt_data );
 
-		// do not provide origin instance, if the post is just created.
-		$origin_instance = ! $is_new ?
-			$this->cpt_settings_storage->get( $unique_id ) :
-			null;
+		return $this->rename_and_save( $cpt_data, $post_title, $is_skip_save );
+	}
 
-		$this->save_validation_instance_to_storage( $unique_id, $origin_instance );
-		$this->perform_save_actions( $post_id );
+	protected function is_own_post( int $post_id ): bool {
+		$post = get_post( $post_id );
+
+		if ( $post instanceof WP_Post ) {
+			$cpt_name = $this->get_cpt_name();
+			$revision = wp_is_post_revision( $post_id );
+
+			return $cpt_name === $post->post_type &&
+				false === $revision;
+		}
+
+		return false;
+	}
+
+	/**
+	 * @param mixed $value
+	 * @param array<string,mixed> $field
+	 */
+	protected function skip_postmeta_saving( $value, array $field ): bool {
+		if ( Plugin::is_wordpress_com_hosting() ) {
+			$this->save_meta_field( $value, $field );
+		}
+
+		// avoid saving to the postmeta.
+		return true;
+	}
+
+	protected function mock_loading_from_postmeta(): void {
+		// values are cache here, to avoid call instanceData->getFieldValues() every time
+		// as it takes resources (to go through all inner objects).
+		$values     = array();
+		$load_value = function ( $value, $post_id, $field ) use ( &$values ) {
+			// extra check, as probably it's about another post.
+			if ( $this->is_my_post( $post_id ) ) {
+				$unique_id = get_post( $post_id )->post_name ?? '';
+
+				if ( ! key_exists( $post_id, $values ) ) {
+					$values[ $post_id ] = $this->get_instance_field_values( $unique_id );
+				}
+
+				return $this->get_acf_field_from_instance( $value, $unique_id, $field, $values[ $post_id ] );
+			}
+
+			return $value;
+		};
+
+		self::add_filter(
+			'acf/pre_load_value',
+			$load_value,
+			10,
+			3
+		);
+	}
+
+	/**
+	 * @return array<string|int,mixed>
+	 */
+	protected function get_instance_field_values( string $unique_id ): array {
+		$instance_data = $this->cpt_settings_storage->get( $unique_id );
+
+		// not loaded if it's a new post.
+		return $instance_data->isLoaded() ?
+			$instance_data->getFieldValues() :
+			array();
+	}
+
+	protected function get_default_css(): string {
+		$layout_cpt_name = Hard_Layout_Cpt::cpt_name();
+		$is_layout       = $layout_cpt_name === $this->get_cpt_name();
+		$id              = $is_layout ?
+			'layout' :
+			'selection';
+
+		// by default, Web component is inline, which is wrong, we expect it to be block.
+		return sprintf( "#%s {\n\tdisplay: block;\n}\n", $id );
+	}
+
+	protected function validate_filled_markup(): void {
+		// it's necessary to update the markupPreview before the validation
+		// as the validation uses the markupPreview as 'canonical' for the 'array' type validation.
+		$this->update_markup( $this->cpt_settings );
+
+		$instance                = $this->make_validation_instance();
+		$markup_validation_error = $instance->get_markup_validation_error();
+
+		if ( 0 === strlen( $markup_validation_error ) ) {
+			$this->logger->debug( 'Validation: custom markup is valid' );
+
+			return;
+		}
+
+		$log_context = array( 'error' => $markup_validation_error );
+		$field_name  = $this->get_custom_markup_acf_field_name();
+
+		$this->logger->debug( 'Validation: custom markup is invalid', $log_context );
+
+		$this->submission_validator->add_validation_error( $field_name, $markup_validation_error );
 	}
 }

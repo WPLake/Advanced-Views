@@ -36,9 +36,8 @@ final class Layout_Bulk_Validation_Tab extends Bulk_Validation_Tab {
 	}
 
 	protected function make_validation_instance( string $unique_id ): Instance {
-		return $this->layout_factory->create_layout(
-			new Post_Source(),
-			$unique_id
-		);
+		$source = new Post_Source();
+
+		return $this->layout_factory->create_layout( $source, $unique_id );
 	}
 }

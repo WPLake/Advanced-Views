@@ -71,8 +71,7 @@ final class Settings_Form_Mapper {
 	 * @return array<string,mixed>
 	 */
 	protected function get_field_values(): array {
-		$file_system  = $this->layouts_settings_storage->get_file_system();
-		$theme_store  = $file_system->get_theme_store();
+		$theme_store  = $this->layouts_settings_storage->get_theme_store();
 		$is_fs_active = $theme_store->is_active();
 
 		return array(

@@ -9,16 +9,16 @@ use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Plugin\Cpt\Hard\Hard_Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Db_Management;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\File_System;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Fs_Fields;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Posts\Index\Item_Index;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Field_File_Store;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Files\Fields\Fs_Fields;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Settings\Groups\Layout_Settings;
 use WP_Post;
 use WP_Query;
 
 defined( 'ABSPATH' ) || exit;
 
-class Layout_Settings_Storage extends Cpt_Settings_Storage {
+final class Layout_Settings_Storage extends Cpt_Settings_Storage {
 	private Layout_Settings $layout_settings;
 	/**
 	 * @var array<string,Layout_Settings>
@@ -27,12 +27,19 @@ class Layout_Settings_Storage extends Cpt_Settings_Storage {
 
 	public function __construct(
 		Logger $logger,
-		File_System $file_system,
+		Field_File_Store $file_store,
 		Fs_Fields $fs_fields,
-		Db_Management $db_management,
+		Item_Index $item_index,
+		Layout_Derived_File_Composer $derived_file_composer,
 		Layout_Settings $layout_settings
 	) {
-		parent::__construct( $logger, $file_system, $fs_fields, $db_management );
+		parent::__construct(
+			$logger,
+			$file_store,
+			$fs_fields,
+			$item_index,
+			$derived_file_composer
+		);
 
 		$this->layout_settings = $layout_settings->getDeepClone();
 		$this->items           = array();
@@ -66,7 +73,12 @@ class Layout_Settings_Storage extends Cpt_Settings_Storage {
 
 		$layout_settings = $this->layout_settings->getDeepClone();
 
-		$this->load( $layout_settings, $unique_id, $is_force_from_db, $is_force_from_fs );
+		$this->load(
+			$layout_settings,
+			$unique_id,
+			$is_force_from_db,
+			$is_force_from_fs
+		);
 
 		// cache only existing items.
 		if ( $layout_settings->isLoaded() ) {
@@ -82,9 +94,16 @@ class Layout_Settings_Storage extends Cpt_Settings_Storage {
 		?int $author_id = null,
 		?string $unique_id = null
 	): ?Layout_Settings {
-		$unique_id = $this->make_new( $post_status, $title, $author_id, $unique_id );
+		$unique_id = $this->make_new(
+			$post_status,
+			$title,
+			$author_id,
+			$unique_id
+		);
 
-		return '' !== $unique_id ?
+		$is_created = strlen( $unique_id ) > 0;
+
+		return $is_created ?
 			$this->get( $unique_id ) :
 			null;
 	}
@@ -93,16 +112,36 @@ class Layout_Settings_Storage extends Cpt_Settings_Storage {
 	 * @return Layout_Settings[]
 	 */
 	public function get_all_with_meta_group_in_use( string $meta_group_id ): array {
-		$views = array();
+		// the DB query is faster than parsing json for all and finding the ones with the group.
+		$db_views      = $this->get_db_views_with_meta_group( $meta_group_id );
+		$fs_only_views = $this->get_fs_only_views_with_meta_group( $meta_group_id );
 
-		// 1. perform a query for all views in the DB,
-		// (it's faster than parsing json for all and finding the ones with the group)
+		return array_merge( $db_views, $fs_only_views );
+	}
 
+	/**
+	 * @return Layout_Settings[]
+	 * @throws Exception
+	 */
+	public function get_all_with_gutenberg_block_active_feature(): array {
+		// the DB query is faster than parsing json for all and finding the ones with the feature.
+		$db_views      = $this->get_db_views_with_gutenberg_block();
+		$fs_only_views = $this->get_fs_only_views_with_gutenberg_block();
+
+		return array_merge( $db_views, $fs_only_views );
+	}
+
+	/**
+	 * @return Layout_Settings[]
+	 */
+	protected function get_db_views_with_meta_group( string $meta_group_id ): array {
 		global $wpdb;
-		$query = $wpdb->prepare(
+
+		$layout_cpt_name = Hard_Layout_Cpt::cpt_name();
+		$query           = $wpdb->prepare(
 			"SELECT * from {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish'
                       AND FIND_IN_SET(%s,post_content_filtered) > 0",
-			Hard_Layout_Cpt::cpt_name(),
+			$layout_cpt_name,
 			$meta_group_id
 		);
 		/**
@@ -111,39 +150,13 @@ class Layout_Settings_Storage extends Cpt_Settings_Storage {
 		// @phpcs:ignore
 		$related_views = $wpdb->get_results( $query );
 
-		foreach ( $related_views as $related_view ) {
-			$views[] = $this->get( $related_view->post_name );
-		}
-
-		// 2. parse json-only items, to get with the group (there is no other way atm)
-
-		$items_without_posts = array_filter(
-			$this->get_db_management()->get_post_ids(),
-			fn( $post_id ) => 0 === $post_id
-		);
-
-		foreach ( array_keys( $items_without_posts ) as $unique_id ) {
-			$view_data = $this->get( $unique_id );
-
-			if ( ! in_array( $meta_group_id, $view_data->get_used_meta_group_ids(), true ) ) {
-				continue;
-			}
-
-			$views[] = $view_data;
-		}
-
-		return $views;
+		return $this->get_views_by_posts( $related_views );
 	}
 
 	/**
 	 * @return Layout_Settings[]
-	 * @throws Exception
 	 */
-	public function get_all_with_gutenberg_block_active_feature(): array {
-		$views = array();
-
-		// 1. perform a query for all views in the DB,
-		// (it's faster than parsing json for all and finding the ones with the feature)
+	protected function get_db_views_with_gutenberg_block(): array {
 		$args     = array(
 			'post_type'                                  => Hard_Layout_Cpt::cpt_name(),
 			'post_status'                                => 'publish',
@@ -156,28 +169,64 @@ class Layout_Settings_Storage extends Cpt_Settings_Storage {
 		 */
 		$posts = $wp_query->get_posts();
 
-		foreach ( $posts as $post ) {
-			$views[] = $this->get( $post->post_name );
-		}
+		return $this->get_views_by_posts( $posts );
+	}
 
-		// 2. parse json-only items, to get with the active feature (there is no other way atm)
+	/**
+	 * @param WP_Post[] $posts
+	 *
+	 * @return Layout_Settings[]
+	 */
+	protected function get_views_by_posts( array $posts ): array {
+		return array_map(
+			fn( $post ): Layout_Settings => $this->get( $post->post_name ),
+			$posts
+		);
+	}
 
-		$items_without_posts = array_filter(
-			$this->get_db_management()->get_post_ids(),
+	/**
+	 * Json-only items can be filtered only by parsing them (there is no other way atm).
+	 *
+	 * @return Layout_Settings[]
+	 */
+	protected function get_fs_only_views_with_meta_group( string $meta_group_id ): array {
+		$fs_only_views = $this->get_postless_views();
+
+		return array_filter(
+			$fs_only_views,
+			fn( Layout_Settings $view ) => self::is_using_meta_group( $view, $meta_group_id )
+		);
+	}
+
+	/**
+	 * @return Layout_Settings[]
+	 */
+	protected function get_fs_only_views_with_gutenberg_block(): array {
+		$fs_only_views = $this->get_postless_views();
+
+		return array_filter(
+			$fs_only_views,
+			fn( Layout_Settings $view ) => 'off' !== $view->gutenberg_block_vendor
+		);
+	}
+
+	/**
+	 * @return Layout_Settings[]
+	 */
+	protected function get_postless_views(): array {
+		$post_ids = $this->get_item_index()
+			->get_post_ids();
+
+		$postless_ids = array_filter(
+			$post_ids,
 			fn( $post_id ) => 0 === $post_id
 		);
+		$unique_ids   = array_keys( $postless_ids );
 
-		foreach ( array_keys( $items_without_posts ) as $unique_id ) {
-			$view_data = $this->get( $unique_id );
-
-			if ( 'off' === $view_data->gutenberg_block_vendor ) {
-				continue;
-			}
-
-			$views[] = $view_data;
-		}
-
-		return $views;
+		return array_map(
+			fn( string $unique_id ): Layout_Settings => $this->get( $unique_id ),
+			$unique_ids
+		);
 	}
 
 	protected function get_unique_id_field_name(): string {
@@ -186,5 +235,15 @@ class Layout_Settings_Storage extends Cpt_Settings_Storage {
 
 	protected function get_title_field_name(): string {
 		return Layout_Settings::getAcfFieldName( Layout_Settings::FIELD_TITLE );
+	}
+
+	protected static function is_using_meta_group( Layout_Settings $layout_settings, string $meta_group_id ): bool {
+		$used_meta_group_ids = $layout_settings->get_used_meta_group_ids();
+
+		return in_array(
+			$meta_group_id,
+			$used_meta_group_ids,
+			true
+		);
 	}
 }

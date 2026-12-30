@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Types\Layout\Cpt\Overview;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Sync\Item_Refresher;
 use Closure;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Assets\Asset_Resolver;
@@ -39,9 +40,16 @@ final class Layout_Cpt_Table extends Cpt_Table {
 		Postbox_Printer $postbox,
 		Relation_Html_Printer $relation_printer,
 		Html_Renderer $html_renderer,
-		Asset_Resolver $asset_resolver
+		Asset_Resolver $asset_resolver,
+		Item_Refresher $item_refresher
 	) {
-		parent::__construct( $cpt_settings_storage, $public_cpt, $html_renderer, $asset_resolver );
+		parent::__construct(
+			$cpt_settings_storage,
+			$public_cpt,
+			$html_renderer,
+			$asset_resolver,
+			$item_refresher
+		);
 
 		$this->postbox          = $postbox;
 		$this->relation_printer = $relation_printer;

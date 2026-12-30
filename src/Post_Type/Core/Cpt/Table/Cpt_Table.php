@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Sync\Item_Refresher;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Table\Tabs\Tab_Data;
 use Org\Wplake\Advanced_Views\Acf\Groups\Parents\Cpt_Settings;
 use Org\Wplake\Advanced_Views\Assets\Asset_Resolver;
@@ -19,7 +20,6 @@ use Org\Wplake\Advanced_Views\Template\Html\Html_Tag;
 use WP_List_Table;
 use WP_Post;
 use WP_Query;
-use function Org\Wplake\Advanced_Views\Template\Html\raw_html;
 use function Org\Wplake\Advanced_Views\Template\Html\tag;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
@@ -33,7 +33,9 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	const NOTICE_ANCHOR_CLASS = 'av-notice-anchor';
 
 	private Cpt_Settings_Storage $cpt_settings_storage;
+	private Item_Refresher $item_refresher;
 	private Item_Cloner $item_cloner;
+	private Custom_Table_Composer $table_composer;
 	private string $cpt_name;
 	/**
 	 * @var Tab_Data[]
@@ -55,9 +57,11 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		Cpt_Settings_Storage $cpt_settings_storage,
 		Public_Cpt $public_cpt,
 		Html_Renderer $html_renderer,
-		Asset_Resolver $asset_resolver
+		Asset_Resolver $asset_resolver,
+		Item_Refresher $item_refresher
 	) {
 		$this->cpt_settings_storage = $cpt_settings_storage;
+		$this->item_refresher       = $item_refresher;
 		$this->asset_resolver       = $asset_resolver;
 		$this->public_plugin_cpt    = $public_cpt;
 		$this->cpt_name             = $public_cpt->cpt_name();
@@ -74,10 +78,42 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 			$cpt_settings_storage,
 			$html_renderer
 		);
+		$this->table_composer       = new Custom_Table_Composer(
+			fn( string $column_name, Cpt_Settings $cpt_settings ) => $this->get_column_nodes( $column_name, $cpt_settings )
+		);
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
 		return $route_detector->is_admin_route();
+	}
+
+	// add the ACF's class to the body to have a nice look of the list table.
+	public static function add_acf_class_to_body( string $classes ): string {
+		return sprintf( '%s acf-internal-post-type', $classes );
+	}
+
+	/**
+	 * @param array<string,string> $items
+	 * @param array<string,string> $new_items
+	 *
+	 * @return array<string,string>
+	 */
+	public static function insert_into_array_after_key( array $items, string $key, array $new_items ): array {
+		$keys  = array_keys( $items );
+		$index = array_search( $key, $keys, true );
+
+		$pos = is_int( $index ) ?
+			$index + 1 :
+			count( $items );
+
+		$head = array_slice( $items, 0, $pos );
+		$tail = array_slice( $items, $pos );
+
+		return array_merge(
+			$head,
+			$new_items,
+			$tail
+		);
 	}
 
 	public function set_route_hooks( Route_Detector $route_detector ): void {
@@ -143,35 +179,6 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	 */
 	abstract protected function column_nodes( string $short_column_name, Cpt_Settings $cpt_settings ): array;
 
-	// add the ACF's class to the body to have a nice look of the list table.
-	public static function add_acf_class_to_body( string $classes ): string {
-		return sprintf( '%s acf-internal-post-type', $classes );
-	}
-
-	/**
-	 * @param array<string,string> $items
-	 * @param array<string,string> $new_items
-	 *
-	 * @return array<string,string>
-	 */
-	public static function insert_into_array_after_key( array $items, string $key, array $new_items ): array {
-		$keys  = array_keys( $items );
-		$index = array_search( $key, $keys, true );
-
-		$pos = is_int( $index ) ?
-			$index + 1 :
-			count( $items );
-
-		$head = array_slice( $items, 0, $pos );
-		$tail = array_slice( $items, $pos );
-
-		return array_merge(
-			$head,
-			$new_items,
-			$tail
-		);
-	}
-
 	/**
 	 * The key stays 'title', so the native sorting and row actions keep working.
 	 *
@@ -221,12 +228,15 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		$is_list_search = $this->is_list_search( $wp_query );
 		$search         = string( $wp_query->query_vars, 's' );
 		// short unique id.
-		$is_short_id = $is_list_search &&
-			13 === strlen( $search ) &&
-			1 === preg_match( '/^[a-z0-9]+$/', $search );
+		$search_length = strlen( $search );
+		$search_match  = preg_match( '/^[a-z0-9]+$/', $search );
+		$is_short_id   = $is_list_search &&
+			13 === $search_length &&
+			1 === $search_match;
 
 		if ( $is_short_id ) {
-			$post_name = $this->get_unique_id_prefix() . $search;
+			$unique_id_prefix = $this->get_unique_id_prefix();
+			$post_name        = $unique_id_prefix . $search;
 
 			$wp_query->set( 's', '' );
 			$wp_query->set( 'name', $post_name );
@@ -236,12 +246,11 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	public function make_table_actions(): void {
 		$this->item_cloner->maybe_clone_item();
 
-		$file_system = $this->cpt_settings_storage->get_file_system();
-		$theme_store = $file_system->get_theme_store();
+		$theme_store = $this->cpt_settings_storage->get_theme_store();
 
 		if ( $theme_store->is_active() ) {
-			$this->cpt_settings_storage->delete_db_only_items();
-			$this->cpt_settings_storage->rewrite_links_md_for_all_items();
+			$this->item_refresher->delete_db_only_items( $this->cpt_settings_storage );
+			$this->item_refresher->rewrite_links_md_for_all_items( $this->cpt_settings_storage );
 		}
 	}
 
@@ -313,8 +322,8 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	}
 
 	public function hide_excerpt_from_extended_list_view( string $excerpt, WP_Post $wp_post ): string {
-		$is_hidden = $this->cpt_name === $wp_post->post_type &&
-			$this->is_own_list_screen();
+		$is_own_list_screen = $this->is_own_list_screen();
+		$is_hidden          = $this->cpt_name === $wp_post->post_type && $is_own_list_screen;
 
 		return $is_hidden ?
 			'' :
@@ -404,10 +413,14 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		$post_type = $wp_query->query_vars['post_type'] ?? '';
 		$cpt_name  = $this->get_cpt_name();
 
-		$is_list_search = is_admin() &&
+		$is_admin      = is_admin();
+		$is_main_query = $wp_query->is_main_query();
+		$is_search     = $wp_query->is_search();
+
+		$is_list_search = $is_admin &&
 			$cpt_name === $post_type &&
-			$wp_query->is_main_query() &&
-			$wp_query->is_search();
+			$is_main_query &&
+			$is_search;
 
 		return $is_list_search;
 	}
@@ -462,9 +475,10 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	 * @return string[]
 	 */
 	protected function add_tabs( array $views ): array {
+		$current_tab = $this->get_current_tab();
+
 		foreach ( $this->tabs as $tab ) {
 			$tab_name      = $tab->get_name();
-			$current_tab   = $this->get_current_tab();
 			$is_tab_active = $tab_name === $current_tab;
 
 			$views[ $tab_name ] = $this->compose_tab_link( $tab, $is_tab_active );
@@ -526,118 +540,9 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	}
 
 	protected function print_custom_table( Tab_Data $tab_data ): void {
-		$rows  = $this->create_table_rows( $tab_data );
-		$nodes = self::compose_custom_table( $rows );
+		$nodes = $this->table_composer->compose_table( $tab_data );
 
 		$this->html_renderer->print_html( ...$nodes );
-	}
-
-	/**
-	 * @return Html_Tag[]
-	 */
-	protected function create_table_rows( Tab_Data $tab_data ): array {
-		global $wp_list_table;
-
-		$custom_table_items = $tab_data->get_items();
-
-		// Get table columns.
-		$columns = $wp_list_table->get_columns();
-		$hidden  = get_hidden_columns( $wp_list_table->screen );
-
-		$rows = array();
-
-		foreach ( $custom_table_items as $cpt_data ) {
-			$rows[] = $this->create_table_row(
-				$tab_data,
-				$cpt_data,
-				$columns,
-				$hidden
-			);
-		}
-
-		return $rows;
-	}
-
-	/**
-	 * @param array<string,string> $columns
-	 * @param string[] $hidden_columns
-	 */
-	protected function create_table_row(
-		Tab_Data $tab_data,
-		Cpt_Settings $cpt_settings,
-		array $columns,
-		array $hidden_columns
-	): Html_Tag {
-		$cells = array();
-
-		foreach ( $columns as $column_name => $column_label ) {
-			$cells[] = $this->table_cell(
-				$tab_data,
-				$cpt_settings,
-				$column_name,
-				$column_label,
-				$hidden_columns
-			);
-		}
-
-		return tag( 'tr' )
-			->content( ...$cells );
-	}
-
-	/**
-	 * @param string[] $hidden_columns
-	 */
-	protected function table_cell(
-		Tab_Data $tab_data,
-		Cpt_Settings $cpt_settings,
-		string $column_name,
-		string $column_label,
-		array $hidden_columns
-	): Html_Tag {
-		$classes = self::get_cell_classes(
-			$column_name,
-			$column_label,
-			$hidden_columns
-		);
-		$content = $this->get_cell_content(
-			$tab_data,
-			$cpt_settings,
-			$column_name
-		);
-
-		$is_checkbox = 'cb' === $column_name;
-		$tag_name    = $is_checkbox ?
-			'th' :
-			'td';
-		$colname     = $is_checkbox ?
-			'' :
-			$column_label;
-
-		$attributes = array(
-			'class'        => $classes,
-			'data-colname' => $colname,
-		);
-
-		return tag( $tag_name )
-			->attributes( $attributes )
-			->content( ...$content );
-	}
-
-	/**
-	 * @return Html_Node[]
-	 */
-	protected function get_cell_content( Tab_Data $tab_data, Cpt_Settings $cpt_settings, string $column_name ): array {
-		$content_resolvers = array(
-			'cb'    => function () use ( $cpt_settings ) {
-				$unique_id = $cpt_settings->get_unique_id();
-
-				return self::checkbox_cell_content( $unique_id, $cpt_settings->title );
-			},
-			'title' => fn() => $tab_data->row_title_nodes( $cpt_settings ),
-		);
-		$resolve_content   = $content_resolvers[ $column_name ] ?? fn() => $this->get_column_nodes( $column_name, $cpt_settings );
-
-		return $resolve_content();
 	}
 
 	/**
@@ -659,56 +564,6 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 	}
 
 	/**
-	 * @param string[] $hidden_columns
-	 *
-	 * @return string[]
-	 */
-	protected static function get_cell_classes( string $column_name, string $column_label, array $hidden_columns ): array {
-		$known_classes = array(
-			'cb'    => 'check-column',
-			'title' => sprintf( '%s column-%1$s column-primary', $column_name ),
-		);
-		$classes       = array( $known_classes[ $column_name ] ?? sprintf( '%s column-%1$s', $column_label ) );
-
-		if ( in_array( $column_name, $hidden_columns, true ) ) {
-			$classes[] = 'hidden';
-		}
-
-		return $classes;
-	}
-
-	/**
-	 * @param Html_Tag[] $rows
-	 *
-	 * @return Html_Node[]
-	 */
-	protected static function compose_custom_table( array $rows ): array {
-		// hide the origin items until the custom items are pasted via JS.
-		$hide_css  = raw_html( '#the-list{opacity: 0; transition: opacity ease .1s;}' );
-		$paste_js  = raw_html( 'jQuery(document).ready(function(){jQuery("#the-list").html(jQuery("#acf-views-the-list").children()).css("opacity","1");});' );
-
-		$hide_style   = tag( 'style' )
-			->content( $hide_css );
-		$table_body   = tag( 'tbody' )
-			->attributes( array( 'id' => 'acf-views-the-list' ) )
-			->content( ...$rows );
-		$table        = tag( 'table' )
-			->content( $table_body );
-		$rows_table   = tag( 'div' )
-			->attributes( array( 'style' => array( 'display' => 'none' ) ) )
-			->content( $table );
-		$paste_script = tag( 'script' )
-			->attributes( array( 'type' => 'text/javascript' ) )
-			->content( $paste_js );
-
-		return array(
-			$hide_style,
-			$rows_table,
-			$paste_script,
-		);
-	}
-
-	/**
 	 * @return Html_Node[]
 	 */
 	protected static function compose_count_nodes( string $count_label ): array {
@@ -720,38 +575,6 @@ abstract class Cpt_Table extends Actor_Base implements Actor {
 		return array(
 			' ',
 			$count,
-		);
-	}
-
-	/**
-	 * @return Html_Node[]
-	 */
-	protected static function checkbox_cell_content( string $unique_id, string $title ): array {
-		$checkbox_id = sprintf( 'cb-select-%s', $unique_id );
-		// translators: %s: item title.
-		$select_label = __( 'Select %s', 'acf-views' );
-		$select_text  = sprintf( $select_label, $title );
-
-		$label_attributes = array(
-			'for'   => $checkbox_id,
-			'class' => 'screen-reader-text',
-		);
-		$label            = tag( 'label' )
-			->attributes( $label_attributes )
-			->content( $select_text );
-
-		$checkbox_attributes = array(
-			'id'    => $checkbox_id,
-			'type'  => 'checkbox',
-			'value' => $unique_id,
-			'name'  => 'post[]',
-		);
-		$checkbox            = tag( 'input' )
-			->attributes( $checkbox_attributes );
-
-		return array(
-			$label,
-			$checkbox,
 		);
 	}
 

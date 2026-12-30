@@ -30,12 +30,35 @@ final class Migration_3_8_0 extends Version_Migration_Base {
 	) {
 		parent::__construct( $logger );
 
-		$file_system      = $view_cpt_settings_storage->get_file_system();
+		$theme_store = $view_cpt_settings_storage->get_theme_store();
+		$views_cpt   = self::get_views_cpt();
+		$cards_cpt   = self::get_cards_cpt();
+
 		$this->migrations = array(
-			new Migration_Post_Type( $logger, $view_cpt_settings_storage, $this->get_views_cpt(), $layouts_cpt ),
-			new Migration_Post_Type( $logger, $card_cpt_settings_storage, $this->get_cards_cpt(), $selections_cpt ),
-			new Migration_Fs_Field( $logger, $file_system, 'view.php', 'controller.php' ),
-			new Migration_Fs_Field( $logger, $file_system, 'card.php', 'controller.php' ),
+			new Migration_Post_Type(
+				$logger,
+				$view_cpt_settings_storage,
+				$views_cpt,
+				$layouts_cpt
+			),
+			new Migration_Post_Type(
+				$logger,
+				$card_cpt_settings_storage,
+				$cards_cpt,
+				$selections_cpt
+			),
+			new Migration_Fs_Field(
+				$logger,
+				$theme_store,
+				'view.php',
+				'controller.php'
+			),
+			new Migration_Fs_Field(
+				$logger,
+				$theme_store,
+				'card.php',
+				'controller.php'
+			),
 		);
 	}
 
@@ -46,15 +69,15 @@ final class Migration_3_8_0 extends Version_Migration_Base {
 		);
 	}
 
-	protected function get_views_cpt(): Plugin_Cpt {
-		return $this->make_cpt( 'acf_views', 'view_', 'views' );
+	protected static function get_views_cpt(): Plugin_Cpt {
+		return self::make_cpt( 'acf_views', 'view_', 'views' );
 	}
 
-	protected function get_cards_cpt(): Plugin_Cpt {
-		return $this->make_cpt( 'acf_cards', 'card_', 'cards' );
+	protected static function get_cards_cpt(): Plugin_Cpt {
+		return self::make_cpt( 'acf_cards', 'card_', 'cards' );
 	}
 
-	protected function make_cpt( string $cpt_name, string $slug_prefix, string $folder_name ): Plugin_Cpt {
+	protected static function make_cpt( string $cpt_name, string $slug_prefix, string $folder_name ): Plugin_Cpt {
 		return new class( $cpt_name, $slug_prefix, $folder_name ) extends Plugin_Cpt_Base {
 			public function __construct( string $cpt_name, string $slug_prefix, string $folder_name ) {
 				$this->cpt_name    = $cpt_name;

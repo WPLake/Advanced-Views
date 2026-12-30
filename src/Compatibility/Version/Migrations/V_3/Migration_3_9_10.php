@@ -38,9 +38,7 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 		parent::__construct( $logger );
 
 		$this->settings_storage = $settings_storage;
-		$this->theme_store      = $layouts_settings_storage
-			->get_file_system()
-			->get_theme_store();
+		$this->theme_store      = $layouts_settings_storage->get_theme_store();
 
 		$old_derived_file_names = array(
 			'links.md',
@@ -79,8 +77,16 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 				$layouts_settings_storage,
 				fn () => $this->is_theme_storage_writable()
 			),
-			new Migration_Derived_File_Removal( $logger, $post_selections_settings_storage, $old_derived_file_names ),
-			new Migration_Derived_File_Removal( $logger, $layouts_settings_storage, $old_derived_file_names ),
+			new Migration_Derived_File_Removal(
+				$logger,
+				$post_selections_settings_storage,
+				$old_derived_file_names
+			),
+			new Migration_Derived_File_Removal(
+				$logger,
+				$layouts_settings_storage,
+				$old_derived_file_names
+			),
 		);
 	}
 
@@ -128,12 +134,12 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 
 		if ( is_string( $taxonomy ) ) {
 			$item->field->taxonomy = $taxonomy;
-			$new_field_id          = Post_Fields::FIELD_TAXONOMY_TERMS;
+			$new_field_id = Post_Fields::FIELD_TAXONOMY_TERMS;
 		}
 
 		if ( is_string( $new_field_id ) ) {
 			$item->field->key = Field_Settings::create_field_key( Post_Fields::GROUP_NAME, $new_field_id );
-			$item->group      = Post_Fields::GROUP_NAME;
+			$item->group = Post_Fields::GROUP_NAME;
 
 			return true;
 		}
@@ -160,7 +166,7 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 	}
 
 	protected static function get_old_taxonomy_name( string $field_key ): ?string {
-		$old_prefix = '$taxonomy$|_taxonomy_';
+		$old_prefix          = '$taxonomy$|_taxonomy_';
 		$old_prefix_position = strpos( $field_key, $old_prefix );
 
 		if ( 0 === $old_prefix_position ) {

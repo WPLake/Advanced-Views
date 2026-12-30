@@ -6,6 +6,7 @@ namespace Org\Wplake\Advanced_Views\Plugin\Environment;
 
 defined( 'ABSPATH' ) || exit;
 
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Compatibility\Backup\Storage\Cpt_Backup;
 use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Plugin\Automated_Reports\State_Report;
@@ -16,7 +17,6 @@ use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Options_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Cpt_Settings_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\File_System;
 use Org\Wplake\Advanced_Views\Post_Type\Types\Post_Selection\Tabs\Post_Selection_Pre_Built_Tab;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Templates_Environment;
 
@@ -33,17 +33,13 @@ final class Plugin_Environment implements Actor {
 	private Plugin_Meta $plugin_meta;
 	private Post_Selection_Pre_Built_Tab $selections_pre_built_tab;
 	private Cpt_Backup $cpt_backup;
-	/**
-	 * @var File_System[]
-	 */
-	private array $file_systems;
+	private Theme_Store $theme_store;
 	/**
 	 * @var Cpt_Settings_Storage[]
 	 */
 	private array $storages;
 
 	/**
-	 * @param File_System[] $file_systems
 	 * @param Cpt_Settings_Storage[] $storages
 	 */
 	public function __construct(
@@ -54,7 +50,7 @@ final class Plugin_Environment implements Actor {
 		Plugin_Meta $plugin_meta,
 		Post_Selection_Pre_Built_Tab $selections_pre_built_tab,
 		Cpt_Backup $cpt_backup,
-		array $file_systems,
+		Theme_Store $theme_store,
 		array $storages
 	) {
 		$this->template_engines         = $template_engines;
@@ -64,9 +60,8 @@ final class Plugin_Environment implements Actor {
 		$this->plugin_meta              = $plugin_meta;
 		$this->selections_pre_built_tab = $selections_pre_built_tab;
 		$this->cpt_backup               = $cpt_backup;
-
-		$this->file_systems = $file_systems;
-		$this->storages     = $storages;
+		$this->theme_store              = $theme_store;
+		$this->storages                 = $storages;
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -119,16 +114,16 @@ final class Plugin_Environment implements Actor {
 
 		$this->cpt_backup->delete_all_backups();
 
-		foreach ( $this->file_systems as $file_system ) {
-			$theme_store = $file_system->get_theme_store();
-
-			if ( $theme_store->is_active() ) {
-				$theme_store->remove_base_folder();
-			}
-		}
+		$this->remove_theme_folders();
 
 		Options_Storage::delete_all_options();
 		Options_Storage::delete_all_transients();
+	}
+
+	protected function remove_theme_folders(): void {
+		if ( $this->theme_store->is_active() ) {
+			$this->theme_store->remove_base_folder();
+		}
 	}
 
 	protected function process_transient_jobs(): void {
@@ -149,13 +144,15 @@ final class Plugin_Environment implements Actor {
 	protected function get_transient_jobs(): array {
 		return array(
 			// the items' import needs the user functions and the field providers, not loaded yet at the plugin load time.
-			Options_Storage::TRANSIENT_FIRST_INSTALLATION => function (): void {
-				add_action(
-					'plugins_loaded',
-					fn() => $this->finish_first_installation(),
-					Field_Provider_Cluster::PLUGINS_LOADED_HOOK_PRIORITY + 1
-				);
-			},
+			Options_Storage::TRANSIENT_FIRST_INSTALLATION => fn() => $this->schedule_first_installation(),
+		);
+	}
+
+	protected function schedule_first_installation(): void {
+		add_action(
+			'plugins_loaded',
+			fn() => $this->finish_first_installation(),
+			Field_Provider_Cluster::PLUGINS_LOADED_HOOK_PRIORITY + 1
 		);
 	}
 

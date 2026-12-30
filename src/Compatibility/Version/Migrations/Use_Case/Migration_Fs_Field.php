@@ -8,18 +8,18 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Migration_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\File_System;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 final class Migration_Fs_Field extends Migration_Base {
-	private File_System $file_system;
+	private Theme_Store $theme_store;
 	private string $from_name;
 	private string $to_name;
 
-	public function __construct( Logger $logger, File_System $file_system, string $from_name, string $to_name ) {
+	public function __construct( Logger $logger, Theme_Store $theme_store, string $from_name, string $to_name ) {
 		parent::__construct( $logger );
 
-		$this->file_system = $file_system;
+		$this->theme_store = $theme_store;
 		$this->from_name   = $from_name;
 		$this->to_name     = $to_name;
 	}
@@ -29,10 +29,8 @@ final class Migration_Fs_Field extends Migration_Base {
 	}
 
 	protected function rename_field_files(): void {
-		$theme_store = $this->file_system->get_theme_store();
-
-		if ( $theme_store->is_active() ) {
-			$base_folder = $theme_store->get_base_folder();
+		if ( $this->theme_store->is_active() ) {
+			$base_folder = $this->theme_store->get_base_folder();
 
 			$renamed_items = $this->rename_file_recursively( $base_folder );
 			$details       = array( 'renamed_items' => $renamed_items );
@@ -50,9 +48,8 @@ final class Migration_Fs_Field extends Migration_Base {
 	 * @return string[] renamed items
 	 */
 	protected function rename_file_recursively( string $folder ): array {
-		$wp_filesystem = $this->file_system->get_wp_filesystem();
-
-		$file_items = $wp_filesystem->dirlist( $folder );
+		$wp_filesystem = $this->theme_store->get_wp_filesystem();
+		$file_items    = $wp_filesystem->dirlist( $folder );
 
 		$renamed_items = array();
 
@@ -73,16 +70,24 @@ final class Migration_Fs_Field extends Migration_Base {
 	 */
 	protected function rename_file_item( string $folder, array $file_item ): array {
 		$item_name = string( $file_item, 'name' );
-		$item_path = sprintf( '%s/%s', $folder, $item_name );
+		$item_path = sprintf(
+			'%s/%s',
+			$folder,
+			$item_name
+		);
 
 		if ( 'd' === $file_item['type'] ) {
 			return $this->rename_file_recursively( $item_path );
 		}
 
 		if ( $item_name === $this->from_name ) {
-			$to_path = sprintf( '%s/%s', $folder, $this->to_name );
+			$to_path = sprintf(
+				'%s/%s',
+				$folder,
+				$this->to_name
+			);
 
-			$this->file_system->get_wp_filesystem()
+			$this->theme_store->get_wp_filesystem()
 				->move( $item_path, $to_path );
 
 			return array( $item_name );

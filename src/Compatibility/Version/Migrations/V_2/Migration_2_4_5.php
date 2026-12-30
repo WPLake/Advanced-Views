@@ -26,25 +26,22 @@ final class Migration_2_4_5 extends Version_Migration_Base {
 	public function migrate_previous_version(): void {
 		self::add_action(
 			'acf/init',
-			function (): void {
-				$this->enable_name_back_compatibility_checkbox_for_views_with_gutenberg();
-			}
+			fn() => $this->enable_name_back_compatibility_checkbox_for_views_with_gutenberg()
 		);
 	}
 
 	protected function enable_name_back_compatibility_checkbox_for_views_with_gutenberg(): void {
-		$views = $this->layouts_settings_storage->get_db_management()->get_all_posts();
+		$views = $this->layouts_settings_storage->get_item_index()
+			->get_all_posts();
 
 		foreach ( $views as $view ) {
 			$view_data = $this->layouts_settings_storage->get( $view->post_name );
 
-			if ( ! $view_data->is_has_gutenberg_block ) {
-				continue;
+			if ( $view_data->is_has_gutenberg_block ) {
+				$view_data->is_gutenberg_block_with_digital_id = true;
+
+				$this->layouts_settings_storage->save( $view_data );
 			}
-
-			$view_data->is_gutenberg_block_with_digital_id = true;
-
-			$this->layouts_settings_storage->save( $view_data );
 		}
 	}
 }

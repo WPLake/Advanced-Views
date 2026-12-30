@@ -41,17 +41,19 @@ final class Cpt_Item_Picker extends Actor_Base implements Actor {
 	public function register_rest_route(): void {
 		$route_name = $this->get_route_name();
 
+		$route_args = array(
+			'methods'             => 'GET',
+			'permission_callback' => fn(): bool => Cpt_Integration_Category::can_user_manage(),
+			/**
+			 * @return array<string,array{title:string,editUrl:string}>
+			 */
+			'callback'            => fn(): array => $this->get_items(),
+		);
+
 		register_rest_route(
 			Plugin::REST_NAMESPACE,
 			$route_name,
-			array(
-				'methods'             => 'GET',
-				'permission_callback' => fn(): bool => Cpt_Integration_Category::can_user_manage(),
-				/**
-				 * @return array<string,array{title:string,editUrl:string}>
-				 */
-				'callback'            => fn(): array => $this->get_items(),
-			),
+			$route_args
 		);
 	}
 
@@ -62,9 +64,11 @@ final class Cpt_Item_Picker extends Actor_Base implements Actor {
 	 * @return array<string,string>
 	 */
 	public function get_flat_items(): array {
-		$list = array();
+		$post_ids = $this->settings_storage->get_item_index()
+			->get_post_ids();
+		$list     = array();
 
-		foreach ( $this->settings_storage->get_db_management()->get_post_ids() as $unique_id => $post_id ) {
+		foreach ( $post_ids as $unique_id => $post_id ) {
 			$list[ $unique_id ] = $this->settings_storage->get( $unique_id )->title;
 		}
 
@@ -77,11 +81,12 @@ final class Cpt_Item_Picker extends Actor_Base implements Actor {
 	 * @return array<string,array{title:string,editUrl:string}>
 	 */
 	public function get_items(): array {
-		$list = array();
+		$flat_items = $this->get_flat_items();
+		$list       = array();
 
-		foreach ( $this->get_flat_items() as $unique_id => $title ) {
+		foreach ( $flat_items as $unique_id => $title ) {
 			$edit_url = $this->settings_storage->get( $unique_id )
-												->get_edit_post_link( 'raw' );
+				->get_edit_post_link( 'raw' );
 
 			$list[ $unique_id ] = array(
 				'title'   => $title,
@@ -122,8 +127,13 @@ final class Cpt_Item_Picker extends Actor_Base implements Actor {
 
 		return array(
 			'newItemUrl'   => admin_url( $new_item_url ),
-			'itemsRestUrl' => sprintf( '/%s/%s', Plugin::REST_NAMESPACE, $route_name ),
-			'itemLabel'    => $this->cpt->labels()->singular_name(),
+			'itemsRestUrl' => sprintf(
+				'/%s/%s',
+				Plugin::REST_NAMESPACE,
+				$route_name
+			),
+			'itemLabel'    => $this->cpt->labels()
+				->singular_name(),
 		);
 	}
 

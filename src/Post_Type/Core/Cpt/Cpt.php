@@ -173,8 +173,7 @@ abstract class Cpt extends Actor_Base implements Actor {
 	}
 
 	protected function get_storage_state_text(): string {
-		$file_system = $this->cpt_settings_storage->get_file_system();
-		$theme_store = $file_system->get_theme_store();
+		$theme_store = $this->cpt_settings_storage->get_theme_store();
 		$state       = $theme_store->is_active() ?
 			__( 'enabled', 'acf-views' ) :
 			__( 'disabled', 'acf-views' );
@@ -241,7 +240,10 @@ abstract class Cpt extends Actor_Base implements Actor {
 			'can_export'          => false,
 			'rewrite'             => false,
 			'query_var'           => false,
-			'supports'            => array( 'title', 'editor' ),
+			'supports'            => array(
+				'title',
+				'editor',
+			),
 			'show_in_graphql'     => false,
 			'show_in_menu'        => true,
 		);
