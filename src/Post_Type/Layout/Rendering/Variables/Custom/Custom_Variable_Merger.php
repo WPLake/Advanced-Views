@@ -11,6 +11,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Layout_Settings;
 use Psr\Container\ContainerInterface;
 
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\arr;
+use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\string;
 
 /**
  * Merges the custom variables (from the Layout's controller and the filters) into the default ones.
@@ -117,8 +118,7 @@ class Custom_Variable_Merger {
 		);
 
 		foreach ( $custom_variables as $name => $value ) {
-			$name = str_replace( '-', '_', $name );
-			$name = str_replace( ' ', '_', $name );
+			$name = str_replace( array( '-', ' ' ), '_', string( $name ) );
 
 			$default_variables[ $name ] = $value;
 		}
