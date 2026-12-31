@@ -54,7 +54,7 @@ final class Menu_Items_Context implements Field_Context_Provider {
 				->description( __( 'Top level menu items.', 'acf-views' ) )
 				->nested( $item_variables ),
 			Markup_Field::VIEW_ID   => Variable_Description::string()
-				->description( __( 'Deprecated alias of layout_id.', 'acf-views' ) ),
+				->deprecated(),
 			Markup_Field::LAYOUT_ID => Variable_Description::string()
 				->description( __( 'ID of the Layout displaying the items.', 'acf-views' ) ),
 		);

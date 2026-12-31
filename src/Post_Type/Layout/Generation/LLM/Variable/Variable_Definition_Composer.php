@@ -23,9 +23,14 @@ final class Variable_Definition_Composer {
 	 * @return array<string,mixed> variable name => "(type) Description", along with the keys when nested
 	 */
 	public function compose_definitions( array $descriptions ): array {
+		$actual_descriptions = array_filter(
+			$descriptions,
+			fn( Variable_Description $description ) => ! $description->is_deprecated
+		);
+
 		return array_map(
 			fn( Variable_Description $description ) => $this->compose_definition( $description ),
-			$descriptions
+			$actual_descriptions
 		);
 	}
 

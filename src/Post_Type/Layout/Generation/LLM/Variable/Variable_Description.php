@@ -31,6 +31,11 @@ final class Variable_Description {
 	 */
 	public ?array $nested = null;
 
+	/**
+	 * Kept for the existing templates, so it's validated, but not offered for new ones.
+	 */
+	public bool $is_deprecated = false;
+
 	protected function __construct( string $type ) {
 		$this->type = $type;
 	}
@@ -67,6 +72,12 @@ final class Variable_Description {
 
 	public function provider( string $provider ): self {
 		$this->provider = $provider;
+
+		return $this;
+	}
+
+	public function deprecated(): self {
+		$this->is_deprecated = true;
 
 		return $this;
 	}

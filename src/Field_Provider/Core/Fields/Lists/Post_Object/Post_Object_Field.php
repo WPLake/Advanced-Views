@@ -50,7 +50,7 @@ final class Post_Object_Field extends List_Field {
 		);
 		$common_variables        = array(
 			self::VIEW_ID => Variable_Description::string()
-				->description( __( 'Deprecated alias of layout_id.', 'acf-views' ) ),
+				->deprecated(),
 			self::LAYOUT_ID => Variable_Description::string()
 				->description( __( 'ID of the Layout displaying the items.', 'acf-views' ) ),
 		);
