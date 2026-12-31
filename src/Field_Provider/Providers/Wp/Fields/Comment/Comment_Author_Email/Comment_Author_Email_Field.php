@@ -30,6 +30,6 @@ final class Comment_Author_Email_Field implements Markup_Field {
 			->example( Variable_Description::EXAMPLE_EMAIL )
 			->description( __( 'Email of the comment author.', 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress comment author email.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'Comment author email.', 'acf-views' ), $value_description );
 	}
 }

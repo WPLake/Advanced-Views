@@ -29,6 +29,6 @@ final class Comment_Author_Name_Field implements Markup_Field {
 		$value_description = Variable_Description::string()
 			->description( __( 'Name of the comment author.', 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress comment author name.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'Comment author name.', 'acf-views' ), $value_description );
 	}
 }

@@ -29,6 +29,6 @@ final class Comment_Parent_Field implements Markup_Field {
 		$value_description = Variable_Description::string()
 			->description( __( 'ID of the parent comment.', 'acf-views' ) );
 
-		return new Value_Context( __( 'Parent of the WordPress comment.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'Parent of the comment.', 'acf-views' ), $value_description );
 	}
 }

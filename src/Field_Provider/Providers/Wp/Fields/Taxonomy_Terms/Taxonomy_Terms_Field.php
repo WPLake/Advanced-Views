@@ -21,6 +21,6 @@ final class Taxonomy_Terms_Field extends Taxonomy_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return $this->create_context_provider( __( 'Taxonomy terms of the WordPress post.', 'acf-views' ) );
+		return $this->create_context_provider( __( 'Taxonomy terms of the post.', 'acf-views' ) );
 	}
 }

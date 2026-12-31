@@ -16,6 +16,7 @@ use Org\Wplake\Advanced_Views\Post_Type\Core\Instance;
 use Org\Wplake\Advanced_Views\Post_Type\Integration\Library\Library_Cpt_Integrator;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Post_Selection_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Template\Template_Code_Updater;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Query\Query_Preview_Composer;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Selection_Factory;
 use Org\Wplake\Advanced_Views\Template\Template_Engine\Core\Integration\Template_Integration_Storage;
@@ -29,6 +30,7 @@ final class Selection_Save_Actions extends Cpt_Save_Actions {
 	 */
 	private Post_Selection_Settings $post_selection_settings;
 	private Selection_Settings_Storage $selection_settings_storage;
+	private Query_Preview_Composer $query_preview_composer;
 
 	public function __construct(
 		Logger $logger,
@@ -38,7 +40,8 @@ final class Selection_Save_Actions extends Cpt_Save_Actions {
 		Library_Cpt_Integrator $cpt_integrator,
 		Template_Code_Updater $template_updater,
 		Selection_Factory $post_selection_factory,
-		Template_Integration_Storage $template_integration_storage
+		Template_Integration_Storage $template_integration_storage,
+		Query_Preview_Composer $query_preview_composer
 	) {
 		// make a clone before passing to the parent, to make sure that external changes won't appear in this object.
 		$post_selection_settings = $post_selection_settings->getDeepClone();
@@ -57,6 +60,7 @@ final class Selection_Save_Actions extends Cpt_Save_Actions {
 		$this->post_selection_settings    = $post_selection_settings;
 		$this->template_updater           = $template_updater;
 		$this->post_selection_factory     = $post_selection_factory;
+		$this->query_preview_composer     = $query_preview_composer;
 	}
 
 	/**
@@ -70,6 +74,24 @@ final class Selection_Save_Actions extends Cpt_Save_Actions {
 		}
 
 		return null;
+	}
+
+	/**
+	 * The query preview isn't stored, so it's composed when the edit screen loads the field.
+	 *
+	 * @return array<string,mixed>
+	 */
+	protected function get_instance_field_values( string $unique_id ): array {
+		$field_values       = parent::get_instance_field_values( $unique_id );
+		$selection_settings = $this->selection_settings_storage->get( $unique_id );
+
+		if ( $selection_settings->isLoaded() ) {
+			$preview_key = Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_QUERY_PREVIEW );
+
+			$field_values[ $preview_key ] = $this->query_preview_composer->compose_editor_preview( $selection_settings );
+		}
+
+		return $field_values;
 	}
 
 	protected function get_cpt_name(): string {

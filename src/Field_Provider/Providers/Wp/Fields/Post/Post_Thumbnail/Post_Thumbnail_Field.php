@@ -36,7 +36,7 @@ final class Post_Thumbnail_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Image_Context( __( 'WordPress post featured image.', 'acf-views' ) );
+		return new Image_Context( __( 'Post featured image.', 'acf-views' ) );
 	}
 
 	public function get_settings_provider(): Field_Settings_Provider {

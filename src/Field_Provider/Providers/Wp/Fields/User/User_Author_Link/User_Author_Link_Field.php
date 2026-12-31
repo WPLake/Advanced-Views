@@ -17,6 +17,6 @@ final class User_Author_Link_Field extends Link_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Link_Context( __( 'Link to the WordPress user author archive.', 'acf-views' ) );
+		return new Link_Context( __( 'Link to the user author archive.', 'acf-views' ) );
 	}
 }

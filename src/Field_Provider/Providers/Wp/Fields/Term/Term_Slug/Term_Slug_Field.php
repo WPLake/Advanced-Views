@@ -29,6 +29,6 @@ final class Term_Slug_Field implements Markup_Field {
 		$value_description = Variable_Description::string()
 			->description( __( 'Slug of the term.', 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress term slug.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'Term slug.', 'acf-views' ), $value_description );
 	}
 }

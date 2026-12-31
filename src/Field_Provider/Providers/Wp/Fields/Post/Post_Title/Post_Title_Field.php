@@ -29,6 +29,6 @@ final class Post_Title_Field implements Markup_Field {
 		$value_description = Variable_Description::string()
 			->description( __( 'Title of the post.', 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress post title.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'Post title.', 'acf-views' ), $value_description );
 	}
 }

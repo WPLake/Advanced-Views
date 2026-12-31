@@ -17,6 +17,6 @@ final class Term_Name_Link_Field extends Link_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Link_Context( __( 'WordPress term name linking to the term archive.', 'acf-views' ) );
+		return new Link_Context( __( 'Term name linking to the term archive.', 'acf-views' ) );
 	}
 }

@@ -17,6 +17,6 @@ final class User_Website_Field extends Link_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Link_Context( __( 'WordPress user website link.', 'acf-views' ) );
+		return new Link_Context( __( 'User website link.', 'acf-views' ) );
 	}
 }

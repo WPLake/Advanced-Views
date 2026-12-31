@@ -29,6 +29,6 @@ final class Post_Excerpt_Field implements Markup_Field {
 		$value_description = Variable_Description::string()
 			->description( __( 'Excerpt of the post.', 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress post excerpt.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'Post excerpt.', 'acf-views' ), $value_description );
 	}
 }

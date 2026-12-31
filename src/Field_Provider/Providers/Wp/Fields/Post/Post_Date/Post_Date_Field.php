@@ -30,6 +30,6 @@ final class Post_Date_Field implements Markup_Field {
 			->example( '2000-01-01' )
 			->description( __( "Publication date in the site's date format.", 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress post publication date.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'Post publication date.', 'acf-views' ), $value_description );
 	}
 }

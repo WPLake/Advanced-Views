@@ -29,6 +29,6 @@ final class User_First_Name_Field implements Markup_Field {
 		$value_description = Variable_Description::string()
 			->description( __( 'First name of the user.', 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress user first name.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'User first name.', 'acf-views' ), $value_description );
 	}
 }

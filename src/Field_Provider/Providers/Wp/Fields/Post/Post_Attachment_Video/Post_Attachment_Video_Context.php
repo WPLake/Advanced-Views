@@ -16,7 +16,7 @@ final class Post_Attachment_Video_Context implements Field_Context_Provider {
 		$variables = self::get_nested_variables();
 
 		return Variable_Description::object()
-			->description( __( 'Video of the WordPress attachment.', 'acf-views' ) )
+			->description( __( 'Video of the attachment.', 'acf-views' ) )
 			->nested( $variables );
 	}
 

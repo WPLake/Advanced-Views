@@ -30,6 +30,6 @@ final class Comment_Date_Field implements Markup_Field {
 			->example( '2000-01-01' )
 			->description( __( "Comment date in the site's date format.", 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress comment date.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'Comment date.', 'acf-views' ), $value_description );
 	}
 }

@@ -22,7 +22,7 @@ final class Post_Thumbnail_Link_Context implements Field_Context_Provider {
 		$variables = $this->get_nested_variables( $field_context );
 
 		return Variable_Description::object()
-			->description( __( 'WordPress post featured image linking to the post.', 'acf-views' ) )
+			->description( __( 'Post featured image linking to the post.', 'acf-views' ) )
 			->nested( $variables );
 	}
 

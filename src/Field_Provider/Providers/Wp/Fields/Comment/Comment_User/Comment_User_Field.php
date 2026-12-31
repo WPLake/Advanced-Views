@@ -29,6 +29,6 @@ final class Comment_User_Field implements Markup_Field {
 		$value_description = Variable_Description::int()
 			->description( __( "ID of the user with the author's email, empty for guests.", 'acf-views' ) );
 
-		return new Value_Context( __( 'User who wrote the WordPress comment.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'User who wrote the comment.', 'acf-views' ), $value_description );
 	}
 }

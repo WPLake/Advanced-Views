@@ -16,7 +16,7 @@ final class Post_Comments_Context implements Field_Context_Provider {
 		$variables = self::get_nested_variables( $field_context );
 
 		return Variable_Description::object()
-			->description( __( 'Comments of the WordPress post.', 'acf-views' ) )
+			->description( __( 'Comments of the post.', 'acf-views' ) )
 			->nested( $variables );
 	}
 

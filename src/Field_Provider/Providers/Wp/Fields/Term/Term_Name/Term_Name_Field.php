@@ -29,6 +29,6 @@ final class Term_Name_Field implements Markup_Field {
 		$value_description = Variable_Description::string()
 			->description( __( 'Name of the term.', 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress term name.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'Term name.', 'acf-views' ), $value_description );
 	}
 }

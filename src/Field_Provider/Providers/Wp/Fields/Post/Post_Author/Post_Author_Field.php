@@ -26,6 +26,6 @@ final class Post_Author_Field extends User_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return $this->create_context_provider( __( 'WordPress post author.', 'acf-views' ) );
+		return $this->create_context_provider( __( 'Post author.', 'acf-views' ) );
 	}
 }

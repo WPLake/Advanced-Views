@@ -29,6 +29,6 @@ final class User_Display_Name_Field implements Markup_Field {
 		$value_description = Variable_Description::string()
 			->description( __( 'Display name of the user.', 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress user display name.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'User display name.', 'acf-views' ), $value_description );
 	}
 }

@@ -32,6 +32,6 @@ final class Comment_Author_Name_Link_Field implements Markup_Field {
 	}
 
 	public function get_context_provider(): Field_Context_Provider {
-		return new Link_Context( __( 'Link with the WordPress comment author name.', 'acf-views' ) );
+		return new Link_Context( __( 'Link with the comment author name.', 'acf-views' ) );
 	}
 }

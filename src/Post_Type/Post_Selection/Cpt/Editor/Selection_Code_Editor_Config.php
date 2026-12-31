@@ -54,6 +54,13 @@ final class Selection_Code_Editor_Config implements Code_Editor_Config {
 				'mode'          => ACE_Mods::JAVASCRIPT,
 				'linkTitle'     => __( 'JavaScript Snippet', 'acf-views' ),
 			),
+			array(
+				'idSelector'    => Post_Selection_Settings::get_acf_field_id( Post_Selection_Settings::FIELD_QUERY_PREVIEW ),
+				'tabIdSelector' => Post_Selection_Settings::getAcfFieldName( Post_Selection_Settings::FIELD_PREVIEW_TAB ),
+				'isReadOnly'    => true,
+				'mode'          => ACE_Mods::TWIG,
+				'linkTitle'     => __( 'Query Preview', 'acf-views' ),
+			),
 		);
 	}
 

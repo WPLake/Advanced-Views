@@ -22,7 +22,7 @@ final class Menu_Items_Context implements Field_Context_Provider {
 		$variables = $this->get_nested_variables( $field_context );
 
 		return Variable_Description::object()
-			->description( __( 'Items of a WordPress menu.', 'acf-views' ) )
+			->description( __( 'Items of a menu.', 'acf-views' ) )
 			->nested( $variables );
 	}
 

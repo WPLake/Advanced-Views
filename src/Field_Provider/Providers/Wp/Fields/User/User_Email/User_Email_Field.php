@@ -30,6 +30,6 @@ final class User_Email_Field implements Markup_Field {
 			->example( Variable_Description::EXAMPLE_EMAIL )
 			->description( __( 'Email of the user.', 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress user email.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'User email.', 'acf-views' ), $value_description );
 	}
 }

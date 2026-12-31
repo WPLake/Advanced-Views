@@ -29,6 +29,6 @@ final class User_Bio_Field implements Markup_Field {
 		$value_description = Variable_Description::string()
 			->description( __( 'Biography of the user.', 'acf-views' ) );
 
-		return new Value_Context( __( 'WordPress user biography.', 'acf-views' ), $value_description );
+		return new Value_Context( __( 'User biography.', 'acf-views' ), $value_description );
 	}
 }
