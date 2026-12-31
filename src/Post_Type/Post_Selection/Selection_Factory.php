@@ -64,7 +64,7 @@ class Selection_Factory extends Instance_Factory {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_ajax_response( string $unique_id ): array {
 		$storage  = $this->get_settings_storage();
@@ -75,7 +75,7 @@ class Selection_Factory extends Instance_Factory {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_rest_api_response( string $unique_id, WP_REST_Request $wprest_request ): array {
 		$storage        = $this->get_settings_storage();

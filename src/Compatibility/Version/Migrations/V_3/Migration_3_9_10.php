@@ -7,6 +7,7 @@ namespace Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\V_3;
 defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Acf\Groups\Parents\Cpt_Settings;
+use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Migration_Base;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Core\Base\Version_Migration_Base;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Derived_File_Removal;
 use Org\Wplake\Advanced_Views\Compatibility\Version\Migrations\Use_Case\Migration_Field_Values;
@@ -117,7 +118,7 @@ final class Migration_3_9_10 extends Version_Migration_Base {
 	}
 
 	/**
-	 * @return Version_Migration_Base[]
+	 * @return Migration_Base[]
 	 */
 	protected function create_migrations(
 		Logger $logger,

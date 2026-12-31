@@ -95,7 +95,7 @@ class Custom_Variable_Merger {
 
 	/**
 	 * @param array<string,mixed> $default_variables
-	 * @param array<string,mixed> $php_variables
+	 * @param array<int|string,mixed> $php_variables
 	 * @param array<string,mixed> $field_values
 	 *
 	 * @return array<string,mixed>
@@ -127,7 +127,7 @@ class Custom_Variable_Merger {
 	}
 
 	/**
-	 * @param array<string,mixed> $php_variables
+	 * @param array<int|string,mixed> $php_variables
 	 * @param array<string,mixed> $field_values
 	 *
 	 * @return mixed[]

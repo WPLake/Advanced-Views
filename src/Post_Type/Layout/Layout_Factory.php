@@ -80,7 +80,7 @@ final class Layout_Factory extends Instance_Factory {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_ajax_response( string $unique_id ): array {
 		$layout = $this->create_flat_layout_instance( $unique_id );
@@ -89,7 +89,7 @@ final class Layout_Factory extends Instance_Factory {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_rest_api_response( string $unique_id, WP_REST_Request $wprest_request ): array {
 		$layout = $this->create_flat_layout_instance( $unique_id );

@@ -31,7 +31,7 @@ class Controller_Variable_Resolver {
 	 * @param array<string,mixed> $custom_arguments
 	 * @param \Psr\Container\ContainerInterface|null $container
 	 *
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_variables(
 		string $php_code,
@@ -71,7 +71,7 @@ class Controller_Variable_Resolver {
 	 * @param array<string,mixed> $field_values
 	 * @param \Psr\Container\ContainerInterface|null $container
 	 *
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_validation_variables(
 		string $php_code,
@@ -107,7 +107,7 @@ class Controller_Variable_Resolver {
 	/**
 	 * @param mixed $controller the eval_snippet() result.
 	 *
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	protected function resolve_controller_result( $controller, string $short_unique_view_id, Closure $use_controller ): array {
 		$result = $controller instanceof Throwable ?

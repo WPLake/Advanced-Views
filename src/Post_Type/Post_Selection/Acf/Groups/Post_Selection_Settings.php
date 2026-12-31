@@ -9,6 +9,8 @@ defined( 'ABSPATH' ) || exit;
 use Exception;
 use Org\Wplake\Advanced_Views\Post_Type\Identity\Hard\Hard_Post_Selection_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Groups\Field\Field_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Meta\Meta_Filter_Settings;
+use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Tax\Tax_Filter_Settings;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Core\Settings\Query_Settings;
 use Org\Wplake\Advanced_Views\Vendors\LightSource\AcfGroups\Interfaces\FieldInfoInterface;
 
@@ -389,8 +391,6 @@ declare(strict_types=1);
 defined( "ABSPATH" ) || exit;
 
 use Org\Wplake\Advanced_Views\Bridge\Controllers\Selection\Selection_Controller_Base;
-use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Meta\Meta_Filter_Settings;
-use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Acf\Groups\Tax\Tax_Filter_Settings;
 
 return new class extends Selection_Controller_Base {
 

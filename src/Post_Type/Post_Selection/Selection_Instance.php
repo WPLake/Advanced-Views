@@ -57,7 +57,7 @@ class Selection_Instance extends Instance {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_ajax_response( string $php_code = '' ): array {
 		$php_code = $this->get_settings()->extra_query_arguments;
@@ -225,7 +225,7 @@ class Selection_Instance extends Instance {
 
 	/**
 	 * @param array<string,mixed> $twig_variables
-	 * @param array<string,mixed> $custom_variables
+	 * @param array<int|string,mixed> $custom_variables
 	 *
 	 * @return array<string,mixed>
 	 */
@@ -242,7 +242,7 @@ class Selection_Instance extends Instance {
 	}
 
 	/**
-	 * @param array<string,mixed> $custom_variables
+	 * @param array<int|string,mixed> $custom_variables
 	 *
 	 * @return array<int|string,mixed>
 	 */

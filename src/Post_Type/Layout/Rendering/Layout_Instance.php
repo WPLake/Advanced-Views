@@ -56,7 +56,7 @@ final class Layout_Instance extends Instance {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_ajax_response( string $php_code = '' ): array {
 		$php_variables = $this->get_settings()->php_variables;
@@ -65,7 +65,7 @@ final class Layout_Instance extends Instance {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_rest_api_response( WP_REST_Request $wprest_request, string $php_code = '' ): array {
 		$php_variables = $this->get_settings()->php_variables;

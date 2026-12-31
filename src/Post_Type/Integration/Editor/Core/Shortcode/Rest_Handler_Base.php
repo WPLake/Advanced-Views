@@ -92,7 +92,7 @@ abstract class Rest_Handler_Base extends Actor_Base implements Actor {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	protected function get_response( WP_REST_Request $wprest_request ): array {
 		$short_unique_id = $wprest_request->get_param( 'unique_id' );

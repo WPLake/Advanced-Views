@@ -129,7 +129,7 @@ final class Selection_Ajax_Handler extends Actor_Base implements Actor {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	protected function get_selection_response( string $selection_id ): array {
 		$cpt_name  = $this->selection_cpt->cpt_name();

@@ -34,7 +34,7 @@ abstract class Instance {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_ajax_response( string $php_code = '' ): array {
 		$controller = eval_snippet( $php_code, array() );
@@ -46,7 +46,7 @@ abstract class Instance {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	public function get_rest_api_response( WP_REST_Request $wprest_request, string $php_code = '' ): array {
 		$controller = eval_snippet( $php_code, array() );
@@ -113,7 +113,7 @@ abstract class Instance {
 	/**
 	 * @param mixed $controller the eval_snippet() result.
 	 *
-	 * @return array<string,mixed>
+	 * @return array<int|string,mixed>
 	 */
 	protected function resolve_controller_result( $controller, Closure $use_controller ): array {
 		$result = $controller instanceof Throwable ?
