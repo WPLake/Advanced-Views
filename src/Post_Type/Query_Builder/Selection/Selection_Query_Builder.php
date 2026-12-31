@@ -16,8 +16,9 @@ use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Entity\Entity_Query_Builde
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Entity\Order_Query_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Entity\Pagination_Query_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Meta\Field_Query_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Meta\Value\Meta_Date_Resolver;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Meta\Meta_Query_Builder;
-use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Meta\Meta_Value_Resolver;
+use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Meta\Value\Meta_Value_Resolver;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Taxonomy\Taxonomy_Query_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Taxonomy\Term_Query_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Taxonomy\Term_Value_Resolver;
@@ -100,7 +101,8 @@ class Selection_Query_Builder implements Post_Query_Builder, Query_Context_Conta
 	}
 
 	protected function create_meta_value_resolver(): Meta_Value_Resolver {
-		$value_resolver = new Meta_Value_Resolver( $this->provider_cluster );
+		$date_resolver  = new Meta_Date_Resolver( $this->provider_cluster );
+		$value_resolver = new Meta_Value_Resolver( $date_resolver );
 
 		$this->add_context_container( $value_resolver );
 

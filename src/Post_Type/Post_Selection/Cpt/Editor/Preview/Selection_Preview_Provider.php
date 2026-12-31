@@ -66,7 +66,7 @@ final class Selection_Preview_Provider implements Page_Context_Provider, State_C
 	protected function compose_field_values( Post_Selection_Settings $selection_settings ): array {
 		$results_selector = self::resolve_field_selector( Post_Selection_Settings::FIELD_PREVIEW_RESULTS );
 		$query_selector   = self::resolve_field_selector( Post_Selection_Settings::FIELD_QUERY_PREVIEW );
-		$query_preview    = $this->query_preview_composer->compose_query_preview( $selection_settings );
+		$query_preview    = $this->query_preview_composer->compose_editor_preview( $selection_settings );
 
 		return array(
 			$results_selector => $this->results_renderer->render_results( $selection_settings ),

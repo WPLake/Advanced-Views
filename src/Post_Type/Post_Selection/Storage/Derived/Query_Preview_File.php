@@ -24,7 +24,7 @@ final class Query_Preview_File implements Derived_File {
 
 	public function get_file_content( Cpt_Settings $cpt_settings ): ?string {
 		if ( $cpt_settings instanceof Post_Selection_Settings ) {
-			return $this->query_preview_composer->compose_query_preview( $cpt_settings );
+			return $this->query_preview_composer->compose_generic_preview( $cpt_settings );
 		}
 
 		return null;

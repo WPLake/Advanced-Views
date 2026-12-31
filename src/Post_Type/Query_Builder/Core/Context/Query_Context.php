@@ -15,6 +15,10 @@ final class Query_Context {
 
 	private int $post_id = 0;
 
+	private bool $is_preview = false;
+
+	private bool $requires_value_placeholders = false;
+
 	private function __construct() {
 	}
 
@@ -40,6 +44,36 @@ final class Query_Context {
 
 	public function get_post_id(): int {
 		return $this->post_id;
+	}
+
+	public function is_contextless(): bool {
+		return 0 === $this->post_id;
+	}
+
+	/**
+	 * In a preview, the values unknown outside a real request are replaced with placeholders.
+	 */
+	public function set_preview( bool $is_preview ): self {
+		$this->is_preview = $is_preview;
+
+		return $this;
+	}
+
+	public function is_preview(): bool {
+		return $this->is_preview;
+	}
+
+	/**
+	 * Placeholders also for the values which are known, but change over time, e.g. the current date.
+	 */
+	public function set_requires_value_placeholders( bool $requires_value_placeholders ): self {
+		$this->requires_value_placeholders = $requires_value_placeholders;
+
+		return $this;
+	}
+
+	public function requires_value_placeholders(): bool {
+		return $this->requires_value_placeholders;
 	}
 
 	/**

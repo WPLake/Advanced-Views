@@ -332,18 +332,13 @@ class Acf_Data_Vendor extends Field_Provider_Base {
 		return null;
 	}
 
-	public function convert_date_to_string_for_db_comparison(
-		DateTime $date_time,
-		Field_Meta $field_meta
-	): string {
+	public function get_db_date_format( Field_Meta $field_meta ): string {
 		$formats = self::get_date_formats();
 		$type    = $field_meta->get_type();
 
 		// any other field type (e.g. text/number) storing a date/timestamp in a custom format:
 		// fall back to a generic, widely-comparable format instead of an empty value.
-		$format = $formats[ $type ] ?? 'Y-m-d H:i:s';
-
-		return $date_time->format( $format );
+		return $formats[ $type ] ?? 'Y-m-d H:i:s';
 	}
 
 	/**

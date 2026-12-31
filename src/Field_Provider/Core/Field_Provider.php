@@ -86,10 +86,7 @@ interface Field_Provider {
 
 	public function convert_string_to_date_time( Field_Meta $field_meta, string $value ): ?DateTime;
 
-	public function convert_date_to_string_for_db_comparison(
-		DateTime $date_time,
-		Field_Meta $field_meta
-	): string;
+	public function get_db_date_format( Field_Meta $field_meta ): string;
 
 	/**
 	 * @return string[]

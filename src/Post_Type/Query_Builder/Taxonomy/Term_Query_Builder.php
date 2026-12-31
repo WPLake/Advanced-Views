@@ -23,7 +23,12 @@ final class Term_Query_Builder {
 	 * @return array<string,mixed>
 	 */
 	public function build_term_query( Term_Settings $term ): array {
-		$is_value_comparison = ! in_array( $term->get_comparison(), self::NO_VALUE_COMPARISONS, true );
+		$comparison          = $term->get_comparison();
+		$is_value_comparison = ! in_array(
+			$comparison,
+			self::NO_VALUE_COMPARISONS,
+			true
+		);
 		$term_value          = $is_value_comparison ?
 			$this->value_resolver->resolve_term_value( $term ) :
 			null;
@@ -33,10 +38,10 @@ final class Term_Query_Builder {
 				'value' => $term->get_taxonomy(),
 			),
 			'operator' => array(
-				'value' => $term->get_comparison(),
+				'value' => $comparison,
 			),
 			'field'    => array(
-				'value' => fn() => $this->get_query_field( $term_value ),
+				'value' => fn() => self::get_query_field( $term_value ),
 			),
 			'terms'    => array(
 				'condition' => $is_value_comparison,
@@ -50,12 +55,19 @@ final class Term_Query_Builder {
 	/**
 	 * @param null|mixed[] $term_value
 	 */
-	private function get_query_field( ?array $term_value ): string {
+	protected static function get_query_field( ?array $term_value ): string {
 		$first_item = any( $term_value, 0 );
 
+		// a preview placeholder stands for an ID; a real slug never contains "<".
+		$is_placeholder = is_string( $first_item ) &&
+			0 === strpos( $first_item, '<' );
+
 		// prefer id to slug - as WordPress has a slug-related bug.
-		if ( is_null( $first_item ) ||
-			is_numeric( $first_item ) ) {
+		$is_term_id = is_null( $first_item ) ||
+			is_numeric( $first_item ) ||
+			$is_placeholder;
+
+		if ( $is_term_id ) {
 			return 'term_id';
 		}
 

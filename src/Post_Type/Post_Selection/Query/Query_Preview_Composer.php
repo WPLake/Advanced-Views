@@ -20,9 +20,31 @@ final class Query_Preview_Composer {
 		$this->query_builder = $query_builder;
 	}
 
-	public function compose_query_preview( Post_Selection_Settings $selection_settings ): string {
+	/**
+	 * For the stored file and the AI hint: it has no context post and doesn't change over time.
+	 */
+	public function compose_generic_preview( Post_Selection_Settings $selection_settings ): string {
+		$query_context = Query_Context::new_instance()
+			->set_requires_value_placeholders( true );
+
+		return $this->compose_preview( $selection_settings, $query_context );
+	}
+
+	/**
+	 * For the edit screen, which shows the values of the chosen context post.
+	 */
+	public function compose_editor_preview( Post_Selection_Settings $selection_settings ): string {
 		$query_context = Query_Context::new_instance()
 			->set_post_id( $selection_settings->preview_context_post );
+
+		return $this->compose_preview( $selection_settings, $query_context );
+	}
+
+	protected function compose_preview(
+		Post_Selection_Settings $selection_settings,
+		Query_Context $query_context
+	): string {
+		$query_context->set_preview( true );
 
 		$this->query_builder->set_query_context( $query_context );
 

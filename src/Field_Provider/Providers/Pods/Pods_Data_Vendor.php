@@ -298,18 +298,10 @@ class Pods_Data_Vendor extends Field_Provider_Base {
 		return null;
 	}
 
-	public function convert_date_to_string_for_db_comparison(
-		DateTime $date_time,
-		Field_Meta $field_meta
-	): string {
+	public function get_db_date_format( Field_Meta $field_meta ): string {
 		$formats = self::get_date_formats();
-		$type    = $field_meta->get_type();
 
-		if ( key_exists( $type, $formats ) ) {
-			return $date_time->format( $formats[ $type ] );
-		}
-
-		return '';
+		return $formats[ $field_meta->get_type() ] ?? '';
 	}
 
 	/**

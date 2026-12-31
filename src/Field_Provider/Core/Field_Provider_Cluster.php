@@ -228,16 +228,9 @@ abstract class Field_Provider_Cluster extends Loggable_Actor implements Actor {
 		return false;
 	}
 
-	public function convert_date_to_string_for_db_comparison(
-		string $vendor,
-		DateTime $date_time,
-		Field_Meta $field_meta
-	): string {
+	public function get_db_date_format( string $vendor, Field_Meta $field_meta ): string {
 		if ( key_exists( $vendor, $this->provider_cluster ) ) {
-			return $this->provider_cluster[ $vendor ]->convert_date_to_string_for_db_comparison(
-				$date_time,
-				$field_meta
-			);
+			return $this->provider_cluster[ $vendor ]->get_db_date_format( $field_meta );
 		}
 
 		return '';

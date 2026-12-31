@@ -147,10 +147,7 @@ final class Woo_Data_Vendor extends Field_Provider_Base {
 		return null;
 	}
 
-	public function convert_date_to_string_for_db_comparison(
-		DateTime $date_time,
-		Field_Meta $field_meta
-	): string {
+	public function get_db_date_format( Field_Meta $field_meta ): string {
 		return '';
 	}
 

@@ -24,7 +24,7 @@ final class Controller_Context_Composer {
 	public function get_field_context( Post_Selection_Settings $selection_settings ): array {
 		$assistant_context = self::compose_assistant_context();
 		$field_description = self::get_field_description();
-		$query_preview     = $this->query_preview_composer->compose_query_preview( $selection_settings );
+		$query_preview     = $this->query_preview_composer->compose_generic_preview( $selection_settings );
 
 		return array(
 			'assistant_context'        => $assistant_context,
@@ -69,6 +69,7 @@ final class Controller_Context_Composer {
 			__( 'get_page_number() returns the requested page number of the pagination.', 'acf-views' ),
 			__( "get_custom_arguments() returns the values passed through the shortcode's custom-arguments attribute. It is empty during saving.", 'acf-views' ),
 			__( 'The query preview is the resulting WP_Query arguments of the saved settings, including the ones returned by the PHP Controller.', 'acf-views' ),
+			__( 'In the query preview, a value in angle brackets, e.g. <post_id>, is a placeholder for a value known only during a real request.', 'acf-views' ),
 		);
 	}
 }

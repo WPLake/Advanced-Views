@@ -12,6 +12,7 @@ use Org\Wplake\Advanced_Views\Field_Provider\Core\Field_Provider_Cluster;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Meta\Field\List_Query_Builder;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Meta\Field\Meta_Field;
 use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Meta\Field\Value_Query_Builder;
+use Org\Wplake\Advanced_Views\Post_Type\Query_Builder\Meta\Value\Meta_Value_Resolver;
 
 class Field_Query_Builder {
 	private Field_Provider_Cluster $provider_cluster;
@@ -31,7 +32,7 @@ class Field_Query_Builder {
 			$field->get_field_id()
 		);
 
-		$is_supported_field = $this->value_resolver->is_supported_field( $field_meta );
+		$is_supported_field = self::is_supported_field( $field_meta );
 
 		return $is_supported_field ?
 			$this->resolve_query_arguments( $field, $field_meta ) :
@@ -58,5 +59,15 @@ class Field_Query_Builder {
 
 		return ( new Value_Query_Builder( $field, $field_meta, $resolve_value ) )
 			->build_value_query();
+	}
+
+	protected static function is_supported_field( Field_Meta $field_meta ): bool {
+		$field_name = $field_meta->get_name();
+
+		// query only existing and non-virtual, e.g. Woo_Fields::FIELD_FEATURED is a taxonomy.
+		$is_supported = $field_meta->is_field_exist() &&
+			strlen( $field_name ) > 0;
+
+		return $is_supported;
 	}
 }
