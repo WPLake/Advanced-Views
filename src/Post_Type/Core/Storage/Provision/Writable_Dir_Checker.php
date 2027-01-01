@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Provisioning;
+namespace Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Provision;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
@@ -26,7 +26,28 @@ final class Writable_Dir_Checker extends Actor_Base {
 		$this->html_renderer = $html_renderer;
 	}
 
-	public static function is_write_check_failed( string $folder, Route_Detector $route_detector ): bool {
+	public function check_write_access( string $folder, Route_Detector $route_detector ): void {
+		$is_check_failed = self::is_write_check_failed( $folder, $route_detector );
+
+		if ( $is_check_failed ) {
+			$this->show_warning( $folder );
+		}
+	}
+
+	protected function print_notice( string $folder ): void {
+		$notice = self::compose_notice( $folder );
+
+		$this->html_renderer->print_html( $notice );
+	}
+
+	protected function show_warning( string $folder ): void {
+		self::add_action(
+			'admin_notices',
+			fn() => $this->print_notice( $folder )
+		);
+	}
+
+	protected static function is_write_check_failed( string $folder, Route_Detector $route_detector ): bool {
 		$is_list_route = self::is_list_route( $route_detector );
 
 		if ( $is_list_route ) {
@@ -36,19 +57,6 @@ final class Writable_Dir_Checker extends Actor_Base {
 		}
 
 		return false;
-	}
-
-	public function show_warning( string $folder ): void {
-		self::add_action(
-			'admin_notices',
-			fn() => $this->print_notice( $folder )
-		);
-	}
-
-	protected function print_notice( string $folder ): void {
-		$notice = self::compose_notice( $folder );
-
-		$this->html_renderer->print_html( $notice );
 	}
 
 	protected static function compose_notice( string $folder ): Html_Tag {

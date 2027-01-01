@@ -8,10 +8,9 @@ defined( 'ABSPATH' ) || exit;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Container\Factory_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
-use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Options_Storage;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Provision\Service_File_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Git_Api\Git_Lab_Api;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Mount_Point\Point_Mounter;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Mount_Point\Point_Provider;
@@ -19,15 +18,12 @@ use Org\Wplake\Advanced_Views\Post_Type\Layout\Settings\Layout_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Layout\Layout_Cpt;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Storage\Selection_Settings_Storage;
 use Org\Wplake\Advanced_Views\Post_Type\Post_Selection\Selection_Cpt;
-use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 
 final class Post_Type_Factory extends Factory_Base {
-	public function theme_store(): Theme_Store {
-		$html_renderer = $this->resolve( Html_Renderer::class );
-		$plugin        = $this->resolve( Plugin::class );
-		$plugin_meta   = $this->resolve( Plugin_Meta::class );
+	public function service_file_provider(): Service_File_Provider {
+		$plugin_meta = $this->resolve( Plugin_Meta::class );
 
-		return new Theme_Store( $html_renderer, $plugin, $plugin_meta );
+		return new Service_File_Provider( $plugin_meta, 'pre_built/theme_template_root' );
 	}
 
 	public function git_lab_api(): Git_Lab_Api {

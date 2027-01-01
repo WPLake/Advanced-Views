@@ -120,7 +120,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 
 	public function complete_version_migration(): void {
 		$this->cache_flusher->flush_caches();
-		$this->theme_store->rewrite_guides();
+		$this->theme_store->copy_template_files();
 
 		$this->update_db_plugin_version();
 

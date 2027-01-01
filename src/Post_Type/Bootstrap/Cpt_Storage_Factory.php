@@ -14,6 +14,7 @@ use Org\Wplake\Advanced_Views\Plugin\Core\Logger\Logger;
 use Org\Wplake\Advanced_Views\Post_Type\Identity\Plugin_Cpt;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
 use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Provision\Service_File_Provider;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 
@@ -52,11 +53,12 @@ final class Cpt_Storage_Factory extends Factory_Base {
 		$plugin         = $this->resolve( Plugin::class );
 		$plugin_meta    = $this->resolve( Plugin_Meta::class );
 		$pre_built_path = $plugin_meta->get_root_path( 'pre_built' );
+		$file_provider  = $this->resolve( Service_File_Provider::class );
 
 		return new Theme_Store(
 			$html_renderer,
 			$plugin,
-			$plugin_meta,
+			$file_provider,
 			$pre_built_path
 		);
 	}

@@ -57,7 +57,7 @@ final class Theme_Storage_Switcher {
 		if ( $is_folder_created ) {
 			// set, as the folder was just created.
 			$this->theme_store->set_base_folder();
-			$this->theme_store->rewrite_guides();
+			$this->theme_store->copy_template_files();
 
 			$this->item_transferrer->activate_file_system_storage( $this->layouts_settings_storage );
 			$this->item_transferrer->activate_file_system_storage( $this->post_selections_settings_storage );
