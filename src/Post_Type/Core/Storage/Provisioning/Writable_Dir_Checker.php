@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Protection;
+namespace Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Provisioning;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor_Base;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Checks that the theme storage folder is writable, and warns in the admin when it isn't.
  */
-final class Folder_Write_Checker extends Actor_Base {
+final class Writable_Dir_Checker extends Actor_Base {
 	private Html_Renderer $html_renderer;
 
 	public function __construct( Html_Renderer $html_renderer ) {

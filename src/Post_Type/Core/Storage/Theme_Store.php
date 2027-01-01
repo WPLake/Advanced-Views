@@ -7,8 +7,9 @@ namespace Org\Wplake\Advanced_Views\Post_Type\Core\Storage;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Actor;
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
 use Org\Wplake\Advanced_Views\Plugin\Plugin;
+use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Utils\WP_Filesystem_Factory;
-use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Protection\Theme_Folder_Protector;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Provisioning\Service_File_Provider;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Filesystem_Base;
 
@@ -25,15 +26,20 @@ final class Theme_Store implements Actor {
 	private bool $is_base_folder_resolved;
 	private ?WP_Filesystem_Base $wp_filesystem_base;
 	private Plugin $plugin;
-	private Theme_Folder_Protector $folder_protector;
+	private Service_File_Provider $file_provider;
 
-	public function __construct( Html_Renderer $html_renderer, Plugin $plugin, string $external_base_folder = '' ) {
+	public function __construct(
+		Html_Renderer $html_renderer,
+		Plugin $plugin,
+		Plugin_Meta $plugin_meta,
+		string $external_base_folder = ''
+	) {
 		$this->base_folder             = $external_base_folder;
 		$this->is_external_base_folder = strlen( $external_base_folder ) > 0;
 		$this->is_base_folder_resolved = $this->is_external_base_folder;
 		$this->wp_filesystem_base      = null;
 		$this->plugin                  = $plugin;
-		$this->folder_protector        = new Theme_Folder_Protector( $html_renderer );
+		$this->file_provider           = new Service_File_Provider( $html_renderer, $plugin_meta );
 	}
 
 	public static function has_route_hooks( Route_Detector $route_detector ): bool {
@@ -79,11 +85,23 @@ final class Theme_Store implements Actor {
 		if ( $has_base_folder ) {
 			$wp_filesystem = $this->get_wp_filesystem();
 
-			$this->folder_protector->protect_folder(
+			$this->file_provider->protect_folder(
 				$base_folder,
 				$wp_filesystem,
 				$route_detector
 			);
+		}
+	}
+
+	/**
+	 * Writes the plugin's current guides into the folder. Skipped when the storage is off.
+	 */
+	public function rewrite_guides(): void {
+		if ( $this->is_active() ) {
+			$base_folder   = $this->get_base_folder();
+			$wp_filesystem = $this->get_wp_filesystem();
+
+			$this->file_provider->write_guides( $base_folder, $wp_filesystem );
 		}
 	}
 

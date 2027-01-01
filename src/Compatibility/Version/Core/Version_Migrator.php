@@ -19,6 +19,7 @@ use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Plugin\Settings\Settings_Storage;
 use Org\Wplake\Advanced_Views\Plugin\Utils\Cache_Flusher;
 use Org\Wplake\Advanced_Views\Post_Type\Core\Cpt\Cpt_Settings_Migrator;
+use Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Theme_Store;
 use function Org\Wplake\Advanced_Views\Vendors\WPLake\Typed\int;
 
 final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_Migrator {
@@ -35,6 +36,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 	private Upgrade_Notice $upgrade_notice;
 	private Cache_Flusher $cache_flusher;
 	private Concurrent_Locker $locker;
+	private Theme_Store $theme_store;
 
 	public function __construct(
 		Plugin_Meta $plugin_meta,
@@ -42,7 +44,8 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		Logger $logger,
 		Upgrade_Notice $upgrade_notice,
 		Cache_Flusher $cache_flusher,
-		Concurrent_Locker $locker
+		Concurrent_Locker $locker,
+		Theme_Store $theme_store
 	) {
 		$this->plugin_meta    = $plugin_meta;
 		$this->settings       = $settings;
@@ -50,6 +53,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 		$this->upgrade_notice = $upgrade_notice;
 		$this->cache_flusher  = $cache_flusher;
 		$this->locker         = $locker;
+		$this->theme_store    = $theme_store;
 
 		$this->version_migrations = array();
 	}
@@ -116,6 +120,7 @@ final class Version_Migrator extends Actor_Base implements Actor, Cpt_Settings_M
 
 	public function complete_version_migration(): void {
 		$this->cache_flusher->flush_caches();
+		$this->theme_store->rewrite_guides();
 
 		$this->update_db_plugin_version();
 

@@ -2,22 +2,25 @@
 
 declare( strict_types=1 );
 
-namespace Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Protection;
+namespace Org\Wplake\Advanced_Views\Post_Type\Core\Storage\Provisioning;
 
 use Org\Wplake\Advanced_Views\Plugin\Core\Actor\Route_Detector;
+use Org\Wplake\Advanced_Views\Plugin\Plugin_Meta;
 use Org\Wplake\Advanced_Views\Template\Html\Rendering\Html_Renderer;
 use WP_Filesystem_Base;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Guards the theme storage folder: adds the protection files, or warns when the folder isn't writable.
+ * Guards the theme storage folder: adds the protection files and guides, or warns when the folder isn't writable.
  */
-final class Theme_Folder_Protector {
-	private Folder_Write_Checker $write_checker;
+final class Service_File_Provider {
+	private Writable_Dir_Checker $dir_checker;
+	private Plugin_Meta $plugin_meta;
 
-	public function __construct( Html_Renderer $html_renderer ) {
-		$this->write_checker = new Folder_Write_Checker( $html_renderer );
+	public function __construct( Html_Renderer $html_renderer, Plugin_Meta $plugin_meta ) {
+		$this->dir_checker = new Writable_Dir_Checker( $html_renderer );
+		$this->plugin_meta   = $plugin_meta;
 	}
 
 	public function protect_folder(
@@ -27,7 +30,7 @@ final class Theme_Folder_Protector {
 	): void {
 		// null if called from the SettingsPage.
 		$is_check_failed = $route_detector instanceof Route_Detector &&
-			Folder_Write_Checker::is_write_check_failed( $base_folder, $route_detector );
+			Writable_Dir_Checker::is_write_check_failed( $base_folder, $route_detector );
 
 		if ( ! $is_check_failed ) {
 			$this->create_htaccess_file( $base_folder, $wp_filesystem );
@@ -36,7 +39,22 @@ final class Theme_Folder_Protector {
 			return;
 		}
 
-		$this->write_checker->show_warning( $base_folder );
+		$this->dir_checker->show_warning( $base_folder );
+	}
+
+	/**
+	 * Copies the AI agent guides from the plugin, overwriting the existing ones.
+	 */
+	public function write_guides( string $base_folder, WP_Filesystem_Base $wp_filesystem ): void {
+		$source_folder = $this->plugin_meta->get_root_path( 'pre_built/agents' );
+		$file_names    = array( 'AGENTS.md', 'CLAUDE.md' );
+
+		foreach ( $file_names as $file_name ) {
+			$source_file = sprintf( '%s/%s', $source_folder, $file_name );
+			$guide_file  = sprintf( '%s/%s', $base_folder, $file_name );
+
+			$wp_filesystem->copy( $source_file, $guide_file, true );
+		}
 	}
 
 	protected function create_htaccess_file( string $base_folder, WP_Filesystem_Base $wp_filesystem ): void {

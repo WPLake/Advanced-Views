@@ -200,12 +200,13 @@ Advanced Views lets you display fields from almost any WordPress data source:
 
 == Changelog ==
 
-= 3.9.10 (2026-) =
-- Layout: new type and format options, including plural shortcode arguments.
-- Post Selections: new instances are now created without templates.
-- Post Selection: adoption of Meta/Term Pro filters; Controller is now a Pro feature.
-- UI improvements: field grouping and preview experience.
-- Internal improvements: automatic migration backups and various reliability enhancements.
+= 3.9.10 (2027-) =
+- Architecture: new Post Selections become templates, Layouts get type and format options.
+- LLM adapters: code fields get rich context-prompts in UI (below the inputs).
+- Preview: Layout and Selection entities get the reworked Preview tab.
+- Selection - Meta and Term filters become Lite feature; Controller becomes Pro.
+- UI improvements: labels, descriptions, tab groups.
+- Code improvements: automatic migration backups and various reliability enhancements.
 - Cleanup: the legacy demo import feature is removed.
 
 = 3.9.9 (2026-11-23) =

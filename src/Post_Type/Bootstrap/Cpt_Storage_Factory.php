@@ -56,6 +56,7 @@ final class Cpt_Storage_Factory extends Factory_Base {
 		return new Theme_Store(
 			$html_renderer,
 			$plugin,
+			$plugin_meta,
 			$pre_built_path
 		);
 	}
